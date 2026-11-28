@@ -715,12 +715,15 @@
     .prof-ico img, .lv-ico img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .prof-ico.has .n, .lv-ico.has .n { display: none; }
     .prof-name { font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .prof-lv { font-size: 15px; font-weight: 800; white-space: nowrap; color: var(--accent); }
+    .prof-band { font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--muted); }
     .prof-bar { flex: 1 1 auto; min-width: 36px; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
     .prof-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
     /* 吃貨等級 화면 */
     .lv-box { width: min(380px, 100%); max-height: calc(100vh - 150px); overflow-y: auto; text-align: center; padding-bottom: 18px; }
     .lv-box h2 { padding: 0 34px; }
     .lv-name { font-size: 22px; font-weight: 800; margin-top: 10px; }
+    .lv-big { font-size: 30px; font-weight: 800; margin-top: 10px; color: var(--accent); line-height: 1.15; }
     .lv-sub { color: var(--muted); font-size: 14px; margin-top: 2px; }
     .lv-bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 12px 4px 6px; }
     .lv-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
@@ -1449,12 +1452,14 @@
     "lv": {
       "title": "我的吃貨等級",
       "up": "升到 Lv {n}！",
+      "lvUp": "糰糰：升到 Lv {n} 了，糰糰幫你記著",
+      "lvLabel": "Lv {n}",
       "upSay": ["糰糰為你開心", "", "糰糰：新客報到，歡迎光臨！", "糰糰：常客了，糰糰記得你的口味", "糰糰：開始探險囉，別老吃同一家", "糰糰：偵探上線，口味被糰糰看穿了", "糰糰：夜市都被你逛熟了", "糰糰：老饕等級，糰糰甘拜下風", "糰糰：評審大人，請多指教", "糰糰：大師！糰糰要拜師", "糰糰：傳說誕生，糰糰感動到說不出話"],
       "firstGot": "解鎖〈{name}〉勳章",
       "xp": "+{n} 經驗",
       "bonus": "糰糰加碼 +{n}",
       "exp": "經驗值 {a} / {b}",
-      "need": "還差 {n} 升到〈{name}〉",
+      "need": "還差 {n} 升到 Lv {lv}",
       "max": "已經是最高等級，糰糰服了",
       "badges": "勳章",
       "tierMax": "全部拿到了",
@@ -1815,13 +1820,16 @@
   }
 
   // ===== 吃貨等級(첫 화면 프로필 줄 + 等級 화면 + 勳章) · 口袋名單(♡·我的口袋) =====
-  // 레벨 그림(糰糰): mascot/lv{레벨숫자}.png (예: mascot/lv1.png). 파일이 있으면 숫자 자리 표시 대신 그 그림이 보인다(없으면 지금 모양).
+  // 糰糰 그림: 구간(1~10)별 mascot/lv{구간}.png (예: Lv 23 → 구간 3 → mascot/lv3.png). 파일이 있으면 그 그림, 없으면 지금 모양(Lv 숫자 동그라미).
   var LV_IMG_MISS = {};
   window.lvImgMiss = function (img) { LV_IMG_MISS[img.getAttribute('data-n')] = 1; img.remove(); };
   window.lvImgHit = function (img) { if (img.parentNode) img.parentNode.classList.add('has'); };
-  function lvIco(n, cls) {
-    return '<span class="' + cls + '"><span class="n">' + esc(n) + '</span>' + (LV_IMG_MISS[n] ? '' :
-      '<img src="mascot/lv' + esc(n) + '.png" data-n="' + esc(n) + '" alt="" onload="lvImgHit(this)" onerror="lvImgMiss(this)">') + '</span>';
+  /** 구간(1~10). 서버가 band를 주지 않은 옛 응답이면 Lv에서 계산 */
+  function lvBand(L) { return L.band || Math.min(10, Math.max(1, Math.ceil((Number(L.lv) || 1) / 10))); }
+  function lvIco(L, cls) {
+    var n = L.lv, k = lvBand(L);
+    return '<span class="' + cls + '"><span class="n">' + esc(n) + '</span>' + (LV_IMG_MISS[k] ? '' :
+      '<img src="mascot/lv' + esc(k) + '.png" data-n="' + esc(k) + '" alt="" onload="lvImgHit(this)" onerror="lvImgMiss(this)">') + '</span>';
   }
   var BADGE_ICON = {
     first: '<path d="M12 3c-2.2 0-3.6 2-3.6 4.3S9.8 11.5 12 11.5s3.6-1.9 3.6-4.2S14.2 3 12 3z"/><path d="M12 11.5V21"/>',
@@ -1871,7 +1879,10 @@
       var gain = typeof lv.gain === 'number' ? lv.gain : Math.max(0, lv.xp - prev.xp), bonus = lv.bonus || 0;
       if (gain - bonus > 0) floatXp(fmt(TXT.lv.xp, { n: gain - bonus }));
       if (bonus > 0) setTimeout(function () { floatXp(fmt(TXT.lv.bonus, { n: bonus }), 'bonus'); }, 350);
-      if (lv.up || lv.lv > prev.lv) setTimeout(function () { showLevelUp(lv); }, 500);
+      // 구간이 바뀌면 기존 레벨업 연출, 같은 구간 안에서 Lv만 오르면 토스트 1줄. 옛 캐시(band 없음)와는 숫자를 비교하지 않는다.
+      var sameKind = !!prev.band;
+      if (lv.bandUp || (sameKind && lv.band > prev.band)) setTimeout(function () { showLevelUp(lv); }, 500);
+      else if (lv.up || (sameKind && lv.lv > prev.lv)) lvUpToast(lv, lv.quest ? 1000 + 3200 : 600);
     }
     if (!fromBoot && lv.quest) setTimeout(function () { questToast(lv.quest); }, 1000);
     renderProf();
@@ -1880,6 +1891,15 @@
     if (fromBoot && lv.pending && lv.pending.length) showUnlock(lv.pending);
   }
   /** 주간 퀘스트를 방금 달성했을 때 糰糰 말투 토스트 1줄 */
+  // Lv 토스트: 다른 토스트(勳章 해금·任務 등)가 떠 있으면 닫힌 뒤에 1줄 띄운다(색·시간은 기존 토스트 그대로)
+  function lvUpToast(lv, wait) {
+    var msg = fmt(TXT.lv.lvUp, { n: lv.lv }), tries = 0;
+    setTimeout(function go() {
+      var t = $('toast');
+      if (t && t.classList.contains('show') && t.textContent !== msg && tries++ < 8) { setTimeout(go, 700); return; }
+      toast(msg);
+    }, wait);
+  }
   function questToast(q) {
     if (!q || (!(q.done && q.done.length) && !q.all)) return;
     var n = (q.done || []).length, msg = q.all
@@ -1949,13 +1969,13 @@
     var L = state.level, el = $('prof');
     if (!L || !token || isClinic()) { el.hidden = true; return; }
     el.hidden = false;
-    el.innerHTML = lvIco(L.lv, 'prof-ico') + '<span class="prof-name">' + esc(L.name) + '</span>' +
+    el.innerHTML = lvIco(L, 'prof-ico') + '<span class="prof-lv">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</span><span class="prof-band">' + esc(L.name) + '</span>' +
       '<span class="prof-bar"><i style="width:' + L.pct + '%"></i></span>';
   }
   function lvTopHtml(L) {
-    return lvIco(L.lv, 'lv-ico') + '<div class="lv-name">' + esc(L.name) + '</div><div class="lv-sub">Lv ' + esc(L.lv) + ' / ' + esc(L.maxLv) + '</div>' +
+    return lvIco(L, 'lv-ico') + '<div class="lv-big">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</div><div class="lv-sub">' + esc(L.name) + '</div>' +
       '<div class="lv-bar"><i style="width:' + L.pct + '%"></i></div>' +
-      '<div class="lv-need">' + (L.nextMin != null ? esc(fmt(TXT.lv.exp, { a: L.xp, b: L.nextMin })) + '　' + esc(fmt(TXT.lv.need, { n: L.nextMin - L.xp, name: L.nextName })) : esc(TXT.lv.max)) + '</div>';
+      '<div class="lv-need">' + (L.nextMin != null ? esc(fmt(TXT.lv.exp, { a: L.xp, b: L.nextMin })) + '　' + esc(fmt(TXT.lv.need, { n: L.nextMin - L.xp, lv: L.nextLv || (L.lv + 1) })) : esc(TXT.lv.max)) + '</div>';
   }
   function renderLvTop() { var t = $('lvTop'); if (t && state.level) t.innerHTML = lvTopHtml(state.level); }
   function openLevel() {
@@ -2067,7 +2087,7 @@
     for (var i = 0; i < 18; i++) cf += '<i style="left:' + (4 + i * 5.4) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + ((i % 6) * 0.08) + 's;--dx:' + ((i % 2 ? 1 : -1) * (8 + (i % 5) * 4)) + 'px"></i>';
     o.innerHTML = '<div class="lvup-cf" aria-hidden="true">' + cf + '</div><div class="lvup-box">' + MASCOT.svg('happy', { size: 92 }) +
       '<div class="lvup-t">' + esc(fmt(TXT.lv.up, { n: lv.lv })) + '</div><div class="lvup-n">' + esc(lv.name) + '</div>' +
-      '<div class="lvup-s">' + esc(TXT.lv.upSay[lv.lv] || TXT.lv.upSay[0]) + '</div></div>';
+      '<div class="lvup-s">' + esc(TXT.lv.upSay[lvBand(lv)] || TXT.lv.upSay[0]) + '</div></div>';
     o.classList.add('on');
     clearTimeout(lvupTimer); lvupTimer = setTimeout(closeLevelUp, 3600);
   }
@@ -2169,7 +2189,7 @@
   function cardAssets(kind) {
     var jobs = { tm: mascotImg('happy') }, D = SH.data;
     if (kind === 'level' && D.level) {
-      jobs.lvimg = loadImg('mascot/lv' + D.level.lv + '.png');
+      jobs.lvimg = loadImg('mascot/lv' + lvBand(D.level) + '.png');   // 糰糰 그림은 구간별
       var earned = (D.level.badges || []).filter(function (b) { return b.earned; }).slice(0, 6);
       earned.forEach(function (b) { jobs['b_' + b.id] = svgImg(BADGE_ICON[bKey(b.id)] || BADGE_ICON.first, '#e4572e'); });
     }
@@ -2232,8 +2252,8 @@
     if (A.lvimg) { c.save(); c.beginPath(); c.arc(cx, cy, r, 0, 7); c.clip(); c.drawImage(A.lvimg, cx - r, cy - r, r * 2, r * 2); c.restore(); }
     else putText(c, String(L.lv), cx, cy + 6, { size: 170, weight: 800, color: '#e4572e' });
     c.strokeStyle = '#e4572e'; c.lineWidth = 10; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.stroke();
-    putText(c, L.name, cx, 790, { size: 84, weight: 800, maxW: 880 });
-    putText(c, 'Lv ' + L.lv + ' / ' + L.maxLv, cx, 862, { size: 46, color: '#8a7f77' });
+    putText(c, fmt(TXT.lv.lvLabel, { n: L.lv }), cx, 776, { size: 96, weight: 800, color: '#e4572e', maxW: 880 });
+    putText(c, L.name, cx, 868, { size: 46, weight: 700, color: '#8a7f77', maxW: 880 });
     c.fillStyle = 'rgba(43,36,32,.12)'; rrect(c, 190, 905, 700, 30, 15); c.fill();
     c.fillStyle = '#e4572e'; rrect(c, 190, 905, Math.max(30, 700 * L.pct / 100), 30, 15); c.fill();
     putText(c, L.nextMin != null ? fmt(TXT.lv.exp, { a: L.xp, b: L.nextMin }) : TXT.lv.max, cx, 975, { size: 38, color: '#8a7f77', maxW: 860 });
@@ -3306,7 +3326,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.11.28-c';
+  var APP_VERSION = '2026.11.28-d';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -4355,7 +4375,7 @@
     }
     state.recommended = recFilter(c.rec);
     if (c.area) state.area = c.area;
-    if (c.lv) { state.level = c.lv; renderProf(); }
+    if (c.lv && c.lv.band) { state.level = c.lv; renderProf(); }   // 옛 캐시(Lv 1~10 시절, band 없음)는 서버 응답을 기다린다
     var now = Date.now();
     state.groups = (c.groups || []).map(function (g) {   // 마감 시각이 이미 지난 진행 중 표시는 뺀다
       if (g.round && g.round.endMs <= now) g.round = null; return g;
