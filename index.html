@@ -10,6 +10,7 @@
   <meta name="color-scheme" content="light">
   <script>try{if(localStorage.getItem("ttwhat.theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
   <title>今天又吃什麼</title>
+  <script src="firebase-config.js"></script>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <style>
@@ -743,6 +744,22 @@
     .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .15s; }
     .sw:checked { background: var(--accent); }
     .sw:checked::after { transform: translateX(18px); }
+    .sw:disabled { opacity: .45; cursor: default; }
+    /* ⚙「通知」 */
+    .nt-box { text-align: left; }
+    .nt-box h2 { text-align: center; }
+    .nt-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+    .nt-row.off { opacity: .55; }
+    .nt-row .sw { width: 46px; height: 28px; padding: 0; margin: 0; border: 0; border-radius: 999px; text-align: left; flex: none; }
+    .nt-row .sw:focus { border: 0; }
+    .nt-lab { flex: 1; min-width: 0; display: flex; flex-direction: column; cursor: pointer; }
+    .nt-lab small { font-size: 12px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+    .nt-time { width: auto; flex: none; padding: 6px 8px; font: inherit; font-size: 16px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
+    .nt-time:disabled { opacity: .5; }
+    .nt-sec { margin-top: 16px; font-size: 13px; color: var(--muted); font-weight: 700; }
+    .nt-msg { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 8px 4px 4px; }
+    .nt-msg p { margin: 0; line-height: 1.6; font-weight: 700; text-wrap: balance; }
+    .nt-msg .btn { margin-top: 6px; }
     /* 첫 화면 프로필 줄(한 줄): 등급 이미지 자리 + 레벨 이름 + 얇은 진행 막대 + 新手期 */
     .prof { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px var(--gx) 0; min-height: 42px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .prof[hidden] { display: none !important; }
@@ -1062,6 +1079,7 @@
       <h2>設定</h2>
       <button class="btn set-nick" id="setNick" type="button">修改暱稱</button>
       <button class="btn set-fb" id="setArea" type="button">我的地區</button>
+      <button class="btn set-fb" id="setNotify" type="button">通知</button>
       <button class="btn set-fb" id="setFb" type="button">意見回饋</button>
       <label class="theme-row" for="setDark"><span>深色模式</span><input type="checkbox" class="sw" id="setDark"></label>
       <button class="btn set-out" id="setOut" type="button">登出</button>
@@ -1075,6 +1093,14 @@
       <button class="x-btn" id="areaClose" type="button" aria-label="關閉">✕</button>
       <h2>我的地區</h2>
       <div id="areaBody"></div>
+    </div>
+  </div>
+
+  <div class="who-modal" id="ntModal">
+    <div class="who-box nick-box set-box nt-box">
+      <button class="x-btn" id="ntClose" type="button" aria-label="關閉">✕</button>
+      <h2>通知</h2>
+      <div id="ntBody"></div>
     </div>
   </div>
 
@@ -2740,6 +2766,181 @@
   $('setArea').addEventListener('click', function () { $('setModal').style.display = 'none'; openAreaModal(false); });
   $('recArea').addEventListener('click', function () { openAreaModal(false); });
 
+  // ===== ⚙「通知」(휴대폰 푸시, FCM) =====
+  // 알림 허락은 사용자가 여기서 스위치를 켤 때만 묻는다(앱을 열 때 묻지 않음). FCM 토큰은 서버에만 저장(화면 저장소엔 「켰음」 표시와 갱신 날짜만).
+  var NT_TXT = {
+    prep: '通知功能準備中，再等糰糰一下～',
+    install: '加到主畫面後才能收到通知',
+    installBtn: '怎麼加到主畫面？',
+    iosOther: '請用 Safari 打開，加到主畫面後再來開通知',
+    unsupported: '這個瀏覽器收不到通知，換 Chrome 或加到主畫面試試',
+    denied: '通知被關掉了，到手機設定打開',
+    fail: '設定失敗，等一下再試試', saved: '已儲存',
+    master: '接收通知', allOff: '目前：全部關閉', meal: '用餐提醒', lunch: '午餐', dinner: '晚餐', group: '飯團結果', groupSub: '一起決定有結果時告訴你',
+    guide: '糰糰會在吃飯時間提醒你（那一餐已經記錄就不吵你）。'
+  };
+  var NT_ON_KEY = 'ttwhat.nt.on', NT_DAY_KEY = 'ttwhat.nt.day';
+  var FB_SDK = ['https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js', 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js'];
+  var ntUI = { data: null, busy: false, err: '', note: '' };
+  // 이 기기에서 알림을 받을 수 있는지: prep(설정값 없음) / install(아이폰 미설치·앱 안 브라우저) / ios-other / unsupported / ok
+  function ntEnv() {
+    if (!window.FIREBASE_WEB || !window.FIREBASE_VAPID) return 'prep';
+    var kind = detectInstallEnv(instEnvNow());
+    var ios = /iPhone|iPad|iPod/.test(instEnv.ua) || installIsIpad(instEnv);
+    if (kind === 'inapp' || (ios && kind === 'ios-safari')) return 'install';
+    if (ios && kind !== 'standalone') return 'ios-other';
+    if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return 'unsupported';
+    return 'ok';
+  }
+  function ntPerm() { try { return window.Notification ? Notification.permission : 'default'; } catch (e) { return 'default'; } }
+  function ntLoadSdk(cb) {
+    if (window.firebase && window.firebase.messaging) { cb(null); return; }
+    var i = 0;
+    (function next() {
+      if (i >= FB_SDK.length) { cb(null); return; }
+      var s = document.createElement('script'); s.src = FB_SDK[i++]; s.async = true;
+      s.onload = next; s.onerror = function () { cb(new Error('sdk')); };
+      document.head.appendChild(s);
+    })();
+  }
+  function ntGetToken(cb) {
+    ntLoadSdk(function (err) {
+      if (err) { cb(err); return; }
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_WEB);
+        navigator.serviceWorker.register('./firebase-messaging-sw.js', { scope: './' }).then(function (reg) {
+          return firebase.messaging().getToken({ vapidKey: window.FIREBASE_VAPID, serviceWorkerRegistration: reg });
+        }).then(function (t) { if (t) cb(null, t); else cb(new Error('no token')); }, function (e) { cb(e || new Error('token')); });
+      } catch (e) { cb(e); }
+    });
+  }
+  function ntAskPermission(cb) {   // 스위치를 켤 때만 부른다
+    try {
+      var p = Notification.requestPermission(function (r) { cb(r); });   // 옛 Safari는 콜백
+      if (p && p.then) p.then(cb, function () { cb('default'); });
+    } catch (e) { cb('default'); }
+  }
+  function ntTimes(k) {
+    var d = ntUI.data, r = (d && d.ranges && d.ranges[k]) || (k === 'lunch' ? ['10:00', '14:00'] : ['15:00', '20:30']), out = [];
+    var toMin = function (s) { var p = s.split(':'); return +p[0] * 60 + +p[1]; };
+    for (var m = toMin(r[0]); m <= toMin(r[1]); m += 15) out.push(('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2));
+    return out;
+  }
+  function ntRow(label, sub, id, on, extra, disabled) {
+    return '<div class="nt-row' + (disabled ? ' off' : '') + '"><label class="nt-lab" for="' + id + '"><b>' + esc(label) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</label>' +
+      (extra || '') + '<input type="checkbox" class="sw" id="' + id + '"' + (on ? ' checked' : '') + (disabled ? ' disabled' : '') + '></div>';
+  }
+  function ntSel(k, val, disabled) {
+    return '<select class="nt-time" data-k="' + k + '" aria-label="' + (k === 'lunch' ? '午餐提醒時間' : '晚餐提醒時間') + '"' + (disabled ? ' disabled' : '') + '>' +
+      ntTimes(k).map(function (t) { return '<option' + (t === val ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>';
+  }
+  function ntMsg(face, text, btn) {
+    return '<div class="nt-msg">' + MASCOT.svg(face, { size: 64 }) + '<p>' + esc(text) + '</p>' + (btn || '') + '</div>';
+  }
+  function ntRender() {
+    var body = $('ntBody'), env = ntEnv(), d = ntUI.data;
+    if (env !== 'prep' && !d) { body.innerHTML = loaderHtml(['載入中…']); return; }
+    if (env === 'prep' || (d && !d.ready)) { body.innerHTML = ntMsg('base', NT_TXT.prep); return; }
+    if (env === 'install') { body.innerHTML = ntMsg('surprise', NT_TXT.install, '<button class="btn n-save" id="ntInst" type="button">' + esc(NT_TXT.installBtn) + '</button>'); return; }
+    if (env === 'ios-other') { body.innerHTML = ntMsg('surprise', NT_TXT.iosOther); return; }
+    if (env === 'unsupported') { body.innerHTML = ntMsg('sulk', NT_TXT.unsupported); return; }
+    var s = d.settings, perm = ntPerm();
+    var master = !s.allOff && perm === 'granted' && lsGet(NT_ON_KEY) === '1';
+    var h = '<div class="nick-guide">' + esc(NT_TXT.guide) + '</div>';
+    if (perm === 'denied') h += '<div class="area-warn">' + esc(NT_TXT.denied) + '</div>';
+    h += ntRow(NT_TXT.master, master ? '' : NT_TXT.allOff, 'ntMaster', master, '', ntUI.busy || perm === 'denied');
+    var dis = !master || ntUI.busy;
+    h += '<div class="nt-sec">' + esc(NT_TXT.meal) + '</div>';
+    h += ntRow(NT_TXT.lunch, '', 'ntLunch', s.lunchOn, ntSel('lunch', s.lunch, dis || !s.lunchOn), dis);
+    h += ntRow(NT_TXT.dinner, '', 'ntDinner', s.dinnerOn, ntSel('dinner', s.dinner, dis || !s.dinnerOn), dis);
+    h += '<div class="nt-sec">' + esc(NT_TXT.group) + '</div>';
+    h += ntRow(NT_TXT.group, NT_TXT.groupSub, 'ntGroup', s.groupOn, '', dis);
+    h += '<div class="nick-err" id="ntErr">' + esc(ntUI.err) + '</div>';
+    body.innerHTML = h;
+  }
+  function openNotifyModal() {
+    if (!token) return;
+    ntUI = { data: null, busy: false, err: '' };
+    $('ntModal').style.display = 'flex';
+    if (ntEnv() === 'prep') { ntRender(); return; }
+    ntRender();
+    api.withSuccessHandler(function (d) { ntUI.data = d; ntRender(); ntRefreshToken(true); })
+      .withFailureHandler(function (e) { $('ntBody').innerHTML = '<div class="nick-err">' + esc((e && e.message) || TXT.toast.loadFail) + '</div>'; })
+      .getNotifySettings(token);
+  }
+  function ntSave(patch, fcm, done) {
+    ntUI.busy = true; ntUI.err = ''; ntRender();
+    api.withSuccessHandler(function (d) { ntUI.data = d; ntUI.busy = false; ntRender(); if (done) done(true); })
+      .withFailureHandler(function (e) { ntUI.busy = false; ntUI.err = (e && e.message) || NT_TXT.fail; ntRender(); if (done) done(false); })
+      .saveNotifySettings(token, patch, fcm || null);
+  }
+  function ntTurnOn() {
+    ntUI.busy = true; ntRender();
+    var go = function () {
+      ntGetToken(function (err, t) {
+        if (err) { ntUI.busy = false; ntUI.err = NT_TXT.fail; ntRender(); return; }
+        ntSave({ allOff: false }, t, function (ok) { if (ok) { lsSet(NT_ON_KEY, '1'); lsSet(NT_DAY_KEY, todayLocal_()); ntRender(); toast(NT_TXT.saved); } });
+      });
+    };
+    if (ntPerm() === 'granted') { go(); return; }
+    ntAskPermission(function (r) {
+      if (r === 'granted') go();
+      else { ntUI.busy = false; ntUI.err = r === 'denied' ? NT_TXT.denied : ''; ntRender(); }
+    });
+  }
+  // 이미 허락한 기기: 토큰이 바뀌었을 수 있으니 하루 1번(또는 ⚙「通知」를 열 때) 조용히 다시 받아 서버에 저장. 허락 창은 띄우지 않는다.
+  function ntRefreshToken(force) {
+    if (!token || ntEnv() !== 'ok' || ntPerm() !== 'granted' || lsGet(NT_ON_KEY) !== '1') return;
+    if (!force && lsGet(NT_DAY_KEY) === todayLocal_()) return;
+    ntGetToken(function (err, t) {
+      if (err) return;
+      api.withSuccessHandler(function (d) { lsSet(NT_DAY_KEY, todayLocal_()); if (ntUI.data && $('ntModal').style.display === 'flex') { ntUI.data = d; ntRender(); } })
+        .withFailureHandler(function () {}).saveNotifySettings(token, null, t);
+    });
+  }
+  $('ntBody').addEventListener('change', function (ev) {
+    var t = ev.target; if (!ntUI.data || ntUI.busy) return;
+    if (t.id === 'ntMaster') {
+      if (t.checked) ntTurnOn();
+      else ntSave({ allOff: true }, null, function (ok) { if (ok) { lsSet(NT_ON_KEY, ''); ntRender(); } });
+      return;
+    }
+    if (t.id === 'ntLunch') ntSave({ lunchOn: t.checked });
+    else if (t.id === 'ntDinner') ntSave({ dinnerOn: t.checked });
+    else if (t.id === 'ntGroup') ntSave({ groupOn: t.checked });
+    else if (t.classList.contains('nt-time')) { var p = {}; p[t.dataset.k] = t.value; ntSave(p); }
+  });
+  $('ntBody').addEventListener('click', function (ev) {
+    if (!ev.target.closest('#ntInst')) return;
+    $('ntModal').style.display = 'none';
+    var kind = detectInstallEnv(instEnvNow());
+    instShow(kind === 'inapp' ? 'inapp' : 'ios-safari');
+  });
+  $('ntClose').addEventListener('click', function () { $('ntModal').style.display = 'none'; });
+  $('ntModal').addEventListener('click', function (ev) { if (ev.target === $('ntModal')) $('ntModal').style.display = 'none'; });
+  $('setNotify').addEventListener('click', function () { $('setModal').style.display = 'none'; openNotifyModal(); });
+  // 알림을 눌러 열었을 때: ?open=rec → 推薦 탭, ?open=group&g=飯團ID → 그 飯團 방
+  function ntHandleOpen(href) {
+    var p; try { p = new URL(href, location.href).searchParams; } catch (e) { return false; }
+    var o = p.get('open');
+    if (o === 'rec') { showTab('rec'); return true; }
+    if (o === 'group') {
+      var g = (p.get('g') || '').replace(/[^0-9a-zA-Z\-]/g, '').slice(0, 64);
+      if (g) { if (tab !== 'groups') showTab('groups'); grpEnterRoom(g); return true; }
+    }
+    return false;
+  }
+  function ntOpenFromUrl() {
+    if (!/[?&]open=/.test(location.search)) return;
+    ntHandleOpen(location.href);
+    try { var u = new URL(location.href); u.searchParams.delete('open'); u.searchParams.delete('g'); history.replaceState(history.state, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
+  }
+  try {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (ev) {
+      if (ev.data && ev.data.ntOpen && token) ntHandleOpen(ev.data.ntOpen);
+    });
+  } catch (e) {}
+
   function fetchVarietyNudge() {
     api.withSuccessHandler(function (cat) {
       state.varietyNudgeText = cat
@@ -3620,7 +3821,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.11.29-d';
+  var APP_VERSION = '2026.11.29-e';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -4676,6 +4877,8 @@
     if (isClinic() && !clinicName) openNickEditor();
     if (boot) applyBoot(boot); else fetchBoot(document.body.dataset.slot || '');
     if (pendingJoin) openInvite();   // ?join=초대코드 로 열었으면 로그인/가입 직후 초대 화면
+    else ntOpenFromUrl();            // 알림을 눌러 열었으면(?open=rec / ?open=group&g=) 그 화면으로
+    setTimeout(function () { ntRefreshToken(false); }, 5000);   // 이미 알림을 켠 기기만, 하루 1번 조용히 토큰 갱신(허락 창 없음)
     if (storageUnavailable) {
       setTimeout(function () { toast('這台裝置可能無法保存登入資訊，重新整理後可能要重新登入', true); }, 1200);
     }
