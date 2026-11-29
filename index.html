@@ -762,6 +762,16 @@
     .nt-msg { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 8px 4px 4px; }
     .nt-msg p { margin: 0; line-height: 1.6; font-weight: 700; text-wrap: balance; }
     .nt-msg .btn { margin-top: 6px; }
+    .nt-test { display: block; width: 100%; margin-top: 16px; padding: 12px; border: 2px solid var(--accent); border-radius: 12px; background: var(--card); color: var(--accent); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .nt-test:disabled { border-color: var(--line); color: var(--muted); cursor: default; }
+    .nt-test-sub { margin-top: 6px; font-size: 12px; color: var(--muted); text-align: center; }
+    /* 宵夜 후보가 적을 때 「我的地區」 바로 열기 · 營業時間 참고 문구 */
+    .night-area { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+    .night-area .na-txt { flex: 1 1 180px; min-width: 0; }
+    .night-area .na-btn { flex: none; border: 1px solid var(--accent); background: var(--card); color: var(--accent); font: inherit; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 6px 12px; min-height: 36px; cursor: pointer; }
+    .empty .night-area { margin-top: 10px; text-align: left; }
+    .hours-note { margin: 8px 0 4px; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .gacha .hours-note { color: rgba(255,255,255,.62); margin-top: 14px; }
     /* 첫 화면 프로필 줄(한 줄): 등급 이미지 자리 + 레벨 이름 + 얇은 진행 막대 + 新手期 */
     .prof { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px var(--gx) 0; min-height: 42px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .prof[hidden] { display: none !important; }
@@ -1023,6 +1033,7 @@
       <button class="btn" id="gClose">返回</button>
       <button class="btn btn-confirm" id="gPick">就吃這個</button>
     </div>
+    <div class="hours-note" id="gHoursNote"></div>
   </div>
 
   <div class="who-modal" id="claimModal">
@@ -1470,6 +1481,9 @@
       "preparing": "糰糰準備中，不要催啦",
       "nightFew": "宵夜能吃的店不多，糰糰盡力了",
       "nightEmpty": "這個時間還開著的店，糰糰找不到…先喝杯水，明天再一起吃好吃的",
+      "nightArea": "地區選大一點，宵夜選擇更多",
+      "nightAreaBtn": "我的地區",
+      "hoursNote": "營業時間可能變動，僅供參考，出發前請確認",
       "night": "宵夜"
     },
     "crv": {
@@ -2794,7 +2808,10 @@
     denied: '通知被關掉了，到手機設定打開',
     fail: '設定失敗，等一下再試試', saved: '已儲存',
     master: '接收通知', allOff: '目前：全部關閉', meal: '用餐提醒', lunch: '午餐', dinner: '晚餐', group: '飯團結果', groupSub: '一起決定有結果時告訴你',
-    guide: '糰糰會在吃飯時間提醒你（那一餐已經記錄就不吵你）。'
+    guide: '糰糰會在吃飯時間提醒你（那一餐已經記錄就不吵你）。',
+    test: '傳送測試通知', testBusy: '傳送中…', testSub: '馬上送一則通知到你開了通知的裝置（一天 3 次）',
+    testOk: '已送出測試通知（{n} 台裝置）', testPart: '，{f} 台失敗', testFail: '測試通知沒送出：{r}',
+    testWhy: { UNREGISTERED: '這台裝置的通知失效了，關掉再打開通知試試', INVALID_TOKEN: '這台裝置的通知失效了，關掉再打開通知試試', AUTH: '伺服器通知設定有問題', NETWORK: '網路不穩，等一下再試' }
   };
   var NT_ON_KEY = 'ttwhat.nt.on', NT_DAY_KEY = 'ttwhat.nt.day';
   var FB_SDK = ['https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js', 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js'];
@@ -2838,7 +2855,7 @@
     } catch (e) { cb('default'); }
   }
   function ntTimes(k) {
-    var d = ntUI.data, r = (d && d.ranges && d.ranges[k]) || (k === 'lunch' ? ['10:00', '14:00'] : ['15:00', '20:30']), out = [];
+    var d = ntUI.data, r = (d && d.ranges && d.ranges[k]) || (k === 'lunch' ? ['09:00', '15:45'] : ['15:00', '21:45']), out = [];
     var toMin = function (s) { var p = s.split(':'); return +p[0] * 60 + +p[1]; };
     for (var m = toMin(r[0]); m <= toMin(r[1]); m += 15) out.push(('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2));
     return out;
@@ -2872,6 +2889,8 @@
     h += ntRow(NT_TXT.dinner, '', 'ntDinner', s.dinnerOn, ntSel('dinner', s.dinner, dis || !s.dinnerOn), dis);
     h += '<div class="nt-sec">' + esc(NT_TXT.group) + '</div>';
     h += ntRow(NT_TXT.group, NT_TXT.groupSub, 'ntGroup', s.groupOn, '', dis);
+    h += '<button class="nt-test" id="ntTest" type="button"' + (dis || ntUI.testBusy || !d.devices ? ' disabled' : '') + '>' + esc(ntUI.testBusy ? NT_TXT.testBusy : NT_TXT.test) + '</button>' +
+      '<div class="nt-test-sub">' + esc(NT_TXT.testSub) + '</div>';
     h += '<div class="nick-err" id="ntErr">' + esc(ntUI.err) + '</div>';
     body.innerHTML = h;
   }
@@ -2927,7 +2946,20 @@
     else if (t.id === 'ntGroup') ntSave({ groupOn: t.checked });
     else if (t.classList.contains('nt-time')) { var p = {}; p[t.dataset.k] = t.value; ntSave(p); }
   });
+  /** 「傳送測試通知」: 이 사용자의 저장된 기기 전부에 실제 1건(서버가 하루 3번 제한). 결과는 토스트 1줄. */
+  function ntSendTest() {
+    if (ntUI.testBusy || !ntUI.data) return;
+    ntUI.testBusy = true; ntRender();
+    api.withSuccessHandler(function (r) {
+      ntUI.testBusy = false; ntRender();
+      if (r && r.sent > 0) toast(fmt(NT_TXT.testOk, { n: r.sent }) + (r.failed ? fmt(NT_TXT.testPart, { f: r.failed }) : ''));
+      else toast(fmt(NT_TXT.testFail, { r: NT_TXT.testWhy[r && r.reason] || (r && r.reason) || '?' }), true);
+    }).withFailureHandler(function (e) {
+      ntUI.testBusy = false; ntRender(); toast((e && e.message) || NT_TXT.fail, true);
+    }).notifyTestSelf(token);
+  }
   $('ntBody').addEventListener('click', function (ev) {
+    if (ev.target.closest('#ntTest')) { ntSendTest(); return; }
     if (!ev.target.closest('#ntInst')) return;
     $('ntModal').style.display = 'none';
     var kind = detectInstallEnv(instEnvNow());
@@ -2967,6 +2999,20 @@
     }).withFailureHandler(function () { /* 넛지는 꾸밈 기능이라 실패해도 조용히 무시 */ }).getVarietyNudge(token);
   }
 
+  /** 宵夜 후보가 적거나 0곳일 때: 문구 + 「地區選大一點…」 + 「我的地區」 버튼(이미 全部地區면 버튼·안내 숨김). onlyHint=문구 없이 안내 줄만 */
+  function nightAreaHtml(text, onlyHint) {
+    var all = !!(state.area && state.area.mode === 'all');
+    if (onlyHint && all) return '';
+    var txt = onlyHint ? esc(TXT.rec.nightArea) : esc(text) + (all ? '' : '<br>' + esc(TXT.rec.nightArea));
+    return '<div class="rec-near night-area"><span class="na-txt">' + txt + '</span>' + (all ? '' : '<button class="na-btn" type="button" data-area-open="1">' + esc(TXT.rec.nightAreaBtn) + '</button>') + '</div>';
+  }
+  function hoursNoteHtml() { return '<div class="hours-note">' + esc(TXT.rec.hoursNote) + '</div>'; }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-area-open]');
+    if (!b) return;
+    ev.stopPropagation(); openAreaModal(false);
+  }, true);
+
   function renderRec() {
     var c = state.ctx, rec = state.recommended;
     if (!c) return;
@@ -2980,7 +3026,7 @@
       var RP = 10, pg = state.recPage * RP < rec.length ? state.recPage : 0;
       var pageList = rec.slice(pg * RP, pg * RP + RP);
       var nearNote = rec.some(function (x) { return x.near; }) ? '<div class="rec-near">' + esc(AREA_TXT.near) + '</div>' : '';
-      if (recNightNow() && rec.length && rec.length < RP) nearNote += '<div class="rec-near">' + esc(TXT.rec.nightFew) + '</div>';
+      if (recNightNow() && rec.length && rec.length < RP) nearNote += nightAreaHtml(TXT.rec.nightFew);
       $('recList').innerHTML = rec.length ? nearNote + '<div class="grid">' + pageList.map(function (r, k) {
         var i = pg * RP + k;
         var link = safeUrl(r.link) ? ' · <a href="' + esc(r.link) + '" target="_blank" rel="noopener">地圖</a>' : '';
@@ -2990,12 +3036,13 @@
           '<div class="meta">' + metaLine(r, link) +
           (r.review ? '<br>' + esc(r.review) : '') + '</div></button>' + heartBtn(r.name) + '</div>';
       }).join('') + '</div><div class="rec-more"><button class="pk-sm' + (state.recMoreBusy ? ' on' : '') + '" id="recMore" type="button"' + (state.recMoreBusy ? ' disabled' : '') + '>' +
-        ICON.btn.refresh(16) + esc(state.recMoreBusy ? TXT.rec.moreBusy : TXT.round.refresh) + '</button></div>' : '<div class="empty">' + (state.recLoadErr ? '載入失敗：' + esc(state.recLoadErr) : esc(recNightNow() ? TXT.rec.nightEmpty : TXT.rec.empty)) + '</div>';
+        ICON.btn.refresh(16) + esc(state.recMoreBusy ? TXT.rec.moreBusy : TXT.round.refresh) + '</button></div>' + hoursNoteHtml() : '<div class="empty">' + (state.recLoadErr ? '載入失敗：' + esc(state.recLoadErr) : esc(recNightNow() ? TXT.rec.nightEmpty : TXT.rec.empty) + (recNightNow() ? nightAreaHtml(TXT.rec.nightArea, true) : '')) + '</div>';
     }
     var types = [];
     rec.forEach(function (x) { if (types.indexOf(x.type) < 0) types.push(x.type); });
     $('gachaPage').innerHTML = '<div class="gacha-card"><div class="gc-emoji">' + MASCOT.svg('happy', { size: 120 }) + '</div>' +
       '<h2>' + nbLines(TXT.gacha.title) + '</h2><p>' + (rec.length ? TXT.gacha.sub : (state.recFetched || state.recLoadErr ? (recNightNow() ? TXT.rec.nightEmpty : TXT.rec.empty) : TXT.rec.preparing)) + '</p>' +
+      (!rec.length && state.recFetched && !state.recLoadErr && recNightNow() ? nightAreaHtml(TXT.rec.nightArea, true) : '') +
       '<div class="gc-types">' + types.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
       '<button class="btn btn-gacha" id="gachaBtn2"' + (rec.length ? '' : ' disabled') + '>扭蛋試試</button></div>';
     if ($('gachaBtn2')) $('gachaBtn2').addEventListener('click', openGacha);
@@ -3027,14 +3074,14 @@
     }
     if (c.phase === 'load') return loaderHtml(recommendLoadingPhrases);
     if (c.phase === 'fail') return stateHtml('sulk', T.fail) + '<div class="crv-acts"><button type="button" data-crv="retry">' + esc(T.retry) + '</button><button type="button" data-crv="exit">' + esc(T.toRec) + '</button></div>';
-    if (!c.picks.length) return stateHtml('sulk', T.none, esc(T.noneSub)) + '<div class="crv-acts"><button type="button" data-crv="exit">' + esc(T.toRec) + '</button></div>';
-    return (c.relaxed.length ? '<div class="rec-near">' + esc(T.relaxed) + '</div>' : '') + (c.night && c.picks.length < 3 ? '<div class="rec-near">' + esc(TXT.rec.nightFew) + '</div>' : '') +
+    if (!c.picks.length) return stateHtml('sulk', T.none, esc(T.noneSub)) + (c.night ? nightAreaHtml(TXT.rec.nightArea, true) : '') + '<div class="crv-acts"><button type="button" data-crv="exit">' + esc(T.toRec) + '</button></div>';
+    return (c.relaxed.length ? '<div class="rec-near">' + esc(T.relaxed) + '</div>' : '') + (c.night && c.picks.length < 3 ? nightAreaHtml(TXT.rec.nightFew) : '') +
       '<div class="crv-head">' + esc(fmt(T.head, { n: c.picks.length })) + '</div><div class="grid">' + c.picks.map(function (r, i) {
         var link = safeUrl(r.link) ? ' · <a href="' + esc(r.link) + '" target="_blank" rel="noopener">地圖</a>' : '';
         return '<div class="card-wrap"><button class="card" data-kind="crv" data-i="' + i + '">' +
           '<span class="tag">' + esc(r.type) + '</span><div class="name">' + esc(r.name) + '</div>' +
           '<div class="meta">' + metaLine(r, link) + (r.review ? '<br>' + esc(r.review) : '') + '</div></button>' + heartBtn(r.name) + '</div>';
-      }).join('') + '</div><div class="crv-acts"><button type="button" data-crv="again">' + esc(T.again) + '</button><button type="button" data-crv="exit">' + esc(T.toRec) + '</button></div>';
+      }).join('') + '</div><div class="crv-acts"><button type="button" data-crv="again">' + esc(T.again) + '</button><button type="button" data-crv="exit">' + esc(T.toRec) + '</button></div>' + hoursNoteHtml();
   }
   function crvAsk() {
     var c = state.crv; if (!c) return;
@@ -3675,7 +3722,7 @@
     })();
   }
 
-  function resetGacha() { state.gachaForce = null; $('gRetry').style.display = ''; }
+  function resetGacha() { state.gachaForce = null; $('gRetry').style.display = ''; $('gHoursNote').textContent = TXT.rec.hoursNote; }
   $('gRetry').addEventListener('click', spin);
   $('gClose').addEventListener('click', function () { $('gacha').style.display = 'none'; });
   $('gPick').addEventListener('click', function () {
@@ -3858,7 +3905,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.11.29-g';
+  var APP_VERSION = '2026.11.29-h';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
