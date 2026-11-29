@@ -56,6 +56,8 @@
       background: var(--accent); color: #fff; font-weight: 700;
     }
     .slot-badge.off { background: #b9b0a8; }
+    .night-badge { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      border: 1px solid var(--accent); color: var(--accent); background: var(--accent-soft); vertical-align: 1px; }
     .test-flag { font-size: 12px; color: var(--danger); margin-left: 6px; }
     .tabs { display: inline-flex; margin-top: 14px; background: var(--line); border-radius: 999px; padding: 4px; }
     .tabs button {
@@ -1465,7 +1467,10 @@
       "moreBusy": "糰糰翻找中…",
       "moreFail": "換一批失敗了，再按一次試試",
       "empty": "糰糰的資料庫空空的",
-      "preparing": "糰糰準備中，不要催啦"
+      "preparing": "糰糰準備中，不要催啦",
+      "nightFew": "宵夜能吃的店不多，糰糰盡力了",
+      "nightEmpty": "這個時間還開著的店，糰糰找不到…先喝杯水，明天再一起吃好吃的",
+      "night": "宵夜"
     },
     "crv": {
       "entry": "今天想吃什麼？",
@@ -1726,14 +1731,14 @@
       localStorage.setItem(CACHE_KEY, JSON.stringify({ v: 2, h: hash_(token), at: Date.now(),
         me: { nickname: myNick() || '', oldWho: who },
         app: { ctx: state.ctx, fixed: state.fixed, fixedCategories: state.fixedCategories, promotionCandidates: state.promotionCandidates },
-        groups: state.groups, rec: state.recommended, area: state.area, lv: state.level ? Object.assign({}, state.level, { pending: [] }) : null }));
+        groups: state.groups, rec: state.recommended, recKey: state.recKey || '', recAt: state.recAt || 0, area: state.area, lv: state.level ? Object.assign({}, state.level, { pending: [] }) : null }));
     } catch (e) {}
   }
   function cacheClear() { try { localStorage.removeItem(CACHE_KEY); } catch (e) {} }
 
   var state = { ctx: null, fixed: [], fixedCategories: [], recommended: [], promotionCandidates: [], groups: null,
                 selection: null, gachaResult: null, busy: false, varietyNudgeText: null,
-                crv: null, recFetched: false, recPage: 0, recMoreBusy: false, catFilter: null, bootAt: 0, appSig: '', skew: 0,
+                crv: null, recFetched: false, recPage: 0, recKey: '', recAt: 0, recMoreBusy: false, catFilter: null, bootAt: 0, appSig: '', skew: 0,
                 level: null, firstSent: {}, unlockOpen: false, area: null, recView: 'all', pockets: { items: [] }, pkSet: {}, pkBusy: {}, pkFetched: false, pkFetching: false, pkAt: 0, pkErr: '' };
   var tab = 'home';
   var bootSeq = 0;
@@ -1882,6 +1887,7 @@
     renderPromo(state.promotionCandidates || []);
     $('today').innerHTML = esc(c.date) + '（星期' + esc(c.weekday) + '）' +
       '<span class="slot-badge' + (c.isMealTime ? '' : ' off') + '">' + esc(c.slot) + '</span>' +
+      (c.slot === '晚' && recNightNow() ? '<span class="night-badge">' + esc(TXT.rec.night) + '</span>' : '') +
       (c.isOverride ? '<span class="test-flag">測試模式</span>' : '');
     $('slotBar').style.display = 'block';
     Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (t) {
@@ -2663,19 +2669,30 @@
   // ===== 推薦 · 扭蛋 탭 (그 탭을 열 때만 서버에서 받는다) =====
   // 끼니는 지금 시각으로 자동(午 10:00~14:59, 晚 15:00~21:59, 그 밖이면 다음 끼니). 早午餐 類型은 午에만.
   // 서버도 같은 규칙으로 거르지만, 저녁에 낮에 저장해 둔 목록이 보이지 않도록 화면에서도 한 번 더 거른다.
-  function recSlot() {
-    var d = new Date(), m = d.getHours() * 60 + d.getMinutes();
-    return m >= 15 * 60 && m < 22 * 60 ? '晚' : '午';
-  }
+  // 21:30~02:59는 宵夜 모드: 서버가 「지금 열려 있고 30분 넘게 남은」 가게만 주고, 화면도 그리기 전에 지금 닫았거나 곧 닫는 가게를 한 번 더 뺀다.
+  function recSlot() { return mealOf(twNow()).slot; }
   function recFilter(list) {
-    var slot = recSlot();
-    return (list || []).filter(function (x) { return !(slot === '晚' && String(x.type || '').indexOf('早午餐') >= 0); });
+    var m = mealOf(twNow()), now = twNow();
+    return (list || []).filter(function (x) {
+      if (m.slot === '晚' && String(x.type || '').indexOf('早午餐') >= 0) return false;
+      return !m.night || openStatus(x.hours, now) === 'open';
+    });
+  }
+  function recNightNow() { return mealOf(twNow()).night; }
+  /** 보관한 推薦이 지금 모드(午·晚·宵夜)와 다르거나 宵夜 15분이 지났으면 버리고 다시 받게 한다 */
+  function recStaleCheck() {
+    if (!state.recKey || recCacheOk(state.recKey, state.recAt, recModeKey(mealOf(twNow())), Date.now())) return false;
+    state.recommended = []; state.recPage = 0; state.recFetched = false; state.recKey = ''; state.recAt = 0;
+    return true;
   }
   function ensureRec() {
     if (token) ensurePockets();
+    recStaleCheck();
     if (state.recFetched || !token) return;
     state.recFetched = true;
+    var key = recModeKey(mealOf(twNow()));
     api.withSuccessHandler(function (list) {
+      state.recKey = key; state.recAt = Date.now();
       state.recommended = recFilter(list); state.recPage = 0; state.recLoadErr = '';
       if (!state.selection) renderRec();
       cacheWrite();
@@ -2963,6 +2980,7 @@
       var RP = 10, pg = state.recPage * RP < rec.length ? state.recPage : 0;
       var pageList = rec.slice(pg * RP, pg * RP + RP);
       var nearNote = rec.some(function (x) { return x.near; }) ? '<div class="rec-near">' + esc(AREA_TXT.near) + '</div>' : '';
+      if (recNightNow() && rec.length && rec.length < RP) nearNote += '<div class="rec-near">' + esc(TXT.rec.nightFew) + '</div>';
       $('recList').innerHTML = rec.length ? nearNote + '<div class="grid">' + pageList.map(function (r, k) {
         var i = pg * RP + k;
         var link = safeUrl(r.link) ? ' · <a href="' + esc(r.link) + '" target="_blank" rel="noopener">地圖</a>' : '';
@@ -2972,12 +2990,12 @@
           '<div class="meta">' + metaLine(r, link) +
           (r.review ? '<br>' + esc(r.review) : '') + '</div></button>' + heartBtn(r.name) + '</div>';
       }).join('') + '</div><div class="rec-more"><button class="pk-sm' + (state.recMoreBusy ? ' on' : '') + '" id="recMore" type="button"' + (state.recMoreBusy ? ' disabled' : '') + '>' +
-        ICON.btn.refresh(16) + esc(state.recMoreBusy ? TXT.rec.moreBusy : TXT.round.refresh) + '</button></div>' : '<div class="empty">' + (state.recLoadErr ? '載入失敗：' + esc(state.recLoadErr) : TXT.rec.empty) + '</div>';
+        ICON.btn.refresh(16) + esc(state.recMoreBusy ? TXT.rec.moreBusy : TXT.round.refresh) + '</button></div>' : '<div class="empty">' + (state.recLoadErr ? '載入失敗：' + esc(state.recLoadErr) : esc(recNightNow() ? TXT.rec.nightEmpty : TXT.rec.empty)) + '</div>';
     }
     var types = [];
     rec.forEach(function (x) { if (types.indexOf(x.type) < 0) types.push(x.type); });
     $('gachaPage').innerHTML = '<div class="gacha-card"><div class="gc-emoji">' + MASCOT.svg('happy', { size: 120 }) + '</div>' +
-      '<h2>' + nbLines(TXT.gacha.title) + '</h2><p>' + (rec.length ? TXT.gacha.sub : (state.recFetched || state.recLoadErr ? TXT.rec.empty : TXT.rec.preparing)) + '</p>' +
+      '<h2>' + nbLines(TXT.gacha.title) + '</h2><p>' + (rec.length ? TXT.gacha.sub : (state.recFetched || state.recLoadErr ? (recNightNow() ? TXT.rec.nightEmpty : TXT.rec.empty) : TXT.rec.preparing)) + '</p>' +
       '<div class="gc-types">' + types.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
       '<button class="btn btn-gacha" id="gachaBtn2"' + (rec.length ? '' : ' disabled') + '>扭蛋試試</button></div>';
     if ($('gachaBtn2')) $('gachaBtn2').addEventListener('click', openGacha);
@@ -3010,7 +3028,7 @@
     if (c.phase === 'load') return loaderHtml(recommendLoadingPhrases);
     if (c.phase === 'fail') return stateHtml('sulk', T.fail) + '<div class="crv-acts"><button type="button" data-crv="retry">' + esc(T.retry) + '</button><button type="button" data-crv="exit">' + esc(T.toRec) + '</button></div>';
     if (!c.picks.length) return stateHtml('sulk', T.none, esc(T.noneSub)) + '<div class="crv-acts"><button type="button" data-crv="exit">' + esc(T.toRec) + '</button></div>';
-    return (c.relaxed.length ? '<div class="rec-near">' + esc(T.relaxed) + '</div>' : '') +
+    return (c.relaxed.length ? '<div class="rec-near">' + esc(T.relaxed) + '</div>' : '') + (c.night && c.picks.length < 3 ? '<div class="rec-near">' + esc(TXT.rec.nightFew) + '</div>' : '') +
       '<div class="crv-head">' + esc(fmt(T.head, { n: c.picks.length })) + '</div><div class="grid">' + c.picks.map(function (r, i) {
         var link = safeUrl(r.link) ? ' · <a href="' + esc(r.link) + '" target="_blank" rel="noopener">地圖</a>' : '';
         return '<div class="card-wrap"><button class="card" data-kind="crv" data-i="' + i + '">' +
@@ -3024,7 +3042,7 @@
     var seq = ++crvSeq, a = c.a;
     api.withSuccessHandler(function (res) {
       if (!state.crv || seq !== crvSeq) return;
-      c.picks = (res && res.picks) || []; c.relaxed = (res && res.relaxed) || []; c.phase = 'res';
+      c.picks = (res && res.picks) || []; c.relaxed = (res && res.relaxed) || []; c.night = !!(res && res.night); c.phase = 'res';
       crvSync(); pkSyncHearts(); scrollToContentTop(); firstOnce('craving');
       if (res && res.lv) applyLevel(res.lv, false);   // 주간 퀘스트(問糰糰三次) 달성 때만 서버가 lv를 실어 보냄
     }).withFailureHandler(function () {
@@ -3074,7 +3092,7 @@
     api.withSuccessHandler(function (list) {
       state.recMoreBusy = false;
       var f = recFilter(list);
-      if (f.length) { state.recommended = f; state.recPage = 0; cacheWrite(); }
+      if (f.length) { state.recommended = f; state.recPage = 0; state.recKey = recModeKey(mealOf(twNow())); state.recAt = Date.now(); cacheWrite(); }
       renderRec(); scrollToContentTop();
     }).withFailureHandler(function (e) {
       state.recMoreBusy = false; renderRec(); toast((e && e.message) || TXT.rec.moreFail, true);
@@ -3451,6 +3469,25 @@
       .formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
     return { dow: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), min: (Number(p.hour) % 24) * 60 + Number(p.minute), date: p.year + '-' + p.month + '-' + p.day };
   }
+  /** 끼니 판단(서버 Code.gs mealNow_와 같은 규칙). t = taipeiNow 결과.
+   *  午 10:00~14:59, 晚 15:00~02:59, 03:00~09:59는 다음 끼니 午. 00:00~02:59는 「전날」 날짜의 晚. 21:30~02:59 = 宵夜 모드. */
+  function mealOf(t) {
+    var early = t.min < 180, ext = early ? t.min + 1440 : t.min;
+    var cur = ext >= 600 && ext < 900 ? '午' : ext >= 900 && ext < 1620 ? '晚' : '';
+    var date = t.date;
+    if (early) { var q = t.date.split('-').map(Number), d = new Date(Date.UTC(q[0], q[1] - 1, q[2] - 1)); date = d.toISOString().slice(0, 10); }
+    return { date: date, slot: cur || '午', current: cur, night: cur === '晚' && ext >= 1290, ext: ext };
+  }
+  /** 推薦 보관 키: 끼니 날짜|모드(午·晚·宵夜) — 모드가 바뀌면 지난 목록을 쓰지 않는다 */
+  function recModeKey(m) { return m.date + '|' + (m.night ? '宵夜' : m.slot); }
+  var NIGHT_REC_TTL = 15 * 60 * 1000;   // 宵夜 후보는 15분만 보관(그 사이 닫는 가게가 빠지게)
+  /** 보관한 推薦 목록을 지금 써도 되는지: 같은 키 + 宵夜면 15분 안 */
+  function recCacheOk(key, at, nowKey, nowMs) { return !!key && key === nowKey && (nowKey.slice(-2) !== '宵夜' || nowMs - (at || 0) < NIGHT_REC_TTL); }
+  /** 紀錄 목록 時段 표시: 晚 + 記錄時刻 21:30~02:59 → 「晚·宵夜」, 옛 행(빈칸)은 그대로 */
+  function histSlotLabel(r) {
+    var m = /^(\d{1,2}):(\d{2})/.exec(String(r && r.time || '')), x = m ? +m[1] * 60 + +m[2] : -1;
+    return r && r.slot === '晚' && x >= 0 && (x >= 1290 || x < 180) ? '晚·宵夜' : String(r && r.slot || '');
+  }
   // @openstat-end
   var OPEN_LABEL = { open: '營業中', soon: '快打烊', closed: '休息中' };
   function twNow() { return taipeiNow(Date.now() + (state.skew || 0)); }
@@ -3467,7 +3504,7 @@
   // ===== 「上一餐吃了什麼？」 카드 + 補記 =====
   // 그 끼니에 본(누른) 推薦·扭蛋 결과를 이 기기에 적어 둔다(최근 끼니 3개만). 끼니 키 = 대만 날짜|(15:00 전 午, 뒤 晚)
   var PM_SEEN_KEY = 'ttwhat.pmSeen.v1', PM_DONE_KEY = 'ttwhat.pmDone';
-  function mealKeyNow() { var t = twNow(); return t.date + '|' + (t.min < 15 * 60 ? '午' : '晚'); }
+  function mealKeyNow() { var m = mealOf(twNow()); return m.date + '|' + m.slot; }   // 끼니 날짜(00:00~02:59는 전날 晚)
   function pmSeenRead() { try { var o = JSON.parse(localStorage.getItem(PM_SEEN_KEY) || 'null'); return o && typeof o === 'object' && o.m ? o : { m: {}, order: [] }; } catch (e) { return { m: {}, order: [] }; } }
   function pmSeenAdd(r, method) {
     if (!r || !r.name) return;
@@ -3484,7 +3521,7 @@
     return out;
   }
   function pmLabel(pm) {
-    var t = twNow().date, d = pm.date === t ? '今天' : pm.date === shiftDate_(t, -1) ? '昨天' : pm.date.slice(5).replace('-', '/');
+    var t = mealOf(twNow()).date, d = pm.date === t ? '今天' : pm.date === shiftDate_(t, -1) ? '昨天' : pm.date.slice(5).replace('-', '/');
     return d + (pm.slot === '午' ? '午餐' : '晚餐');
   }
   function renderPm() {
@@ -3530,10 +3567,10 @@
     $('rfTitle').textContent = mode === 'edit' ? TXT.rcd.editTitle : TXT.rcd.bfTitle;
     $('rfWhen').style.display = mode === 'edit' ? 'none' : '';
     if (mode !== 'edit') {
-      var t = twNow();
+      var t = mealOf(twNow());   // 「今天」 = 끼니 날짜(00:00~02:59는 전날 — 서버 補記 판단과 같음)
       $('rfDate').innerHTML = [0, 1, 2].map(function (i) { var d = shiftDate_(t.date, -i); return '<option value="' + d + '">' + ['今天', '昨天', '前天'][i] + ' ' + d.slice(5).replace('-', '/') + '</option>'; }).join('');
       $('rfDate').value = o.date || t.date;
-      $('rfSlot').value = o.slot || (t.min < 15 * 60 ? '午' : '晚');
+      $('rfSlot').value = o.slot || (t.ext < 15 * 60 ? '午' : '晚');
     }
     $('rfMenu').value = o.menu || ''; $('rfNote').value = o.note || '';
     $('rfErr').textContent = ''; $('rfSave').disabled = false;
@@ -3821,7 +3858,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.11.29-f';
+  var APP_VERSION = '2026.11.29-g';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -4229,7 +4266,7 @@
     $('historyList').innerHTML = byDate.map(function (d) {
       return '<div class="history-day"><h4>' + esc(d) + '</h4>' + map[d].map(function (r) {
         var ed = !!(r.editable && r.row);   // 본인 행 + 최근 7일: 누르면 改菜單·刪除
-        return '<div class="history-row' + (r.note ? ' has-note' : '') + (ed ? ' can-edit' : '') + '" data-i="' + r._i + '"' + (r.note ? ' data-note="' + esc(r.note) + '"' : '') + (r.note || ed ? ' tabindex="0" role="button"' : '') + '><span class="h-slot">' + esc(r.slot) + '</span>' +
+        return '<div class="history-row' + (r.note ? ' has-note' : '') + (ed ? ' can-edit' : '') + '" data-i="' + r._i + '"' + (r.note ? ' data-note="' + esc(r.note) + '"' : '') + (r.note || ed ? ' tabindex="0" role="button"' : '') + '><span class="h-slot">' + esc(histSlotLabel(r)) + '</span>' +
           '<span class="h-menu">' + esc(r.menu) + '</span>' +
           '<span class="h-method">' + esc(methodLabel(r.method)) + '</span>' + (ed ? '<span class="h-more" aria-hidden="true">⋯</span>' : '') + '</div>';
       }).join('') + '</div>';
@@ -4508,7 +4545,7 @@
   function rndBox() { return $('rndBox'); }
   function rndNowServer() { return rnd.serverNow + (Date.now() - rnd.fetchedAt); }
   function rndFmt(ms) { ms = Math.max(0, ms); var s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
-  function rndDefaultSlot() { var h = new Date().getHours(); return h < 15 ? '午' : '晚'; }   // 午: ~14:59, 晚: 15:00~
+  function rndDefaultSlot() { return mealOf(twNow()).ext < 15 * 60 ? '午' : '晚'; }   // 午: 03:00~14:59, 晚: 15:00~02:59(00:00~02:59는 전날 晚)
   function slotName(s) { return s === '午' ? '午餐' : '晚餐'; }
 
   function rndStart(gid) {
@@ -4714,7 +4751,7 @@
   }
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') rndPause();
-    else { rndResume(); refreshBoot(false); }
+    else { rndResume(); refreshBoot(false); if ((tab === 'rec' || tab === 'gacha') && recStaleCheck()) { renderRec(); ensureRec(); } }
   });
 
   // 클릭 처리 (미니게임·시트·飯團 탭 목록·헤더 전부 위임)
@@ -4888,12 +4925,12 @@
     var c = saved ? cacheRead(saved) : null;
     if (!c) return;
     applyIdentity(saved, { nickname: c.me.nickname, oldWho: c.me.oldWho });
-    if (c.app && c.app.ctx && c.app.ctx.date === todayLocal_()) {
+    if (c.app && c.app.ctx && c.app.ctx.date === mealOf(twNow()).date) {   // 끼니 날짜(00:00~02:59는 전날)가 같을 때만
       state.ctx = c.app.ctx; state.fixed = c.app.fixed || []; state.fixedCategories = c.app.fixedCategories || [];
       state.promotionCandidates = c.app.promotionCandidates || [];
       state.appSig = '';   // 서버 응답과 비교해서 달라지면 다시 그린다
     }
-    state.recommended = recFilter(c.rec);
+    if (recCacheOk(c.recKey, c.recAt, recModeKey(mealOf(twNow())), Date.now())) { state.recommended = recFilter(c.rec); state.recKey = c.recKey; state.recAt = c.recAt; }   // 모드(午·晚·宵夜)가 같을 때만, 宵夜는 15분 안
     if (c.area) state.area = c.area;
     if (c.lv && c.lv.band) { state.level = c.lv; renderProf(); }   // 옛 캐시(Lv 1~10 시절, band 없음)는 서버 응답을 기다린다
     var now = Date.now();
