@@ -19,6 +19,10 @@
       --accent: #e4572e; --accent-soft: #ffe8de; --line: #f1e5d3; --ok: #2f9e6b; --yolk: #f7b538;
       --danger: #c0392b; --btn-dark: #2b2420; --glass: rgba(255,255,255,.92); --scrim: rgba(43,36,32,.6);
       --note-y-bg: #fff6d6; --note-y-bd: #f0dc9a; --note-b-bg: #e8f3ff; --note-b-bd: #bcd9f5;
+      /* 勳章 단계 금속색: 銅 구리 · 銀 청회 · 金 노랑 (a 밝은 쪽 → b 짙은 쪽, tint = 카드 바탕, ink = 알약 글자) */
+      --t1a: #e0915a; --t1b: #8f4a1f; --t1tint: #fbefe6; --t1ink: #fff;
+      --t2a: #c6d3e0; --t2b: #5f7389; --t2tint: #eef2f6; --t2ink: #fff;
+      --t3a: #ffe066; --t3b: #d9a400; --t3tint: #fff8d9; --t3ink: #4a3500;
       --tabh: calc(58px + env(safe-area-inset-bottom, 0px));
     }
     :root[data-theme="dark"] {
@@ -27,6 +31,9 @@
         --accent: #ea743d; --accent-soft: #3d2619; --line: #3b332c; --ok: #45b987;
         --danger: #ff7f70; --btn-dark: #4d443d; --glass: rgba(38,33,28,.92); --scrim: rgba(0,0,0,.62);
         --note-y-bg: #3a3319; --note-y-bd: #5d5227; --note-b-bg: #1b2a39; --note-b-bd: #30495f;
+        --t1a: #f0a26b; --t1b: #a5582a; --t1tint: #3a2618; --t1ink: #fff;
+        --t2a: #dbe6f1; --t2b: #7d93aa; --t2tint: #26303a; --t2ink: #142030;
+        --t3a: #ffe27a; --t3b: #e0ab12; --t3tint: #3b3110; --t3ink: #3a2a00;
     }
     * { box-sizing: border-box; scrollbar-width: none; }
     *::-webkit-scrollbar { display: none; width: 0; height: 0; }
@@ -128,8 +135,8 @@
     .btn-gacha { background: var(--btn-dark); color: #fff; }
     .btn-confirm { background: var(--accent); color: #fff; font-size: 18px; padding: 12px 34px; }
     .btn:disabled { opacity: .4; cursor: default; }
-    .closed { margin-top: 60px; text-align: center; font-size: 22px; font-weight: 700; }
-    .closed small { display: block; margin-top: 8px; font-size: 14px; color: var(--muted); font-weight: 400; }
+    .state-msg { margin-top: 60px; text-align: center; font-size: 22px; font-weight: 700; }
+    .state-msg small { display: block; margin-top: 8px; font-size: 14px; color: var(--muted); font-weight: 400; }
     .loading { margin-top: 40px; color: var(--muted); text-align: center; }
 
     /* ===== 로딩 캐릭터 (SVG + CSS 애니메이션만 사용, 외부 파일 없음) ===== */
@@ -675,7 +682,7 @@
     .tb:not(.on) .ti.ti-svg { opacity: .7; }
     .gl-go svg { display: block; }
     .gl-go { display: inline-flex; align-items: center; gap: 4px; }
-    .closed .tm, .gs-empty .tm, .rnd-result .tm { margin: 0 auto 10px; }
+    .state-msg .tm, .gs-empty .tm, .rnd-result .tm { margin: 0 auto 10px; }
     .g-mascot { margin-bottom: 14px; min-height: 96px; }
     .big-go .tm { margin-bottom: 2px; }
     .rm-center > .tm { margin-bottom: -4px; }
@@ -728,19 +735,24 @@
     .lv-bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 12px 4px 6px; }
     .lv-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
     .lv-need { font-size: 13px; color: var(--muted); }
+    .lv-total { font-size: 11px; color: var(--muted); opacity: .8; margin-top: 2px; }
     .lv-box h3 { margin: 18px 0 10px; font-size: 16px; text-align: left; }
     .bd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .bd { padding: 10px 4px 8px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); }
     .bd svg { width: 34px; height: 34px; color: var(--accent); }
     .bd b { display: block; font-size: 13px; margin-top: 4px; }
     .bd small { display: block; font-size: 11px; color: var(--muted); line-height: 1.3; margin-top: 2px; }
-    .bd.off { opacity: .5; filter: grayscale(1); }
-    /* 단계형 勳章 테두리(코드): 銅·銀·金. 그림(badges/<id>.png)이 있으면 아이콘 자리에 그림 */
-    .bd.t1 { border: 2.5px solid #b87333; }
-    .bd.t2 { border: 2.5px solid #a7adb4; }
-    .bd.t3 { border: 2.5px solid #d4a017; box-shadow: 0 0 0 2px rgba(212,160,23,.18); }
-    .bd .bd-tier { display: inline-block; font-size: 10px; font-weight: 700; padding: 0 6px; border-radius: 999px; margin-left: 2px; vertical-align: 1px; color: #fff; }
-    .bd.t1 .bd-tier { background: #b87333; } .bd.t2 .bd-tier { background: #8d949c; } .bd.t3 .bd-tier { background: #c99410; }
+    .bd.off { opacity: .45; filter: grayscale(1); border-style: dashed; }
+    /* 단계형 勳章 테두리(코드): 銅·銀·金 = 3.5px 금속 그라데이션 테두리 + 그 색 옅은 바탕 + 큰 단계 알약. 못 받은 것은 점선·회색. 그림(badges/<id>.png)이 있으면 아이콘 자리에 그림 */
+    .bd.t1, .bd.t2, .bd.t3 { border: 3.5px solid transparent; padding: 9px 3px 7px; }
+    .bd.t1 { background: linear-gradient(var(--t1tint), var(--t1tint)) padding-box, linear-gradient(135deg, var(--t1a), var(--t1b) 55%, var(--t1a)) border-box; }
+    .bd.t2 { background: linear-gradient(var(--t2tint), var(--t2tint)) padding-box, linear-gradient(135deg, var(--t2a), var(--t2b) 55%, var(--t2a)) border-box; }
+    .bd.t3 { background: linear-gradient(var(--t3tint), var(--t3tint)) padding-box, linear-gradient(135deg, var(--t3a), var(--t3b) 55%, var(--t3a)) border-box; box-shadow: 0 0 0 2px rgba(217,164,0,.22); }
+    .bd .bd-tier { display: block; width: fit-content; margin: 5px auto 0; font-size: 13px; font-weight: 800; line-height: 1; padding: 4px 12px; border-radius: 999px; letter-spacing: 1px; }
+    .bd.t1 .bd-tier { background: linear-gradient(135deg, var(--t1a), var(--t1b)); color: var(--t1ink); }
+    .bd.t2 .bd-tier { background: linear-gradient(135deg, var(--t2a), var(--t2b)); color: var(--t2ink); }
+    .bd.t3 .bd-tier { background: linear-gradient(135deg, var(--t3a), var(--t3b)); color: var(--t3ink); }
+    .bd.t1 svg { color: var(--t1b); } .bd.t2 svg { color: var(--t2b); } .bd.t3 svg { color: var(--t3b); }
     .bpic { position: relative; display: inline-block; width: 34px; height: 34px; }
     .bpic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
     .bpic.has svg { visibility: hidden; }
@@ -1363,8 +1375,7 @@
       "noFixed": "這餐沒有常備菜單，糰糰也沒轍",
       "firstEmpty": "還沒有常備菜單？先加一個常吃的吧",
       "firstAdd": "新增",
-      "firstRec": "或先去推薦看看",
-      "closed": "今天公休，糰糰也要休息"
+      "firstRec": "或先去推薦看看"
     },
     "rec": {
       "moreBusy": "糰糰翻找中…",
@@ -1458,7 +1469,8 @@
       "firstGot": "解鎖〈{name}〉勳章",
       "xp": "+{n} 經驗",
       "bonus": "糰糰加碼 +{n}",
-      "exp": "經驗值 {a} / {b}",
+      "exp": "這一級 {a} / {b}",
+      "total": "總經驗值 {n}",
       "need": "還差 {n} 升到 Lv {lv}",
       "max": "已經是最高等級，糰糰服了",
       "badges": "勳章",
@@ -1562,7 +1574,7 @@
   // 午/晚 切換 탭을 눌렀을 때
   var SWITCH_MSGS = TXT.loading.switch;
   function stateHtml(mood, text, sub) {
-    return '<div class="closed">' + MASCOT.svg(mood, { size: 120 }) + esc(text) + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
+    return '<div class="state-msg">' + MASCOT.svg(mood, { size: 120 }) + esc(text) + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
   }
   function loaderHtml(msgs) {
     return '<div class="ld" role="status" aria-live="polite">' + LOADER_SVG +
@@ -1663,7 +1675,7 @@
         if (seq !== bootSeq) return;
         if (isNoUser_(e)) { relogin_(); return; }
         if (opts.quiet) return;   // 조용한 갱신 실패는 지난 데이터를 그대로 둔다
-        if (!state.ctx) $('main').innerHTML = '<div class="closed">' + esc(TXT.toast.loadFail) + '<small>' + esc(e.message) + '</small></div>';
+        if (!state.ctx) $('main').innerHTML = '<div class="state-msg">' + esc(TXT.toast.loadFail) + '<small>' + esc(e.message) + '</small></div>';
         else toast((e && e.message) || TXT.toast.loadFail, true);
         if (opts.fail) opts.fail();
       })
@@ -1766,13 +1778,13 @@
     var c = state.ctx; if (!c) return;
     renderPromo(state.promotionCandidates || []);
     $('today').innerHTML = esc(c.date) + '（星期' + esc(c.weekday) + '）' +
-      (c.closed ? '' : '<span class="slot-badge' + (c.isMealTime ? '' : ' off') + '">' + esc(c.slot) + '</span>') +
+      '<span class="slot-badge' + (c.isMealTime ? '' : ' off') + '">' + esc(c.slot) + '</span>' +
       (c.isOverride ? '<span class="test-flag">測試模式</span>' : '');
-    $('slotBar').style.display = c.closed ? 'none' : 'block';
+    $('slotBar').style.display = 'block';
     Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (t) {
       t.classList.toggle('active', t.dataset.slot === c.slot);
     });
-    var peekOn = !c.isMealTime && !c.closed;
+    var peekOn = !c.isMealTime;
     $('nowHint').textContent = peekOn ? peekPhrase(c.slot) : '';
     $('peekRow').hidden = !peekOn;
     if (peekOn && !$('peekMc').firstChild) $('peekMc').innerHTML = MASCOT.svg('base', { size: 30 });
@@ -1782,7 +1794,6 @@
 
   function renderMain() {
     var c = state.ctx;
-    if (c.closed) { $('main').innerHTML = stateHtml('sulk', TXT.home.closed); return; }
     var html = '<section id="secFixed">';
     var firstEmpty = !state.fixed.length && !state.fixedCategories.length;   // 내 固定菜單이 아예 0개: 빈 화면 대신 「新增」 한 가지만 권한다 (그 요일·끼니에만 없으면 아래 짧은 안내)
     var noneNow = !state.fixed.length && !firstEmpty;
@@ -1975,7 +1986,13 @@
   function lvTopHtml(L) {
     return lvIco(L, 'lv-ico') + '<div class="lv-big">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</div><div class="lv-sub">' + esc(L.name) + '</div>' +
       '<div class="lv-bar"><i style="width:' + L.pct + '%"></i></div>' +
-      '<div class="lv-need">' + (L.nextMin != null ? esc(fmt(TXT.lv.exp, { a: L.xp, b: L.nextMin })) + '　' + esc(fmt(TXT.lv.need, { n: L.nextMin - L.xp, lv: L.nextLv || (L.lv + 1) })) : esc(TXT.lv.max)) + '</div>';
+      '<div class="lv-need">' + (L.nextMin != null ? esc(lvExpText(L)) + '　' + esc(fmt(TXT.lv.need, { n: L.nextMin - L.xp, lv: L.nextLv || (L.lv + 1) })) : esc(TXT.lv.max)) + '</div>' +
+      '<div class="lv-total">' + esc(fmt(TXT.lv.total, { n: L.xp })) + '</div>';
+  }
+  // 막대(pct)와 같은 기준: 이번 Lv 안에서 모은 경험치 / 이번 Lv에 필요한 경험치 (총 경험치는 따로 작게)
+  function lvExpText(L) {
+    var lo = typeof L.curMin === 'number' ? L.curMin : 0;
+    return fmt(TXT.lv.exp, { a: Math.max(0, L.xp - lo), b: Math.max(1, L.nextMin - lo) });
   }
   function renderLvTop() { var t = $('lvTop'); if (t && state.level) t.innerHTML = lvTopHtml(state.level); }
   function openLevel() {
@@ -2256,7 +2273,7 @@
     putText(c, L.name, cx, 868, { size: 46, weight: 700, color: '#8a7f77', maxW: 880 });
     c.fillStyle = 'rgba(43,36,32,.12)'; rrect(c, 190, 905, 700, 30, 15); c.fill();
     c.fillStyle = '#e4572e'; rrect(c, 190, 905, Math.max(30, 700 * L.pct / 100), 30, 15); c.fill();
-    putText(c, L.nextMin != null ? fmt(TXT.lv.exp, { a: L.xp, b: L.nextMin }) : TXT.lv.max, cx, 975, { size: 38, color: '#8a7f77', maxW: 860 });
+    putText(c, L.nextMin != null ? lvExpText(L) + '　' + fmt(TXT.lv.need, { n: L.nextMin - L.xp, lv: L.nextLv || (L.lv + 1) }) : TXT.lv.max, cx, 975, { size: 38, color: '#8a7f77', maxW: 860 });
     var earned = (L.badges || []).filter(function (b) { return b.earned; });
     if (earned.length) {
       putText(c, fmt(TXT.share.badges, { a: earned.length, b: (L.badges || []).length }), 96, 1040, { size: 36, weight: 700, align: 'left' });
@@ -2632,9 +2649,7 @@
   function renderRec() {
     var c = state.ctx, rec = state.recommended;
     if (!c) return;
-    var closedHtml = stateHtml('sulk', TXT.home.closed);
-    $('gachaBtn').disabled = !rec.length || c.closed;
-    if (c.closed) { $('recList').innerHTML = closedHtml; $('gachaPage').innerHTML = closedHtml; $('cravBox').innerHTML = ''; return; }
+    $('gachaBtn').disabled = !rec.length;
     $('recSeg').style.display = '';
     if (state.recView === 'mine') {
       $('recList').innerHTML = pocketViewHtml();
@@ -3105,7 +3120,7 @@
 
   // ===== 扭蛋 =====
   function openGacha() {
-    if (!state.recommended.length || state.ctx.closed) return;
+    if (!state.recommended.length) return;
     resetGacha();
     state.gachaList = state.recommended;
     state.gachaMode = 'rec';
@@ -3326,7 +3341,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.11.28-d';
+  var APP_VERSION = '2026.11.29-a';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
