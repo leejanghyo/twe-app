@@ -719,7 +719,7 @@
       display: flex; align-items: center; justify-content: center; font-weight: 800; overflow: hidden; flex: 0 0 auto; }
     .prof-ico { width: 26px; height: 26px; font-size: 12px; }
     .lv-ico { width: 84px; height: 84px; font-size: 34px; border-width: 3px; margin: 0 auto; }
-    .prof-ico img, .lv-ico img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .prof-ico img, .lv-ico img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; }
     .prof-ico.has .n, .lv-ico.has .n { display: none; }
     .prof-name { font-size: 14px; font-weight: 700; white-space: nowrap; }
     .prof-lv { font-size: 15px; font-weight: 800; white-space: nowrap; color: var(--accent); }
@@ -756,7 +756,16 @@
     .bpic { position: relative; display: inline-block; width: 34px; height: 34px; }
     .bpic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
     .bpic.has svg { visibility: hidden; }
+    .bd .bpic.has { width: 56px; height: 56px; }
     .ul-b .bpic { width: 18px; height: 18px; }
+    /* 1회성 勳章(第一口 등) 받은 것: 단색 3px 테두리(못 받은 점선과 확실히 구분) */
+    .bd.one { border: 3px solid var(--accent); padding: 8.5px 2.5px 6.5px; }
+    /* 銅·銀·金 견본 알약 1줄(받기 전에도 세 단계 색을 볼 수 있게) */
+    .bd-legend { display: flex; align-items: center; justify-content: center; gap: 6px; margin: -2px 0 10px; color: var(--muted); font-size: 13px; }
+    .bd-legend .lg { font-size: 13px; font-weight: 800; line-height: 1; padding: 4px 12px; border-radius: 999px; letter-spacing: 1px; }
+    .bd-legend .lg.t1 { background: linear-gradient(135deg, var(--t1a), var(--t1b)); color: var(--t1ink); }
+    .bd-legend .lg.t2 { background: linear-gradient(135deg, var(--t2a), var(--t2b)); color: var(--t2ink); }
+    .bd-legend .lg.t3 { background: linear-gradient(135deg, var(--t3a), var(--t3b)); color: var(--t3ink); }
     .fx-head { font-size: 15px; font-weight: 700; margin: 2px 2px 8px; }
     .bd.off svg { color: var(--muted); }
     .qs, .bd { cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -1968,6 +1977,23 @@
     return b.name + '：' + e.hint(ctx || {});
   }
   // @explain-end
+  // 本週任務 중 아직 못 한 것을 누르면 그 기능으로 바로 이동(달성한 것은 설명 토스트 그대로)
+  var QUEST_GO = {
+    'new':   { tab: 'rec',    msg: '找一間沒吃過的店吧' },
+    group:   { tab: 'groups', msg: '揪個人一起決定吧' },
+    craving: { tab: 'rec',    msg: '問我就對了', crv: true },
+    pocket:  { tab: 'rec',    msg: '看到喜歡的按 ♡ 收進口袋' }
+  };
+  function questGo(id) {
+    var g = QUEST_GO[id]; if (!g) return;
+    $('lvModal').style.display = 'none';
+    showTab(g.tab);
+    if (g.crv && crvOn()) { clearSelection(); state.crv = { phase: 'ask', step: 0, a: [], picks: [], relaxed: [] }; crvSync(); scrollToContentTop(); }
+    toast(g.msg);
+  }
+  function tierLegendHtml() {
+    return '<div class="bd-legend" aria-hidden="true">' + TIER_NAME.map(function (n, i) { return '<span class="lg t' + (i + 1) + '">' + esc(n) + '</span>'; }).join('<span>·</span>') + '</div>';
+  }
   function questHtml(Q) {
     if (!Q || !Q.items) return '';
     return '<h3>' + esc(TXT.lv.questTitle) + '</h3><div class="qs-sub">' + esc(TXT.lv.questSub) + '</div><div class="qs-list">' + Q.items.map(function (x) {
@@ -1999,7 +2025,7 @@
     if (!state.level || !token) return;
     $('lvTitle').textContent = TXT.lv.title;
     $('lvBody').innerHTML = '<div id="lvTop">' + lvTopHtml(state.level) + '</div><div class="lv-share-row">' + shareBtnHtml('level') + '</div><div id="lvQuest"></div>' +
-      '<h3>' + esc(TXT.week.title) + '</h3><div id="wkBox"></div><h3>' + esc(TXT.lv.badges) + '</h3><div id="lvBadges" class="lv-sub">' + esc(TXT.lv.loading) + '</div>';
+      '<h3>' + esc(TXT.week.title) + '</h3><div id="wkBox"></div><h3>' + esc(TXT.lv.badges) + '</h3>' + tierLegendHtml() + '<div id="lvBadges" class="lv-sub">' + esc(TXT.lv.loading) + '</div>';
     $('lvModal').style.display = 'flex';
     wk.data = {}; wkLoad(0);
     api.withSuccessHandler(function (d) {
@@ -2015,7 +2041,7 @@
             (b.tier ? '<span class="bd-tier">' + esc(TIER_NAME[b.tier - 1]) + '</span>' : '') + '</b><small>' +
             esc(b.next != null ? b.n + ' / ' + b.next : TXT.lv.tierMax) + '</small></div>';
         }
-        return '<div class="bd' + (b.earned ? '' : ' off') + '" data-b="' + esc(b.id) + '" role="button" tabindex="0">' + bPic(b.id) + '<b>' + esc(b.name) + '</b><small>' + esc(b.desc) + '</small></div>';
+        return '<div class="bd' + (b.earned ? ' one' : ' off') + '" data-b="' + esc(b.id) + '" role="button" tabindex="0">' + bPic(b.id) + '<b>' + esc(b.name) + '</b><small>' + esc(b.desc) + '</small></div>';
       }).join('');
     }).withFailureHandler(function () { if ($('lvBadges')) $('lvBadges').textContent = TXT.lv.loadFail; }).getLevelDetail(token);
   }
@@ -2024,7 +2050,10 @@
     if (ev.type === 'keydown') { if (ev.key !== 'Enter' && ev.key !== ' ') return; ev.preventDefault(); }
     if (el.dataset.q) {
       var x = ((L.quests && L.quests.items) || []).filter(function (i) { return i.id === el.dataset.q; })[0];
-      if (x) toast(questExplain(x));
+      // 레벨업 직후 state.level에 quests가 잠깐 없을 수 있어, 그때는 누른 칸의 표시(done)로 판단
+      var qDone = x ? x.done : el.classList.contains('done');
+      if (!qDone && QUEST_GO[el.dataset.q]) questGo(el.dataset.q);
+      else if (x) toast(questExplain(x));
     } else {
       var b = (L.badges || []).filter(function (i) { return i.id === el.dataset.b; })[0];
       if (b) toast(badgeExplain(b, { visitN: L.visitN, pocketN: L.pocketN }));
@@ -3341,7 +3370,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.11.29-a';
+  var APP_VERSION = '2026.11.29-b';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
