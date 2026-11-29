@@ -741,6 +741,9 @@
     .bd { padding: 10px 4px 8px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); }
     .bd svg { width: 34px; height: 34px; color: var(--accent); }
     .bd b { display: block; font-size: 13px; margin-top: 4px; }
+    /* 勳章 이름 한 줄: 칸 폭(cqw) ÷ 글자 수로 13px에서 자동 축소(두 줄로 꺾이지 않게) */
+    .bd { container-type: inline-size; }
+    .bd .bn { display: block; white-space: nowrap; font-size: min(13px, calc(100cqw / (var(--n) + .4))); }
     .bd small { display: block; font-size: 11px; color: var(--muted); line-height: 1.3; margin-top: 2px; }
     .bd.off { opacity: .45; filter: grayscale(1); border-style: dashed; }
     /* 단계형 勳章 테두리(코드): 銅·銀·金 = 3.5px 금속 그라데이션 테두리 + 그 색 옅은 바탕 + 큰 단계 알약. 못 받은 것은 점선·회색. 그림(badges/<id>.png)이 있으면 아이콘 자리에 그림 */
@@ -1888,6 +1891,12 @@
     var k = bKey(id);
     return '<span class="bpic">' + bIcon(k) + (B_IMG_MISS[k] ? '' : '<img src="badges/' + esc(k) + '.png" data-k="' + esc(k) + '" alt="" onload="bImgHit(this)" onerror="bImgMiss(this)">') + '</span>';
   }
+  // 勳章 이름: 한 줄 고정(이름은 그대로), 칸보다 길면 글자 크기만 줄인다. --n = 글자 폭 합(한자 1, 영문·숫자 0.6)
+  function bName(name) {
+    var t = String(name == null ? '' : name), n = 0;
+    for (var i = 0; i < t.length; i++) n += /[\u0000-\u024f]/.test(t[i]) ? 0.6 : 1;
+    return '<span class="bn" style="--n:' + Math.max(1, n).toFixed(1) + '">' + esc(t) + '</span>';
+  }
   function heartSvg() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21.2l7.7-7.7 1.1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>'; }
   function fmt(t, o) { return String(t).replace(/\{(\w+)\}/g, function (_, k) { return o[k] == null ? '' : o[k]; }); }
 
@@ -2037,11 +2046,11 @@
       $('lvBadges').className = 'bd-grid';
       $('lvBadges').innerHTML = d.badges.map(function (b) {
         if (b.series) {
-          return '<div class="bd' + (b.tier ? ' t' + b.tier : ' off') + '" data-b="' + esc(b.id) + '" role="button" tabindex="0">' + bPic(b.id) + '<b>' + esc(b.name) +
+          return '<div class="bd' + (b.tier ? ' t' + b.tier : ' off') + '" data-b="' + esc(b.id) + '" role="button" tabindex="0">' + bPic(b.id) + '<b>' + bName(b.name) +
             (b.tier ? '<span class="bd-tier">' + esc(TIER_NAME[b.tier - 1]) + '</span>' : '') + '</b><small>' +
             esc(b.next != null ? b.n + ' / ' + b.next : TXT.lv.tierMax) + '</small></div>';
         }
-        return '<div class="bd' + (b.earned ? ' one' : ' off') + '" data-b="' + esc(b.id) + '" role="button" tabindex="0">' + bPic(b.id) + '<b>' + esc(b.name) + '</b><small>' + esc(b.desc) + '</small></div>';
+        return '<div class="bd' + (b.earned ? ' one' : ' off') + '" data-b="' + esc(b.id) + '" role="button" tabindex="0">' + bPic(b.id) + '<b>' + bName(b.name) + '</b><small>' + esc(b.desc) + '</small></div>';
       }).join('');
     }).withFailureHandler(function () { if ($('lvBadges')) $('lvBadges').textContent = TXT.lv.loadFail; }).getLevelDetail(token);
   }
@@ -3370,7 +3379,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.11.29-b';
+  var APP_VERSION = '2026.11.29-c';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
