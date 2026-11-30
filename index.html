@@ -444,15 +444,21 @@
     .rf-when { display: flex; gap: 8px; } .rf-when select { flex: 1; }
     .fixed-box input#rfMenu, .fixed-box input#rfNote { text-align: left; }
     /* 「上一餐吃了什麼？」 한 줄 카드(첫 화면 위) */
-    .pm-card { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; margin: 4px 0 12px; }
+    /* 「上一餐吃了什麼？」 카드: 큰 糰糰 + 말풍선 + 보상·연속 알약 → 후보 2열 큰 버튼 → 「下次再說」 작은 회색 글자 */
+    .pm-card { background: var(--card); border: 1.5px solid var(--accent); border-radius: 18px; padding: 12px 12px 8px; margin: 6px 0 14px; }
+    .pm-card .pm-top { display: flex; align-items: center; gap: 10px; }
     .pm-card .pm-mc { flex: 0 0 auto; display: flex; }
-    .pm-card .pm-q { flex: 1 1 auto; font-size: 15px; font-weight: 700; min-width: 0; }
-    .pm-card .pm-when { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 4px; }
-    .pm-card .pm-opts { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 6px; }
-    .pm-card .pm-opts button { border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; font: inherit; font-size: 13px; padding: 5px 11px; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .pm-card .pm-opts button.pm-self { border-color: var(--accent); color: var(--accent); font-weight: 700; }
-    .pm-card .pm-opts button.pm-skip { border-color: transparent; background: none; color: var(--muted); }
+    .pm-card .pm-bub { position: relative; flex: 1 1 auto; min-width: 0; background: var(--accent-soft); border-radius: 14px; padding: 9px 12px; }
+    .pm-card .pm-bub::before { content: ''; position: absolute; left: -7px; top: 50%; margin-top: -7px; border: 7px solid transparent; border-left: 0; border-right-color: var(--accent-soft); }
+    .pm-card .pm-q { display: block; font-size: 16px; font-weight: 800; line-height: 1.4; }
+    .pm-card .pm-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .pm-card .pm-tag { font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 2px 9px; background: var(--card); color: var(--accent); border: 1px solid var(--accent); white-space: nowrap; }
+    .pm-card .pm-tag.pm-st { color: var(--ink); border-color: var(--line); }
+    .pm-card .pm-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .pm-card .pm-opts button { min-height: 48px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 14px; font: inherit; font-size: 15px; font-weight: 700; padding: 8px 10px; cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pm-card .pm-opts button.pm-self { border-color: var(--accent); color: var(--accent); }
     .pm-card .pm-opts button:disabled { opacity: .5; }
+    .pm-card .pm-later { display: block; margin: 8px auto 0; background: none; border: 0; padding: 6px 10px; font: inherit; font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     /* 카드 meta 줄: 價位 · 營業中/快打烊/休息中 (작은 글씨, 이모지 없음) */
     .mi { font-size: 12px; white-space: nowrap; }
     .mi-price { color: var(--muted); font-weight: 700; letter-spacing: .5px; }
@@ -685,6 +691,7 @@
     }
     .toast.show { transform: translateY(0); pointer-events: auto; }
     .toast.err { background: var(--danger); }
+    .toast .t-sub { display: block; font-weight: 500; font-size: 13.5px; opacity: .92; margin-top: 2px; }
     /* ===== 설치 안내(홈 화면에 추가) — 환경이 맞을 때만 한 번, 닫으면 다시 안 뜸 ===== */
     .inst { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); z-index: 70; display: none;
       max-width: 420px; margin: 0 auto; background: var(--card); border: 2px solid var(--note-y-bd); border-radius: 18px; padding: 14px 14px 10px;
@@ -785,20 +792,23 @@
     .empty .night-area { margin-top: 10px; text-align: left; }
     .hours-note { margin: 8px 0 4px; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.5; }
     .gacha .hours-note { color: rgba(255,255,255,.62); margin-top: 14px; }
-    /* 첫 화면 프로필 줄(한 줄): 등급 이미지 자리 + 레벨 이름 + 얇은 진행 막대 + 新手期 */
-    .prof { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px var(--gx) 0; min-height: 42px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    /* 첫 화면 프로필 줄(한 줄): 등급 이미지 자리 + 레벨 이름 + 진행 막대.
+       크기 = 기준값 × 배율, 배율은 폭 430px 이하 1.5 → 768px 이상 2(사이는 직선) — clamp(1.5b, 0.8639b + 0.14793b·vw, 2b) (@prof-scale) */
+    /* @prof-scale-begin */
+    .prof { flex: 0 0 auto; display: flex; align-items: center; gap: clamp(12px, calc(6.91px + 1.1834vw), 16px); padding: 12px var(--gx) 2px; min-height: clamp(63px, calc(36.28px + 6.213vw), 84px); cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .prof[hidden] { display: none !important; }
     .prof-ico, .lv-ico { position: relative; border-radius: 50%; background: var(--accent-soft); border: 1.5px solid var(--accent); color: var(--accent);
       display: flex; align-items: center; justify-content: center; font-weight: 800; overflow: hidden; flex: 0 0 auto; }
-    .prof-ico { width: 26px; height: 26px; font-size: 12px; }
+    .prof-ico { width: clamp(39px, calc(22.46px + 3.846vw), 52px); height: clamp(39px, calc(22.46px + 3.846vw), 52px); font-size: clamp(18px, calc(10.37px + 1.775vw), 24px); border-width: 2px; }
     .lv-ico { width: 84px; height: 84px; font-size: 34px; border-width: 3px; margin: 0 auto; }
     .prof-ico img, .lv-ico img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; }
     .prof-ico.has .n, .lv-ico.has .n { display: none; }
-    .prof-name { font-size: 14px; font-weight: 700; white-space: nowrap; }
-    .prof-lv { font-size: 15px; font-weight: 800; white-space: nowrap; color: var(--accent); }
-    .prof-band { font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--muted); }
-    .prof-bar { flex: 1 1 auto; min-width: 36px; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+    .prof-name { font-size: clamp(21px, calc(12.09px + 2.071vw), 28px); font-weight: 700; white-space: nowrap; }
+    .prof-lv { font-size: clamp(22.5px, calc(12.96px + 2.219vw), 30px); font-weight: 800; white-space: nowrap; color: var(--accent); }
+    .prof-band { font-size: clamp(18px, calc(10.37px + 1.775vw), 24px); font-weight: 600; white-space: nowrap; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .prof-bar { flex: 1 1 auto; min-width: 36px; height: clamp(8px, calc(5.46px + 0.5917vw), 10px); border-radius: 999px; background: var(--line); overflow: hidden; }
     .prof-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+    /* @prof-scale-end */
     /* 吃貨等級 화면 */
     .lv-box { width: min(380px, 100%); max-height: calc(100vh - 150px); overflow-y: auto; text-align: center; padding-bottom: 18px; }
     .lv-box h2 { padding: 0 34px; }
@@ -937,6 +947,10 @@
     .seg { display: flex; background: var(--line); border-radius: 999px; padding: 4px; margin: 2px 0 12px; }
     .seg button { flex: 1; border: 0; background: transparent; font: inherit; font-weight: 700; font-size: 15px; min-height: 36px; border-radius: 999px; color: var(--muted); cursor: pointer; }
     .seg button.active { background: var(--card); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    /* 價格帶 칩(推薦 목록 위): 한 줄 4칸, 한 번에 하나 */
+    .price-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 12px; }
+    .price-chips .pc { min-height: 38px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700; padding: 4px 6px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .price-chips .pc.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 800; }
     .pkt-top { background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
     .pkt-top h3 { margin: 0 0 6px; font-size: 16px; }
     .pkt-top ol { margin: 0; padding: 0; list-style: none; }
@@ -1499,6 +1513,9 @@
       "nightArea": "地區選大一點，宵夜選擇更多",
       "nightAreaBtn": "我的地區",
       "hoursNote": "營業時間可能變動，僅供參考，出發前請確認",
+      "price": ["全部", "$ 平價", "$$ 中價", "$$$ 高價"],
+      "priceAria": "價格帶",
+      "priceEmpty": "這個價位糰糰找不到店，換個價位試試",
       "night": "宵夜"
     },
     "crv": {
@@ -1507,7 +1524,7 @@
       "q": [
         { "t": "今天想吃？", "o": [["飯", "飯"], ["麵", "麵"], ["其他", "別的"], ["", "都可以"]] },
         { "t": "口味？", "o": [["重", "重口味"], ["清", "清爽一點"], ["", "都可以"]] },
-        { "t": "預算？", "o": [["CP", "高CP"], ["好", "吃好一點"], ["", "都可以"]] }
+        { "t": "預算？", "o": [["$", "$ 平價"], ["$$", "$$ 中價"], ["$$$", "$$$ 高價"], ["", "都可以"]] }
       ],
       "back": "上一步",
       "leave": "返回",
@@ -1639,6 +1656,11 @@
       "pmQ": "上一餐吃了什麼？",
       "self": "自己輸入",
       "skip": "跳過",
+      "pmAsk": ["{when}吃了什麼？跟糰糰說一下嘛～", "{when}吃了什麼呀？糰糰好想知道～", "{when}吃了什麼？告訴糰糰，幫你記下來！"],
+      "pmXp": "補記 +{n} 經驗",
+      "pmStreak": "連續 {n} 天，別斷了！",
+      "later": "下次再說",
+      "laterToast": "好吧…糰糰會想你的{meal}的",
       "bfTitle": "補記",
       "editTitle": "改菜單",
       "bfDone": "補記好了，糰糰記下來了",
@@ -1726,11 +1748,12 @@
 
   // @toast-begin
   /** 토스트 표시 시간(ms): 3초 고정(누르면 바로 닫힘) */
-  function toastMs(msg) { return 3000; }
+  function toastMs(msg, q) { return q && q.tap ? 5000 : 3000; }   // 누르면 이동하는 토스트(앱 켜짐 알림)는 5초
   /** 대기열(11-30): 동시에 여러 개 뜨면 겹치지 않고 차례로(각 3초, 누르면 닫히고 다음 것). 지금 것·대기 중인 것과 똑같은 건 다시 쌓지 않음 */
   var toastQ = [];
-  function toast(msg, isErr) {
-    var q = { msg: String(msg == null ? '' : msg), err: !!isErr }, cur = toast._cur;
+  /** o(선택): {sub: 둘째 줄 작은 글자, tap: 누르면 부를 함수} — 앱이 켜져 있을 때 온 알림(제목+본문, 누르면 그 화면) */
+  function toast(msg, isErr, o) {
+    var q = { msg: String(msg == null ? '' : msg), err: !!isErr, sub: o && o.sub ? String(o.sub) : '', tap: o && o.tap || null }, cur = toast._cur;
     var same = function (x) { return x && x.msg === q.msg && x.err === q.err; };
     if (same(cur) || toastQ.some(same)) return;
     toastQ.push(q);
@@ -1742,9 +1765,10 @@
     var t = $('toast');
     toast._cur = q;
     t.textContent = q.msg;
+    if (q.sub && t.appendChild && typeof document !== 'undefined') { var sp = document.createElement('span'); sp.className = 't-sub'; sp.textContent = q.sub; t.appendChild(sp); }
     t.className = 'toast show' + (q.err ? ' err' : '');
     clearTimeout(toast._t);
-    toast._t = setTimeout(toastHide, toastMs(q.msg));
+    toast._t = setTimeout(toastHide, toastMs(q.msg, q));
   }
   function toastHide() {
     var t = $('toast'); clearTimeout(toast._t);
@@ -1753,8 +1777,9 @@
     t.className = 'toast' + (t.classList.contains('err') ? ' err' : '');
     if (toastQ.length) toast._gap = setTimeout(toastNext, 350);   // 올라가는 움직임(.3s)이 끝난 뒤 다음 것
   }
+  function toastTap() { var q = toast._cur; toastHide(); if (q && q.tap) { try { q.tap(); } catch (e) {} } }
   // @toast-end
-  $('toast').addEventListener('click', toastHide);   // 누르면 바로 닫힘
+  $('toast').addEventListener('click', toastTap);   // 누르면 바로 닫힘(앱 켜짐 알림 토스트는 그 화면으로)
 
   // ===== 상태 · 로컬 캐시 =====
   // 지난 데이터(메뉴·飯團 목록·暱稱 등, 비밀값 제외)를 localStorage에 저장해 두었다가, 앱을 열면 먼저 보여 주고
@@ -2719,8 +2744,9 @@
   // 21:30~02:59는 宵夜 모드: 서버가 「지금 열려 있고 30분 넘게 남은」 가게만 주고, 화면도 그리기 전에 지금 닫았거나 곧 닫는 가게를 한 번 더 뺀다.
   function recSlot() { return mealOf(twNow()).slot; }
   function recFilter(list) {
-    var m = mealOf(twNow()), now = twNow();
+    var m = mealOf(twNow()), now = twNow(), price = recPriceGet();
     return (list || []).filter(function (x) {
+      if (!priceOk(x, price)) return false;   // 價格帶(서버도 같은 조건 — 보관분·옛 응답 안전망)
       if (m.slot === '晚' && String(x.type || '').indexOf('早午餐') >= 0) return false;
       return !m.night || openStatus(x.hours, now) === 'open';
     });
@@ -2728,7 +2754,7 @@
   function recNightNow() { return mealOf(twNow()).night; }
   /** 보관한 推薦이 지금 모드(午·晚·宵夜)와 다르거나 宵夜 15분이 지났으면 버리고 다시 받게 한다 */
   function recStaleCheck() {
-    if (!state.recKey || recCacheOk(state.recKey, state.recAt, recModeKey(mealOf(twNow())), Date.now())) return false;
+    if (!state.recKey || recCacheOk(state.recKey, state.recAt, recKeyNow(), Date.now())) return false;
     state.recommended = []; state.recPage = 0; state.recFetched = false; state.recKey = ''; state.recAt = 0;
     return true;
   }
@@ -2737,7 +2763,7 @@
     recStaleCheck();
     if (state.recFetched || !token) return;
     state.recFetched = true;
-    var key = recModeKey(mealOf(twNow()));
+    var key = recKeyNow();
     api.withSuccessHandler(function (list) {
       state.recKey = key; state.recAt = Date.now();
       state.recommended = recFilter(list); state.recPage = 0; state.recLoadErr = '';
@@ -2746,7 +2772,7 @@
     }).withFailureHandler(function (e) {
       state.recFetched = false;
       if (!state.recommended.length) { state.recLoadErr = (e && e.message) || ''; renderRec(); }
-    }).getRecommendedMenus(token);
+    }).getRecommendedMenus(token, [], null, recPriceGet());
     if (tab === 'rec') fetchVarietyNudge();
   }
 
@@ -3041,9 +3067,20 @@
     ntHandleOpen(location.href);
     try { var u = new URL(location.href); u.searchParams.delete('open'); u.searchParams.delete('g'); history.replaceState(history.state, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
   }
+  // @nt-fg-begin
+  /** 앱이 화면에 떠 있을 때 온 알림(service worker가 알림센터 대신 보낸 {title, body, link}): 초록 토스트(기존 대기열)로 제목+본문,
+   *  누르면 링크의 ?open= 처리(用餐提醒=推薦 탭, 飯團結果=그 방, 시험 알림=첫 화면). 로그인 전이면 무시 */
+  function ntForeground(d) {
+    if (!d || !token) return false;
+    var title = String(d.title || '今天又吃什麼').slice(0, 80), body = String(d.body || '').slice(0, 160), link = String(d.link || './');
+    toast(title, false, { sub: body, tap: function () { ntHandleOpen(new URL(link, document.baseURI).href); } });
+    return true;
+  }
+  // @nt-fg-end
   try {
     if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (ev) {
       if (ev.data && ev.data.ntOpen && token) { ntPendingClear(); ntHandleOpen(ev.data.ntOpen); }
+      if (ev.data && ev.data.ntFg) ntForeground(ev.data.ntFg);
     });
   } catch (e) {}
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(ntCheckPending, 300); });
@@ -3080,13 +3117,13 @@
     if (state.recView === 'mine') {
       $('recList').innerHTML = pocketViewHtml();
     } else if (!rec.length && !state.recFetched && !state.recLoadErr) {
-      $('recList').innerHTML = loaderHtml(recommendLoadingPhrases);
+      $('recList').innerHTML = priceChipsHtml(recPriceGet()) + loaderHtml(recommendLoadingPhrases);
     } else {
       var RP = 10, pg = state.recPage * RP < rec.length ? state.recPage : 0;
       var pageList = rec.slice(pg * RP, pg * RP + RP);
       var nearNote = rec.some(function (x) { return x.near; }) ? '<div class="rec-near">' + esc(AREA_TXT.near) + '</div>' : '';
       if (recNightNow() && rec.length && rec.length < RP) nearNote += nightAreaHtml(TXT.rec.nightFew);
-      $('recList').innerHTML = rec.length ? nearNote + '<div class="grid">' + pageList.map(function (r, k) {
+      $('recList').innerHTML = priceChipsHtml(recPriceGet()) + (rec.length ? nearNote + '<div class="grid">' + pageList.map(function (r, k) {
         var i = pg * RP + k;
         var link = safeUrl(r.link) ? ' · <a href="' + esc(r.link) + '" target="_blank" rel="noopener">地圖</a>' : '';
         return '<div class="card-wrap"><button class="card" data-kind="rec" data-i="' + i + '">' +
@@ -3094,7 +3131,7 @@
           '<div class="name">' + esc(r.name) + '</div>' +
           '<div class="meta">' + metaLine(r, link) + metaSub(r) + '</div></button>' + heartBtn(r.name) + '</div>';
       }).join('') + '</div><div class="rec-more"><button class="pk-sm' + (state.recMoreBusy ? ' on' : '') + '" id="recMore" type="button"' + (state.recMoreBusy ? ' disabled' : '') + '>' +
-        ICON.btn.refresh(16) + esc(state.recMoreBusy ? TXT.rec.moreBusy : TXT.round.refresh) + '</button></div>' + hoursNoteHtml() : '<div class="empty">' + (state.recLoadErr ? '載入失敗：' + esc(state.recLoadErr) : esc(recNightNow() ? TXT.rec.nightEmpty : TXT.rec.empty) + (recNightNow() ? nightAreaHtml(TXT.rec.nightArea, true) : '')) + '</div>';
+        ICON.btn.refresh(16) + esc(state.recMoreBusy ? TXT.rec.moreBusy : TXT.round.refresh) + '</button></div>' + hoursNoteHtml() : '<div class="empty">' + (state.recLoadErr ? '載入失敗：' + esc(state.recLoadErr) : esc(recNightNow() ? TXT.rec.nightEmpty : recPriceGet() ? TXT.rec.priceEmpty : TXT.rec.empty) + (recNightNow() ? nightAreaHtml(TXT.rec.nightArea, true) : '')) + '</div>');
     }
     var types = [];
     rec.forEach(function (x) { if (types.indexOf(x.type) < 0) types.push(x.type); });
@@ -3186,6 +3223,13 @@
     pmSeenAdd(r, '推薦');
     select({ method: '推薦', menu: r.name, note: recNote(r), craving: true }, el);
   });
+  /** 價格帶 칩 바꾸기: 기억하고, 그 조건으로 30개를 새로 받는다(換一批·扭蛋도 이 목록) */
+  function setRecPrice(v) {
+    if (v === recPriceGet()) return;
+    recPriceSet(v);
+    state.recommended = []; state.recPage = 0; state.recFetched = false; state.recKey = ''; state.recAt = 0; state.recLoadErr = '';
+    clearSelection(); renderRec(); ensureRec(); scrollToContentTop();
+  }
   // 換一批: 서버를 부르지 않고 다음 10개(+맨 위로). 30개를 다 봤을 때만 서버에서 새 30개(본 것은 되도록 제외).
   function recMore() {
     if (state.recMoreBusy) return;
@@ -3197,14 +3241,16 @@
     api.withSuccessHandler(function (list) {
       state.recMoreBusy = false;
       var f = recFilter(list);
-      if (f.length) { state.recommended = f; state.recPage = 0; state.recKey = recModeKey(mealOf(twNow())); state.recAt = Date.now(); cacheWrite(); }
+      if (f.length) { state.recommended = f; state.recPage = 0; state.recKey = recKeyNow(); state.recAt = Date.now(); cacheWrite(); }
       renderRec(); scrollToContentTop();
     }).withFailureHandler(function (e) {
       state.recMoreBusy = false; renderRec(); toast((e && e.message) || TXT.rec.moreFail, true);
-    }).getRecommendedMenus(token, seen);
+    }).getRecommendedMenus(token, seen, null, recPriceGet());
   }
   $('recList').addEventListener('click', function (ev) {
     if (ev.target.closest('#recMore')) { recMore(); return; }
+    var pb = ev.target.closest('[data-price]');
+    if (pb) { setRecPrice(recPriceNext(recPriceGet(), pb.getAttribute('data-price'))); return; }
     var hb = ev.target.closest('.heart[data-pn]');
     if (hb) {
       ev.stopPropagation();
@@ -3585,9 +3631,26 @@
   }
   /** 推薦 보관 키: 끼니 날짜|모드(午·晚·宵夜) — 모드가 바뀌면 지난 목록을 쓰지 않는다 */
   function recModeKey(m) { return m.date + '|' + (m.night ? '宵夜' : m.slot); }
+  // @price-begin
+  /** 價格帶 칩(推薦·換一批·扭蛋 공통): '' = 全部, '$'·'$$'·'$$$' = 美食資料庫 價位가 그 값인 가게만(價位 빈칸 가게는 숨김). 이 기기에 기억 */
+  var PRICE_KEY = 'ttwhat.recPrice', PRICE_OPTS = ['', '$', '$$', '$$$'];
+  function recPriceGet() { var v = ''; try { v = localStorage.getItem(PRICE_KEY) || ''; } catch (e) {} return PRICE_OPTS.indexOf(v) >= 0 ? v : ''; }
+  function recPriceSet(v) { try { if (v) localStorage.setItem(PRICE_KEY, v); else localStorage.removeItem(PRICE_KEY); } catch (e) {} }
+  /** 칩을 누르면: 같은 칩을 다시 누르면 全部, 아니면 그 값 */
+  function recPriceNext(cur, v) { return v && v === cur ? '' : v; }
+  function priceOk(x, price) { return !price || String(x && x.price || '') === price; }
+  /** 推薦 보관 키 = 끼니 날짜|모드(+|價位). 價位가 바뀌면 다른 목록 */
+  function recKeyNow() { var p = recPriceGet(); return recModeKey(mealOf(twNow())) + (p ? '|' + p : ''); }
+  function priceChipsHtml(cur) {
+    return '<div class="price-chips" id="recPrice" role="group" aria-label="' + esc(TXT.rec.priceAria) + '">' + PRICE_OPTS.map(function (v, i) {
+      var on = v === cur;
+      return '<button type="button" class="pc' + (on ? ' on' : '') + '" data-price="' + esc(v) + '" aria-pressed="' + on + '">' + esc(TXT.rec.price[i]) + '</button>';
+    }).join('') + '</div>';
+  }
+  // @price-end
   var NIGHT_REC_TTL = 15 * 60 * 1000;   // 宵夜 후보는 15분만 보관(그 사이 닫는 가게가 빠지게)
   /** 보관한 推薦 목록을 지금 써도 되는지: 같은 키 + 宵夜면 15분 안 */
-  function recCacheOk(key, at, nowKey, nowMs) { return !!key && key === nowKey && (nowKey.slice(-2) !== '宵夜' || nowMs - (at || 0) < NIGHT_REC_TTL); }
+  function recCacheOk(key, at, nowKey, nowMs) { return !!key && key === nowKey && (nowKey.split('|')[1] !== '宵夜' || nowMs - (at || 0) < NIGHT_REC_TTL); }
   /** 紀錄 목록 時段 표시: 晚 + 記錄時刻 21:30~02:59 → 「晚·宵夜」, 옛 행(빈칸)은 그대로 */
   function histSlotLabel(r) {
     var m = /^(\d{1,2}):(\d{2})/.exec(String(r && r.time || '')), x = m ? +m[1] * 60 + +m[2] : -1;
@@ -3650,22 +3713,42 @@
     var t = mealOf(twNow()).date, d = pm.date === t ? '今天' : pm.date === shiftDate_(t, -1) ? '昨天' : pm.date.slice(5).replace('-', '/');
     return d + (pm.slot === '午' ? '午餐' : '晚餐');
   }
+  // @pm-card-begin
+  /** 말풍선 문구: 끼니마다 2~3종 중 하나(같은 끼니에는 같은 문구) */
+  function pmAskText(pm) {
+    var L = TXT.rcd.pmAsk, d = Date.UTC(+pm.date.slice(0, 4), +pm.date.slice(5, 7) - 1, +pm.date.slice(8, 10)) / 864e5;
+    return fmt(L[(d * 2 + (pm.slot === '晚' ? 1 : 0)) % L.length], { when: pmLabel(pm) });
+  }
+  /** 알약: 「補記 +N 經驗」(서버 값 — 그 끼니에 기록이 있으면 서버가 카드 자체를 안 줌·xp 0이면 숨김), 「連續 N 天，別斷了！」(이 끼니가 이어 줄 연속, 2일 이상) */
+  function pmTagsHtml(pm) {
+    var T = TXT.rcd, out = [];
+    if (pm.xp > 0) out.push('<span class="pm-tag pm-xp">' + esc(fmt(T.pmXp, { n: pm.xp })) + '</span>');
+    if (pm.streak >= 2) out.push('<span class="pm-tag pm-st">' + esc(fmt(T.pmStreak, { n: pm.streak })) + '</span>');
+    return out.length ? '<div class="pm-tags">' + out.join('') + '</div>' : '';
+  }
+  function pmCardHtml(pm, list) {
+    var T = TXT.rcd;
+    return '<div class="pm-card" role="group" aria-label="' + esc(T.pmQ) + '"><div class="pm-top"><span class="pm-mc">' + MASCOT.svg('happy', { size: 64 }) + '</span>' +
+      '<div class="pm-bub"><span class="pm-q">' + esc(pmAskText(pm)) + '</span>' + pmTagsHtml(pm) + '</div></div><div class="pm-opts">' +
+      list.map(function (c, i) { return '<button type="button" data-pm="' + i + '">' + esc(c.name) + '</button>'; }).join('') +
+      '<button type="button" class="pm-self" data-pm="self">' + esc(T.self) + '</button></div>' +
+      '<button type="button" class="pm-later" data-pm="skip">' + esc(T.later) + '</button></div>';
+  }
+  /** 「下次再說」: 이 끼니엔 다시 안 뜸(기존 규칙) + 糰糰 아쉬운 한마디 1번 */
+  function pmLater(pm) { pmDone(pm); toast(fmt(TXT.rcd.laterToast, { meal: pm.slot === '午' ? '午餐' : '晚餐' })); }
+  // @pm-card-end
   function renderPm() {
     var box = $('pmBox'), pm = state.pm;
     if (!box) return;
     if (!pm || !token || isClinic() || lsGet(PM_DONE_KEY) === pm.date + '|' + pm.slot) { box.innerHTML = ''; state.pmList = []; return; }
-    var T = TXT.rcd, list = state.pmList = pmCands(pm);
-    box.innerHTML = '<div class="pm-card" role="group" aria-label="' + esc(T.pmQ) + '"><span class="pm-mc">' + MASCOT.svg('base', { size: 28 }) + '</span>' +
-      '<span class="pm-q">' + esc(T.pmQ) + '<span class="pm-when">' + esc(pmLabel(pm)) + '</span></span><div class="pm-opts">' +
-      list.map(function (c, i) { return '<button type="button" data-pm="' + i + '">' + esc(c.name) + '</button>'; }).join('') +
-      '<button type="button" class="pm-self" data-pm="self">' + esc(T.self) + '</button><button type="button" class="pm-skip" data-pm="skip">' + esc(T.skip) + '</button></div></div>';
+    box.innerHTML = pmCardHtml(pm, state.pmList = pmCands(pm));
   }
   function pmDone(pm) { lsSet(PM_DONE_KEY, pm.date + '|' + pm.slot); renderPm(); }
   $('pmBox').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-pm]'), pm = state.pm;
     if (!b || !pm) return;
     var k = b.getAttribute('data-pm');
-    if (k === 'skip') { pmDone(pm); return; }
+    if (k === 'skip') { pmLater(pm); return; }
     if (k === 'self') { rfOpen('pm', { date: pm.date, slot: pm.slot }); return; }
     var c = (state.pmList || [])[Number(k)]; if (!c) return;
     pmDone(pm);   // 낙관적: 먼저 닫고, 실패하면 다시 보여 준다
@@ -3984,7 +4067,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.11.30-c';
+  var APP_VERSION = '2026.11.30-d';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -5056,7 +5139,7 @@
       state.promotionCandidates = c.app.promotionCandidates || [];
       state.appSig = '';   // 서버 응답과 비교해서 달라지면 다시 그린다
     }
-    if (recCacheOk(c.recKey, c.recAt, recModeKey(mealOf(twNow())), Date.now())) { state.recommended = recFilter(c.rec); state.recKey = c.recKey; state.recAt = c.recAt; }   // 모드(午·晚·宵夜)가 같을 때만, 宵夜는 15분 안
+    if (recCacheOk(c.recKey, c.recAt, recKeyNow(), Date.now())) { state.recommended = recFilter(c.rec); state.recKey = c.recKey; state.recAt = c.recAt; }   // 모드(午·晚·宵夜)가 같을 때만, 宵夜는 15분 안
     if (c.area) state.area = c.area;
     if (c.lv && c.lv.band) { state.level = c.lv; renderProf(); }   // 옛 캐시(Lv 1~10 시절, band 없음)는 서버 응답을 기다린다
     var now = Date.now();
