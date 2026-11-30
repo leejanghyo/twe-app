@@ -263,6 +263,13 @@
     .gs-empty { margin: auto; text-align: center; color: var(--muted); font-size: 17px; line-height: 1.8; padding: 24px; }
     .gs-empty small { font-size: 14px; }
     .gs-sheet { position: fixed; inset: 0; z-index: 40; background: var(--scrim); display: none; align-items: flex-end; justify-content: center; }
+    /* 막 안전장치(11-30): 창은 항상 화면 안 가운데 — 막이 스크롤 영역, 상자는 margin:auto(화면보다 길어도 위가 잘리지 않음)·최대 폭 제한 */
+    .who-modal { overflow-y: auto; overscroll-behavior: contain; }
+    .who-modal > .who-box { margin: auto; flex-shrink: 0; max-width: min(560px, calc(100vw - 32px)); }
+    @media (min-width: 721px) {   /* 넓은 화면: 아래 시트도 가운데 상자로 */
+      .gs-sheet { align-items: center; padding: 16px; }
+      .gs-sheet-box { border-radius: 18px; max-height: calc(100vh - 32px); }
+    }
     .gs-sheet-box { width: 100%; max-width: 480px; max-height: 85%; overflow-y: auto; background: var(--card); border-radius: 18px 18px 0 0; padding: 20px 20px calc(env(safe-area-inset-bottom, 0px) + 20px); text-align: center; position: relative; }
     .gs-sheet-box h3 { margin: 0 0 8px; font-size: 18px; word-break: break-all; }
     .gs-sheet-box .btn { display: block; width: 100%; margin-top: 10px; font-size: 16px; padding: 12px; }
@@ -2995,26 +3002,52 @@
   $('ntModal').addEventListener('click', function (ev) { if (ev.target === $('ntModal')) $('ntModal').style.display = 'none'; });
   $('setNotify').addEventListener('click', function () { $('setModal').style.display = 'none'; openNotifyModal(); });
   // 알림을 눌러 열었을 때: ?open=rec → 推薦 탭, ?open=group&g=飯團ID → 그 飯團 방
+  // @nt-open-begin
+  // 시험 알림처럼 open= 이 없는 링크는 첫 화면(常備). 이 앱 주소(/twe-app/)가 아닌 링크는 무시.
   function ntHandleOpen(href) {
-    var p; try { p = new URL(href, location.href).searchParams; } catch (e) { return false; }
-    var o = p.get('open');
+    var u; try { u = new URL(href, location.href); } catch (e) { return false; }
+    if (u.origin !== location.origin || u.pathname.replace(/index\.html$/, '') !== location.pathname.replace(/index\.html$/, '')) return false;
+    var p = u.searchParams, o = p.get('open');
     if (o === 'rec') { showTab('rec'); return true; }
     if (o === 'group') {
       var g = (p.get('g') || '').replace(/[^0-9a-zA-Z\-]/g, '').slice(0, 64);
       if (g) { if (tab !== 'groups') showTab('groups'); grpEnterRoom(g); return true; }
+      return false;
     }
+    if (!o) { if (tab !== 'home') showTab('home'); return true; }
     return false;
   }
+  // 알림을 누른 기록(service worker가 Cache Storage 'twe-nt'/'pending'에 {url, ms}로 남김): 앱 시작·복귀 때 5분 안의 것만 1번 처리 후 지운다.
+  // iOS 홈 화면 앱이 openWindow 주소를 무시하고 시작 화면으로 열거나, 열린 앱이 postMessage를 놓쳐도 이 길로 그 화면에 간다.
+  var NT_PENDING_MAX = 5 * 60 * 1000, ntPendingBusy = false;
+  function ntPendingKey() { return new URL('pending', document.baseURI).href; }
+  function ntPendingClear() { try { if (window.caches) return caches.open('twe-nt').then(function (c) { return c.delete(ntPendingKey()); }).catch(function () {}); } catch (e) {} return Promise.resolve(); }
+  function ntCheckPending() {
+    if (!token || ntPendingBusy || !window.caches) return Promise.resolve(false);
+    ntPendingBusy = true;
+    return caches.open('twe-nt').then(function (c) {
+      return c.match(ntPendingKey()).then(function (r) { return r ? r.json() : null; }).then(function (j) {
+        if (!j) return false;
+        return c.delete(ntPendingKey()).then(function () {
+          return !!(j.url && Date.now() - (+j.ms || 0) < NT_PENDING_MAX && ntHandleOpen(j.url));
+        });
+      });
+    }).catch(function () { return false; }).then(function (x) { ntPendingBusy = false; return x; });
+  }
+  // @nt-open-end
   function ntOpenFromUrl() {
-    if (!/[?&]open=/.test(location.search)) return;
+    if (!/[?&]open=/.test(location.search)) { ntCheckPending(); return; }
+    ntPendingClear();   // 주소로 이미 처리 → 남은 기록은 지운다(두 번 이동 안 함)
     ntHandleOpen(location.href);
     try { var u = new URL(location.href); u.searchParams.delete('open'); u.searchParams.delete('g'); history.replaceState(history.state, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
   }
   try {
     if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (ev) {
-      if (ev.data && ev.data.ntOpen && token) ntHandleOpen(ev.data.ntOpen);
+      if (ev.data && ev.data.ntOpen && token) { ntPendingClear(); ntHandleOpen(ev.data.ntOpen); }
     });
   } catch (e) {}
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(ntCheckPending, 300); });
+  window.addEventListener('focus', function () { setTimeout(ntCheckPending, 300); });
 
   function fetchVarietyNudge() {
     api.withSuccessHandler(function (cat) {
@@ -3587,7 +3620,7 @@
   /** 카드 meta 한 줄: ★ 4.5（636）· 價位 · 營業 상태 · 地圖. 지도 링크가 없으면(扭蛋 결과) 앞에 「Google」(출처 표시) */
   function metaLine(r, link) {
     var p = reviewParts(r && r.review), rt = String((r && r.rating) || p.rating || '');
-    var star = rt ? (link ? '' : 'Google ') + '★ ' + esc(rt) + (p.count ? '（' + esc(p.count) + '）' : '') : '';
+    var star = rt ? (link ? '' : 'Google ') + '★ ' + esc(rt) + (p.count ? ' (' + esc(p.count) + ')' : '') : '';
     return [star, shopInfoHtml(r)].filter(Boolean).join(' · ') + (link || '');
   }
   /** 둘째 줄(작은 회색): 지역 이름, 또는 형식이 다른 評論摘要 글. 없으면 빈칸 */
@@ -3951,7 +3984,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.11.30-b';
+  var APP_VERSION = '2026.11.30-c';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -5034,6 +5067,9 @@
     renderTop();
     if (state.ctx) renderHome();
     renderGroupsUI();
+    // 알림을 눌러 열었으면 서버 첫 응답(수 초)을 기다리지 않고 바로 그 화면으로(11-30: 기다리는 동안 常備가 보이던 문제).
+    // 초대 링크(?join=)로 열린 경우는 기존대로 로그인 확인 뒤 초대 화면이 먼저.
+    if (!pendingJoin) ntOpenFromUrl();
   })();
   // ===== 설치 안내(홈 화면에 추가) =====
   // 환경 판별은 순수 함수(detectInstallEnv)로 분리 — tests/t_install_env.js가 이 구간(@install-env)만 잘라서 시험한다.
@@ -5150,6 +5186,59 @@
     }
     if (detectInstallEnv(instEnvNow()) === 'android-chrome') setTimeout(go, 1500); else go();   // iOS Safari·앱 안 브라우저는 열리자마자
   })();
+
+  // ===== 막 안전장치(2026-11-30, 넓은 화면 「검은 막만 남음」 신고 대응) =====
+  // ① 어떤 창이든 막만 보이고 창(상자)이 화면 밖·0크기면 막을 누르면 닫힌다. ② Esc 키로 맨 위 창이 닫힌다(데스크톱).
+  // 로그인·가입·가입 직후 暱稱 창은 닫으면 앱을 쓸 수 없으므로 닫지 않고, 상자를 화면 안으로 다시 끌어온다.
+  // @overlay-guard-begin
+  function ovList() {   // 지금 열린 막(z-index 높은 것이 뒤)
+    var out = [];
+    Array.prototype.forEach.call(document.querySelectorAll('.who-modal, .gs-sheet, .lvup, .inst-veil'), function (m) {
+      var c = getComputedStyle(m); if (c.display !== 'none' && c.visibility !== 'hidden') out.push(m);
+    });
+    return out.map(function (m, i) { return { m: m, z: +getComputedStyle(m).zIndex || 0, i: i }; })
+      .sort(function (a, b) { return a.z - b.z || a.i - b.i; }).map(function (x) { return x.m; });
+  }
+  function ovBox(m) {
+    if (m.id === 'instVeil') return $('inst');
+    for (var k = m.firstElementChild; k; k = k.nextElementSibling) if (getComputedStyle(k).display !== 'none' && !k.classList.contains('lvup-cf')) return k;
+    return null;
+  }
+  function ovBoxOk(m) {   // 상자가 화면 안에 가로·세로 40px 이상 보이면 OK
+    var b = ovBox(m); if (!b) return false;
+    var c = getComputedStyle(b); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) return false;
+    var r = b.getBoundingClientRect(), vw = window.innerWidth || document.documentElement.clientWidth, vh = window.innerHeight || document.documentElement.clientHeight;
+    return Math.min(r.right, vw) - Math.max(r.left, 0) >= 40 && Math.min(r.bottom, vh) - Math.max(r.top, 0) >= 40;
+  }
+  function ovLocked(m) { return m.id === 'claimModal' || m.id === 'loginModal' || (m.id === 'nickModal' && !!claimedMe); }
+  function ovClose(m) {
+    if (m.id === 'instVeil') { instHide($('inst').dataset.kind || '', false); return; }
+    if (m.id === 'lvupOv') { closeLevelUp(); return; }
+    if (m.id === 'gsSheet') { sheetClose(); return; }
+    if (m.id === 'unlockModal') { closeUnlock(); return; }
+    var x = m.querySelector('.x-btn, #fxCancel, #rfCancel, #nickCancel');
+    if (x) x.click();
+    if (getComputedStyle(m).display !== 'none') m.style.display = 'none';
+  }
+  function ovRescue(m) {   // 닫을 수 없는 창: 막을 위로 되감고 상자를 화면 안으로
+    try { m.scrollTop = 0; var b = ovBox(m); if (b) { b.style.margin = 'auto'; b.scrollIntoView({ block: 'center', inline: 'center' }); } } catch (e) {}
+  }
+  document.addEventListener('click', function (ev) {
+    var m = ev.target; if (!m || !m.classList) return;
+    if (!(m.classList.contains('who-modal') || m.classList.contains('gs-sheet') || m.classList.contains('inst-veil') || m.classList.contains('lvup'))) return;
+    if (ovBoxOk(m)) return;   // 상자가 보이면 원래 규칙 그대로
+    window.__ovGuard = (window.__ovGuard || 0) + 1;
+    if (ovLocked(m)) ovRescue(m); else ovClose(m);
+  }, true);
+  window.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape' || ev.isComposing) return;
+    var l = ovList(), m = l[l.length - 1];
+    if (!m) { if ($('intro').classList.contains('on')) introClose(); return; }
+    if (ovLocked(m)) return;
+    window.__ovEsc = (window.__ovEsc || 0) + 1;
+    ovClose(m);
+  }, true);
+  // @overlay-guard-end
 
   bootstrapIdentity(onIdentityReady);
 </script>
