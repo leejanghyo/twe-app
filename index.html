@@ -215,9 +215,11 @@
     .capsule.done { animation: pop .4s ease-out; border: 4px solid var(--accent); }
     @keyframes shake { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
     @keyframes pop { 0% { transform: scale(.8); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
-    .gacha .g-actions { margin-top: 22px; display: flex; gap: 10px; }
-    .gacha .g-actions button { background: var(--card); color: var(--ink); }
-    .gacha .g-actions .btn-confirm { background: var(--accent); color: #fff; font-size: 16px; padding: 10px 18px; }
+    /* 扭蛋 결과 버튼 2+2(2026-12-01): 윗줄 就吃這個(크게)·打算吃 / 아랫줄 再抽一次·返回. 打算吃이 없으면 就吃這個가 윗줄 전체 */
+    .gacha .g-actions { margin-top: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(320px, 90vw); }
+    .gacha .g-actions button { background: var(--card); color: var(--ink); min-width: 0; padding: 10px 8px; }
+    .gacha .g-actions .btn-confirm { background: var(--accent); color: #fff; font-size: 18px; font-weight: 800; padding: 12px 8px; }
+    .gacha .g-actions.no-resv #gPick { grid-column: 1 / -1; }
 
     /* 사용자 표시 / 一起決定 */
     .head-right { display: flex; align-items: center; gap: 4px; }
@@ -579,8 +581,8 @@
       #bar input { order: 4; flex: 1 1 100%; display: none; font-size: 16px; padding: 12px; }
       #bar.note-open input { display: block; }
       /* 扭蛋 오버레이 버튼도 크게 */
-      .gacha .g-actions { flex-wrap: wrap; justify-content: center; }
       .gacha .g-actions .btn { min-height: 50px; font-size: 16px; }
+      .gacha .g-actions .btn-confirm { min-height: 56px; font-size: 19px; }
     }
 
     /* ===== 아래 탭바 (4칸) + 페이지 ===== */
@@ -1075,10 +1077,10 @@
     <div class="g-mascot" id="gMascot"></div>
     <div class="capsule" id="capsule"><button class="heart" id="gHeart" type="button" aria-label="加入口袋" aria-pressed="false"></button><div class="g-name" id="gName"></div><div class="g-type" id="gType"></div><div class="g-meta" id="gMeta"></div></div>
     <div class="g-actions" id="gActions" style="visibility:hidden">
+      <button class="btn btn-confirm" id="gPick">就吃這個</button>
+      <button class="btn" id="gResv">打算吃</button>
       <button class="btn" id="gRetry">再抽一次</button>
       <button class="btn" id="gClose">返回</button>
-      <button class="btn" id="gResv">預約</button>
-      <button class="btn btn-confirm" id="gPick">就吃這個</button>
     </div>
     <div class="hours-note" id="gHoursNote"></div>
   </div>
@@ -1671,18 +1673,18 @@
       "frames": ["簡約", "手帳", "糰糰"]
     },
     "resv": {
-      "btn": "預約",
-      "aria": "預約下一餐吃這個",
-      "head": "已預約 {meal}：",
+      "btn": "打算吃",
+      "aria": "下一餐打算吃這個",
+      "head": "{meal}打算吃：",
       "eat": "就吃這個",
       "change": "換一個",
-      "cancel": "取消預約",
+      "cancel": "不吃了",
       "nextHint": "到時候糰糰會提醒你",
-      "done": "預約好了！{meal}吃「{menu}」",
-      "replaceQ": "{meal}已經預約了「{old}」\n換成這個？「{menu}」",
-      "same": "這個已經預約好了",
-      "canceled": "已取消預約",
-      "fail": "沒有預約成功，再試一次"
+      "done": "記下了！{meal}打算吃「{menu}」",
+      "replaceQ": "{meal}已經打算吃「{old}」了\n換成這個？「{menu}」",
+      "same": "這個已經記下了",
+      "canceled": "好，不吃了",
+      "fail": "沒有記下來，再試一次"
     },
     "rcd": {
       "pmQ": "上一餐吃了什麼？",
@@ -2118,7 +2120,8 @@
       if (gain - bonus > 0) floatXp(fmt(TXT.lv.xp, { n: gain - bonus }));
       if (bonus > 0) setTimeout(function () { floatXp(fmt(TXT.lv.bonus, { n: bonus }), 'bonus'); }, 350);
       // 구간이 바뀌면 기존 레벨업 연출, 같은 구간 안에서 Lv만 오르면 토스트 1줄. 옛 캐시(band 없음)와는 숫자를 비교하지 않는다.
-      var sameKind = !!prev.band;
+      // 서버가 up·bandUp을 주면(같은 문턱으로 전후를 계산) 그것만 믿는다 — 문턱이 바뀐 뒤(12-01) 보관분 Lv와 비교해 거짓 연출이 뜨지 않게.
+      var sameKind = !!prev.band && typeof lv.up !== 'boolean';
       if (lv.bandUp || (sameKind && lv.band > prev.band)) setTimeout(function () { showLevelUp(lv); }, 500);
       else if (lv.up || (sameKind && lv.lv > prev.lv)) lvUpToast(lv, lv.quest ? 1000 + 3200 : 600);
     }
@@ -4003,7 +4006,7 @@
     })();
   }
 
-  function resetGacha() { state.gachaForce = null; $('gRetry').style.display = ''; $('gResv').style.display = resvOn() ? '' : 'none'; $('gHoursNote').textContent = TXT.rec.hoursNote; }
+  function resetGacha() { state.gachaForce = null; $('gRetry').style.display = ''; $('gResv').style.display = resvOn() ? '' : 'none'; $('gActions').classList.toggle('no-resv', !resvOn()); $('gHoursNote').textContent = TXT.rec.hoursNote; }
   $('gRetry').addEventListener('click', spin);
   $('gClose').addEventListener('click', function () { $('gacha').style.display = 'none'; });
   $('gResv').addEventListener('click', function () {
@@ -4190,7 +4193,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.12.01-a';
+  var APP_VERSION = '2026.12.01-b';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
