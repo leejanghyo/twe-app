@@ -215,7 +215,7 @@
     .capsule.done { animation: pop .4s ease-out; border: 4px solid var(--accent); }
     @keyframes shake { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
     @keyframes pop { 0% { transform: scale(.8); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
-    /* 扭蛋 결과 버튼 2+2(2026-12-01): 윗줄 就吃這個(크게)·打算吃 / 아랫줄 再抽一次·返回. 打算吃이 없으면 就吃這個가 윗줄 전체 */
+    /* 扭蛋 결과 버튼 2+2(2026-12-01): 윗줄 就吃這個(크게)·＋考慮 / 아랫줄 再抽一次·返回. ＋考慮가 없으면 就吃這個가 윗줄 전체 */
     .gacha .g-actions { margin-top: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(320px, 90vw); }
     .gacha .g-actions button { background: var(--card); color: var(--ink); min-width: 0; padding: 10px 8px; }
     .gacha .g-actions .btn-confirm { background: var(--accent); color: #fff; font-size: 18px; font-weight: 800; padding: 12px 8px; }
@@ -446,8 +446,9 @@
     .rf-when { display: flex; gap: 8px; } .rf-when select { flex: 1; }
     .fixed-box input#rfMenu, .fixed-box input#rfNote { text-align: left; }
     /* 「上一餐吃了什麼？」 한 줄 카드(첫 화면 위) */
-    /* 預約(2026-12-01): 카드 오른쪽 아래 작은 버튼 · 첫 화면 맨 위 예약 카드 */
+    /* 考慮中(2026-12-01): 카드 오른쪽 아래 작은 「＋考慮」(담으면 「✓考慮中」) · 첫 화면 맨 위 考慮中 카드 */
     .rsv-btn { position: absolute; right: 8px; bottom: 8px; z-index: 2; height: 28px; padding: 0 11px; border-radius: 999px; border: 1.5px solid var(--accent); background: var(--card); color: var(--accent); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .rsv-btn.on, .gacha .g-actions #gResv.on { background: var(--accent); color: #fff; border-color: var(--accent); }
     .rsv-btn:active { transform: scale(.94); }
     .card-wrap.has-rsv > .card { padding-bottom: 42px; }
     .resv-card { background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 18px; padding: 12px 12px 6px; margin: 6px 0 14px; }
@@ -456,12 +457,29 @@
     .resv-card .rv-txt { flex: 1 1 auto; min-width: 0; font-size: 16px; font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
     .resv-card .rv-lbl { color: var(--accent); }
     .resv-card .rv-hint { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); margin-top: 2px; }
-    .resv-card .rv-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .resv-card .rv-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .resv-card .rv-opt { position: relative; min-width: 0; }
+    .resv-card .rv-pick { width: 100%; min-height: 52px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 14px; font: inherit; font-size: 15px; font-weight: 700; padding: 8px 30px 8px 10px; cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; transition: transform .08s, background .08s; }
+    .resv-card .rv-pick.rv-hl { background: var(--accent); border-color: var(--accent); color: #fff; transform: scale(1.04); }
+    .resv-card .rv-pick.rv-won { border-color: var(--accent); border-width: 2.5px; }
+    .resv-card .rv-x { position: absolute; top: 50%; right: 2px; margin-top: -16px; width: 32px; height: 32px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; border-radius: 999px; }
+    .resv-card .rv-pick.rv-hl + .rv-x { color: #fff; }
+    .resv-card .rv-td { margin-top: 12px; text-align: center; font-size: 15px; }
+    .resv-card .rv-td b { font-size: 18px; color: var(--accent); }
+    .resv-card .rv-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .resv-card .rv-acts.rv-one > button { grid-column: 1 / -1; }
     .resv-card .rv-acts button { min-height: 48px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 14px; font: inherit; font-size: 15px; font-weight: 700; padding: 8px 10px; cursor: pointer; }
     .resv-card .rv-acts button.rv-eat { background: var(--accent); border-color: var(--accent); color: #fff; }
     .resv-card .rv-acts button:disabled { opacity: .5; }
-    .resv-card .rv-cancel { display: block; margin: 6px auto 0; background: none; border: 0; padding: 6px 10px; font: inherit; font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-    .resv-card.rv-next { padding-bottom: 4px; }
+    .resv-card.rv-next { padding: 10px 12px; }
+    .resv-card .rv-line { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: none; padding: 0; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+    .resv-card .rv-line .rv-names { flex: 1 1 auto; min-width: 0; font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .resv-card .rv-line .rv-more { flex: 0 0 auto; font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+    .resv-card .rv-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .resv-card .rv-chip { display: inline-flex; align-items: center; max-width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 2px 2px 2px 12px; font-size: 14px; }
+    .resv-card .rv-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .resv-card .rv-chip button { flex: 0 0 auto; width: 32px; height: 32px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; border-radius: 999px; }
+    .resv-card .rv-chips + .rv-hint { margin: 8px 0 0; }
     /* 「上一餐吃了什麼？」 카드: 큰 糰糰 + 말풍선 + 보상·연속 알약 → 후보 2열 큰 버튼 → 「下次再說」 작은 회색 글자 */
     .pm-card { background: var(--card); border: 1.5px solid var(--accent); border-radius: 18px; padding: 12px 12px 8px; margin: 6px 0 14px; }
     .pm-card .pm-top { display: flex; align-items: center; gap: 10px; }
@@ -1078,7 +1096,7 @@
     <div class="capsule" id="capsule"><button class="heart" id="gHeart" type="button" aria-label="加入口袋" aria-pressed="false"></button><div class="g-name" id="gName"></div><div class="g-type" id="gType"></div><div class="g-meta" id="gMeta"></div></div>
     <div class="g-actions" id="gActions" style="visibility:hidden">
       <button class="btn btn-confirm" id="gPick">就吃這個</button>
-      <button class="btn" id="gResv">打算吃</button>
+      <button class="btn" id="gResv" type="button" aria-pressed="false">＋考慮</button>
       <button class="btn" id="gRetry">再抽一次</button>
       <button class="btn" id="gClose">返回</button>
     </div>
@@ -1673,17 +1691,26 @@
       "frames": ["簡約", "手帳", "糰糰"]
     },
     "resv": {
-      "btn": "打算吃",
-      "aria": "下一餐打算吃這個",
-      "head": "{meal}打算吃：",
-      "eat": "就吃這個",
-      "change": "換一個",
-      "cancel": "不吃了",
+      "btn": "＋考慮",
+      "on": "✓考慮中",
+      "aria": "放進下一餐考慮中",
+      "ariaOn": "從下一餐考慮中拿掉",
+      "head": "{meal}考慮中（{n}）",
+      "hint": "點一個就記下來",
+      "nextHead": "{meal}考慮中：",
+      "nextOpen": "編輯",
+      "nextClose": "收起",
       "nextHint": "到時候糰糰會提醒你",
-      "done": "記下了！{meal}打算吃「{menu}」",
-      "replaceQ": "{meal}已經打算吃「{old}」了\n換成這個？「{menu}」",
-      "same": "這個已經記下了",
-      "canceled": "好，不吃了",
+      "tdGo": "讓糰糰挑",
+      "tdPicking": "糰糰挑挑挑…",
+      "tdPicked": "糰糰挑了",
+      "eat": "就吃這個",
+      "again": "再挑一次",
+      "none": "都不要",
+      "rm": "拿掉{menu}",
+      "added": "放進{meal}考慮中了（{n}/{max}）",
+      "removed": "從考慮中拿掉了",
+      "full": "考慮中最多 5 個，先刪一個吧",
       "fail": "沒有記下來，再試一次"
     },
     "rcd": {
@@ -1865,7 +1892,7 @@
     if (boot.area) { state.area = boot.area; renderAreaLabel(); }
     $('tabbar').classList.add('on');
     if (boot.level) applyLevel(boot.level, true);   // 서버가 준 요약 1칸(프로필 줄). 새 勳章 한마디는 서버 응답일 때만
-    state.resv = boot.resv || null; renderResv();   // 預約 카드(서버 응답일 때만, 보관분에는 없음)
+    if (!(rvQ && rvQ.length) && !rvBusy) { state.resv = boot.resv || null; renderResv(); }   // 考慮中 카드(서버 응답일 때만, 보관분에는 없음. 담기·빼기 보내는 중이면 그 결과를 기다림)
     state.pm = boot.prevMeal || null; renderPm();   // 「上一餐吃了什麼？」(서버 응답일 때만, 보관분에는 없음)
     cacheWrite();
     renderTop();
@@ -2040,7 +2067,7 @@
       el.addEventListener('click', function (ev) {
         ev.stopPropagation();
         var m = state.fixed[Number(el.getAttribute('data-rsv-i'))];
-        if (m) resvMake({ menu: m.name, source: '常備', sid: '' });
+        if (m) resvToggle({ menu: m.name, source: '常備', sid: '' });
       });
     });
     Array.prototype.forEach.call($('main').querySelectorAll('.card-edit'), function (el) {
@@ -3078,7 +3105,7 @@
     if (u.origin !== location.origin || u.pathname.replace(/index\.html$/, '') !== location.pathname.replace(/index\.html$/, '')) return false;
     var p = u.searchParams, o = p.get('open');
     if (o === 'rec') { showTab('rec'); return true; }
-    if (o === 'home') { if (tab !== 'home') showTab('home'); return true; }   // 預約 用餐提醒: 첫 화면(預約 카드)
+    if (o === 'home') { if (tab !== 'home') showTab('home'); return true; }   // 考慮中 用餐提醒: 첫 화면(考慮中 카드)
     if (o === 'group') {
       var g = (p.get('g') || '').replace(/[^0-9a-zA-Z\-]/g, '').slice(0, 64);
       if (g) { if (tab !== 'groups') showTab('groups'); grpEnterRoom(g); return true; }
@@ -3173,7 +3200,7 @@
         return '<div class="card-wrap' + (resvOn() ? ' has-rsv' : '') + '"><button class="card" data-kind="rec" data-i="' + i + '">' +
           '<span class="tag">' + esc(r.type) + '</span>' +
           '<div class="name">' + esc(r.name) + '</div>' +
-          '<div class="meta">' + metaLine(r, link) + metaSub(r) + '</div></button>' + heartBtn(r.name) + rsvBtn('rec', i) + '</div>';
+          '<div class="meta">' + metaLine(r, link) + metaSub(r) + '</div></button>' + heartBtn(r.name) + rsvBtn('rec', i, r.name) + '</div>';
       }).join('') + '</div><div class="rec-more"><button class="pk-sm' + (state.recMoreBusy ? ' on' : '') + '" id="recMore" type="button"' + (state.recMoreBusy ? ' disabled' : '') + '>' +
         ICON.btn.refresh(16) + esc(state.recMoreBusy ? TXT.rec.moreBusy : TXT.round.refresh) + '</button></div>' + hoursNoteHtml() : '<div class="empty">' + (state.recLoadErr ? '載入失敗：' + esc(state.recLoadErr) : esc(recNightNow() ? TXT.rec.nightEmpty : recPriceGet() ? TXT.rec.priceEmpty : TXT.rec.empty) + (recNightNow() ? nightAreaHtml(TXT.rec.nightArea, true) : '')) + '</div>');
     }
@@ -3219,7 +3246,7 @@
         var link = safeUrl(r.link) ? ' · <a href="' + esc(r.link) + '" target="_blank" rel="noopener">地圖</a>' : '';
         return '<div class="card-wrap' + (resvOn() ? ' has-rsv' : '') + '"><button class="card" data-kind="crv" data-i="' + i + '">' +
           '<span class="tag">' + esc(r.type) + '</span><div class="name">' + esc(r.name) + '</div>' +
-          '<div class="meta">' + metaLine(r, link) + metaSub(r) + '</div></button>' + heartBtn(r.name) + rsvBtn('crv', i) + '</div>';
+          '<div class="meta">' + metaLine(r, link) + metaSub(r) + '</div></button>' + heartBtn(r.name) + rsvBtn('crv', i, r.name) + '</div>';
       }).join('') + '</div><div class="crv-acts"><button type="button" data-crv="again">' + esc(T.again) + '</button><button type="button" data-crv="exit">' + esc(T.toRec) + '</button></div>' + hoursNoteHtml();
   }
   function crvAsk() {
@@ -3256,7 +3283,7 @@
       return;
     }
     var rb = ev.target.closest('.rsv-btn[data-rsv-k="crv"]');
-    if (rb) { var rr = c.picks[Number(rb.getAttribute('data-rsv-i'))]; if (rr) { pmSeenAdd(rr, '推薦'); resvMake({ menu: rr.name, source: '想吃', sid: rr.sid }); } return; }
+    if (rb) { var rr = c.picks[Number(rb.getAttribute('data-rsv-i'))]; if (rr) { pmSeenAdd(rr, '推薦'); resvToggle({ menu: rr.name, source: '想吃', sid: rr.sid }); } return; }
     var hb = ev.target.closest('.heart[data-pn]');
     if (hb) {
       ev.stopPropagation();
@@ -3298,7 +3325,7 @@
     var pb = ev.target.closest('[data-price]');
     if (pb) { setRecPrice(recPriceNext(recPriceGet(), pb.getAttribute('data-price'))); return; }
     var rb = ev.target.closest('.rsv-btn[data-rsv-k="rec"]');
-    if (rb) { var rr = state.recommended[Number(rb.getAttribute('data-rsv-i'))]; if (rr) { pmSeenAdd(rr, '推薦'); resvMake({ menu: rr.name, source: '推薦', sid: rr.sid }); } return; }
+    if (rb) { var rr = state.recommended[Number(rb.getAttribute('data-rsv-i'))]; if (rr) { pmSeenAdd(rr, '推薦'); resvToggle({ menu: rr.name, source: '推薦', sid: rr.sid }); } return; }
     var hb = ev.target.closest('.heart[data-pn]');
     if (hb) {
       ev.stopPropagation();
@@ -3355,7 +3382,7 @@
         (safeUrl(m.photo) ? '<img src="' + esc(m.photo) + '" alt="">' : '') +
         '<span class="tag">' + esc(m.category) + '</span>' + fixedCardBody(m.name) + '</button>';
       var pencil = m.id ? '<button class="card-edit" type="button" data-fixid="' + esc(m.id) + '" title="編輯" aria-label="編輯">' + PENCIL_SVG + '</button>' : '';
-      return '<div class="card-wrap' + (resvOn() ? ' has-rsv' : '') + '" data-cat="' + esc(m.category) + '">' + card + pencil + rsvBtn('fixed', i) + '</div>';   // 시트에 나온 순서 그대로(分類별로 모으지 않음)
+      return '<div class="card-wrap' + (resvOn() ? ' has-rsv' : '') + '" data-cat="' + esc(m.category) + '">' + card + pencil + rsvBtn('fixed', i, m.name) + '</div>';   // 시트에 나온 순서 그대로(分類별로 모으지 않음)
     });
     var shown = order.filter(function (c) { return have[c]; });
     var chips = shown.length > 1 ? '<div class="chips m-only" id="chips">' + shown.map(function (c) {
@@ -3754,7 +3781,7 @@
   /** 후보 최대 3개: 그 끼니에 본 推薦/扭蛋 → ♡口袋 상위 → 常備(서버가 준 순서) */
   function pmCands(pm) {
     var seen = pmSeenRead().m[pm.date + '|' + pm.slot] || [], out = [], have = {};
-    var cs = pm.cands || [], rv = cs.filter(function (c) { return c && c.resv; });   // 그 끼니 預約 메뉴가 맨 앞(서버가 resv 표시)
+    var cs = pm.cands || [], rv = cs.filter(function (c) { return c && c.resv; });   // 그 끼니 考慮中 메뉴가 맨 앞(서버가 resv 표시, 담은 순서)
     rv.concat(seen, cs).forEach(function (c) { if (c && c.name && !have[c.name] && out.length < 3) { have[c.name] = true; out.push(c); } });
     return out;
   }
@@ -3762,78 +3789,175 @@
     var t = mealOf(twNow()).date, d = pm.date === t ? '今天' : pm.date === shiftDate_(t, -1) ? '昨天' : pm.date.slice(5).replace('-', '/');
     return d + (pm.slot === '午' ? '午餐' : '晚餐');
   }
-  // ===== 預約: 다음 끼니 메뉴 미리 정해 두기 (서버 reserveMeal·cancelReservation, 첫 화면 카드는 getBootstrap resv) =====
+  // ===== 考慮中: 다음 끼니 후보 여러 개(최대 5) 담기 (서버 toggleConsider·removeConsider, 첫 화면 카드는 getBootstrap resv) =====
+  // state.resv = {cur:{date,slot,items:[{menu,source,sid}]}, next:{…}|null, target:{date,slot}} — target = ＋考慮가 담는 끼니(아침 03:00~09:59는 cur와 같음)
   // @resv-begin
-  var RESV_METHOD = { '推薦': '推薦', '常備': '固定', '扭蛋': '扭蛋', '想吃': '推薦' };   // 就吃這個 → 紀錄 選擇方式(원래 來源, 서버와 같은 표)
+  var RESV_METHOD = { '推薦': '推薦', '常備': '固定', '扭蛋': '扭蛋', '想吃': '推薦' };   // 고르기 → 紀錄 選擇方式(그 후보의 來源, 서버와 같은 표)
+  var RV_MAX = 5;
   function resvOn() { return !!token && !isClinic(); }
-  function rsvBtn(kind, i) { return resvOn() ? '<button class="rsv-btn" type="button" data-rsv-k="' + kind + '" data-rsv-i="' + i + '" aria-label="' + esc(TXT.resv.aria) + '">' + esc(TXT.resv.btn) + '</button>' : ''; }
+  /** 담기 대상 끼니의 후보 배열(state.resv가 없으면 null) */
+  function rvTgtBox() {
+    var rv = state.resv, t = rv && rv.target; if (!t) return null;
+    if (rv.cur && rv.cur.date === t.date && rv.cur.slot === t.slot) return rv.cur;
+    if (!rv.next || rv.next.date !== t.date || rv.next.slot !== t.slot) rv.next = { date: t.date, slot: t.slot, items: (rv.next && rv.next.items) || [] };
+    return rv.next;
+  }
+  function rvHas(name) { var b = rvTgtBox(); return !!b && b.items.some(function (x) { return x.menu === name; }); }
+  function rsvBtn(kind, i, name) {
+    if (!resvOn()) return '';
+    var on = rvHas(name), T = TXT.resv;
+    return '<button class="rsv-btn' + (on ? ' on' : '') + '" type="button" data-rsv-k="' + kind + '" data-rsv-i="' + i + '" data-rsv-n="' + esc(name) + '" aria-pressed="' + on + '" aria-label="' + esc(on ? T.ariaOn : T.aria) + '">' + esc(on ? T.on : T.btn) + '</button>';
+  }
   /** 「午餐」·「晚餐」, 끼니 날짜가 지금 끼니 날의 다음 날이면 앞에 「明天」 */
   function resvMeal(r, today) { return (r.date !== today && r.date === shiftDate_(today, 1) ? '明天' : '') + (r.slot === '午' ? '午餐' : '晚餐'); }
-  /** 첫 화면 카드: kind 'cur'(지금 끼니 — 就吃這個·換一個·取消預約) · 'next'(다음 끼니 — 안내 한 줄·取消預約만) */
-  function resvCardHtml(r, kind, today) {
-    var T = TXT.resv, cur = kind === 'cur';
-    return '<div class="resv-card' + (cur ? '' : ' rv-next') + '" role="group" data-rv-kind="' + kind + '"><div class="rv-top"><span class="rv-mc">' + MASCOT.svg('happy', { size: 44 }) + '</span>' +
-      '<div class="rv-txt"><span class="rv-lbl">' + esc(fmt(T.head, { meal: resvMeal(r, today) })) + '</span>' + esc(r.menu) +
-      (cur ? '' : '<span class="rv-hint">' + esc(T.nextHint) + '</span>') + '</div></div>' +
-      (cur ? '<div class="rv-acts"><button type="button" class="rv-eat" data-rv="eat">' + esc(T.eat) + '</button><button type="button" data-rv="change">' + esc(T.change) + '</button></div>' : '') +
-      '<button type="button" class="rv-cancel" data-rv="cancel" data-rv-k="' + kind + '">' + esc(T.cancel) + '</button></div>';
+  /**
+   * 지금 끼니 카드: 「晚餐考慮中（N）」 + 후보 2열 버튼(누르면 기록, ✕ 빼기) + 讓糰糰挑(2개 이상)·都不要.
+   * td = 讓糰糰挑 상태 {spin:true} | {idx, tries}(결과: 就吃這個 · 再挑一次(1번만))
+   */
+  function resvCurHtml(b, today, td) {
+    var T = TXT.resv, n = b.items.length, won = td && !td.spin ? td.idx : -1;
+    var opts = b.items.map(function (x, i) {
+      return '<div class="rv-opt"><button type="button" class="rv-pick' + (i === won ? ' rv-won' : '') + '" data-rv="pick" data-rv-i="' + i + '" title="' + esc(x.menu) + '">' + esc(x.menu) + '</button>' +
+        '<button type="button" class="rv-x" data-rv="x" data-rv-k="cur" data-rv-i="' + i + '" aria-label="' + esc(fmt(T.rm, { menu: x.menu })) + '">✕</button></div>';
+    }).join('');
+    var acts;
+    if (td && td.spin) acts = '<div class="rv-td">' + esc(T.tdPicking) + '</div>';
+    else if (won >= 0 && b.items[won]) acts = '<div class="rv-td">' + esc(T.tdPicked) + '：<b>' + esc(b.items[won].menu) + '</b></div><div class="rv-acts' + (td.tries >= 2 ? ' rv-one' : '') + '">' +
+      '<button type="button" class="rv-eat" data-rv="tdEat">' + esc(T.eat) + '</button>' + (td.tries >= 2 ? '' : '<button type="button" data-rv="tdAgain">' + esc(T.again) + '</button>') + '</div>';
+    else acts = '<div class="rv-acts' + (n >= 2 ? '' : ' rv-one') + '">' + (n >= 2 ? '<button type="button" class="rv-eat" data-rv="tdGo">' + esc(T.tdGo) + '</button>' : '') + '<button type="button" data-rv="none">' + esc(T.none) + '</button></div>';
+    return '<div class="resv-card" role="group" data-rv-kind="cur"><div class="rv-top"><span class="rv-mc">' + MASCOT.svg('happy', { size: 44 }) + '</span>' +
+      '<div class="rv-txt"><span class="rv-lbl">' + esc(fmt(T.head, { meal: resvMeal(b, today), n: n })) + '</span><span class="rv-hint">' + esc(T.hint) + '</span></div></div>' +
+      '<div class="rv-opts">' + opts + '</div>' + acts + '</div>';
   }
+  /** 다음 끼니 카드: 「晚餐考慮中：A、B、C」 한 줄(누르면 펼침) + 펼치면 ✕로 빼기 */
+  function resvNextHtml(b, today, open) {
+    var T = TXT.resv;
+    return '<div class="resv-card rv-next" role="group" data-rv-kind="next"><button type="button" class="rv-line" data-rv="open" aria-expanded="' + !!open + '">' +
+      '<span class="rv-names"><span class="rv-lbl">' + esc(fmt(T.nextHead, { meal: resvMeal(b, today) })) + '</span>' + esc(b.items.map(function (x) { return x.menu; }).join('、')) + '</span>' +
+      '<span class="rv-more">' + esc(open ? T.nextClose : T.nextOpen) + '</span></button>' +
+      (open ? '<div class="rv-chips">' + b.items.map(function (x, i) {
+        return '<span class="rv-chip"><span>' + esc(x.menu) + '</span><button type="button" data-rv="x" data-rv-k="next" data-rv-i="' + i + '" aria-label="' + esc(fmt(T.rm, { menu: x.menu })) + '">✕</button></span>';
+      }).join('') + '</div><span class="rv-hint">' + esc(T.nextHint) + '</span>' : '') + '</div>';
+  }
+  /** 讓糰糰挑: 지금 뽑은 것(prev)과 다른 것 하나(2개 이상일 때) */
+  function rvTdIdx(n, prev, rnd) { if (n < 2) return 0; var k = Math.floor(rnd * (prev >= 0 ? n - 1 : n)); return prev >= 0 && k >= prev ? k + 1 : k; }
   // @resv-end
+  var rvNextOpen = false, rvTd = null, rvQ = [], rvBusy = false;
   function renderResv() {
     var box = $('resvBox'), rv = state.resv;
     if (!box) return;
-    if (!rv || !resvOn()) { box.innerHTML = ''; return; }
-    var today = mealOf(twNow()).date;
-    box.innerHTML = (rv.cur ? resvCardHtml(rv.cur, 'cur', today) : '') + (rv.next ? resvCardHtml(rv.next, 'next', today) : '');
+    if (!rv || !resvOn()) { box.innerHTML = ''; rsvSync(); return; }
+    var today = mealOf(twNow()).date, cur = rv.cur && rv.cur.items && rv.cur.items.length ? rv.cur : null, nx = rv.next && rv.next.items && rv.next.items.length ? rv.next : null;
+    if (!cur) rvTd = null; else if (rvTd && !rvTd.spin && !cur.items[rvTd.idx]) rvTd = null;
+    if (!nx) rvNextOpen = false;
+    box.innerHTML = (cur ? resvCurHtml(cur, today, rvTd) : '') + (nx ? resvNextHtml(nx, today, rvNextOpen) : '');
+    rsvSync();
   }
-  var resvBusy = false;
-  /** 預約하기: 그 끼니에 이미 있으면 「換成這個？」 확인 후 덮어쓰기. done: 성공 뒤 할 일(扭蛋 화면 닫기 등) */
-  function resvMake(it, done, replace) {
-    if (!resvOn() || resvBusy || !it || !it.menu) return;
-    resvBusy = true;
-    api.withSuccessHandler(function (res) {
-      resvBusy = false;
-      if (res && res.ok === false && res.exists) {
-        var meal = resvMeal(res.exists, mealOf(twNow()).date);
-        if (confirm(fmt(TXT.resv.replaceQ, { meal: meal, old: res.exists.menu, menu: it.menu }))) resvMake(it, done, true);
-        return;
-      }
-      if (!res || !res.resv) { toast(TXT.resv.fail, true); return; }
-      var r = res.resv, m = mealOf(twNow());
-      state.resv = state.resv || { cur: null, next: null };
-      if (r.date === m.date && r.slot === m.slot) state.resv.cur = r; else state.resv.next = r;
+  /** 카드의 ＋考慮 버튼·扭蛋 결과 버튼을 지금 목록에 맞춘다 */
+  function rsvSync() {
+    var T = TXT.resv;
+    function set(el, on) { el.classList.toggle('on', on); el.textContent = on ? T.on : T.btn; el.setAttribute('aria-pressed', String(on)); el.setAttribute('aria-label', on ? T.ariaOn : T.aria); }
+    Array.prototype.forEach.call(document.querySelectorAll('.rsv-btn[data-rsv-n]'), function (el) { set(el, rvHas(el.getAttribute('data-rsv-n'))); });
+    var g = $('gResv'); if (g) set(g, !!(state.gachaResult && rvHas(state.gachaResult.name)));
+  }
+  /** 서버가 돌려준 그 끼니 후보로 바꿔 넣기(보내는 중인 것이 남아 있으면 기다림) */
+  function rvApply(target, items) {
+    if (rvQ.length || !target || !items) return;
+    var rv = state.resv, m = mealOf(twNow());
+    if (!rv) rv = state.resv = { cur: { date: m.date, slot: m.slot, items: [] }, next: null, target: target };
+    if (rv.cur && rv.cur.date === target.date && rv.cur.slot === target.slot) rv.cur.items = items;
+    else if (rv.next && rv.next.date === target.date && rv.next.slot === target.slot) rv.next.items = items;
+    else if (rv.target && rv.target.date === target.date && rv.target.slot === target.slot) rv.next = { date: target.date, slot: target.slot, items: items };
+    renderResv();
+  }
+  /** ＋考慮 담기·빼기(토글). 화면은 먼저 바꾸고(낙관적) 서버에는 순서대로 보낸다. 실패하면 되돌림 */
+  function resvToggle(it) {
+    if (!resvOn() || !it || !it.menu) return;
+    var T = TXT.resv, b = rvTgtBox(), on = !rvHas(it.menu);
+    if (b) {
+      if (on && b.items.length >= RV_MAX) { toast(T.full, true); return; }
+      if (on) b.items.push({ menu: it.menu, source: it.source, sid: it.sid || '' });
+      else b.items = b.items.filter(function (x) { return x.menu !== it.menu; });
       renderResv();
-      toast(res.same ? TXT.resv.same : fmt(TXT.resv.done, { meal: resvMeal(r, m.date), menu: r.menu }));
-      if (done) done(res);
+      toast(on ? fmt(T.added, { meal: resvMeal(b, mealOf(twNow()).date), n: b.items.length, max: RV_MAX }) : T.removed);
+    }
+    rvQ.push({ it: it, on: on, opt: !!b, box: b });
+    rvRun();
+  }
+  function rvRun() {
+    if (rvBusy || !rvQ.length) return;
+    var q = rvQ[0], T = TXT.resv;
+    rvBusy = true;
+    function undo() {
+      if (!q.opt) return;
+      if (q.on) q.box.items = q.box.items.filter(function (x) { return x.menu !== q.it.menu; });
+      else if (!q.box.items.some(function (x) { return x.menu === q.it.menu; })) q.box.items.push({ menu: q.it.menu, source: q.it.source, sid: q.it.sid || '' });
+      renderResv();
+    }
+    api.withSuccessHandler(function (res) {
+      rvBusy = false; rvQ.shift();
+      if (res && res.full) { undo(); toast(T.full, true); }
+      else if (!q.opt && res && res.ok) {
+        var tb = { date: res.target.date, slot: res.target.slot };
+        toast(res.on ? fmt(T.added, { meal: resvMeal(tb, mealOf(twNow()).date), n: res.items.length, max: RV_MAX }) : T.removed);
+      }
+      if (res && res.target) rvApply(res.target, res.items);
+      rvRun();
     }).withFailureHandler(function (e) {
-      resvBusy = false; toast((e && e.message) || TXT.resv.fail, true);
-    }).reserveMeal({ token: token, menu: it.menu, source: it.source, sid: it.sid || '', replace: replace === true });
+      rvBusy = false; rvQ.shift(); undo(); toast((e && e.message) || T.fail, true); rvRun();
+    }).toggleConsider({ token: token, menu: q.it.menu, source: q.it.source, sid: q.it.sid || '', on: q.on });
+  }
+  /** 첫 화면 ✕: 그 끼니 후보 하나 빼기(낙관적) */
+  function rvRemove(b, i) {
+    var x = b && b.items[i]; if (!x) return;
+    var keep = b.items.slice();
+    b.items = b.items.filter(function (_, k) { return k !== i; });
+    if (rvTd) rvTd = null;
+    renderResv(); toast(TXT.resv.removed);
+    api.withSuccessHandler(function (res) { if (res && res.items && !rvQ.length) { b.items = res.items; renderResv(); } })
+      .withFailureHandler(function (e) { b.items = keep; renderResv(); toast((e && e.message) || TXT.resv.fail, true); })
+      .removeConsider(token, b.date, b.slot, x.menu);
+  }
+  /** 후보 고르기 = 그 메뉴로 기록(選擇方式 = 그 후보의 來源, 備註 「考慮中」). 나머지는 서버가 換了로 */
+  function rvPick(b, i) {
+    var x = b && b.items[i]; if (!x || state.busy) return;
+    var keep = b.items.slice();
+    state.busy = true; b.items = []; rvTd = null; renderResv();
+    toast(TXT.toast.recorded);
+    api.withSuccessHandler(function (res) {
+      state.busy = false;
+      if (res && res.lv) applyLevel(res.lv, false);
+      refreshBoot(true);
+    }).withFailureHandler(function (e) {
+      state.busy = false; b.items = keep; renderResv(); toast((e && e.message) || TXT.toast.recordFail, true);
+    }).confirmChoice({ token: token, slot: b.slot, method: RESV_METHOD[x.source] || '推薦', menu: x.menu, note: '考慮中', jointDate: b.date });
+  }
+  /** 讓糰糰挑: 후보 버튼을 돌아가며 밝히다가 하나에 멈춤(약 1.2초) */
+  function rvTdRun() {
+    var b = state.resv && state.resv.cur, n = b ? b.items.length : 0;
+    if (n < 2 || (rvTd && rvTd.spin)) return;
+    var prev = rvTd ? rvTd.idx : -1, tries = rvTd ? rvTd.tries + 1 : 1;
+    var won = rvTdIdx(n, prev, Math.random()), steps = n * 2 + won + 1, k = 0;
+    rvTd = { spin: true }; renderResv();
+    (function tick() {
+      var els = $('resvBox').querySelectorAll('.rv-pick');
+      if (!rvTd || !rvTd.spin || els.length !== n) return;
+      Array.prototype.forEach.call(els, function (el, j) { el.classList.toggle('rv-hl', j === k % n); });
+      if (++k < steps) { setTimeout(tick, 70 + k * 12); return; }
+      setTimeout(function () { if (rvTd && rvTd.spin) { rvTd = { idx: won, tries: tries }; renderResv(); } }, 260);
+    })();
   }
   $('resvBox').addEventListener('click', function (ev) {
-    var b = ev.target.closest('[data-rv]'), rv = state.resv;
-    if (!b || !rv) return;
-    var k = b.getAttribute('data-rv');
-    if (k === 'change') { showTab('rec'); return; }
-    if (k === 'cancel') {
-      var which = b.getAttribute('data-rv-k') === 'next' ? 'next' : 'cur', r = rv[which]; if (!r) return;
-      rv[which] = null; renderResv();   // 낙관적: 먼저 지우고 실패하면 되돌림
-      api.withSuccessHandler(function () { toast(TXT.resv.canceled); })
-        .withFailureHandler(function (e) { rv[which] = r; renderResv(); toast((e && e.message) || TXT.resv.fail, true); })
-        .cancelReservation(token, r.date, r.slot);
-      return;
-    }
-    if (k === 'eat') {
-      var c = rv.cur; if (!c || state.busy) return;
-      state.busy = true; rv.cur = null; renderResv();
-      toast(TXT.toast.recorded);
-      api.withSuccessHandler(function (res) {
-        state.busy = false;
-        if (res && res.lv) applyLevel(res.lv, false);
-        refreshBoot(true);
-      }).withFailureHandler(function (e) {
-        state.busy = false; rv.cur = c; renderResv(); toast((e && e.message) || TXT.toast.recordFail, true);
-      }).confirmChoice({ token: token, slot: c.slot, method: RESV_METHOD[c.source] || '推薦', menu: c.menu, note: '預約', jointDate: c.date });
-    }
+    var el = ev.target.closest('[data-rv]'), rv = state.resv;
+    if (!el || !rv) return;
+    var k = el.getAttribute('data-rv'), i = Number(el.getAttribute('data-rv-i'));
+    if (k === 'open') { rvNextOpen = !rvNextOpen; renderResv(); return; }
+    if (k === 'x') { rvRemove(el.getAttribute('data-rv-k') === 'next' ? rv.next : rv.cur, i); return; }
+    if (rvTd && rvTd.spin) return;
+    if (k === 'none') { showTab('rec'); return; }
+    if (k === 'pick') { rvPick(rv.cur, i); return; }
+    if (k === 'tdGo' || k === 'tdAgain') { rvTdRun(); return; }
+    if (k === 'tdEat' && rvTd) rvPick(rv.cur, rvTd.idx);
   });
   // @pm-card-begin
   /** 말풍선 문구: 끼니마다 2~3종 중 하나(같은 끼니에는 같은 문구) */
@@ -4001,17 +4125,18 @@
         pkSyncHearts();
         firstOnce('gacha');
         $('gMascot').innerHTML = MASCOT.svg('happy', { size: 96 });
+        rsvSync();
         $('gActions').style.visibility = 'visible';
       }
     })();
   }
 
-  function resetGacha() { state.gachaForce = null; $('gRetry').style.display = ''; $('gResv').style.display = resvOn() ? '' : 'none'; $('gActions').classList.toggle('no-resv', !resvOn()); $('gHoursNote').textContent = TXT.rec.hoursNote; }
+  function resetGacha() { state.gachaForce = null; $('gRetry').style.display = ''; $('gResv').style.display = resvOn() ? '' : 'none'; rsvSync(); $('gActions').classList.toggle('no-resv', !resvOn()); $('gHoursNote').textContent = TXT.rec.hoursNote; }
   $('gRetry').addEventListener('click', spin);
   $('gClose').addEventListener('click', function () { $('gacha').style.display = 'none'; });
   $('gResv').addEventListener('click', function () {
     var r = state.gachaResult; if (!r) return;
-    resvMake({ menu: r.name, source: '扭蛋', sid: r.sid }, function () { $('gacha').style.display = 'none'; });
+    resvToggle({ menu: r.name, source: '扭蛋', sid: r.sid });   // 담아도 扭蛋 화면은 그대로(再抽一次로 더 담을 수 있게)
   });
   $('gPick').addEventListener('click', function () {
     var r = state.gachaResult;
@@ -4193,7 +4318,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.12.01-b';
+  var APP_VERSION = '2026.12.01-c';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
