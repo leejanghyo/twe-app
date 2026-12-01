@@ -661,8 +661,8 @@
     .x-btn { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--line); color: var(--ink);
       font: inherit; font-size: 15px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; z-index: 2; }
     .x-btn:active { background: var(--accent-soft); }
-    .gs-sheet-box h3, .history-box h2, .set-box h2, .live-box h2 { padding-right: 34px; padding-left: 34px; }
-    .set-box .btn, .live-box .btn { margin-top: 10px; }
+    .gs-sheet-box h3, .history-box h2, .set-box h2 { padding-right: 34px; padding-left: 34px; }
+    .set-box .btn { margin-top: 10px; }
     .set-box .set-ver { margin-top: 14px; font-size: 12px; color: var(--muted); }
     .set-box .set-out { background: var(--card); color: var(--danger); border: 1px solid var(--danger); }
     .set-box .set-nick { background: var(--accent); color: #fff; }
@@ -694,11 +694,10 @@
     .first-empty .fe-t { margin-top: 10px; font-size: 18px; font-weight: 700; line-height: 1.5; }
     .first-empty .fe-add { display: block; margin: 18px auto 0; min-width: 150px; font-size: 18px; padding: 12px 34px; background: var(--accent); color: #fff; }
     .first-empty .fe-rec { display: block; margin: 12px auto 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px; text-decoration: underline; padding: 8px 10px; cursor: pointer; }
-    .live-list { text-align: left; margin-top: 10px; }
+    .live-list { text-align: left; margin: 4px 0 8px; }
     .live-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 8px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
     .live-row b { flex: 1; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .live-row span { font-size: 14px; color: var(--accent); font-weight: 700; white-space: nowrap; }
-    .live-empty { color: var(--muted); padding: 22px 0 8px; font-size: 15px; line-height: 1.7; }
     .gacha-card { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 28px 20px; text-align: center; margin-top: 6px; }
     .gc-emoji { font-size: 56px; line-height: 1; }
     .gacha-card h2 { margin: 12px 0 6px; font-size: 22px; text-wrap: balance; }
@@ -819,10 +818,9 @@
     .nt-msg { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 8px 4px 4px; }
     .nt-msg p { margin: 0; line-height: 1.6; font-weight: 700; text-wrap: balance; }
     .nt-msg .btn { margin-top: 6px; }
-    /* 更新通知(公告) — 設定 버튼의 빨간 점 · 팝업 목록 · 새 버전 버튼 */
-    .set-box .set-ann { position: relative; }
-    .btn-dot { position: absolute; top: 8px; right: 10px; width: 10px; height: 10px; border-radius: 50%; background: #e0372f; display: none; }
-    .btn-dot.on { display: block; }
+    /* 更新通知(公告) — 첫 화면 🔔 빨간 점 · 팝업(進行中 飯團 · 공지 목록 · 새 버전 버튼 · 通知設定) */
+    .ann-sec { margin-top: 6px; text-align: left; font-size: 13px; color: var(--muted); font-weight: 700; }
+    .ann-box #annNotify { margin-top: 14px; }
     .ann-upd { display: block; width: 100%; margin: 4px 0 12px; padding: 12px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
     .ann-list { text-align: left; }
     .ann-item { padding: 12px 0; border-top: 1px solid var(--line); }
@@ -1035,8 +1033,8 @@
     <div class="topbar home-only" id="topbar">
       <span class="who" id="whoBox"></span><span class="ver-tag" id="verTop"></span>
       <button class="ico-btn" id="historyBtn" type="button" title="食物紀錄" aria-label="食物紀錄"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button>
-      <button class="ico-btn" id="liveBtn" type="button" title="進行中的一起決定" aria-label="進行中的一起決定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i class="ico-dot" id="liveDot"></i></button>
-      <button class="ico-btn" id="setBtn" type="button" title="設定" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><i class="ico-dot" id="setDot"></i></button>
+      <button class="ico-btn" id="bellBtn" type="button" title="更新通知" aria-label="更新通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i class="ico-dot" id="bellDot"></i></button>
+      <button class="ico-btn" id="setBtn" type="button" title="設定" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
     <div class="scroller" id="scroller">
     <div class="promo home-only" id="promo" style="display:none">
@@ -1170,7 +1168,6 @@
       <button class="btn set-nick" id="setNick" type="button">修改暱稱</button>
       <button class="btn set-fb" id="setArea" type="button">我的地區</button>
       <button class="btn set-fb" id="setNotify" type="button">通知</button>
-      <button class="btn set-fb set-ann" id="setAnn" type="button">更新通知<i class="btn-dot" id="setAnnDot"></i></button>
       <button class="btn set-fb" id="setFb" type="button">意見回饋</button>
       <label class="theme-row" for="setDark"><span>深色模式</span><input type="checkbox" class="sw" id="setDark"></label>
       <button class="btn set-out" id="setOut" type="button">登出</button>
@@ -1183,7 +1180,9 @@
     <div class="who-box nick-box set-box ann-box">
       <button class="x-btn" id="annClose" type="button" aria-label="關閉">✕</button>
       <h2>更新通知</h2>
+      <div id="annLive"></div>
       <div id="annBody"></div>
+      <button class="btn set-fb" id="annNotify" type="button">通知設定</button>
     </div>
   </div>
 
@@ -1227,14 +1226,6 @@
       <button class="x-btn" id="legalClose" type="button" aria-label="關閉">✕</button>
       <h2 id="legalTitle"></h2>
       <div class="legal-body" id="legalBody"></div>
-    </div>
-  </div>
-
-  <div class="who-modal" id="liveModal">
-    <div class="who-box nick-box live-box">
-      <button class="x-btn" id="liveClose" type="button" aria-label="關閉">✕</button>
-      <h2>進行中</h2>
-      <div id="liveList"></div>
     </div>
   </div>
 
@@ -1626,8 +1617,7 @@
       "guide": "取個喜歡的暱稱，飯團的朋友會看到。登入請用帳號，糰糰只認帳號"
     },
     "live": {
-      "empty1": "現在沒人在決定，糰糰閒著",
-      "empty2": "到「飯團」按旁邊的按鈕開始吧"
+      "sec": "進行中"
     },
     "groups": {
       "empty1": "還沒有飯團，糰糰很寂寞",
@@ -3101,7 +3091,8 @@
   $('setNotify').addEventListener('click', function () { $('setModal').style.display = 'none'; openNotifyModal(); });
 
   // ===== 更新通知(公告): 운영 시트 「公告」의 公開 공지 최신 10개(getBootstrap ann / 팝업 열 때 getAnnouncements) =====
-  // 읽음 = 이 기기 localStorage ANN_READ_KEY(마지막으로 읽은 ID). 읽지 않은 공지가 있으면 ⚙(첫 화면)·「更新通知」 버튼에 빨간 점.
+  // 읽음 = 이 기기 localStorage ANN_READ_KEY(마지막으로 읽은 ID). 읽지 않은 공지가 있으면 첫 화면 🔔에 빨간 점.
+  // 🔔 → 이 팝업(위: 진행 중 飯團이 있으면 그 목록, 아래: 「通知設定」 → 通知 창). 아이폰 미설치·準備中이어도 열린다.
   var ANN_READ_KEY = 'ttwhat.ann.read';
   var ANN_TXT = { upd: '新版本已上線，點這裡更新', empty: '目前沒有新消息' };
   function annReadId() { var v = 0; try { v = Number(localStorage.getItem(ANN_READ_KEY)) || 0; } catch (e) {} return v; }
@@ -3111,7 +3102,7 @@
     annDot();
   }
   function annUnread(items) { var r = annReadId(); return (items || []).some(function (x) { return (Number(x.id) || 0) > r; }); }
-  function annDot() { var on = annUnread(state.ann); $('setDot').classList.toggle('on', on); $('setAnnDot').classList.toggle('on', on); }
+  function annDot() { $('bellDot').classList.toggle('on', annUnread(state.ann)); }
   // 버전 비교: '2026.12.01-c' 형식(날짜 + 글자). 이 앱이 공지의 版本보다 오래됐으면 true
   function annVerOlder(mine, ver) {
     var k = function (v) { var m = String(v || '').trim().match(/^(\d{4})\.(\d{2})\.(\d{2})(?:-([a-z]+))?$/); return m ? m[1] + m[2] + m[3] + '-' + ('          ' + (m[4] || '')).slice(-10) : null; };
@@ -3136,7 +3127,8 @@
       if ($('annModal').style.display === 'flex') { annRender(); annMarkRead(state.ann); } else annDot();
     }).withFailureHandler(function () {}).getAnnouncements(token);
   }
-  $('setAnn').addEventListener('click', function () { $('setModal').style.display = 'none'; openAnnModal(); });
+  $('bellBtn').addEventListener('click', function () { renderLive(); openAnnModal(); refreshBoot(false); });
+  $('annNotify').addEventListener('click', function () { $('annModal').style.display = 'none'; openNotifyModal(); });
   $('annClose').addEventListener('click', function () { $('annModal').style.display = 'none'; });
   $('annBody').addEventListener('click', function (ev) {
     if (!ev.target.closest('#annUpd')) return;
@@ -3446,7 +3438,7 @@
     return '<div class="name">' + esc(m[1]) + '</div><div class="place">' + esc(m[2]) + '</div>';
   }
 
-  // ===== 상단 한 줄(暱稱 + 📅 🔔 ⚙) · 진행 중 목록 · 설정 =====
+  // ===== 상단 한 줄(暱稱 + 📅 🔔 ⚙) · 진행 중 목록(🔔 팝업 위쪽) · 설정 =====
   function renderTop() {
     $('nickBannerText').textContent = isClinic() ? '👋 請輸入現在使用的人的名字（只會顯示在這台電腦上）。'
                                                   : TXT.nick.banner;
@@ -3460,23 +3452,20 @@
     var n = liveRounds().length;
     $('tbBadge').textContent = n > 9 ? '9+' : String(n);
     $('tbBadge').classList.toggle('on', n > 0);
-    $('liveDot').classList.toggle('on', n > 0);
     if (tab === 'groups') renderGroupsPage();
-    if ($('liveModal').style.display === 'flex') renderLive();
+    if ($('annModal').style.display === 'flex') renderLive();
   }
 
   function renderLive() {
     var rs = liveRounds();
-    $('liveList').innerHTML = rs.length ? '<div class="live-list">' + rs.map(function (g) {
+    $('annLive').innerHTML = rs.length ? '<div class="ann-sec">' + esc(TXT.live.sec) + '</div><div class="live-list">' + rs.map(function (g) {
       return '<button class="live-row" data-act="room" data-id="' + esc(g.id) + '">' + avatar(g.name) + '<b>' + esc(g.name) + '</b><span>' +
         slotName(g.round.slot) + ' · ' + g.round.answered + '/' + g.round.total + '</span></button>';
-    }).join('') + '</div>' : '<div class="live-empty">' + esc(TXT.live.empty1) + '<br>' + esc(TXT.live.empty2) + '</div>';
+    }).join('') + '</div>' : '';
   }
-  $('liveBtn').addEventListener('click', function () { renderLive(); $('liveModal').style.display = 'flex'; refreshBoot(false); });
-  $('liveClose').addEventListener('click', function () { $('liveModal').style.display = 'none'; });
-  $('liveList').addEventListener('click', function (ev) {
+  $('annLive').addEventListener('click', function (ev) {
     var el = ev.target.closest('[data-id]'); if (!el) return;
-    $('liveModal').style.display = 'none'; grpEnterRoom(el.dataset.id);
+    $('annModal').style.display = 'none'; grpEnterRoom(el.dataset.id);
   });
 
   $('setBtn').addEventListener('click', function () { $('setModal').style.display = 'flex'; });
@@ -3633,7 +3622,7 @@
     }).submitFeedback(token, fbType, text, APP_VERSION);
   });
   // 팝업은 바깥 영역을 눌러도 닫힌다
-  ['liveModal', 'setModal', 'historyModal', 'diagModal', 'lvModal', 'annModal'].forEach(function (id) {
+  ['setModal', 'historyModal', 'diagModal', 'lvModal', 'annModal'].forEach(function (id) {
     $(id).addEventListener('click', function (ev) { if (ev.target === $(id)) $(id).style.display = 'none'; });
   });
   // ===== 固定菜單 승격 제안 배너 (가장 많이 먹은 1개만) =====
@@ -4365,7 +4354,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.12.01-d';
+  var APP_VERSION = '2026.12.01-e';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
