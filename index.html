@@ -819,9 +819,18 @@
     .nt-msg { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 8px 4px 4px; }
     .nt-msg p { margin: 0; line-height: 1.6; font-weight: 700; text-wrap: balance; }
     .nt-msg .btn { margin-top: 6px; }
-    .nt-test { display: block; width: 100%; margin-top: 16px; padding: 12px; border: 2px solid var(--accent); border-radius: 12px; background: var(--card); color: var(--accent); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
-    .nt-test:disabled { border-color: var(--line); color: var(--muted); cursor: default; }
-    .nt-test-sub { margin-top: 6px; font-size: 12px; color: var(--muted); text-align: center; }
+    /* 更新通知(公告) — 設定 버튼의 빨간 점 · 팝업 목록 · 새 버전 버튼 */
+    .set-box .set-ann { position: relative; }
+    .btn-dot { position: absolute; top: 8px; right: 10px; width: 10px; height: 10px; border-radius: 50%; background: #e0372f; display: none; }
+    .btn-dot.on { display: block; }
+    .ann-upd { display: block; width: 100%; margin: 4px 0 12px; padding: 12px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .ann-list { text-align: left; }
+    .ann-item { padding: 12px 0; border-top: 1px solid var(--line); }
+    .ann-item:first-child { border-top: 0; }
+    .ann-item time { display: block; font-size: 12px; color: var(--muted); }
+    .ann-item b { display: block; margin-top: 2px; font-size: 16px; color: var(--ink); }
+    .ann-item p { margin: 6px 0 0; font-size: 14px; line-height: 1.6; color: var(--ink); white-space: pre-wrap; word-break: break-word; }
+    .ann-empty { padding: 16px 0; color: var(--muted); text-align: center; }
     /* 宵夜 후보가 적을 때 「我的地區」 바로 열기 · 營業時間 참고 문구 */
     .night-area { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
     .night-area .na-txt { flex: 1 1 180px; min-width: 0; }
@@ -1027,7 +1036,7 @@
       <span class="who" id="whoBox"></span><span class="ver-tag" id="verTop"></span>
       <button class="ico-btn" id="historyBtn" type="button" title="食物紀錄" aria-label="食物紀錄"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button>
       <button class="ico-btn" id="liveBtn" type="button" title="進行中的一起決定" aria-label="進行中的一起決定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i class="ico-dot" id="liveDot"></i></button>
-      <button class="ico-btn" id="setBtn" type="button" title="設定" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      <button class="ico-btn" id="setBtn" type="button" title="設定" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><i class="ico-dot" id="setDot"></i></button>
     </div>
     <div class="scroller" id="scroller">
     <div class="promo home-only" id="promo" style="display:none">
@@ -1161,11 +1170,20 @@
       <button class="btn set-nick" id="setNick" type="button">修改暱稱</button>
       <button class="btn set-fb" id="setArea" type="button">我的地區</button>
       <button class="btn set-fb" id="setNotify" type="button">通知</button>
+      <button class="btn set-fb set-ann" id="setAnn" type="button">更新通知<i class="btn-dot" id="setAnnDot"></i></button>
       <button class="btn set-fb" id="setFb" type="button">意見回饋</button>
       <label class="theme-row" for="setDark"><span>深色模式</span><input type="checkbox" class="sw" id="setDark"></label>
       <button class="btn set-out" id="setOut" type="button">登出</button>
       <div class="set-links"><a data-legal="terms">服務條款</a><a data-legal="privacy">隱私權政策</a></div>
       <div class="set-ver" id="setVer"></div>
+    </div>
+  </div>
+
+  <div class="who-modal" id="annModal">
+    <div class="who-box nick-box set-box ann-box">
+      <button class="x-btn" id="annClose" type="button" aria-label="關閉">✕</button>
+      <h2>更新通知</h2>
+      <div id="annBody"></div>
     </div>
   </div>
 
@@ -1895,6 +1913,7 @@
     if (boot.level) applyLevel(boot.level, true);   // 서버가 준 요약 1칸(프로필 줄). 새 勳章 한마디는 서버 응답일 때만
     if (!(rvQ && rvQ.length) && !rvBusy) { state.resv = boot.resv || null; renderResv(); }   // 考慮中 카드(서버 응답일 때만, 보관분에는 없음. 담기·빼기 보내는 중이면 그 결과를 기다림)
     state.pm = boot.prevMeal || null; renderPm();   // 「上一餐吃了什麼？」(서버 응답일 때만, 보관분에는 없음)
+    if (boot.ann) { state.ann = boot.ann; annDot(); }   // 更新通知 빨간 점
     cacheWrite();
     renderTop();
     if (changed || !$('today').innerHTML) renderHome();
@@ -2938,10 +2957,7 @@
     denied: '通知被關掉了，到手機設定打開',
     fail: '設定失敗，等一下再試試', saved: '已儲存',
     master: '接收通知', allOff: '目前：全部關閉', meal: '用餐提醒', lunch: '午餐', dinner: '晚餐', group: '飯團結果', groupSub: '一起決定有結果時告訴你',
-    guide: '糰糰會在吃飯時間提醒你（那一餐已經記錄就不吵你）。',
-    test: '傳送測試通知', testBusy: '傳送中…', testSub: '馬上送一則通知到你開了通知的裝置（一天 3 次）',
-    testOk: '已送出測試通知（{n} 台裝置）', testPart: '，{f} 台失敗', testFail: '測試通知沒送出：{r}',
-    testWhy: { UNREGISTERED: '這台裝置的通知失效了，關掉再打開通知試試', INVALID_TOKEN: '這台裝置的通知失效了，關掉再打開通知試試', AUTH: '伺服器通知設定有問題', NETWORK: '網路不穩，等一下再試' }
+    guide: '糰糰會在吃飯時間提醒你（那一餐已經記錄就不吵你）。'
   };
   var NT_ON_KEY = 'ttwhat.nt.on', NT_DAY_KEY = 'ttwhat.nt.day';
   var FB_SDK = ['https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js', 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js'];
@@ -3019,8 +3035,6 @@
     h += ntRow(NT_TXT.dinner, '', 'ntDinner', s.dinnerOn, ntSel('dinner', s.dinner, dis || !s.dinnerOn), dis);
     h += '<div class="nt-sec">' + esc(NT_TXT.group) + '</div>';
     h += ntRow(NT_TXT.group, NT_TXT.groupSub, 'ntGroup', s.groupOn, '', dis);
-    h += '<button class="nt-test" id="ntTest" type="button"' + (dis || ntUI.testBusy || !d.devices ? ' disabled' : '') + '>' + esc(ntUI.testBusy ? NT_TXT.testBusy : NT_TXT.test) + '</button>' +
-      '<div class="nt-test-sub">' + esc(NT_TXT.testSub) + '</div>';
     h += '<div class="nick-err" id="ntErr">' + esc(ntUI.err) + '</div>';
     body.innerHTML = h;
   }
@@ -3076,20 +3090,7 @@
     else if (t.id === 'ntGroup') ntSave({ groupOn: t.checked });
     else if (t.classList.contains('nt-time')) { var p = {}; p[t.dataset.k] = t.value; ntSave(p); }
   });
-  /** 「傳送測試通知」: 이 사용자의 저장된 기기 전부에 실제 1건(서버가 하루 3번 제한). 결과는 토스트 1줄. */
-  function ntSendTest() {
-    if (ntUI.testBusy || !ntUI.data) return;
-    ntUI.testBusy = true; ntRender();
-    api.withSuccessHandler(function (r) {
-      ntUI.testBusy = false; ntRender();
-      if (r && r.sent > 0) toast(fmt(NT_TXT.testOk, { n: r.sent }) + (r.failed ? fmt(NT_TXT.testPart, { f: r.failed }) : ''));
-      else toast(fmt(NT_TXT.testFail, { r: NT_TXT.testWhy[r && r.reason] || (r && r.reason) || '?' }), true);
-    }).withFailureHandler(function (e) {
-      ntUI.testBusy = false; ntRender(); toast((e && e.message) || NT_TXT.fail, true);
-    }).notifyTestSelf(token);
-  }
   $('ntBody').addEventListener('click', function (ev) {
-    if (ev.target.closest('#ntTest')) { ntSendTest(); return; }
     if (!ev.target.closest('#ntInst')) return;
     $('ntModal').style.display = 'none';
     var kind = detectInstallEnv(instEnvNow());
@@ -3098,6 +3099,51 @@
   $('ntClose').addEventListener('click', function () { $('ntModal').style.display = 'none'; });
   $('ntModal').addEventListener('click', function (ev) { if (ev.target === $('ntModal')) $('ntModal').style.display = 'none'; });
   $('setNotify').addEventListener('click', function () { $('setModal').style.display = 'none'; openNotifyModal(); });
+
+  // ===== 更新通知(公告): 운영 시트 「公告」의 公開 공지 최신 10개(getBootstrap ann / 팝업 열 때 getAnnouncements) =====
+  // 읽음 = 이 기기 localStorage ANN_READ_KEY(마지막으로 읽은 ID). 읽지 않은 공지가 있으면 ⚙(첫 화면)·「更新通知」 버튼에 빨간 점.
+  var ANN_READ_KEY = 'ttwhat.ann.read';
+  var ANN_TXT = { upd: '新版本已上線，點這裡更新', empty: '目前沒有新消息' };
+  function annReadId() { var v = 0; try { v = Number(localStorage.getItem(ANN_READ_KEY)) || 0; } catch (e) {} return v; }
+  function annMarkRead(items) {
+    var top = (items || []).reduce(function (m, x) { return Math.max(m, Number(x.id) || 0); }, 0);
+    if (top > annReadId()) { try { localStorage.setItem(ANN_READ_KEY, String(top)); } catch (e) {} }
+    annDot();
+  }
+  function annUnread(items) { var r = annReadId(); return (items || []).some(function (x) { return (Number(x.id) || 0) > r; }); }
+  function annDot() { var on = annUnread(state.ann); $('setDot').classList.toggle('on', on); $('setAnnDot').classList.toggle('on', on); }
+  // 버전 비교: '2026.12.01-c' 형식(날짜 + 글자). 이 앱이 공지의 版本보다 오래됐으면 true
+  function annVerOlder(mine, ver) {
+    var k = function (v) { var m = String(v || '').trim().match(/^(\d{4})\.(\d{2})\.(\d{2})(?:-([a-z]+))?$/); return m ? m[1] + m[2] + m[3] + '-' + ('          ' + (m[4] || '')).slice(-10) : null; };
+    var a = k(mine), b = k(ver);
+    return !!(a && b && a < b);
+  }
+  function annRender() {
+    var items = state.ann || [];
+    var newest = items.reduce(function (m, x) { return !m || annVerOlder(m, x.ver) ? x.ver : m; }, '');
+    var h = annVerOlder(APP_VERSION, newest) ? '<button class="ann-upd" id="annUpd" type="button">' + esc(ANN_TXT.upd) + '</button>' : '';
+    h += items.length ? '<div class="ann-list">' + items.map(function (x) {
+      return '<div class="ann-item"><time>' + esc(x.date) + '</time><b>' + esc(x.title) + '</b><p>' + esc(x.body) + '</p></div>';
+    }).join('') + '</div>' : '<div class="ann-empty">' + esc(ANN_TXT.empty) + '</div>';
+    $('annBody').innerHTML = h;
+  }
+  function openAnnModal() {
+    $('annModal').style.display = 'flex';
+    annRender(); annMarkRead(state.ann);   // 열면 읽음(보관분으로 바로 그리고, 서버 최신으로 다시)
+    if (!token) return;
+    api.withSuccessHandler(function (r) {
+      state.ann = (r && r.items) || [];
+      if ($('annModal').style.display === 'flex') { annRender(); annMarkRead(state.ann); } else annDot();
+    }).withFailureHandler(function () {}).getAnnouncements(token);
+  }
+  $('setAnn').addEventListener('click', function () { $('setModal').style.display = 'none'; openAnnModal(); });
+  $('annClose').addEventListener('click', function () { $('annModal').style.display = 'none'; });
+  $('annBody').addEventListener('click', function (ev) {
+    if (!ev.target.closest('#annUpd')) return;
+    var u = new URL(location.href);   // 주소에 ?v= 를 붙여 캐시된 옛 index.html을 피해 다시 연다(토큰은 localStorage에 그대로)
+    u.searchParams.set('v', String(Date.now()));
+    location.replace(u.toString());
+  });
   // 알림을 눌러 열었을 때: ?open=rec → 推薦 탭, ?open=group&g=飯團ID → 그 飯團 방
   // @nt-open-begin
   // 시험 알림처럼 open= 이 없는 링크는 첫 화면(常備). 이 앱 주소(/twe-app/)가 아닌 링크는 무시.
@@ -3587,7 +3633,7 @@
     }).submitFeedback(token, fbType, text, APP_VERSION);
   });
   // 팝업은 바깥 영역을 눌러도 닫힌다
-  ['liveModal', 'setModal', 'historyModal', 'diagModal', 'lvModal'].forEach(function (id) {
+  ['liveModal', 'setModal', 'historyModal', 'diagModal', 'lvModal', 'annModal'].forEach(function (id) {
     $(id).addEventListener('click', function (ev) { if (ev.target === $(id)) $(id).style.display = 'none'; });
   });
   // ===== 固定菜單 승격 제안 배너 (가장 많이 먹은 1개만) =====
@@ -4319,7 +4365,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.12.01-c';
+  var APP_VERSION = '2026.12.01-d';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
