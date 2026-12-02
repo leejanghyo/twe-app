@@ -452,6 +452,15 @@
     .gacha .g-actions #gResv.on { background: var(--card); color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }   /* 就吃這個(꽉 찬 주황)와 구별 */
     .rsv-btn:active { transform: scale(.94); }
     .card-wrap.has-rsv > .card { padding-bottom: 42px; }
+    .exp-card { background: var(--card); border: 2px solid var(--accent); border-radius: 22px; padding: 18px 16px 14px; margin: 6px 0 14px; text-align: center; box-shadow: 0 4px 18px rgba(0,0,0,.06); }
+    .exp-card .exp-lbl { font-size: 14px; font-weight: 700; color: var(--accent); }
+    .exp-card .exp-menu { font-size: 26px; font-weight: 900; line-height: 1.3; margin: 8px 0 4px; overflow-wrap: anywhere; color: var(--ink); }
+    .exp-card .exp-src { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+    .exp-card button { font: inherit; cursor: pointer; border-radius: 14px; min-height: 48px; }
+    .exp-card .exp-yes { width: 100%; border: 0; background: var(--accent); color: #fff; font-size: 18px; font-weight: 800; min-height: 54px; }
+    .exp-card .exp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .exp-card .exp-row button { border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font-size: 15px; font-weight: 700; }
+    .exp-card .exp-row button:disabled { opacity: .45; cursor: default; }
     .resv-card { background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 18px; padding: 12px 12px 6px; margin: 6px 0 14px; }
     .resv-card .rv-top { display: flex; align-items: center; gap: 10px; }
     .resv-card .rv-mc { flex: 0 0 auto; display: flex; }
@@ -1055,6 +1064,7 @@
     </div>
 
     <div class="pg on" id="pgHome">
+      <div id="expBox"></div>
       <div id="resvBox"></div>
       <div id="pmBox"></div>
       <div id="main"></div>
@@ -1699,6 +1709,15 @@
       "topNoneSub": "去過就按「又去了」，糰糰幫你數",
       "frames": ["簡約", "手帳", "糰糰"]
     },
+    "exp": {
+      "yes": "就這個",
+      "swap": "換一個（{n}/{max}）",
+      "swapAria": "換一個，還可以換 {left} 次",
+      "skip": "這餐不用",
+      "src": { "週菜單": "這週的菜單", "常備": "常備菜單・這週還沒吃", "推薦": "糰糰推薦" },
+      "skipToast": "好，這餐不用，糰糰下一餐再來",
+      "fail": "沒有成功，再試一次"
+    },
     "resv": {
       "btn": "＋考慮",
       "on": "✓考慮中",
@@ -1901,6 +1920,7 @@
     if (boot.area) { state.area = boot.area; renderAreaLabel(); }
     $('tabbar').classList.add('on');
     if (boot.level) applyLevel(boot.level, true);   // 서버가 준 요약 1칸(프로필 줄). 새 勳章 한마디는 서버 응답일 때만
+    if (Object.prototype.hasOwnProperty.call(boot, 'exp') && !expBusy) { state.exp = boot.exp || null; renderExp(); expSeen(); }   // 습관 실험 v1 큰 카드(플래그 계정만, 서버 응답일 때만)
     if (!(rvQ && rvQ.length) && !rvBusy) { state.resv = boot.resv || null; renderResv(); }   // 考慮中 카드(서버 응답일 때만, 보관분에는 없음. 담기·빼기 보내는 중이면 그 결과를 기다림)
     state.pm = boot.prevMeal || null; renderPm();   // 「上一餐吃了什麼？」(서버 응답일 때만, 보관분에는 없음)
     if (boot.ann) { state.ann = boot.ann; annDot(); }   // 更新通知 빨간 점
@@ -3159,7 +3179,7 @@
     if (u.origin !== location.origin || u.pathname.replace(/index\.html$/, '') !== location.pathname.replace(/index\.html$/, '')) return false;
     var p = u.searchParams, o = p.get('open');
     if (o === 'rec') { showTab('rec'); return true; }
-    if (o === 'home') { if (tab !== 'home') showTab('home'); return true; }   // 考慮中 用餐提醒: 첫 화면(考慮中 카드)
+    if (o === 'home') { if (p.get('exp') === '1') expOpenLog('通知'); if (tab !== 'home') showTab('home'); return true; }   // 考慮中 用餐提醒: 첫 화면(考慮中 카드)
     if (o === 'group') {
       var g = (p.get('g') || '').replace(/[^0-9a-zA-Z\-]/g, '').slice(0, 64);
       if (g) { if (tab !== 'groups') showTab('groups'); grpEnterRoom(g); return true; }
@@ -3190,7 +3210,7 @@
     if (!/[?&]open=/.test(location.search)) { ntCheckPending(); return; }
     ntPendingClear();   // 주소로 이미 처리 → 남은 기록은 지운다(두 번 이동 안 함)
     ntHandleOpen(location.href);
-    try { var u = new URL(location.href); u.searchParams.delete('open'); u.searchParams.delete('g'); history.replaceState(history.state, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
+    try { var u = new URL(location.href); u.searchParams.delete('open'); u.searchParams.delete('g'); u.searchParams.delete('exp'); history.replaceState(history.state, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
   }
   // @nt-fg-begin
   /** 앱이 화면에 떠 있을 때 온 알림(service worker가 알림센터 대신 보낸 {title, body, link}): 초록 토스트(기존 대기열)로 제목+본문,
@@ -3840,6 +3860,67 @@
     var t = mealOf(twNow()).date, d = pm.date === t ? '今天' : pm.date === shiftDate_(t, -1) ? '昨天' : pm.date.slice(5).replace('-', '/');
     return d + (pm.slot === '午' ? '午餐' : '晚餐');
   }
+  // @exp-begin 습관 실험 v1(플래그 계정만): 첫 화면 큰 카드 1장 「就這個 / 換一個 / 這餐不用」. state.exp가 null이면 아무것도 안 그림
+  var expBusy = false, expViaAt = 0, expDirectT = null;
+  function expCardHtml(e) {
+    var T = TXT.exp, it = e.list[e.idx], lim = Math.min(e.max, e.list.length - 1), left = lim - e.idx;
+    return '<div class="exp-card" role="group" aria-label="' + esc(e.label) + '"><div class="exp-lbl">' + esc(e.label) + '</div>' +
+      '<div class="exp-menu">' + esc(it.menu) + '？</div><div class="exp-src">' + esc(T.src[it.source] || '') + '</div>' +
+      '<button type="button" class="exp-yes" data-exp="yes">' + esc(T.yes) + '</button><div class="exp-row">' +
+      '<button type="button" data-exp="swap"' + (left > 0 ? '' : ' disabled') + ' aria-label="' + esc(fmt(T.swapAria, { left: Math.max(0, left) })) + '">' + esc(fmt(T.swap, { n: e.idx, max: e.max })) + '</button>' +
+      '<button type="button" data-exp="skip">' + esc(T.skip) + '</button></div></div>';
+  }
+  function expShow(e) { return !!(e && !e.skip && !e.done && e.list && e.list.length && e.list[e.idx] && token && !isClinic()); }
+  function renderExp() { var box = $('expBox'); if (box) box.innerHTML = expShow(state.exp) ? expCardHtml(state.exp) : ''; }
+  /** 앱 열기 기록(서버가 플래그 계정만 씀). 通知 = 실험 알림을 눌러 열었음 */
+  function expOpenLog(via) {
+    if (!token) return;
+    if (via === '通知') { expViaAt = Date.now(); if (expDirectT) { clearTimeout(expDirectT); expDirectT = null; } }
+    api.withSuccessHandler(function () {}).withFailureHandler(function () {}).expOpen(token, via);
+  }
+  /** 서버가 카드를 줬을 때(플래그 계정) 「直接」 열기 1번 — 알림으로 연 직후면 건너뜀(서버도 10분 안 같은 계기는 한 번으로) */
+  var expSeenOnce = false;
+  function expSeen() {
+    if (!state.exp || expSeenOnce) return;
+    expSeenOnce = true;
+    expDirectSoon();
+  }
+  function expDirectSoon() {
+    if (expDirectT) clearTimeout(expDirectT);
+    expDirectT = setTimeout(function () { expDirectT = null; if (state.exp && Date.now() - expViaAt > 15000) expOpenLog('直接'); }, 1500);
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && state.exp) expDirectSoon(); });
+  $('expBox').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-exp]'), e = state.exp;
+    if (!b || !e || expBusy || !expShow(e)) return;
+    var k = b.getAttribute('data-exp'), it = e.list[e.idx], T = TXT.exp;
+    var p = { token: token, date: e.date, slot: e.slot, menu: it.menu, n: e.idx };
+    if (k === 'swap') {
+      if (e.idx >= Math.min(e.max, e.list.length - 1)) return;
+      e.idx++; renderExp();
+      api.withSuccessHandler(function () {}).withFailureHandler(function (er) { toast((er && er.message) || T.fail, true); })
+        .expReact(token, { date: e.date, slot: e.slot, act: 'swap', n: e.idx, menu: e.list[e.idx].menu });
+      return;
+    }
+    if (k === 'skip') {
+      e.skip = true; renderExp(); toast(T.skipToast);
+      api.withSuccessHandler(function () {}).withFailureHandler(function (er) { e.skip = false; renderExp(); toast((er && er.message) || T.fail, true); })
+        .expReact(token, { date: e.date, slot: e.slot, act: 'skip', n: e.idx, menu: it.menu });
+      return;
+    }
+    if (k === 'yes') {
+      expBusy = true; e.done = true; renderExp(); toast(TXT.toast.recorded);
+      api.withSuccessHandler(function (res) {
+        expBusy = false;
+        if (res && res.lv) applyLevel(res.lv, false);
+        refreshBoot(true);
+      }).withFailureHandler(function (er) {
+        expBusy = false; e.done = false; renderExp(); toast((er && er.message) || TXT.toast.recordFail, true);
+        if (er && er.code === 'EXP_STALE') refreshBoot(true);
+      }).expAccept(token, p);
+    }
+  });
+  // @exp-end
   // ===== 考慮中: 다음 끼니 후보 여러 개(최대 5) 담기 (서버 toggleConsider·removeConsider, 첫 화면 카드는 getBootstrap resv) =====
   // state.resv = {cur:{date,slot,items:[{menu,source,sid}]}, next:{…}|null, target:{date,slot}} — target = ＋考慮가 담는 끼니 = 아직 기록 안 한 가장 가까운 끼니(지금 끼니를 기록하기 전엔 cur와 같음)
   // @resv-begin
@@ -4369,7 +4450,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.12.02-b';
+  var APP_VERSION = '2026.12.02-c';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
