@@ -458,9 +458,9 @@
     .resv-card .rv-txt { flex: 1 1 auto; min-width: 0; font-size: 16px; font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
     .resv-card .rv-lbl { color: var(--accent); }
     .resv-card .rv-hint { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); margin-top: 2px; }
-    .resv-card .rv-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .resv-card .rv-opts { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
     .resv-card .rv-opt { position: relative; min-width: 0; }
-    .resv-card .rv-pick { width: 100%; min-height: 52px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 14px; font: inherit; font-size: 15px; font-weight: 700; padding: 8px 30px 8px 10px; cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; transition: transform .08s, background .08s; }
+    .resv-card .rv-pick { width: 100%; min-height: 52px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 14px; font: inherit; font-size: 15px; font-weight: 700; padding: 8px 36px 8px 12px; cursor: pointer; min-width: 0; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; text-align: left; transition: transform .08s, background .08s; }
     .resv-card .rv-pick.rv-hl { background: var(--accent); border-color: var(--accent); color: #fff; transform: scale(1.04); }
     .resv-card .rv-pick.rv-won { border-color: var(--accent); border-width: 2.5px; }
     .resv-card .rv-x { position: absolute; top: 50%; right: 2px; margin-top: -16px; width: 32px; height: 32px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; border-radius: 999px; }
@@ -476,9 +476,9 @@
     .resv-card .rv-line { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: none; padding: 0; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
     .resv-card .rv-line .rv-names { flex: 1 1 auto; min-width: 0; font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .resv-card .rv-line .rv-more { flex: 0 0 auto; font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
-    .resv-card .rv-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .resv-card .rv-chip { display: inline-flex; align-items: center; max-width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 2px 2px 2px 12px; font-size: 14px; }
-    .resv-card .rv-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .resv-card .rv-chips { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+    .resv-card .rv-chip { display: flex; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px 2px 4px 12px; font-size: 14px; }
+    .resv-card .rv-chip span { flex: 1 1 auto; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
     .resv-card .rv-chip button { flex: 0 0 auto; width: 32px; height: 32px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; border-radius: 999px; }
     .resv-card .rv-chips + .rv-hint { margin: 8px 0 0; }
     /* 「上一餐吃了什麼？」 카드: 큰 糰糰 + 말풍선 + 보상·연속 알약 → 후보 2열 큰 버튼 → 「下次再說」 작은 회색 글자 */
@@ -3847,7 +3847,7 @@
   /** 「午餐」·「晚餐」, 끼니 날짜가 지금 끼니 날의 다음 날이면 앞에 「明天」 */
   function resvMeal(r, today) { return (r.date !== today && r.date === shiftDate_(today, 1) ? '明天' : '') + (r.slot === '午' ? '午餐' : '晚餐'); }
   /**
-   * 지금 끼니 카드: 「晚餐考慮中（N）」 + 후보 2열 버튼(누르면 기록, ✕ 빼기) + 讓糰糰挑(2개 이상)·都不要.
+   * 지금 끼니 카드: 「晚餐考慮中（N）」 + 후보 1열 버튼(누르면 기록, ✕ 빼기) + 讓糰糰挑(2개 이상)·都不要.
    * td = 讓糰糰挑 상태 {spin:true} | {idx, tries}(결과: 就吃這個 · 再挑一次(1번만))
    */
   function resvCurHtml(b, today, td) {
@@ -4354,7 +4354,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.12.01-e';
+  var APP_VERSION = '2026.12.02-a';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
