@@ -483,6 +483,8 @@
     .exp-sub { display: flex; justify-content: center; gap: 14px; margin-top: 4px; }
     .exp-link { background: none; border: 0; font: inherit; font-size: 14px; font-weight: 700; color: var(--muted); padding: 8px 10px; min-height: 44px; cursor: pointer; }
     .exp-link:disabled { opacity: .35; cursor: default; }
+    .exp-off { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 2px 6px; margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+    .exp-off .exp-link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; padding: 8px 6px; }
     .exp-end { text-align: center; background: var(--card); border: 2px solid var(--line); border-radius: 22px; padding: 16px 14px 12px; max-width: 340px; margin: 0 auto; }
     .exp-end.champ { border-color: var(--accent); }
     .exp-end > svg { display: block; margin: 0 auto; }
@@ -1770,6 +1772,8 @@
       "champP": "糰糰也覺得不錯",
       "rematch": "再比一次",
       "skipToast": "好，這餐不用，糰糰下一餐再來",
+      "offLine": "這餐先不用了",
+      "reopen": "再看看",
       "fail": "沒有成功，再試一次"
     },
     "resv": {
@@ -3915,7 +3919,7 @@
     return d + (pm.slot === '午' ? '午餐' : '晚餐');
   }
   // @exp-begin 실험 모드(플래그 계정만): 카드 더미 최대 8장 넘기기(→ 想吃 · ← 略過 · ↑ 超想吃=就這個) → 담은 것끼리 토너먼트 → 우승 기록.
-  // state.exp(서버) = {date, slot, label, list, skip, max}. null이면 아무것도 안 그림. 넘기던 자리(expDeck)는 화면만 기억한다.
+  // state.exp(서버) = {date, slot, label, list, skip, max}. null이면 아무것도 안 그림. skip이면 「這餐先不用了 · 再看看」 한 줄만. 넘기던 자리(expDeck)는 화면만 기억한다.
   var EXP_EDGE = 24;   // 화면 가장자리 24px 안에서 시작한 밀기는 무시(아이폰 뒤로 가기와 겹침)
   var EXP_THR = 80;
   var expBusy = false, expViaAt = 0, expDirectT = null, expDeck = null, expDrag = null, expAnim = false, expDirty = false;
@@ -4017,12 +4021,16 @@
     return h + '</div>';
   }
   function expShow(e) { return !!(e && !e.skip && !e.done && e.list && e.list.length && token && !isClinic()); }
+  function expOffShow(e) { return !!(e && e.skip && !e.done && e.list && e.list.length && token && !isClinic()); }
+  function expOffHtml() {
+    return '<div class="exp-off"><span>' + esc(TXT.exp.offLine) + '</span><span aria-hidden="true">·</span><button type="button" class="exp-link" data-exp="reopen">' + esc(TXT.exp.reopen) + '</button></div>';
+  }
   function renderExp() {
     var box = $('expBox'), e = state.exp;
     if (!box) return;
     if (expDrag || expAnim) { expDirty = true; return; }
     expDirty = false;
-    if (!expShow(e)) { box.innerHTML = ''; return; }
+    if (!expShow(e)) { box.innerHTML = expOffShow(e) ? expOffHtml() : ''; return; }
     if (!expDeck || expDeck.key !== expKey(e)) expDeck = expNewDeck(e, Date.now());
     box.innerHTML = expHtml(e, expDeck);
   }
@@ -4139,6 +4147,15 @@
   $('expBox').addEventListener('pointercancel', expDragEnd);
   $('expBox').addEventListener('click', function (ev) {
     var e = state.exp, d = expDeck, b = ev.target.closest('[data-exp],[data-cup]');
+    if (b && b.getAttribute('data-exp') === 'reopen') {
+      if (expBusy || !expOffShow(e)) return;
+      e.skip = false; expDeck = expNewDeck(e, Date.now()); renderExp();
+      api.withSuccessHandler(function () {}).withFailureHandler(function (er) {
+        if (er && er.code === 'EXP_STALE') { refreshBoot(true); return; }
+        e.skip = true; renderExp(); toast((er && er.message) || TXT.exp.fail, true);
+      }).expReact(token, { date: e.date, slot: e.slot, act: 'reopen' });
+      return;
+    }
     if (!b || !d || expBusy || expAnim || !expShow(e)) return;
     var k = b.getAttribute('data-exp'), card = $('expBox').querySelector('.exp-card.top');
     if (b.hasAttribute('data-cup')) {
@@ -4716,7 +4733,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.12.02-h';
+  var APP_VERSION = '2026.12.03-a';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
