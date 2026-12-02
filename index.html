@@ -4026,23 +4026,28 @@
   }
   // 實驗紀錄 행 보내기: 서버가 받았다고 할 때까지 기기(localStorage)에 남겨 둔다 — 보내는 중에 앱을 닫거나 새로 열어도 다음에 다시 보냄(12-02 캡처에서 決賽 對決 행 빠짐).
   // 한 번에 1건씩(순서 유지), 보내는 중에 쌓인 것은 다음 묶음. 네트워크 실패는 남겨 두고, 서버가 거절한 묶음(끼니 지남·플래그 꺼짐 등)은 버린다.
+  // 응답 전에 닫혀 다시 보낸 행은 서버가 cid로 한 번만 쓴다. 행은 만든 계정(tk)으로만 보낸다(切換 뒤 다른 계정으로 새지 않게).
   function expLoadQ() {
-    try { var q = JSON.parse(localStorage.getItem(EXP_Q_KEY) || '[]'); return Array.isArray(q) ? q.filter(function (x) { return x && x.row && x.date && x.slot; }).slice(-60) : []; } catch (er) { return []; }
+    try { var q = JSON.parse(localStorage.getItem(EXP_Q_KEY) || '[]'); return Array.isArray(q) ? q.filter(function (x) { return x && x.tk && x.row && x.date && x.slot; }).slice(-60) : []; } catch (er) { return []; }
   }
   function expSaveQ() { try { if (expQ.length) localStorage.setItem(EXP_Q_KEY, JSON.stringify(expQ)); else localStorage.removeItem(EXP_Q_KEY); } catch (er) {} }
   function expQueue(row, send) {
     var e = state.exp;
     if (!row || !e) return;
-    expQ.push({ date: e.date, slot: e.slot, row: row }); expSaveQ();
+    row.cid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    expQ.push({ tk: token, date: e.date, slot: e.slot, row: row }); expSaveQ();
     if (send !== false) expFlush();
   }
   function expTake(date, slot, max) {
     var out = [], keep = [];
-    expQ.forEach(function (x) { if (out.length < max && x.date === date && x.slot === slot) out.push(x); else keep.push(x); });
+    expQ.forEach(function (x) { if (out.length < max && x.tk === token && x.date === date && x.slot === slot) out.push(x); else keep.push(x); });
     return { batch: out, keep: keep };
   }
   function expFlush() {
     if (expSending || !token) return;
+    var n0 = expQ.length;
+    expQ = expQ.filter(function (x) { return x.tk === token; });
+    if (expQ.length !== n0) expSaveQ();
     if (!expQ.length) { expWait.splice(0).forEach(function (f) { f(); }); return; }
     var t = expTake(expQ[0].date, expQ[0].slot, 30), batch = t.batch;
     expSending = true;
@@ -4709,7 +4714,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.12.02-e';
+  var APP_VERSION = '2026.12.02-f';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
