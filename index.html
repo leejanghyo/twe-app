@@ -1702,8 +1702,8 @@
     "resv": {
       "btn": "＋考慮",
       "on": "✓考慮中",
-      "aria": "放進下一餐考慮中",
-      "ariaOn": "從下一餐考慮中拿掉",
+      "aria": "放進考慮中",
+      "ariaOn": "從考慮中拿掉",
       "head": "{meal}考慮中（{n}）",
       "hint": "點一個就記下來",
       "nextHead": "{meal}考慮中：",
@@ -1964,8 +1964,23 @@
 
   function clearSelection() {
     state.selection = null;
+    Array.prototype.forEach.call(document.querySelectorAll('.card.selected'), function (c) { c.classList.remove('selected'); });
+    $('note').value = '';
+    $('bar').classList.remove('note-open');
     $('bar').style.display = 'none';
   }
+  /** 카드 누르기: 이미 고른 카드를 다시 누르면 선택 해제 */
+  function selectCard(sel, el) {
+    if (state.selection && el && el.classList.contains('selected')) { clearSelection(); return; }
+    select(sel, el);
+  }
+  // 선택 밖 빈 곳을 누르면 선택 해제(카드·確定 바·팝업·버튼·입력칸은 제외, 누른 뒤 다시 그려져 문서에서 빠진 요소도 제외)
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!state.selection || state.busy || !t || !t.closest || !document.documentElement.contains(t)) return;
+    if (t.closest('.card, #bar, #gacha, .who-modal, .gs-sheet, [role="dialog"], button, a, input, select, textarea, label')) return;
+    clearSelection();
+  });
 
   // ===== 아래 탭바 =====
   var TABS = ['home', 'groups', 'rec', 'gacha'];
@@ -2071,7 +2086,7 @@
     Array.prototype.forEach.call($('main').querySelectorAll('.card'), function (el) {
       var i = Number(el.dataset.i), name = state.fixed[i].name;
       if (state.selection && state.selection.method === '固定' && state.selection.menu === name) el.classList.add('selected');
-      el.addEventListener('click', function () { select({ method: '固定', menu: name, note: '' }, el); });
+      el.addEventListener('click', function () { selectCard({ method: '固定', menu: name, note: '' }, el); });
     });
     Array.prototype.forEach.call($('main').querySelectorAll('.rsv-btn[data-rsv-k="fixed"]'), function (el) {
       el.addEventListener('click', function (ev) {
@@ -3333,7 +3348,7 @@
     var el = ev.target.closest('.card[data-kind="crv"]'); if (!el) return;
     var r = c.picks[Number(el.dataset.i)]; if (!r) return;
     pmSeenAdd(r, '推薦');
-    select({ method: '推薦', menu: r.name, note: recNote(r), craving: true }, el);
+    selectCard({ method: '推薦', menu: r.name, note: recNote(r), craving: true }, el);
   });
   /** 價格帶 칩 바꾸기: 기억하고, 그 조건으로 30개를 새로 받는다(換一批·扭蛋도 이 목록) */
   function setRecPrice(v) {
@@ -3378,7 +3393,7 @@
     var el = ev.target.closest('.card[data-kind="rec"]'); if (!el) return;
     var r = state.recommended[Number(el.dataset.i)]; if (!r) return;
     pmSeenAdd(r, '推薦');
-    select({ method: '推薦', menu: r.name, note: recNote(r) }, el);
+    selectCard({ method: '推薦', menu: r.name, note: recNote(r) }, el);
   });
   $('gachaBtn').addEventListener('click', openGacha);
 
@@ -3826,7 +3841,7 @@
     return d + (pm.slot === '午' ? '午餐' : '晚餐');
   }
   // ===== 考慮中: 다음 끼니 후보 여러 개(최대 5) 담기 (서버 toggleConsider·removeConsider, 첫 화면 카드는 getBootstrap resv) =====
-  // state.resv = {cur:{date,slot,items:[{menu,source,sid}]}, next:{…}|null, target:{date,slot}} — target = ＋考慮가 담는 끼니(아침 03:00~09:59는 cur와 같음)
+  // state.resv = {cur:{date,slot,items:[{menu,source,sid}]}, next:{…}|null, target:{date,slot}} — target = ＋考慮가 담는 끼니 = 아직 기록 안 한 가장 가까운 끼니(지금 끼니를 기록하기 전엔 cur와 같음)
   // @resv-begin
   var RESV_METHOD = { '推薦': '推薦', '常備': '固定', '扭蛋': '扭蛋', '想吃': '推薦' };   // 고르기 → 紀錄 選擇方式(그 후보의 來源, 서버와 같은 표)
   var RV_MAX = 5;
@@ -4194,7 +4209,7 @@
     clearSelection();
     Array.prototype.forEach.call(document.querySelectorAll('.card'), function (c) { c.classList.remove('selected'); });
     api
-      .withSuccessHandler(function (res) { state.busy = false; if (res && res.lv) applyLevel(res.lv, false); })
+      .withSuccessHandler(function (res) { state.busy = false; if (res && res.lv) applyLevel(res.lv, false); refreshBoot(true); })   // 끼니를 기록하면 ＋考慮 대상이 다음 끼니로 바뀜(서버 resv.target)
       .withFailureHandler(function (e) {
         state.busy = false;
         // 실패 → 화면을 되돌리고 에러 표시
@@ -4354,7 +4369,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.12.02-a';
+  var APP_VERSION = '2026.12.02-b';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
