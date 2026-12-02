@@ -1972,7 +1972,7 @@
     if (boot.area) { state.area = boot.area; renderAreaLabel(); }
     $('tabbar').classList.add('on');
     if (boot.level) applyLevel(boot.level, true);   // 서버가 준 요약 1칸(프로필 줄). 새 勳章 한마디는 서버 응답일 때만
-    if (Object.prototype.hasOwnProperty.call(boot, 'exp') && !expBusy) { state.exp = boot.exp || null; renderExp(); expSeen(); }   // 습관 실험 v1 큰 카드(플래그 계정만, 서버 응답일 때만)
+    if (Object.prototype.hasOwnProperty.call(boot, 'exp') && !expBusy) { state.exp = boot.exp || null; renderExp(); expSeen(); }   // 실험 모드 카드 더미(플래그 계정만, 서버 응답일 때만)
     if (!(rvQ && rvQ.length) && !rvBusy) { state.resv = boot.resv || null; renderResv(); }   // 考慮中 카드(서버 응답일 때만, 보관분에는 없음. 담기·빼기 보내는 중이면 그 결과를 기다림)
     state.pm = boot.prevMeal || null; renderPm();   // 「上一餐吃了什麼？」(서버 응답일 때만, 보관분에는 없음)
     if (boot.ann) { state.ann = boot.ann; annDot(); }   // 更新通知 빨간 점
@@ -3917,7 +3917,8 @@
   var EXP_EDGE = 24;   // 화면 가장자리 24px 안에서 시작한 밀기는 무시(아이폰 뒤로 가기와 겹침)
   var EXP_THR = 80;
   var expBusy = false, expViaAt = 0, expDirectT = null, expDeck = null, expDrag = null, expAnim = false, expDirty = false;
-  var expQ = [], expSending = false, expWait = [];
+  var EXP_Q_KEY = 'ttwhat.expQ';
+  var expQ = expLoadQ(), expSending = false, expWait = [];
   function expKey(e) { return e.date + '|' + e.slot + '|' + e.list.map(function (x) { return x.menu; }).join('\u0001'); }
   function expNewDeck(e, now) { return { key: expKey(e), i: 0, liked: [], last: null, phase: 'deck', cup: null, pick: null, t0: now }; }
   /** 지금 카드에 반응. res = 想吃|略過|就這個, via = 滑動|上滑|按鈕 → 實驗紀錄 「看過」 행 */
@@ -4023,32 +4024,51 @@
     if (!expDeck || expDeck.key !== expKey(e)) expDeck = expNewDeck(e, Date.now());
     box.innerHTML = expHtml(e, expDeck);
   }
-  // 實驗紀錄 행은 모아서 한 번에 1건씩 보낸다(보내는 중에 쌓인 것은 다음 묶음). 就這個는 보내던 묶음이 끝난 뒤 남은 행과 함께 간다.
-  function expQueue(row) { if (row) { expQ.push(row); expFlush(); } }
-  function expFlush() {
-    var e = state.exp;
-    if (expSending) return;
-    if (!expQ.length || !e) { expWait.splice(0).forEach(function (f) { f(); }); return; }
-    var rows = expQ.splice(0, 30);
-    expSending = true;
-    function done() { expSending = false; expFlush(); }
-    api.withSuccessHandler(done).withFailureHandler(function (er) {
-      if (!(er && er.code === 'EXP_STALE') && expQ.length + rows.length <= 30) expQ = rows.concat(expQ);
-      expSending = false; expWait.splice(0).forEach(function (f) { f(); });
-    }).expLog(token, { date: e.date, slot: e.slot, rows: rows });
+  // 實驗紀錄 행 보내기: 서버가 받았다고 할 때까지 기기(localStorage)에 남겨 둔다 — 보내는 중에 앱을 닫거나 새로 열어도 다음에 다시 보냄(12-02 캡처에서 決賽 對決 행 빠짐).
+  // 한 번에 1건씩(순서 유지), 보내는 중에 쌓인 것은 다음 묶음. 네트워크 실패는 남겨 두고, 서버가 거절한 묶음(끼니 지남·플래그 꺼짐 등)은 버린다.
+  function expLoadQ() {
+    try { var q = JSON.parse(localStorage.getItem(EXP_Q_KEY) || '[]'); return Array.isArray(q) ? q.filter(function (x) { return x && x.row && x.date && x.slot; }).slice(-60) : []; } catch (er) { return []; }
   }
+  function expSaveQ() { try { if (expQ.length) localStorage.setItem(EXP_Q_KEY, JSON.stringify(expQ)); else localStorage.removeItem(EXP_Q_KEY); } catch (er) {} }
+  function expQueue(row, send) {
+    var e = state.exp;
+    if (!row || !e) return;
+    expQ.push({ date: e.date, slot: e.slot, row: row }); expSaveQ();
+    if (send !== false) expFlush();
+  }
+  function expTake(date, slot, max) {
+    var out = [], keep = [];
+    expQ.forEach(function (x) { if (out.length < max && x.date === date && x.slot === slot) out.push(x); else keep.push(x); });
+    return { batch: out, keep: keep };
+  }
+  function expFlush() {
+    if (expSending || !token) return;
+    if (!expQ.length) { expWait.splice(0).forEach(function (f) { f(); }); return; }
+    var t = expTake(expQ[0].date, expQ[0].slot, 30), batch = t.batch;
+    expSending = true;
+    function back() { expSending = false; }
+    api.withSuccessHandler(function () {
+      expQ = expQ.filter(function (x) { return batch.indexOf(x) < 0; }); expSaveQ(); back(); expFlush();
+    }).withFailureHandler(function (er) {
+      if (!(er && er.code === 'NETWORK')) { expQ = expQ.filter(function (x) { return batch.indexOf(x) < 0; }); expSaveQ(); }
+      back(); expWait.splice(0).forEach(function (f) { f(); });
+    }).expLog(token, { date: batch[0].date, slot: batch[0].slot, rows: batch.map(function (x) { return x.row; }) });
+  }
+  /** 기록: 보내던 묶음이 끝난 뒤, 그 끼니의 남은 행(방금 넘긴 카드 포함)과 함께 보낸다 → 實驗紀錄에서 「紀錄」이 마지막 */
   function expAccept(menu, via) {
     var e = state.exp;
     expBusy = true; e.done = true; renderExp(); toast(TXT.toast.recorded);
     function go() {
-      var rows = expQ.splice(0, 30);
+      var t = expTake(e.date, e.slot, 30);
+      expQ = t.keep; expSaveQ();
+      var rows = t.batch.map(function (x) { return x.row; });
       api.withSuccessHandler(function (res) {
         expBusy = false;
         if (res && res.lv) applyLevel(res.lv, false);
         refreshBoot(true);
       }).withFailureHandler(function (er) {
         expBusy = false; e.done = false;
-        if (!(er && er.code === 'EXP_STALE')) expQ = rows.concat(expQ);
+        if (er && er.code === 'NETWORK') { expQ = t.batch.concat(expQ); expSaveQ(); }
         renderExp(); toast((er && er.message) || TXT.toast.recordFail, true);
         if (er && er.code === 'EXP_STALE') refreshBoot(true);
       }).expAccept(token, { date: e.date, slot: e.slot, menu: menu, via: via, rows: rows });
@@ -4060,7 +4080,7 @@
     var e = state.exp, d = expDeck;
     if (!expShow(e) || !d || d.phase !== 'deck') return;
     var res = dir === 'right' ? '想吃' : dir === 'left' ? '略過' : '就這個';
-    expQueue(expSwipe(d, e.list, res, via, Date.now()));
+    expQueue(expSwipe(d, e.list, res, via, Date.now()), res !== '就這個');
     if (d.phase === 'go') { expAccept(d.pick.menu, via === '上滑' ? '超想吃' : '就這個'); return; }
     renderExp();
   }
@@ -4149,6 +4169,7 @@
   /** 서버가 카드를 줬을 때(플래그 계정) 「直接」 열기 1번 — 알림으로 연 직후면 건너뜀(서버도 10분 안 같은 계기는 한 번으로) */
   var expSeenOnce = false;
   function expSeen() {
+    if (expQ.length && !expSeenOnce) expFlush();   // 지난번에 못 보낸 행
     if (!state.exp || expSeenOnce) return;
     expSeenOnce = true;
     expDirectSoon();
@@ -4688,7 +4709,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.12.02-d';
+  var APP_VERSION = '2026.12.02-e';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
