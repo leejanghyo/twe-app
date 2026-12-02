@@ -452,15 +452,51 @@
     .gacha .g-actions #gResv.on { background: var(--card); color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }   /* 就吃這個(꽉 찬 주황)와 구별 */
     .rsv-btn:active { transform: scale(.94); }
     .card-wrap.has-rsv > .card { padding-bottom: 42px; }
-    .exp-card { background: var(--card); border: 2px solid var(--accent); border-radius: 22px; padding: 18px 16px 14px; margin: 6px 0 14px; text-align: center; box-shadow: 0 4px 18px rgba(0,0,0,.06); }
-    .exp-card .exp-lbl { font-size: 14px; font-weight: 700; color: var(--accent); }
-    .exp-card .exp-menu { font-size: 26px; font-weight: 900; line-height: 1.3; margin: 8px 0 4px; overflow-wrap: anywhere; color: var(--ink); }
-    .exp-card .exp-src { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
-    .exp-card button { font: inherit; cursor: pointer; border-radius: 14px; min-height: 48px; }
-    .exp-card .exp-yes { width: 100%; border: 0; background: var(--accent); color: #fff; font-size: 18px; font-weight: 800; min-height: 54px; }
-    .exp-card .exp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .exp-card .exp-row button { border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font-size: 15px; font-weight: 700; }
-    .exp-card .exp-row button:disabled { opacity: .45; cursor: default; }
+    /* 실험 모드(@exp): 카드 더미 넘기기 → 담은 것끼리 토너먼트. 사진 자리 색 = 類型 해시(--ph0~7), 類型 없으면 --phx */
+    :root { --ph0: #ef8a5c; --ph1: #e8a93a; --ph2: #5fae84; --ph3: #4f97d0; --ph4: #a97cc4; --ph5: #de6f8a; --ph6: #879a52; --ph7: #c9805a; --phx: #c4b3a2; --stamp-bg: rgba(255,255,255,.88); --stamp-no: #7d7570; }
+    :root[data-theme="dark"] { --ph0: #b8603b; --ph1: #b07f22; --ph2: #3f805f; --ph3: #366d99; --ph4: #7b5793; --ph5: #a84c63; --ph6: #5f6f37; --ph7: #92583b; --phx: #6b5f55; --stamp-bg: rgba(23,19,15,.82); --stamp-no: #b9afa8; }
+    .exp-wrap { margin: 4px 0 16px; }
+    .exp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; max-width: 320px; margin: 0 auto 8px; padding: 0 2px; }
+    .exp-lbl { font-size: 15px; font-weight: 800; color: var(--accent); }
+    .exp-prog { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .exp-deck { position: relative; width: 300px; max-width: 100%; margin: 0 auto; padding-bottom: 14px; }
+    .exp-card { background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.10); display: flex; flex-direction: column; }
+    .exp-deck .exp-card.top { position: relative; z-index: 3; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; will-change: transform; }
+    .exp-deck .exp-card.back { position: absolute; left: 0; right: 0; top: 0; bottom: 14px; z-index: 2; transform: translateY(8px) scale(.95); opacity: .8; pointer-events: none; transition: transform .25s; }
+    .exp-deck .exp-card.back2 { z-index: 1; transform: translateY(16px) scale(.9); opacity: .55; }
+    .exp-ph { width: 100%; aspect-ratio: 1 / 1; background: var(--phx); display: flex; align-items: center; justify-content: center; flex: none; overflow: hidden; }
+    .exp-ph img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+    .exp-ph span { font-size: 104px; font-weight: 900; color: rgba(255,255,255,.93); line-height: 1; }
+    .exp-txt { padding: 12px 14px 14px; text-align: center; }
+    .exp-menu { font-size: 22px; font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; color: var(--ink); }
+    .exp-src { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .exp-stamp { position: absolute; top: 22px; z-index: 4; padding: 2px 12px; border: 4px solid; border-radius: 12px; background: var(--stamp-bg); font-size: 30px; font-weight: 900; letter-spacing: 2px; opacity: 0; pointer-events: none; }
+    .exp-stamp.yes { left: 16px; color: var(--ok); border-color: var(--ok); transform: rotate(-14deg); }
+    .exp-stamp.no { right: 16px; color: var(--stamp-no); border-color: var(--stamp-no); transform: rotate(14deg); }
+    .exp-stamp.up { left: 50%; top: 34%; color: var(--accent); border-color: var(--accent); transform: translateX(-50%) rotate(-6deg); }
+    .exp-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; max-width: 320px; margin: 4px auto 0; }
+    .exp-btns button, .exp-big { font: inherit; cursor: pointer; min-height: 52px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font-size: 16px; font-weight: 800; }
+    .exp-btns .b-like { border-color: var(--ok); color: var(--ok); }
+    .exp-btns .b-go, .exp-big.go { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .exp-big { display: block; width: 100%; max-width: 320px; margin: 10px auto 0; font-size: 18px; min-height: 54px; }
+    .exp-sub { display: flex; justify-content: center; gap: 14px; margin-top: 4px; }
+    .exp-link { background: none; border: 0; font: inherit; font-size: 14px; font-weight: 700; color: var(--muted); padding: 8px 10px; min-height: 44px; cursor: pointer; }
+    .exp-link:disabled { opacity: .35; cursor: default; }
+    .exp-end { text-align: center; background: var(--card); border: 2px solid var(--line); border-radius: 22px; padding: 16px 14px 12px; max-width: 340px; margin: 0 auto; }
+    .exp-end.champ { border-color: var(--accent); }
+    .exp-end h3 { margin: 6px 0 2px; font-size: 22px; font-weight: 900; line-height: 1.3; overflow-wrap: anywhere; }
+    .exp-end p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .exp-cuphead { text-align: center; margin-bottom: 10px; }
+    .exp-round { font-size: 24px; font-weight: 900; color: var(--accent); letter-spacing: 2px; }
+    .exp-game { font-size: 13.5px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .exp-vsc { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 340px; margin: 0 auto; padding: 12px; border-radius: 20px; border: 2px solid var(--line); background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: transform .12s, border-color .12s; }
+    .exp-vsc:active, .exp-vsc.picked { border-color: var(--accent); transform: scale(.98); }
+    .exp-vsc .exp-ph, .exp-mini .exp-ph { width: 104px; height: 104px; border-radius: 16px; flex: none; }
+    .exp-vsc .exp-ph span, .exp-mini .exp-ph span { font-size: 50px; }
+    .exp-vsc .exp-menu { font-size: 21px; text-align: left; }
+    .exp-vsc .exp-src { text-align: left; }
+    .exp-mini { display: flex; align-items: center; gap: 14px; text-align: left; margin: 10px 0 2px; }
+    .exp-vs { text-align: center; font-size: 26px; font-weight: 900; font-style: italic; color: var(--accent); letter-spacing: 3px; margin: 6px 0; }
     .resv-card { background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 18px; padding: 12px 12px 6px; margin: 6px 0 14px; }
     .resv-card .rv-top { display: flex; align-items: center; gap: 10px; }
     .resv-card .rv-mc { flex: 0 0 auto; display: flex; }
@@ -1710,11 +1746,27 @@
       "frames": ["簡約", "手帳", "糰糰"]
     },
     "exp": {
-      "yes": "就這個",
-      "swap": "換一個（{n}/{max}）",
-      "swapAria": "換一個，還可以換 {left} 次",
-      "skip": "這餐不用",
+      "go": "就這個",
+      "like": "想吃",
+      "pass": "略過",
+      "super": "超想吃",
+      "undo": "↶ 回上一張",
+      "prog": "♡ {k}　{i}／{n}",
+      "deckAria": "{label}，第 {i} 張，共 {n} 張。往右滑想吃，往左滑略過，往上滑就這個",
       "src": { "週菜單": "這週的菜單", "常備": "常備菜單・這週還沒吃", "推薦": "糰糰推薦" },
+      "noneT": "這次都沒有想吃的？",
+      "noneP": "沒關係，糰糰下一餐再來",
+      "skip": "這餐不用",
+      "again": "從頭再看",
+      "oneT": "就這個？",
+      "oneP": "只有這一個想吃",
+      "game": "第{n}場／共{m}場",
+      "bye": "{n} 個直接晉級",
+      "vs": "VS",
+      "pickAria": "選 {menu}",
+      "champ": "冠軍：{menu}！",
+      "champP": "糰糰也覺得不錯",
+      "rematch": "再比一次",
       "skipToast": "好，這餐不用，糰糰下一餐再來",
       "fail": "沒有成功，再試一次"
     },
@@ -3860,18 +3912,234 @@
     var t = mealOf(twNow()).date, d = pm.date === t ? '今天' : pm.date === shiftDate_(t, -1) ? '昨天' : pm.date.slice(5).replace('-', '/');
     return d + (pm.slot === '午' ? '午餐' : '晚餐');
   }
-  // @exp-begin 습관 실험 v1(플래그 계정만): 첫 화면 큰 카드 1장 「就這個 / 換一個 / 這餐不用」. state.exp가 null이면 아무것도 안 그림
-  var expBusy = false, expViaAt = 0, expDirectT = null;
-  function expCardHtml(e) {
-    var T = TXT.exp, it = e.list[e.idx], lim = Math.min(e.max, e.list.length - 1), left = lim - e.idx;
-    return '<div class="exp-card" role="group" aria-label="' + esc(e.label) + '"><div class="exp-lbl">' + esc(e.label) + '</div>' +
-      '<div class="exp-menu">' + esc(it.menu) + '？</div><div class="exp-src">' + esc(T.src[it.source] || '') + '</div>' +
-      '<button type="button" class="exp-yes" data-exp="yes">' + esc(T.yes) + '</button><div class="exp-row">' +
-      '<button type="button" data-exp="swap"' + (left > 0 ? '' : ' disabled') + ' aria-label="' + esc(fmt(T.swapAria, { left: Math.max(0, left) })) + '">' + esc(fmt(T.swap, { n: e.idx, max: e.max })) + '</button>' +
-      '<button type="button" data-exp="skip">' + esc(T.skip) + '</button></div></div>';
+  // @exp-begin 실험 모드(플래그 계정만): 카드 더미 최대 8장 넘기기(→ 想吃 · ← 略過 · ↑ 超想吃=就這個) → 담은 것끼리 토너먼트 → 우승 기록.
+  // state.exp(서버) = {date, slot, label, list, skip, max}. null이면 아무것도 안 그림. 넘기던 자리(expDeck)는 화면만 기억한다.
+  var EXP_EDGE = 24;   // 화면 가장자리 24px 안에서 시작한 밀기는 무시(아이폰 뒤로 가기와 겹침)
+  var EXP_THR = 80;
+  var expBusy = false, expViaAt = 0, expDirectT = null, expDeck = null, expDrag = null, expAnim = false, expDirty = false;
+  var expQ = [], expSending = false, expWait = [];
+  function expKey(e) { return e.date + '|' + e.slot + '|' + e.list.map(function (x) { return x.menu; }).join('\u0001'); }
+  function expNewDeck(e, now) { return { key: expKey(e), i: 0, liked: [], last: null, phase: 'deck', cup: null, pick: null, t0: now }; }
+  /** 지금 카드에 반응. res = 想吃|略過|就這個, via = 滑動|上滑|按鈕 → 實驗紀錄 「看過」 행 */
+  function expSwipe(d, list, res, via, now) {
+    var it = list[d.i], row = { ev: '看過', menu: it.menu, order: d.i + 1, ms: Math.max(0, Math.round(now - d.t0)), result: res, via: via };
+    if (res === '就這個') { d.phase = 'go'; d.pick = it; d.last = null; return row; }
+    if (res === '想吃') d.liked.push(it);
+    d.last = { i: d.i, liked: res === '想吃' };
+    d.i++; d.t0 = now;
+    if (d.i >= list.length) {
+      d.phase = d.liked.length === 0 ? 'none' : d.liked.length === 1 ? 'one' : 'cup';
+      if (d.phase === 'cup') d.cup = expCupRound(d.liked.slice());
+    }
+    return row;
   }
-  function expShow(e) { return !!(e && !e.skip && !e.done && e.list && e.list.length && e.list[e.idx] && token && !isClinic()); }
-  function renderExp() { var box = $('expBox'); if (box) box.innerHTML = expShow(state.exp) ? expCardHtml(state.exp) : ''; }
+  /** 回上一張: 방금 넘긴 카드 1장만 되돌린다(연달아 두 번은 안 됨) */
+  function expUndo(d, list, now) {
+    if (!d.last || d.phase === 'cup' || d.phase === 'go') return null;
+    var it = list[d.last.i];
+    if (d.last.liked) d.liked.pop();
+    d.i = d.last.i; d.last = null; d.phase = 'deck'; d.cup = null; d.t0 = now;
+    return { ev: '回上一張', menu: it.menu, order: d.i + 1 };
+  }
+  function expRoundName(size) { return size >= 8 ? '八強' : size >= 4 ? '四強' : '決賽'; }
+  /** 한 라운드: 2의 거듭제곱 칸에 모자라는 만큼 앞쪽(먼저 담은 것)이 부전승, 나머지는 차례로 짝 */
+  function expCupRound(items) {
+    var n = items.length, size = 2;
+    while (size < n) size *= 2;
+    var games = n - size / 2, byes = n - 2 * games, pairs = [];
+    for (var k = byes; k < n; k += 2) pairs.push([items[k], items[k + 1]]);
+    return { round: expRoundName(size), byes: items.slice(0, byes), pairs: pairs, game: 0, games: games, winners: [], champ: null };
+  }
+  /** side 0 = 위 카드, 1 = 아래 카드 → 實驗紀錄 「對決」 행 */
+  function expCupPick(c, side) {
+    var p = c.pairs[c.game], w = p[side];
+    var row = { ev: '對決', round: c.round, game: c.game + 1, a: p[0].menu, b: p[1].menu, pick: w.menu };
+    c.winners.push(w); c.game++;
+    if (c.game >= c.games) {
+      var next = c.byes.concat(c.winners);
+      if (next.length === 1) c.champ = next[0];
+      else { var r = expCupRound(next); Object.keys(r).forEach(function (k) { c[k] = r[k]; }); }
+    }
+    return row;
+  }
+  function expEdge(x, w) { return x < EXP_EDGE || x > w - EXP_EDGE; }
+  function expSwipeDir(dx, dy) {
+    if (-dy > EXP_THR && -dy > Math.abs(dx) * 1.2) return 'up';
+    if (dx > EXP_THR) return 'right';
+    if (dx < -EXP_THR) return 'left';
+    return null;
+  }
+  function expPhColor(type) {
+    if (!type) return 'var(--phx)';
+    var h = 0;
+    for (var k = 0; k < type.length; k++) h = (h * 31 + type.charCodeAt(k)) >>> 0;
+    return 'var(--ph' + (h % 8) + ')';
+  }
+  function expPhoto(it) {
+    if (it.img) return '<div class="exp-ph"><img src="' + esc(it.img) + '" alt=""></div>';
+    var ch = (Array.from ? Array.from(it.menu) : [it.menu.charAt(0)])[0] || '';
+    return '<div class="exp-ph" style="background:' + expPhColor(it.type) + '" aria-hidden="true"><span>' + esc(ch.toUpperCase()) + '</span></div>';
+  }
+  function expCardBody(it) {
+    return expPhoto(it) + '<div class="exp-txt"><div class="exp-menu">' + esc(it.menu) + '</div><div class="exp-src">' + esc(TXT.exp.src[it.source] || '') + '</div></div>';
+  }
+  function expHtml(e, d) {
+    var T = TXT.exp, L = e.list, h = '<div class="exp-wrap">';
+    var undo = '<button type="button" class="exp-link" data-exp="undo"' + (d.last ? '' : ' disabled') + '>' + esc(T.undo) + '</button>';
+    if (d.phase === 'deck') {
+      h += '<div class="exp-head"><span class="exp-lbl">' + esc(e.label) + '</span><span class="exp-prog">' + esc(fmt(T.prog, { k: d.liked.length, i: d.i + 1, n: L.length })) + '</span></div><div class="exp-deck">';
+      for (var b = Math.min(L.length - 1, d.i + 2); b > d.i; b--) h += '<div class="exp-card back' + (b === d.i + 2 ? ' back2' : '') + '" aria-hidden="true">' + expCardBody(L[b]) + '</div>';
+      h += '<div class="exp-card top" role="group" aria-label="' + esc(fmt(T.deckAria, { label: e.label, i: d.i + 1, n: L.length })) + '">' + expCardBody(L[d.i]) +
+        '<span class="exp-stamp yes">' + esc(T.like) + '</span><span class="exp-stamp no">' + esc(T.pass) + '</span><span class="exp-stamp up">' + esc(T.super) + '</span></div></div>' +
+        '<div class="exp-btns"><button type="button" data-exp="pass">' + esc(T.pass) + '</button><button type="button" class="b-like" data-exp="like">♡ ' + esc(T.like) + '</button><button type="button" class="b-go" data-exp="go">' + esc(T.go) + '</button></div>' +
+        '<div class="exp-sub">' + undo + '</div>';
+    } else if (d.phase === 'none') {
+      h += '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(T.noneT) + '</h3><p>' + esc(T.noneP) + '</p>' +
+        '<button type="button" class="exp-big" data-exp="skip">' + esc(T.skip) + '</button><button type="button" class="exp-big go" data-exp="again">' + esc(T.again) + '</button><div class="exp-sub">' + undo + '</div></div>';
+    } else if (d.phase === 'one') {
+      var it = d.liked[0];
+      h += '<div class="exp-end"><h3>' + esc(T.oneT) + '</h3><p>' + esc(T.oneP) + '</p><div class="exp-mini">' + expCardBody(it) + '</div>' +
+        '<button type="button" class="exp-big go" data-exp="one">' + esc(T.go) + '</button><div class="exp-sub">' + undo + '<button type="button" class="exp-link" data-exp="again">' + esc(T.again) + '</button></div></div>';
+    } else if (d.phase === 'cup' && d.cup.champ) {
+      h += '<div class="exp-end champ">' + MASCOT.svg('happy', { size: 104 }) + '<h3>' + esc(fmt(T.champ, { menu: d.cup.champ.menu })) + '</h3><p>' + esc(T.champP) + '</p>' +
+        '<button type="button" class="exp-big go" data-exp="champ">' + esc(T.go) + '</button><button type="button" class="exp-big" data-exp="rematch">' + esc(T.rematch) + '</button></div>';
+    } else if (d.phase === 'cup') {
+      var c = d.cup, p = c.pairs[c.game];
+      h += '<div class="exp-cuphead"><div class="exp-round">' + esc(c.round) + '</div><div class="exp-game">' + esc(fmt(T.game, { n: c.game + 1, m: c.games })) +
+        (c.byes.length ? '・' + esc(fmt(T.bye, { n: c.byes.length })) : '') + '</div></div>' +
+        '<button type="button" class="exp-vsc" data-cup="0" aria-label="' + esc(fmt(T.pickAria, { menu: p[0].menu })) + '">' + expCardBody(p[0]) + '</button>' +
+        '<div class="exp-vs" aria-hidden="true">' + esc(T.vs) + '</div>' +
+        '<button type="button" class="exp-vsc" data-cup="1" aria-label="' + esc(fmt(T.pickAria, { menu: p[1].menu })) + '">' + expCardBody(p[1]) + '</button>';
+    }
+    return h + '</div>';
+  }
+  function expShow(e) { return !!(e && !e.skip && !e.done && e.list && e.list.length && token && !isClinic()); }
+  function renderExp() {
+    var box = $('expBox'), e = state.exp;
+    if (!box) return;
+    if (expDrag || expAnim) { expDirty = true; return; }
+    expDirty = false;
+    if (!expShow(e)) { box.innerHTML = ''; return; }
+    if (!expDeck || expDeck.key !== expKey(e)) expDeck = expNewDeck(e, Date.now());
+    box.innerHTML = expHtml(e, expDeck);
+  }
+  // 實驗紀錄 행은 모아서 한 번에 1건씩 보낸다(보내는 중에 쌓인 것은 다음 묶음). 就這個는 보내던 묶음이 끝난 뒤 남은 행과 함께 간다.
+  function expQueue(row) { if (row) { expQ.push(row); expFlush(); } }
+  function expFlush() {
+    var e = state.exp;
+    if (expSending) return;
+    if (!expQ.length || !e) { expWait.splice(0).forEach(function (f) { f(); }); return; }
+    var rows = expQ.splice(0, 30);
+    expSending = true;
+    function done() { expSending = false; expFlush(); }
+    api.withSuccessHandler(done).withFailureHandler(function (er) {
+      if (!(er && er.code === 'EXP_STALE') && expQ.length + rows.length <= 30) expQ = rows.concat(expQ);
+      expSending = false; expWait.splice(0).forEach(function (f) { f(); });
+    }).expLog(token, { date: e.date, slot: e.slot, rows: rows });
+  }
+  function expAccept(menu, via) {
+    var e = state.exp;
+    expBusy = true; e.done = true; renderExp(); toast(TXT.toast.recorded);
+    function go() {
+      var rows = expQ.splice(0, 30);
+      api.withSuccessHandler(function (res) {
+        expBusy = false;
+        if (res && res.lv) applyLevel(res.lv, false);
+        refreshBoot(true);
+      }).withFailureHandler(function (er) {
+        expBusy = false; e.done = false;
+        if (!(er && er.code === 'EXP_STALE')) expQ = rows.concat(expQ);
+        renderExp(); toast((er && er.message) || TXT.toast.recordFail, true);
+        if (er && er.code === 'EXP_STALE') refreshBoot(true);
+      }).expAccept(token, { date: e.date, slot: e.slot, menu: menu, via: via, rows: rows });
+    }
+    if (expSending) expWait.push(go); else go();
+  }
+  /** 카드 반응 1번(밀기 끝·버튼): dir = right|left|up */
+  function expAct(dir, via) {
+    var e = state.exp, d = expDeck;
+    if (!expShow(e) || !d || d.phase !== 'deck') return;
+    var res = dir === 'right' ? '想吃' : dir === 'left' ? '略過' : '就這個';
+    expQueue(expSwipe(d, e.list, res, via, Date.now()));
+    if (d.phase === 'go') { expAccept(d.pick.menu, via === '上滑' ? '超想吃' : '就這個'); return; }
+    renderExp();
+  }
+  function expStamp(card, dx, dy) {
+    var up = -dy > Math.abs(dx) ? Math.min(1, -dy / EXP_THR) : 0;
+    var yes = !up && dx > 0 ? Math.min(1, dx / EXP_THR) : 0, no = !up && dx < 0 ? Math.min(1, -dx / EXP_THR) : 0;
+    card.querySelector('.exp-stamp.yes').style.opacity = yes;
+    card.querySelector('.exp-stamp.no').style.opacity = no;
+    card.querySelector('.exp-stamp.up').style.opacity = up;
+  }
+  /** 카드를 그 방향으로 날려 보낸 뒤 반응 처리(버튼도 같은 모양) */
+  function expFly(card, dir, via) {
+    if (!card || expAnim) { expAct(dir, via); return; }
+    expAnim = true;
+    var w = Math.max(window.innerWidth, 400);
+    card.style.transition = 'transform .26s ease-in, opacity .26s ease-in';
+    expStamp(card, dir === 'right' ? EXP_THR : dir === 'left' ? -EXP_THR : 0, dir === 'up' ? -EXP_THR : 0);
+    card.style.transform = dir === 'up' ? 'translate(0,-130%) rotate(-4deg)' : 'translate(' + (dir === 'right' ? w : -w) + 'px,30px) rotate(' + (dir === 'right' ? 28 : -28) + 'deg)';
+    card.style.opacity = '0';
+    setTimeout(function () { expAnim = false; expAct(dir, via); if (expDirty) renderExp(); }, 270);
+  }
+  $('expBox').addEventListener('pointerdown', function (ev) {
+    var card = ev.target.closest('.exp-card.top');
+    if (!card || expBusy || expAnim || (ev.button && ev.button > 0)) return;
+    if (expEdge(ev.clientX, window.innerWidth)) return;
+    expDrag = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, dx: 0, dy: 0, card: card };
+    try { card.setPointerCapture(ev.pointerId); } catch (er) {}
+    card.style.transition = 'none';
+  });
+  $('expBox').addEventListener('pointermove', function (ev) {
+    var g = expDrag;
+    if (!g || ev.pointerId !== g.id) return;
+    g.dx = ev.clientX - g.x0; g.dy = ev.clientY - g.y0;
+    g.card.style.transform = 'translate(' + g.dx + 'px,' + g.dy + 'px) rotate(' + (g.dx / 14) + 'deg)';
+    expStamp(g.card, g.dx, g.dy);
+  });
+  function expDragEnd(ev) {
+    var g = expDrag;
+    if (!g || ev.pointerId !== g.id) return;
+    expDrag = null;
+    var dir = ev.type === 'pointercancel' ? null : expSwipeDir(g.dx, g.dy);
+    if (dir) { expFly(g.card, dir, dir === 'up' ? '上滑' : '滑動'); return; }
+    g.card.style.transition = 'transform .2s ease-out';
+    g.card.style.transform = '';
+    expStamp(g.card, 0, 0);
+    if (expDirty) setTimeout(renderExp, 210);
+  }
+  $('expBox').addEventListener('pointerup', expDragEnd);
+  $('expBox').addEventListener('pointercancel', expDragEnd);
+  $('expBox').addEventListener('click', function (ev) {
+    var e = state.exp, d = expDeck, b = ev.target.closest('[data-exp],[data-cup]');
+    if (!b || !d || expBusy || expAnim || !expShow(e)) return;
+    var k = b.getAttribute('data-exp'), card = $('expBox').querySelector('.exp-card.top');
+    if (b.hasAttribute('data-cup')) {
+      if (d.phase !== 'cup' || d.cup.champ) return;
+      b.classList.add('picked');
+      expQueue(expCupPick(d.cup, Number(b.getAttribute('data-cup'))));
+      expAnim = true;
+      setTimeout(function () { expAnim = false; renderExp(); }, 160);
+      return;
+    }
+    if (k === 'pass') return expFly(card, 'left', '按鈕');
+    if (k === 'like') return expFly(card, 'right', '按鈕');
+    if (k === 'go') return expFly(card, 'up', '按鈕');
+    if (k === 'undo') { expQueue(expUndo(d, e.list, Date.now())); renderExp(); return; }
+    if (k === 'one') return expAccept(d.liked[0].menu, '確認');
+    if (k === 'champ') return expAccept(d.cup.champ.menu, '冠軍');
+    if (k === 'rematch') { d.cup = expCupRound(d.liked.slice()); renderExp(); return; }
+    if (k === 'again') {
+      expDeck = expNewDeck(e, Date.now()); renderExp();
+      api.withSuccessHandler(function () {}).withFailureHandler(function () {}).expReact(token, { date: e.date, slot: e.slot, act: 'restart' });
+      return;
+    }
+    if (k === 'skip') {
+      e.skip = true; renderExp(); toast(TXT.exp.skipToast);
+      api.withSuccessHandler(function () {}).withFailureHandler(function (er) { e.skip = false; renderExp(); toast((er && er.message) || TXT.exp.fail, true); })
+        .expReact(token, { date: e.date, slot: e.slot, act: 'skip' });
+    }
+  });
   /** 앱 열기 기록(서버가 플래그 계정만 씀). 通知 = 실험 알림을 눌러 열었음 */
   function expOpenLog(via) {
     if (!token) return;
@@ -3890,36 +4158,6 @@
     expDirectT = setTimeout(function () { expDirectT = null; if (state.exp && Date.now() - expViaAt > 15000) expOpenLog('直接'); }, 1500);
   }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && state.exp) expDirectSoon(); });
-  $('expBox').addEventListener('click', function (ev) {
-    var b = ev.target.closest('[data-exp]'), e = state.exp;
-    if (!b || !e || expBusy || !expShow(e)) return;
-    var k = b.getAttribute('data-exp'), it = e.list[e.idx], T = TXT.exp;
-    var p = { token: token, date: e.date, slot: e.slot, menu: it.menu, n: e.idx };
-    if (k === 'swap') {
-      if (e.idx >= Math.min(e.max, e.list.length - 1)) return;
-      e.idx++; renderExp();
-      api.withSuccessHandler(function () {}).withFailureHandler(function (er) { toast((er && er.message) || T.fail, true); })
-        .expReact(token, { date: e.date, slot: e.slot, act: 'swap', n: e.idx, menu: e.list[e.idx].menu });
-      return;
-    }
-    if (k === 'skip') {
-      e.skip = true; renderExp(); toast(T.skipToast);
-      api.withSuccessHandler(function () {}).withFailureHandler(function (er) { e.skip = false; renderExp(); toast((er && er.message) || T.fail, true); })
-        .expReact(token, { date: e.date, slot: e.slot, act: 'skip', n: e.idx, menu: it.menu });
-      return;
-    }
-    if (k === 'yes') {
-      expBusy = true; e.done = true; renderExp(); toast(TXT.toast.recorded);
-      api.withSuccessHandler(function (res) {
-        expBusy = false;
-        if (res && res.lv) applyLevel(res.lv, false);
-        refreshBoot(true);
-      }).withFailureHandler(function (er) {
-        expBusy = false; e.done = false; renderExp(); toast((er && er.message) || TXT.toast.recordFail, true);
-        if (er && er.code === 'EXP_STALE') refreshBoot(true);
-      }).expAccept(token, p);
-    }
-  });
   // @exp-end
   // ===== 考慮中: 다음 끼니 후보 여러 개(최대 5) 담기 (서버 toggleConsider·removeConsider, 첫 화면 카드는 getBootstrap resv) =====
   // state.resv = {cur:{date,slot,items:[{menu,source,sid}]}, next:{…}|null, target:{date,slot}} — target = ＋考慮가 담는 끼니 = 아직 기록 안 한 가장 가까운 끼니(지금 끼니를 기록하기 전엔 cur와 같음)
@@ -4450,7 +4688,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.12.02-c';
+  var APP_VERSION = '2026.12.02-d';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
