@@ -465,9 +465,12 @@
     .exp-deck .exp-card.back { position: absolute; left: 0; right: 0; top: 0; bottom: 24px; z-index: 2; transform-origin: 50% 100%; transform: translateY(11px) scale(.95); opacity: .85; pointer-events: none; transition: transform .25s; }
     .exp-deck .exp-card.back2 { z-index: 1; transform: translateY(22px) scale(.9); opacity: .6; }
     .exp-deck .exp-card.back .exp-txt { visibility: hidden; }
-    .exp-ph { width: 100%; aspect-ratio: 16 / 9; background: var(--phx); display: flex; align-items: center; justify-content: center; flex: none; overflow: hidden; }   /* 16:9 = 375×667에서도 카드+버튼 줄이 스크롤 없이 첫 화면(12-03) */
+    .exp-ph { width: 100%; aspect-ratio: 16 / 9; background: var(--phx); display: flex; align-items: center; justify-content: center; flex: none; overflow: hidden; }
     .exp-ph img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
     .exp-ph span { font-size: 76px; font-weight: 900; color: rgba(255,255,255,.93); line-height: 1; }
+    /* 홈 화면 앱은 아래 safe-area만큼 탭 막대가 높아 16:9로는 버튼 줄이 가려진다(12-03 아이폰) → expFit이 남은 높이로 줄인다 */
+    .exp-deck .exp-ph { height: var(--exp-ph-h, auto); }
+    .exp-deck .exp-ph span { font-size: min(76px, calc(var(--exp-ph-h, 200px) * .6)); }
     .exp-txt { padding: 12px 14px 14px; text-align: center; }
     .exp-menu { font-size: 22px; font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; color: var(--ink); }
     .exp-src { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
@@ -4113,7 +4116,28 @@
     if (!expShow(e)) { box.innerHTML = dec + (expOffShow(e) ? expOffHtml() : ''); return; }
     if (!expDeck || expDeck.key !== expKey(e)) expDeck = expSnapTake(e) || expNewDeck(e, Date.now());
     box.innerHTML = dec + expHtml(e, expDeck);
+    expFit();
   }
+  // 첫 화면(스크롤 0)에서 버튼 줄 아래끝이 탭 막대(없으면 화면 끝) 위 EXP_FIT_GAP 안에 들도록 사진 칸만 줄인다. 글자·버튼 크기는 그대로.
+  var EXP_FIT_GAP = 12, EXP_PH_MIN = 56, expFitRaf = 0;
+  function expFit() {
+    var box = $('expBox'), ph = box && box.querySelector('.exp-deck .exp-card.top .exp-ph'), btns = box && box.querySelector('.exp-btns');
+    if (!box) return;
+    if (!ph || !btns || !btns.offsetParent) { box.style.removeProperty('--exp-ph-h'); return; }
+    var sc = $('scroller'), tb = $('tabbar'), tr = tb && tb.classList.contains('on') ? tb.getBoundingClientRect() : null;
+    var lim = tr && tr.top > 0 && tr.top < innerHeight ? tr.top : innerHeight;
+    var full = ph.getBoundingClientRect().width * 9 / 16, cur = ph.getBoundingClientRect().height;
+    var over = btns.getBoundingClientRect().bottom + (sc ? sc.scrollTop : 0) - (lim - EXP_FIT_GAP);
+    var h = Math.max(EXP_PH_MIN, Math.min(full, Math.floor(cur - over)));
+    if (h >= full - 0.5) box.style.removeProperty('--exp-ph-h'); else box.style.setProperty('--exp-ph-h', h + 'px');
+  }
+  function expFitSoon() { if (expFitRaf) return; expFitRaf = requestAnimationFrame(function () { expFitRaf = 0; expFit(); }); }
+  (function () {
+    addEventListener('resize', expFitSoon);
+    if (typeof ResizeObserver !== 'function') return;
+    var ro = new ResizeObserver(expFitSoon);
+    ['promo', 'nickBanner', 'slotTop', 'expBox', 'tabbar'].forEach(function (id) { var el = document.getElementById(id); if (el) ro.observe(el); });
+  })();
   // 결정 직전 카드 더미(復原·改一下 때 그대로 돌려놓기). 끼니(계정·날짜·時段)마다 1개, 기기에도 남겨 다시 열어도 改一下로 돌아온다.
   function expSnapAll() { try { var m = JSON.parse(localStorage.getItem(EXP_SNAP_KEY) || '{}'); return m && typeof m === 'object' ? m : {}; } catch (er) { return {}; } }
   function expSnapPut(e, d) {
@@ -4883,7 +4907,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.12.03-f';
+  var APP_VERSION = '2026.12.03-g';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
