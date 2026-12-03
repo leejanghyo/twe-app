@@ -461,20 +461,19 @@
     .exp-prog { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
     .exp-deck { position: relative; width: 300px; max-width: 100%; margin: 0 auto; padding-bottom: 24px; }
     .exp-card { background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.10); display: flex; flex-direction: column; }
-    .exp-deck .exp-card.top { position: relative; z-index: 3; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; will-change: transform; }
+    .exp-deck .exp-card.top { position: relative; z-index: 3; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; will-change: transform; }
     .exp-deck .exp-card.back { position: absolute; left: 0; right: 0; top: 0; bottom: 24px; z-index: 2; transform-origin: 50% 100%; transform: translateY(11px) scale(.95); opacity: .85; pointer-events: none; transition: transform .25s; }
     .exp-deck .exp-card.back2 { z-index: 1; transform: translateY(22px) scale(.9); opacity: .6; }
     .exp-deck .exp-card.back .exp-txt { visibility: hidden; }
-    .exp-ph { width: 100%; aspect-ratio: 1 / 1; background: var(--phx); display: flex; align-items: center; justify-content: center; flex: none; overflow: hidden; }
+    .exp-ph { width: 100%; aspect-ratio: 16 / 9; background: var(--phx); display: flex; align-items: center; justify-content: center; flex: none; overflow: hidden; }   /* 16:9 = 375×667에서도 카드+버튼 줄이 스크롤 없이 첫 화면(12-03) */
     .exp-ph img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
-    .exp-ph span { font-size: 104px; font-weight: 900; color: rgba(255,255,255,.93); line-height: 1; }
+    .exp-ph span { font-size: 76px; font-weight: 900; color: rgba(255,255,255,.93); line-height: 1; }
     .exp-txt { padding: 12px 14px 14px; text-align: center; }
     .exp-menu { font-size: 22px; font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; color: var(--ink); }
     .exp-src { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
     .exp-stamp { position: absolute; top: 22px; z-index: 4; padding: 2px 12px; border: 4px solid; border-radius: 12px; background: var(--stamp-bg); font-size: 30px; font-weight: 900; letter-spacing: 2px; opacity: 0; pointer-events: none; }
     .exp-stamp.yes { left: 16px; color: var(--ok); border-color: var(--ok); transform: rotate(-14deg); }
     .exp-stamp.no { right: 16px; color: var(--stamp-no); border-color: var(--stamp-no); transform: rotate(14deg); }
-    .exp-stamp.up { left: 50%; top: 34%; color: var(--accent); border-color: var(--accent); transform: translateX(-50%) rotate(-6deg); }
     .exp-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; max-width: 320px; margin: 4px auto 0; }
     .exp-btns button, .exp-big { font: inherit; cursor: pointer; min-height: 52px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font-size: 16px; font-weight: 800; }
     .exp-btns .b-like { border-color: var(--ok); color: var(--ok); }
@@ -486,7 +485,6 @@
     .exp-off { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 2px 6px; margin: 0 0 12px; font-size: 14px; color: var(--muted); }
     .exp-off .exp-link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; padding: 8px 6px; }
     .exp-dec span:first-child { overflow-wrap: anywhere; text-align: center; }
-    .exp-stamp.up.armed { transform: translateX(-50%) rotate(-6deg) scale(1.18); background: var(--accent); color: #fff; }
     .exp-sub .exp-cupnow { color: var(--accent); }
     .exp-ubar { position: fixed; left: 0; right: 0; margin: 0 auto; width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
       display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 18px; border-radius: 22px; background: var(--ink); color: var(--bg); font-weight: 700; font-size: 15px;
@@ -1764,10 +1762,9 @@
       "go": "就這個",
       "like": "想吃",
       "pass": "略過",
-      "super": "超想吃",
       "undo": "↶ 回上一張",
       "prog": "♡ {k}　{i}／{n}",
-      "deckAria": "{label}，第 {i} 張，共 {n} 張。往右滑想吃，往左滑略過，往上滑就這個",
+      "deckAria": "{label}，第 {i} 張，共 {n} 張。往右滑想吃，往左滑略過",
       "src": { "週菜單": "這週的菜單", "常備": "常備菜單・這週還沒吃", "推薦": "糰糰推薦" },
       "noneT": "這次都沒有想吃的？",
       "noneP": "沒關係，糰糰下一餐再來",
@@ -2111,6 +2108,7 @@
     for (var el = target; el && el !== document.body; el = el.parentElement) {
       if (el.nodeType !== 1) continue;
       var tg = el.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return true;
+      if (el.classList.contains('exp-deck')) return true;   // 실험 카드 좌우 밀기 = 想吃·略過(탭 넘기기와 겹침, 12-03 아이폰)
       if (el.scrollWidth > el.clientWidth + 1) { var ox = getComputedStyle(el).overflowX; if (ox === 'auto' || ox === 'scroll') return true; }
     }
     return false;
@@ -3940,15 +3938,13 @@
     var t = mealOf(twNow()).date, d = pm.date === t ? '今天' : pm.date === shiftDate_(t, -1) ? '昨天' : pm.date.slice(5).replace('-', '/');
     return d + (pm.slot === '午' ? '午餐' : '晚餐');
   }
-  // @exp-begin 실험 모드(플래그 계정만): 카드 더미 8장씩 넘기기(→ 想吃 · ← 略過 · ↑ 超想吃=就這個) → 8장마다 開始比 / 再來8張 / 這餐不用 → 담은 것끼리 토너먼트 → 우승 기록.
+  // @exp-begin 실험 모드(플래그 계정만): 카드 더미 8장씩 넘기기(→ 想吃 · ← 略過, 결정은 就這個 버튼만) → 8장마다 開始比 / 再來8張 / 這餐不用 → 담은 것끼리 토너먼트 → 우승 기록.
   // state.exp(서버) = {date, slot, label, list(최대 40), skip, max, decided}. null이면 아무것도 안 그림. skip이면 「這餐先不用了 · 再看看」 한 줄만. 넘기던 자리(expDeck)는 화면만 기억한다.
   // 기록 직후 「已記錄：○○ · 復原」(6초), 그 뒤엔 첫 화면 「已決定：○○ · 改一下」 → 둘 다 그 끼니 실험 紀錄을 지우고 결정 직전 카드 더미로(expSnaps).
   var EXP_EDGE = 24;   // 화면 가장자리 24px 안에서 시작한 밀기는 무시(아이폰 뒤로 가기와 겹침)
   var EXP_THR = 80;
-  var EXP_UP_MIN = 160;   // 위로 밀기 = 바로 기록이라 가로보다 훨씬 길게: 화면 높이 1/3 이상(최소 160px) — 12-03 아이폰 오작동 2건
-  var EXP_UP_STRAIGHT = 2.5;   // 곧게 = 세로가 가로의 2.5배 이상(수직에서 약 22° 안). 2배(27°)는 실제 밀기 시험에서 비스듬한 밀기가 기록됨
   var EXP_BATCH = 8;
-  var EXP_CUP_MAX = 8;   // 十六強 없음: 9개 이상 담으면 가장 최근에 담은 8개
+  var EXP_CUP_MAX = 16;   // 17개 이상 담으면 가장 최근에 담은 16개
   var EXP_UBAR_MS = 6000;
   var expBusy = false, expViaAt = 0, expDirectT = null, expDeck = null, expDrag = null, expAnim = false, expDirty = false, expUbar = null;
   var EXP_Q_KEY = 'ttwhat.expQ', EXP_SNAP_KEY = 'ttwhat.expSnap';
@@ -3975,7 +3971,7 @@
     return false;
   }
   function expCur(d, list) { return list[d.batch[d.bi]]; }
-  /** 지금 카드에 반응. res = 想吃|略過|就這個, via = 滑動|上滑|按鈕 → 實驗紀錄 「看過」 행(順序 = 그 끼니에서 몇 번째 카드) */
+  /** 지금 카드에 반응. res = 想吃|略過|就這個, via = 滑動|按鈕 → 實驗紀錄 「看過」 행(順序 = 그 끼니에서 몇 번째 카드) */
   function expSwipe(d, list, res, via, now) {
     var li = d.batch[d.bi], it = list[li];
     d.order++;
@@ -4009,7 +4005,7 @@
     return row;
   }
   function expCupItems(d) { return d.liked.length > EXP_CUP_MAX ? d.liked.slice(-EXP_CUP_MAX) : d.liked.slice(); }
-  function expRoundName(size) { return size >= 8 ? '八強' : size >= 4 ? '四強' : '決賽'; }
+  function expRoundName(size) { return size >= 16 ? '十六強' : size >= 8 ? '八強' : size >= 4 ? '四強' : '決賽'; }
   /** 한 라운드: 2의 거듭제곱 칸에 모자라는 만큼 앞쪽(먼저 담은 것)이 부전승, 나머지는 차례로 짝 */
   function expCupRound(items) {
     var n = items.length, size = 2;
@@ -4031,22 +4027,19 @@
     return row;
   }
   function expEdge(x, w) { return x < EXP_EDGE || x > w - EXP_EDGE; }
-  function expUpThr(h) { return Math.max(EXP_UP_MIN, Math.round((h || 0) / 3)); }
-  /** 위쪽이 더 크면 위로 밀기 후보: 충분히 길고(upThr) 곧게(EXP_UP_STRAIGHT)일 때만 up, 아니면 제자리. 가로가 더 크면 80px 넘게 → 좌우 */
-  function expSwipeDir(dx, dy, upThr) {
+  /** 세로가 더 크면 제자리(화면 스크롤). 위로 밀기 결정은 12-03 아이폰에서 스크롤하다 잘못 기록돼 없앴다 */
+  function expSwipeDir(dx, dy) {
     var ax = Math.abs(dx);
-    if (-dy > ax) return -dy >= (upThr || EXP_UP_MIN) && -dy >= ax * EXP_UP_STRAIGHT ? 'up' : null;
     if (Math.abs(dy) > ax) return null;
     if (dx > EXP_THR) return 'right';
     if (dx < -EXP_THR) return 'left';
     return null;
   }
-  /** 도장 진하기: 놓으면 그 방향으로 결정될 때만 1(超想吃은 .armed로 크게), 아직이면 옅게(최대 .35) */
-  function expStampLv(dx, dy, upThr) {
-    var dir = expSwipeDir(dx, dy, upThr), ax = Math.abs(dx);
-    var up = -dy > ax ? (dir === 'up' ? 1 : Math.min(0.35, -dy / (upThr || EXP_UP_MIN) * 0.35)) : 0;
-    var side = !up && ax >= Math.abs(dy) ? (dir ? 1 : Math.min(0.35, ax / EXP_THR * 0.35)) : 0;
-    return { dir: dir, yes: dx > 0 ? side : 0, no: dx < 0 ? side : 0, up: up };
+  /** 도장 진하기: 놓으면 그 방향으로 결정될 때만 1, 아직이면 옅게(최대 .35) */
+  function expStampLv(dx, dy) {
+    var dir = expSwipeDir(dx, dy), ax = Math.abs(dx);
+    var side = ax >= Math.abs(dy) ? (dir ? 1 : Math.min(0.35, ax / EXP_THR * 0.35)) : 0;
+    return { dir: dir, yes: dx > 0 ? side : 0, no: dx < 0 ? side : 0 };
   }
   function expPhColor(type) {
     if (!type) return 'var(--phx)';
@@ -4072,7 +4065,7 @@
       h += '<div class="exp-head"><span class="exp-lbl">' + esc(e.label) + '</span><span class="exp-prog">' + esc(fmt(T.prog, { k: N, i: d.bi + 1, n: B.length })) + '</span></div><div class="exp-deck">';
       for (var b = Math.min(B.length - 1, d.bi + 2); b > d.bi; b--) h += '<div class="exp-card back' + (b === d.bi + 2 ? ' back2' : '') + '" aria-hidden="true">' + expCardBody(L[B[b]]) + '</div>';
       h += '<div class="exp-card top" role="group" aria-label="' + esc(fmt(T.deckAria, { label: e.label, i: d.bi + 1, n: B.length })) + '">' + expCardBody(expCur(d, L)) +
-        '<span class="exp-stamp yes">' + esc(T.like) + '</span><span class="exp-stamp no">' + esc(T.pass) + '</span><span class="exp-stamp up">' + esc(T.super) + '</span></div></div>' +
+        '<span class="exp-stamp yes">' + esc(T.like) + '</span><span class="exp-stamp no">' + esc(T.pass) + '</span></div></div>' +
         '<div class="exp-btns"><button type="button" data-exp="pass">' + esc(T.pass) + '</button><button type="button" class="b-like" data-exp="like">♡ ' + esc(T.like) + '</button><button type="button" class="b-go" data-exp="go">' + esc(T.go) + '</button></div>' +
         '<div class="exp-sub">' + undo + (N >= 2 ? '<button type="button" class="exp-link exp-cupnow" data-exp="cup">' + esc(fmt(T.cupNow, { n: N })) + '</button>' : '') + '</div>';
     } else if (d.phase === 'pause' && N === 0) {
@@ -4243,22 +4236,20 @@
     expUbar.want = true; expUbarDraw();
     expUndoGo(expUbar.date, expUbar.slot, '復原');
   });
-  /** 카드 반응 1번(밀기 끝·버튼): dir = right|left|up */
+  /** 카드 반응 1번(밀기 끝·버튼): dir = right|left|go(就這個 버튼) */
   function expAct(dir, via) {
     var e = state.exp, d = expDeck;
     if (!expShow(e) || !d || d.phase !== 'deck') return;
     var res = dir === 'right' ? '想吃' : dir === 'left' ? '略過' : '就這個';
     var snap = res === '就這個' ? JSON.parse(JSON.stringify(d)) : null;
     expQueue(expSwipe(d, e.list, res, via, Date.now()), res !== '就這個');
-    if (d.phase === 'go') { expAccept(d.pick.menu, via === '上滑' ? '超想吃' : '就這個', snap); return; }
+    if (d.phase === 'go') { expAccept(d.pick.menu, '就這個', snap); return; }
     renderExp();
   }
   function expStamp(card, dx, dy) {
-    var s = expStampLv(dx, dy, expUpThr(window.innerHeight)), up = card.querySelector('.exp-stamp.up');
+    var s = expStampLv(dx, dy);
     card.querySelector('.exp-stamp.yes').style.opacity = s.yes;
     card.querySelector('.exp-stamp.no').style.opacity = s.no;
-    up.style.opacity = s.up;
-    up.classList.toggle('armed', s.dir === 'up');
     return s.dir;
   }
   /** 카드를 그 방향으로 날려 보낸 뒤 반응 처리(버튼도 같은 모양) */
@@ -4267,8 +4258,8 @@
     expAnim = true;
     var w = Math.max(window.innerWidth, 400);
     card.style.transition = 'transform .26s ease-in, opacity .26s ease-in';
-    expStamp(card, dir === 'right' ? EXP_THR + 1 : dir === 'left' ? -EXP_THR - 1 : 0, dir === 'up' ? -expUpThr(window.innerHeight) : 0);
-    card.style.transform = dir === 'up' ? 'translate(0,-130%) rotate(-4deg)' : 'translate(' + (dir === 'right' ? w : -w) + 'px,30px) rotate(' + (dir === 'right' ? 28 : -28) + 'deg)';
+    expStamp(card, dir === 'right' ? EXP_THR + 1 : dir === 'left' ? -EXP_THR - 1 : 0, 0);
+    card.style.transform = dir === 'go' ? 'translate(0,-130%) rotate(-4deg)' : 'translate(' + (dir === 'right' ? w : -w) + 'px,30px) rotate(' + (dir === 'right' ? 28 : -28) + 'deg)';
     card.style.opacity = '0';
     setTimeout(function () { expAnim = false; expAct(dir, via); if (expDirty) renderExp(); }, 270);
   }
@@ -4284,16 +4275,16 @@
     var g = expDrag;
     if (!g || ev.pointerId !== g.id) return;
     g.dx = ev.clientX - g.x0; g.dy = ev.clientY - g.y0;
-    g.card.style.transform = 'translate(' + g.dx + 'px,' + g.dy + 'px) rotate(' + (g.dx / 14) + 'deg)';
+    g.card.style.transform = 'translate(' + g.dx + 'px,0) rotate(' + (g.dx / 14) + 'deg)';
     g.dir = expStamp(g.card, g.dx, g.dy);
   });
   function expDragEnd(ev) {
     var g = expDrag;
     if (!g || ev.pointerId !== g.id) return;
     expDrag = null;
-    var dir = ev.type === 'pointercancel' ? null : expSwipeDir(g.dx, g.dy, expUpThr(window.innerHeight));
+    var dir = ev.type === 'pointercancel' ? null : expSwipeDir(g.dx, g.dy);
     if (dir !== (g.dir || null)) dir = null;   // 놓기 직전 도장(마지막 pointermove)과 다르면 제자리 — 도장이 바뀐 걸 본 뒤에만 결정
-    if (dir) { expFly(g.card, dir, dir === 'up' ? '上滑' : '滑動'); return; }
+    if (dir) { expFly(g.card, dir, '滑動'); return; }
     g.card.style.transition = 'transform .2s ease-out';
     g.card.style.transform = '';
     expStamp(g.card, 0, 0);
@@ -4325,7 +4316,7 @@
     }
     if (k === 'pass') return expFly(card, 'left', '按鈕');
     if (k === 'like') return expFly(card, 'right', '按鈕');
-    if (k === 'go') return expFly(card, 'up', '按鈕');
+    if (k === 'go') return expFly(card, 'go', '按鈕');
     if (k === 'undo') { expQueue(expUndo(d, e.list, Date.now())); renderExp(); return; }
     if (k === 'one') return expAccept(d.liked[0].menu, '確認', JSON.parse(JSON.stringify(d)));
     if (k === 'champ') return expAccept(d.cup.champ.menu, '冠軍', JSON.parse(JSON.stringify(d)));
@@ -4892,7 +4883,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.12.03-e';
+  var APP_VERSION = '2026.12.03-f';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
