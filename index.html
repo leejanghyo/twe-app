@@ -4186,7 +4186,7 @@
       api.withSuccessHandler(function (res) {
         expBusy = false;
         if (res && res.lv) applyLevel(res.lv, false);
-        if (expUbar && expUbar.date === e.date && expUbar.slot === e.slot) { expUbar.ready = true; if (expUbar.want) { expUndoGo(e.date, e.slot, '復原'); return; } expUbarDraw(); }
+        if (expUbar && expUbar.date === e.date && expUbar.slot === e.slot) { expUbarReady(); if (expUbar.want) { expUndoGo(e.date, e.slot, '復原'); return; } expUbarDraw(); }
         refreshBoot(true);
       }).withFailureHandler(function (er) {
         expBusy = false; e.done = false; expUbarHide();
@@ -4197,12 +4197,16 @@
     }
     if (expSending) expWait.push(go); else go();
   }
-  /** 「已記錄：○○ · 復原」 막대(6초). 서버가 기록을 받기 전에 누르면 받은 뒤 바로 復原 */
+  /** 「已記錄：○○ · 復原」 막대. 6초는 서버가 기록을 받은 뒤부터 센다(받기까지 10초 넘게 걸릴 때가 있음 — 12-03 캡처). 받기 전에 누르면 받은 뒤 바로 復原 */
   function expUbarShow(menu, date, slot) {
     if (expUbar && expUbar.t) clearTimeout(expUbar.t);
     expUbar = { menu: menu, date: date, slot: slot, ready: false, want: false };
-    expUbar.t = setTimeout(expUbarHide, EXP_UBAR_MS);
     expUbarDraw();
+  }
+  function expUbarReady() {
+    expUbar.ready = true;
+    if (expUbar.t) clearTimeout(expUbar.t);
+    expUbar.t = setTimeout(expUbarHide, EXP_UBAR_MS);
   }
   function expUbarDraw() {
     var el = $('expUbar'); if (!el) return;
@@ -4886,7 +4890,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.12.03-c';
+  var APP_VERSION = '2026.12.03-d';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
