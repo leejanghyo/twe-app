@@ -461,7 +461,7 @@
     .exp-prog { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
     .exp-deck { position: relative; width: 300px; max-width: 100%; margin: 0 auto; padding-bottom: 24px; }
     .exp-card { background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.10); display: flex; flex-direction: column; }
-    .exp-deck .exp-card.top { position: relative; z-index: 3; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; will-change: transform; }
+    .exp-deck .exp-card.top { position: relative; z-index: 3; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; will-change: transform; }
     .exp-deck .exp-card.back { position: absolute; left: 0; right: 0; top: 0; bottom: 24px; z-index: 2; transform-origin: 50% 100%; transform: translateY(11px) scale(.95); opacity: .85; pointer-events: none; transition: transform .25s; }
     .exp-deck .exp-card.back2 { z-index: 1; transform: translateY(22px) scale(.9); opacity: .6; }
     .exp-deck .exp-card.back .exp-txt { visibility: hidden; }
@@ -3946,6 +3946,7 @@
   // 기록 직후 「已記錄：○○ · 復原」(6초), 그 뒤엔 첫 화면 「已決定：○○ · 改一下」 → 둘 다 그 끼니 실험 紀錄을 지우고 결정 직전 카드 더미로(expSnaps).
   var EXP_EDGE = 24;   // 화면 가장자리 24px 안에서 시작한 밀기는 무시(아이폰 뒤로 가기와 겹침)
   var EXP_THR = 80;
+  var EXP_LOCK = 10;   // 처음 10px로 가로/세로를 정하고 손 뗄 때까지 유지. pan-y였을 때 첫 움직임에 세로가 섞이면 iOS가 스크롤로 가져가 카드를 놓쳤다(12-03 아이폰)
   var EXP_BATCH = 8;
   var EXP_CUP_MAX = 16;   // 17개 이상 담으면 가장 최근에 담은 16개
   var EXP_UBAR_MS = 6000;
@@ -4028,6 +4029,12 @@
       else { var r = expCupRound(next); Object.keys(r).forEach(function (k) { c[k] = r[k]; }); }
     }
     return row;
+  }
+  /** 처음 EXP_LOCK px 안이면 아직 null. 세로가 가로의 1.5배를 넘을 때만 세로 — 카드 위에서는 넘기기가 주된 일이라 비스듬한 출발은 가로로 본다 */
+  function expLock(dx, dy) {
+    var ax = Math.abs(dx), ay = Math.abs(dy);
+    if (ax < EXP_LOCK && ay < EXP_LOCK) return null;
+    return ay > ax * 1.5 ? 'v' : 'h';
   }
   function expEdge(x, w) { return x < EXP_EDGE || x > w - EXP_EDGE; }
   /** 세로가 더 크면 제자리(화면 스크롤). 위로 밀기 결정은 12-03 아이폰에서 스크롤하다 잘못 기록돼 없앴다 */
@@ -4287,11 +4294,25 @@
     card.style.opacity = '0';
     setTimeout(function () { expAnim = false; expAct(dir, via); if (expDirty) renderExp(); }, 270);
   }
+  var expFling = null;
+  function expFlingStop() { if (expFling) cancelAnimationFrame(expFling); expFling = null; }
+  /** 카드가 touch-action none이라 세로로 정해진 밀기는 화면을 직접 스크롤하고, 놓을 때 속도만큼 미끄러지게 한다 */
+  function expFlingGo(v) {
+    var sc = $('scroller'), t0 = 0;
+    function step(t) {
+      var dt = t0 ? Math.min(t - t0, 40) : 16; t0 = t;
+      var before = sc.scrollTop; sc.scrollTop = before - v * dt; v *= Math.pow(0.995, dt);
+      expFling = Math.abs(v) > 0.02 && sc.scrollTop !== before ? requestAnimationFrame(step) : null;
+    }
+    expFling = requestAnimationFrame(step);
+  }
+  $('scroller').addEventListener('pointerdown', expFlingStop, true);
+  $('scroller').addEventListener('wheel', expFlingStop, { passive: true });
   $('expBox').addEventListener('pointerdown', function (ev) {
     var card = ev.target.closest('.exp-card.top');
     if (!card || expBusy || expAnim || (ev.button && ev.button > 0)) return;
     if (expEdge(ev.clientX, window.innerWidth)) return;
-    expDrag = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, dx: 0, dy: 0, card: card };
+    expDrag = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, dx: 0, dy: 0, card: card, lock: null, touch: ev.pointerType !== 'mouse', st0: $('scroller').scrollTop, pts: [] };
     try { card.setPointerCapture(ev.pointerId); } catch (er) {}
     card.style.transition = 'none';
   });
@@ -4299,14 +4320,27 @@
     var g = expDrag;
     if (!g || ev.pointerId !== g.id) return;
     g.dx = ev.clientX - g.x0; g.dy = ev.clientY - g.y0;
+    if (!g.lock && !(g.lock = expLock(g.dx, g.dy))) return;
+    if (g.lock === 'v') {
+      if (!g.touch) return;
+      $('scroller').scrollTop = g.st0 - g.dy;
+      g.pts.push([ev.timeStamp, g.dy]); if (g.pts.length > 6) g.pts.shift();
+      return;
+    }
     g.card.style.transform = 'translate(' + g.dx + 'px,0) rotate(' + (g.dx / 14) + 'deg)';
-    g.dir = expStamp(g.card, g.dx, g.dy);
+    g.dir = expStamp(g.card, g.dx, 0);
   });
   function expDragEnd(ev) {
     var g = expDrag;
     if (!g || ev.pointerId !== g.id) return;
     expDrag = null;
-    var dir = ev.type === 'pointercancel' ? null : expSwipeDir(g.dx, g.dy);
+    if (g.lock === 'v') {
+      var a = g.pts[0], b = g.pts[g.pts.length - 1];
+      if (ev.type !== 'pointercancel' && a && b && b[0] - a[0] > 0 && ev.timeStamp - b[0] < 100) expFlingGo((b[1] - a[1]) / (b[0] - a[0]));
+      if (expDirty) renderExp();
+      return;
+    }
+    var dir = ev.type === 'pointercancel' || g.lock !== 'h' ? null : expSwipeDir(g.dx, 0);
     if (dir !== (g.dir || null)) dir = null;   // 놓기 직전 도장(마지막 pointermove)과 다르면 제자리 — 도장이 바뀐 걸 본 뒤에만 결정
     if (dir) { expFly(g.card, dir, '滑動'); return; }
     g.card.style.transition = 'transform .2s ease-out';
@@ -4907,7 +4941,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.12.03-g';
+  var APP_VERSION = '2026.12.03-h';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
