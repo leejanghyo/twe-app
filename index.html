@@ -4227,7 +4227,9 @@
       expBusy = false;
       if (expUbar) { expUbar.want = false; expUbarHide(); }
       if (res && res.lv) applyLevel(res.lv, false);
+      var e = state.exp;
       expDeck = null; toast(TXT.exp.undone);
+      if (e && e.date === date && e.slot === slot) { e.done = false; renderExp(); }   // 서버 새로고침(수 초)을 기다리지 않고 결정 직전 더미를 바로
       refreshBoot(true);
     }).withFailureHandler(function (er) {
       expBusy = false;
@@ -4890,7 +4892,7 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.12.03-d';
+  var APP_VERSION = '2026.12.03-e';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
