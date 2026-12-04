@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="今天又吃什麼">
@@ -43,6 +43,10 @@
     *::-webkit-scrollbar { display: none; width: 0; height: 0; }
     /* 화면 전체는 고정(고무줄 튕김 없음). 긴 영역(.scroller·방·시트·팝업)만 안에서 스크롤하고 세로 막대는 어디서도 안 보인다. */
     html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+    /* 앱처럼: 확대(두 번 탭·두 손가락)와 길게 눌러 글자 선택·복사·돋보기를 막는다. 입력칸만 선택·붙여넣기 가능(12-04 원장님 아이폰). 두 손가락 확대는 iOS가 viewport를 무시해서 gesture 이벤트로도 막음(아래 스크립트) */
+    html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+    body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
     body {
       margin: 0; background: var(--bg); color: var(--ink); position: fixed; inset: 0; width: 100%;
       font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
@@ -459,6 +463,9 @@
     .exp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; max-width: 320px; margin: 0 auto 8px; padding: 0 2px; }
     .exp-lbl { font-size: 15px; font-weight: 800; color: var(--accent); }
     .exp-prog { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .exp-hr { display: flex; align-items: baseline; gap: 6px; }
+    .exp-hskip { background: none; border: 1px solid rgba(128,128,128,.35); border-radius: 999px; font: inherit; font-size: 12px; font-weight: 700; color: var(--muted); padding: 3px 9px; margin: -4px 0; cursor: pointer; white-space: nowrap; position: relative; }
+    .exp-hskip::after { content: ""; position: absolute; inset: -8px -6px; }
     .exp-deck { position: relative; width: 300px; max-width: 100%; margin: 0 auto; padding-bottom: 24px; }
     .exp-card { background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.10); display: flex; flex-direction: column; }
     .exp-deck .exp-card.top { position: relative; z-index: 3; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; will-change: transform; }
@@ -1433,7 +1440,7 @@
   // 이 파일에서 서버 주소는 아래 한 곳에만 둔다. 비밀값은 없다(주소만; 인증은 서버의 토큰 검사).
   var CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbzGFBPWChDqnWjOxScd4nokTNvxaQvdHm3M8yzeR6EUvnx-NrTCrsCzKJ9V3bhyl76p/exec' };
   // 실험 카드 저장본(@exp expSave*): 기록·설정을 바꾸는 요청을 보내는 순간 버린다. 그 전에 출발한 getBootstrap 답은 저장하지 않는다(expGen 비교)
-  var expGen = 0, expBootGen = -1, EXP_SAVE_KEY = 'ttwhat.expSave';
+  var expGen = 0, expBootGen = -1, expLocalGen = 0, EXP_SAVE_KEY = 'ttwhat.expSave';
   var EXP_SAVE_KEEP = ['expLog', 'expOpen', 'previewInvite', 'saveNotifySettings', 'markFirst', 'submitFeedback', 'toggleConsider', 'askCraving'];   // 카드 더미(대상 끼니·목록)를 안 바꾸는 요청
   function expReadOnlyApi(name) { return /^get/.test(name) || EXP_SAVE_KEEP.indexOf(name) >= 0; }
   var api = (function () {
@@ -2005,10 +2012,14 @@
     if (boot.area) { state.area = boot.area; renderAreaLabel(); }
     $('tabbar').classList.add('on');
     if (boot.level) applyLevel(boot.level, true);   // 서버가 준 요약 1칸(프로필 줄). 새 勳章 한마디는 서버 응답일 때만
-    if (Object.prototype.hasOwnProperty.call(boot, 'exp') && !expBusy) {   // 실험 모드 카드 더미(플래그 계정만). 저장본을 먼저 그렸으면 여기서 서버 답으로 바꾼다
+    if (Object.prototype.hasOwnProperty.call(boot, 'exp') && !expBusy && !expUndoing) {   // 실험 모드 카드 더미(플래그 계정만). 저장본을 먼저 그렸으면 여기서 서버 답으로 바꾼다
       var eg = expBootGen; expBootGen = -1;
-      if (eg === expGen) expSaveWrite(boot.exp); else expSaveDrop();
-      expTakeServer(boot.exp || null); expSeen();
+      // 這餐不用·再看看을 이 기기에서 보내기 전에 출발한 답은 그 전 상태라 화면을 되돌린다(열자마자 這餐不用 누른 경우) → 카드 더미는 그대로
+      if (!(expLocalGen > 0 && eg < expLocalGen)) {
+        if (eg === expGen) expSaveWrite(boot.exp); else expSaveDrop();
+        expTakeServer(boot.exp || null);
+      }
+      expSeen();
     }
     if (!(rvQ && rvQ.length) && !rvBusy) { state.resv = boot.resv || null; renderResv(); }   // 考慮中 카드(서버 응답일 때만, 보관분에는 없음. 담기·빼기 보내는 중이면 그 결과를 기다림)
     state.pm = boot.prevMeal || null; renderPm();   // 「上一餐吃了什麼？」(서버 응답일 때만, 보관분에는 없음)
@@ -4143,7 +4154,8 @@
     var skip = '<button type="button" class="exp-link" data-exp="skip">' + esc(T.skip) + '</button>';
     if (d.phase === 'deck') {
       var B = d.batch;
-      h += '<div class="exp-head"><span class="exp-lbl">' + esc(e.label) + '</span><span class="exp-prog">' + esc(fmt(T.prog, { k: N, i: d.bi + 1, n: B.length })) + '</span></div><div class="exp-deck">';
+      h += '<div class="exp-head"><span class="exp-lbl">' + esc(e.label) + '</span><span class="exp-hr"><span class="exp-prog">' + esc(fmt(T.prog, { k: N, i: d.bi + 1, n: B.length })) + '</span>' +
+        '<button type="button" class="exp-hskip" data-exp="skip" data-via="按鈕">' + esc(T.skip) + '</button></span></div><div class="exp-deck">';
       for (var b = Math.min(B.length - 1, d.bi + 2); b > d.bi; b--) h += '<div class="exp-card back' + (b === d.bi + 2 ? ' back2' : '') + '" aria-hidden="true">' + expCardBody(L[B[b]]) + '</div>';
       h += '<div class="exp-card top" role="group" aria-label="' + esc(fmt(T.deckAria, { label: e.label, i: d.bi + 1, n: B.length })) + '">' + expCardBody(expCur(d, L)) +
         '<span class="exp-stamp yes">' + esc(T.like) + '</span><span class="exp-stamp no">' + esc(T.pass) + '</span></div></div>' +
@@ -4220,7 +4232,7 @@
   function expSnapAll() { try { var m = JSON.parse(localStorage.getItem(EXP_SNAP_KEY) || '{}'); return m && typeof m === 'object' ? m : {}; } catch (er) { return {}; } }
   function expSnapPut(e, d) {
     var m = expSnapAll(), k = hash_(token || '') + '|' + e.date + '|' + e.slot;
-    m[k] = { at: Date.now(), d: JSON.parse(JSON.stringify(d)) };
+    m[k] = { at: Date.now(), d: JSON.parse(JSON.stringify(d)), e: { date: e.date, slot: e.slot, label: e.label, list: e.list, max: e.max } };
     Object.keys(m).sort(function (a, b) { return m[b].at - m[a].at; }).slice(6).forEach(function (x) { delete m[x]; });
     try { localStorage.setItem(EXP_SNAP_KEY, JSON.stringify(m)); } catch (er) {}
   }
@@ -4233,6 +4245,13 @@
     if (!x.d || x.d.key !== expKey(e)) return null;
     x.d.t0 = Date.now();
     return x.d;
+  }
+  /** 改一下·復原을 서버 답 전에 그릴 카드 더미: 저장본과 같은 안전 조건(같은 계정·그 끼니·12시간 안). 없으면 null(서버 답을 기다림) */
+  function expSnapPeek(date, slot, now) {
+    var x = expSnapAll()[hash_(token || '') + '|' + date + '|' + slot];
+    if (!x || !x.d || !x.e || !Array.isArray(x.e.list) || !x.e.list.length || !(now - x.at >= 0 && now - x.at < EXP_SAVE_MAX_MS)) return null;
+    if (x.e.date !== date || x.e.slot !== slot || x.d.key !== expKey(x.e)) return null;
+    return x;
   }
   // 實驗紀錄 행 보내기: 서버가 받았다고 할 때까지 기기(localStorage)에 남겨 둔다 — 보내는 중에 앱을 닫거나 새로 열어도 다음에 다시 보냄(12-02 캡처에서 決賽 對決 행 빠짐).
   // 한 번에 1건씩(순서 유지), 보내는 중에 쌓인 것은 다음 묶음. 네트워크 실패는 남겨 두고, 서버가 거절한 묶음(끼니 지남·플래그 꺼짐 등)은 버린다.
@@ -4254,7 +4273,7 @@
     return { batch: out, keep: keep };
   }
   function expFlush() {
-    if (expSending || !token) return;
+    if (expSending || expUndoing || !token) return;
     var n0 = expQ.length;
     expQ = expQ.filter(function (x) { return x.tk === token; });
     if (expQ.length !== n0) expSaveQ();
@@ -4290,7 +4309,7 @@
         if (er && er.code === 'EXP_STALE') refreshBoot(true);
       }).expAccept(token, { date: e.date, slot: e.slot, menu: menu, via: via, rows: rows });
     }
-    if (expSending) expWait.push(go); else go();
+    if (expSending || expUndoing) expWait.push(go); else go();
   }
   /** 「已記錄：○○ · 復原」 막대. 6초는 서버가 기록을 받은 뒤부터 센다(받기까지 10초 넘게 걸릴 때가 있음 — 12-03 캡처). 받기 전에 누르면 받은 뒤 바로 復原 */
   function expUbarShow(menu, date, slot) {
@@ -4314,24 +4333,52 @@
     if (expUbar && expUbar.t) clearTimeout(expUbar.t);
     expUbar = null; expUbarDraw(); renderExp();
   }
-  /** 復原·改一下: 그 끼니 실험 紀錄을 지우고 결정 직전 더미로(expSnapTake가 refreshBoot 뒤 꺼냄) */
+  /**
+   * 復原·改一下: 그 끼니 실험 紀錄을 지우고 결정 직전 더미로. 기기에 그 더미(expSnapPeek)가 있으면 서버 답(수 초)을 기다리지 않고 바로 그린다.
+   * 서버가 지우기 전에 그 끼니 행이 먼저 가면 「這一餐已經記錄了」로 버려지므로, 답이 올 때까지 expLog·기록·這餐不用 보내기와 getBootstrap 답 적용을 미룬다(expUndoing).
+   * 실패하면 원래 화면(已決定 줄)으로 되돌리고 더미는 다시 기기에 둔다.
+   */
+  var expUndoing = false;
   function expUndoGo(date, slot, ev) {
-    if (expBusy) return;
-    expBusy = true;
-    api.withSuccessHandler(function (res) {
-      expBusy = false;
+    if (expBusy || expUndoing) return;
+    var old = state.exp, sn = expSnapPeek(date, slot, Date.now()), fast = null;
+    if (sn) {
+      var oldDeck = expDeck;
+      fast = { e: { date: date, slot: slot, label: sn.e.label, list: sn.e.list, skip: false, max: sn.e.max || EXP_BATCH,
+        decided: ((old && old.decided) || []).filter(function (x) { return !(x.date === date && x.slot === slot); }) } };
+      expSnapTake(fast.e);
+      expUndoing = true;
       if (expUbar) { expUbar.want = false; expUbarHide(); }
+      state.exp = fast.e; expDeck = sn.d; expDeck.t0 = Date.now();
+      renderExp(); toast(TXT.exp.undone);
+    } else expBusy = true;
+    function end() {
+      expBusy = false; expUndoing = false;
+      expFlush(); expUndoRun();
+    }
+    api.withSuccessHandler(function (res) {
+      end();
       if (res && res.lv) applyLevel(res.lv, false);
-      var e = state.exp;
-      expDeck = null; toast(TXT.exp.undone);
-      if (e && e.date === date && e.slot === slot) { e.done = false; renderExp(); }   // 서버 새로고침(수 초)을 기다리지 않고 결정 직전 더미를 바로
+      if (!fast) {
+        if (expUbar) { expUbar.want = false; expUbarHide(); }
+        var e = state.exp;
+        expDeck = null; toast(TXT.exp.undone);
+        if (e && e.date === date && e.slot === slot) { e.done = false; renderExp(); }
+      }
       refreshBoot(true);
     }).withFailureHandler(function (er) {
-      expBusy = false;
-      if (expUbar) { expUbar.want = false; expUbarHide(); }
+      if (fast) {
+        if (state.exp === fast.e) { expSnapPut(fast.e, expDeck); state.exp = old; expDeck = oldDeck; renderExp(); }
+        expQ = expQ.filter(function (x) { return !(x.date === date && x.slot === slot); }); expSaveQ();
+      } else if (expUbar) { expUbar.want = false; expUbarHide(); }
+      end();
       toast((er && er.message) || TXT.exp.fail, true); refreshBoot(true);
     }).expUndo(token, { date: date, slot: slot, ev: ev });
   }
+  var expUndoQ = [];
+  function expUndoRun() { expUndoQ.splice(0).forEach(function (f) { f(); }); }
+  /** 復原·改一下 답을 기다리는 중이면 그 뒤에 */
+  function expAfterUndo(f) { if (expUndoing) expUndoQ.push(f); else f(); }
   $('expUbar').addEventListener('click', function (ev) {
     if (!ev.target.closest('[data-ub]') || !expUbar || expUbar.want) return;
     if (!expUbar.ready) { expUbar.want = true; expUbarDraw(); return; }
@@ -4424,13 +4471,19 @@
   $('expBox').addEventListener('click', function (ev) {
     var e = state.exp, d = expDeck, b = ev.target.closest('[data-exp],[data-cup]');
     if (b && b.getAttribute('data-exp') === 'change') { expUndoGo(b.getAttribute('data-d'), b.getAttribute('data-s'), '改一下'); return; }
-    if (b && b.getAttribute('data-exp') === 'reopen') {
+    if (b && b.getAttribute('data-exp') === 'reopen') {   // 這餐不用 누르기 전 자리로(앱을 다시 열었으면 기기에 둔 더미, 없으면 처음부터)
       if (expBusy || !expOffShow(e)) return;
-      e.skip = false; expDeck = expNewDeck(e, Date.now()); renderExp();
-      api.withSuccessHandler(function () {}).withFailureHandler(function (er) {
-        if (er && er.code === 'EXP_STALE') { refreshBoot(true); return; }
-        e.skip = true; renderExp(); toast((er && er.message) || TXT.exp.fail, true);
-      }).expReact(token, { date: e.date, slot: e.slot, act: 'reopen' });
+      e.skip = false;
+      var sn = expSnapTake(e);
+      if (!expDeck || expDeck.key !== expKey(e)) expDeck = sn || expNewDeck(e, Date.now());
+      expDeck.t0 = Date.now(); renderExp();
+      expAfterUndo(function () {
+        api.withSuccessHandler(function () {}).withFailureHandler(function (er) {
+          if (er && er.code === 'EXP_STALE') { refreshBoot(true); return; }
+          e.skip = true; renderExp(); toast((er && er.message) || TXT.exp.fail, true);
+        }).expReact(token, { date: e.date, slot: e.slot, act: 'reopen' });
+        expLocalGen = expGen;
+      });
       return;
     }
     if (!b || !d || expBusy || expAnim || !expShow(e)) return;
@@ -4454,13 +4507,17 @@
     if (k === 'cup') { expQueue(expStartCup(d)); renderExp(); return; }
     if (k === 'again') {
       expDeck = expNewDeck(e, Date.now()); renderExp();
-      api.withSuccessHandler(function () {}).withFailureHandler(function () {}).expReact(token, { date: e.date, slot: e.slot, act: 'restart' });
+      expAfterUndo(function () { api.withSuccessHandler(function () {}).withFailureHandler(function () {}).expReact(token, { date: e.date, slot: e.slot, act: 'restart' }); });
       return;
     }
-    if (k === 'skip') {
-      e.skip = true; renderExp(); toast(TXT.exp.skipToast);
-      api.withSuccessHandler(function () {}).withFailureHandler(function (er) { e.skip = false; renderExp(); toast((er && er.message) || TXT.exp.fail, true); })
-        .expReact(token, { date: e.date, slot: e.slot, act: 'skip' });
+    if (k === 'skip') {   // 카드 위 작은 버튼(契機 按鈕)·묶음 끝 링크 같은 這餐不用. 넘기던 자리는 再看看 때 돌려놓으려고 기기에도 둔다
+      var via = b.getAttribute('data-via') || '';
+      expSnapPut(e, d); e.skip = true; renderExp(); toast(TXT.exp.skipToast);
+      expAfterUndo(function () {
+        api.withSuccessHandler(function () {}).withFailureHandler(function (er) { expSnapTake(e); e.skip = false; renderExp(); toast((er && er.message) || TXT.exp.fail, true); })
+          .expReact(token, { date: e.date, slot: e.slot, act: 'skip', via: via });
+        expLocalGen = expGen;
+      });
     }
   });
   /** 앱 열기 기록(서버가 플래그 계정만 씀). 通知 = 실험 알림을 눌러 열었음 */
@@ -5012,7 +5069,10 @@
   // 홈화면 앱은 백그라운드에서 돌아와도 페이지를 다시 읽지 않고, GitHub Pages는 cache-control: max-age=600 이라
   // 옛 index.html이 남을 수 있다. version.json(캐시 무시)과 이 값이 다르면 「有新版本」 배너로 알린다.
   // 배포할 때 이 값과 version.json 의 version 을 같이 올린다.
-  var APP_VERSION = '2026.12.04-a';
+  // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
+  // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
+  var APP_VERSION = '2026.12.04-b';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
