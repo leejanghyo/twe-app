@@ -526,6 +526,18 @@
     .exp-vsc .exp-menu { font-size: 21px; text-align: left; }
     .exp-vsc .exp-src { text-align: left; }
     .exp-mini { display: flex; align-items: center; gap: 14px; text-align: left; margin: 10px 0 2px; }
+    .rd-wrap .exp-card.top .heart.rd-heart { top: 8px; right: 8px; width: 44px; height: 44px; z-index: 5; }
+    .rd-wrap .exp-card.top .heart.rd-heart svg { width: 22px; height: 22px; }
+    .rd-wrap .exp-head .rd-map { text-decoration: none; }
+    .rd-wrap .exp-src { overflow-wrap: anywhere; }
+    .rd-wrap .exp-txt .meta-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .rd-wrap .exp-mini .heart.inline { margin-left: auto; }
+    .rd-wrap .exp-big:disabled { opacity: .6; }
+    .rd-pad { height: 160px; }
+    .rd-noph .exp-deck .exp-txt { padding: 14px 58px 12px 16px; min-height: 60px; text-align: left; }
+    .rd-noph .exp-deck .exp-txt .meta-sub { display: none; }
+    .rd-noph .exp-deck .exp-menu { font-size: 20px; }
+    .rd-noph .exp-deck .exp-src { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .exp-vs { text-align: center; font-size: 26px; font-weight: 900; font-style: italic; color: var(--accent); letter-spacing: 3px; margin: 6px 0; }
     .resv-card { background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 18px; padding: 12px 12px 6px; margin: 6px 0 14px; }
     .resv-card .rv-top { display: flex; align-items: center; gap: 10px; }
@@ -1817,6 +1829,23 @@
       "decided": "{label}已決定：{menu}",
       "change": "改一下"
     },
+    "recDeck": {
+      "title": "今日推薦",
+      "prog": "想吃 {k}　{i}／{n}",
+      "deckAria": "推薦第 {i} 張，共 {n} 張。往右滑想吃，往左滑略過",
+      "map": "地圖",
+      "rsv": "考慮",
+      "rsvOn": "考慮中",
+      "cupNow": "想吃 {n} 個・開始比",
+      "noneT": "這 {n} 間都略過了？",
+      "noneP": "換一批看看，糰糰還有別的",
+      "pauseT": "想吃 {n} 個",
+      "again": "再看略過的 {n} 間",
+      "more": "換一批",
+      "pickT": "就吃這個？",
+      "pickP": "按下面的「確定」就記下來",
+      "back": "回去挑"
+    },
     "resv": {
       "btn": "＋考慮",
       "on": "✓考慮中",
@@ -2091,11 +2120,13 @@
   });
 
   function clearSelection() {
+    var had = !!state.selection;
     state.selection = null;
     Array.prototype.forEach.call(document.querySelectorAll('.card.selected'), function (c) { c.classList.remove('selected'); });
     $('note').value = '';
     $('bar').classList.remove('note-open');
     $('bar').style.display = 'none';
+    if (had && rd && rd.phase === 'go') rdRedraw();
   }
   /** 카드 누르기: 이미 고른 카드를 다시 누르면 선택 해제 */
   function selectCard(sel, el) {
@@ -3366,6 +3397,7 @@
   function renderRec() {
     var c = state.ctx, rec = state.recommended;
     if (!c) return;
+    if ((rdDrag || rdAnim) && state.recView === 'all') { rdDirty = true; return; }
     $('gachaBtn').disabled = !rec.length;
     $('recSeg').style.display = '';
     if (state.recView === 'mine') {
@@ -3373,19 +3405,9 @@
     } else if (!rec.length && !state.recFetched && !state.recLoadErr) {
       $('recList').innerHTML = priceChipsHtml(recPriceGet()) + loaderHtml(recommendLoadingPhrases);
     } else {
-      var RP = 10, pg = state.recPage * RP < rec.length ? state.recPage : 0;
-      var pageList = rec.slice(pg * RP, pg * RP + RP);
       var nearNote = rec.some(function (x) { return x.near; }) ? '<div class="rec-near">' + esc(AREA_TXT.near) + '</div>' : '';
-      if (recNightNow() && rec.length && rec.length < RP) nearNote += nightAreaHtml(TXT.rec.nightFew);
-      $('recList').innerHTML = priceChipsHtml(recPriceGet()) + (rec.length ? nearNote + '<div class="grid">' + pageList.map(function (r, k) {
-        var i = pg * RP + k;
-        var link = safeUrl(r.link) ? ' · <a href="' + esc(r.link) + '" target="_blank" rel="noopener">地圖</a>' : '';
-        return '<div class="card-wrap' + (resvOn() ? ' has-rsv' : '') + '"><button class="card" data-kind="rec" data-i="' + i + '">' +
-          '<span class="tag">' + esc(r.type) + '</span>' +
-          '<div class="name">' + esc(r.name) + '</div>' +
-          '<div class="meta">' + metaLine(r, link) + metaSub(r) + '</div></button>' + heartBtn(r.name) + rsvBtn('rec', i, r.name) + '</div>';
-      }).join('') + '</div><div class="rec-more"><button class="pk-sm' + (state.recMoreBusy ? ' on' : '') + '" id="recMore" type="button"' + (state.recMoreBusy ? ' disabled' : '') + '>' +
-        ICON.btn.refresh(16) + esc(state.recMoreBusy ? TXT.rec.moreBusy : TXT.round.refresh) + '</button></div>' + hoursNoteHtml() : '<div class="empty">' + (state.recLoadErr ? '載入失敗：' + esc(state.recLoadErr) : esc(recNightNow() ? TXT.rec.nightEmpty : recPriceGet() ? TXT.rec.priceEmpty : TXT.rec.empty) + (recNightNow() ? nightAreaHtml(TXT.rec.nightArea, true) : '')) + '</div>');
+      if (recNightNow() && rec.length && rec.length < REC_DECK) nearNote += nightAreaHtml(TXT.rec.nightFew);
+      $('recList').innerHTML = priceChipsHtml(recPriceGet()) + (rec.length ? nearNote + rdRender() + hoursNoteHtml() : '<div class="empty">' + (state.recLoadErr ? '載入失敗：' + esc(state.recLoadErr) : esc(recNightNow() ? TXT.rec.nightEmpty : recPriceGet() ? TXT.rec.priceEmpty : TXT.rec.empty) + (recNightNow() ? nightAreaHtml(TXT.rec.nightArea, true) : '')) + '</div>');
     }
     var types = [];
     rec.forEach(function (x) { if (types.indexOf(x.type) < 0) types.push(x.type); });
@@ -3400,6 +3422,7 @@
     if (state.recView === 'mine') $('varietyBanner').innerHTML = '';
     crvSync();
     pkSyncHearts();
+    if (state.recView === 'all' && tab === 'rec') rdFit();
   }
   // ===== 今天想吃什麼？ (땡겨): 질문 3장(뒤로 가기 가능) → 서버에 물어 3~5곳. 문구는 TXT.crv 한 곳 =====
   var crvSeq = 0;
@@ -3486,12 +3509,12 @@
     state.recommended = []; state.recPage = 0; state.recFetched = false; state.recKey = ''; state.recAt = 0; state.recLoadErr = '';
     clearSelection(); renderRec(); ensureRec(); scrollToContentTop();
   }
-  // 換一批: 서버를 부르지 않고 다음 10개(+맨 위로). 30개를 다 봤을 때만 서버에서 새 30개(본 것은 되도록 제외).
+  // 換一批: 서버를 부르지 않고 다음 16장 카드(+맨 위로). 받아 둔 목록을 다 봤을 때만 서버에서 새 목록(본 것은 되도록 제외).
   function recMore() {
     if (state.recMoreBusy) return;
     var rec = state.recommended, next = state.recPage + 1;
     firstOnce('refresh');
-    if (next * 10 < rec.length) { state.recPage = next; renderRec(); scrollToContentTop(); return; }
+    if (next * REC_DECK < rec.length) { state.recPage = next; renderRec(); scrollToContentTop(); return; }
     state.recMoreBusy = true; renderRec();   // 눌린 모양을 즉시 보여 주고 중복 눌림 막기(전체 화면 載入中 없음)
     var seen = rec.map(function (x) { return x.name; });
     api.withSuccessHandler(function (list) {
@@ -3504,7 +3527,8 @@
     }).getRecommendedMenus(token, seen, null, recPriceGet());
   }
   $('recList').addEventListener('click', function (ev) {
-    if (ev.target.closest('#recMore')) { recMore(); return; }
+    var rdb = ev.target.closest('[data-rd],[data-rdc]');
+    if (rdb) { rdClick(rdb); return; }
     var pb = ev.target.closest('[data-price]');
     if (pb) { setRecPrice(recPriceNext(recPriceGet(), pb.getAttribute('data-price'))); return; }
     var rb = ev.target.closest('.rsv-btn[data-rsv-k="rec"]');
@@ -4555,6 +4579,218 @@
   }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && state.exp) expDirectSoon(); });
   // @exp-end
+  // @rec-begin 推薦 탭 카드 더미: 추천 목록을 16장씩(換一批마다 다음 16장) 메인 실험 카드와 같은 손동작으로 넘기고(→想吃 ←略過) 想吃끼리 토너먼트.
+  // 실험 부품(expSwipe·expCupRound·expLock…)은 계산만 빌린다. expQueue·expLog를 부르지 않으므로 넘기기·對決은 實驗紀錄에 남지 않는다.
+  // 고르면(就這個·冠軍) 예전 推薦 카드를 누른 것과 같이 確定 바(選擇方式 推薦)를 연다.
+  var REC_DECK = 16;
+  var rd = null, rdDrag = null, rdAnim = false, rdDirty = false;
+  function rdPage() { return state.recPage * REC_DECK < state.recommended.length ? state.recPage : 0; }
+  function rdList() {
+    var pg = rdPage();
+    return state.recommended.slice(pg * REC_DECK, pg * REC_DECK + REC_DECK).map(function (r, k) { return { menu: r.name, type: r.type || '', source: '推薦', i: pg * REC_DECK + k }; });
+  }
+  function rdKey(list) { return state.recKey + '|' + rdPage() + '|' + list.map(function (x) { return x.menu; }).join('\u0001'); }
+  function rdNew(list) {
+    var seen = {};
+    list.forEach(function (x, i) { seen[i] = true; });
+    return { key: rdKey(list), n: 1, batch: list.map(function (x, i) { return i; }), bi: 0, order: 0, seen: seen, passed: [], liked: [], last: null, phase: list.length ? 'deck' : 'pause', cup: null, pick: null, from: '', t0: 0 };
+  }
+  /** 略過한 카드만 다시 한 번(想吃은 그대로 둠) */
+  function rdAgain(d) {
+    if (d.phase !== 'pause' || !d.passed.length) return false;
+    d.batch = d.passed.splice(0); d.bi = 0; d.n++; d.phase = 'deck'; d.last = null; d.cup = null;
+    return true;
+  }
+  function rdPick(d, it, from) { d.from = from; d.pick = it; d.phase = 'go'; d.last = null; }
+  function rdBackFromPick(d) { if (d.phase !== 'go') return; d.phase = d.from || 'deck'; d.pick = null; d.from = ''; }
+  function rdRec(it) { return state.recommended[it.i] || { name: it.menu, type: it.type }; }
+  function rdCardBody(it) {
+    var r = rdRec(it), info = metaLine(r, '');
+    return expPhoto(it) + '<div class="exp-txt"><div class="exp-menu">' + esc(it.menu) + '</div><div class="exp-src">' + [it.type ? esc(it.type) : '', info].filter(Boolean).join(' · ') + '</div>' + metaSub(r) + '</div>';
+  }
+  function rdIc(k) {
+    var P = { pin: '<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+      more: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/>', again: '<path d="M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4"/><path d="M20 12a8 8 0 0 1-14 5.3"/><path d="M6 21v-4h4"/>' };
+    if (P[k]) return '<svg class="exp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[k] + '</svg>';
+    return expIc(k);
+  }
+  function rdRsvChip(it) {
+    if (!resvOn()) return '';
+    var on = rvHas(it.menu), T = TXT.resv;
+    return '<button type="button" class="exp-chip rd-rsv' + (on ? ' acc' : '') + '" data-rd="rsv" data-rd-n="' + esc(it.menu) + '" aria-pressed="' + on + '" aria-label="' + esc(on ? T.ariaOn : T.aria) + '">' + rdIc(on ? 'ok' : 'plus') + esc(on ? TXT.recDeck.rsvOn : TXT.recDeck.rsv) + '</button>';
+  }
+  function rdHtml(d, L) {
+    var T = TXT.recDeck, E = TXT.exp, N = d.liked.length, h = '<div class="exp-wrap rd-wrap">';
+    var undo = '<button type="button" class="exp-chip" data-rd="undo"' + (d.last ? '' : ' disabled') + '>' + expIc('back') + esc(E.undo) + '</button>';
+    var moreBusy = state.recMoreBusy;
+    var moreBig = function (go) { return '<button type="button" class="exp-big' + (go ? ' go' : '') + '" data-rd="more"' + (moreBusy ? ' disabled' : '') + '>' + esc(moreBusy ? TXT.rec.moreBusy : T.more) + '</button>'; };
+    var againBig = function (go) { return '<button type="button" class="exp-big' + (go ? ' go' : '') + '" data-rd="again">' + esc(fmt(T.again, { n: d.passed.length })) + '</button>'; };
+    var moreChip = '<button type="button" class="exp-chip" data-rd="more"' + (moreBusy ? ' disabled' : '') + '>' + rdIc('more') + esc(moreBusy ? TXT.rec.moreBusy : T.more) + '</button>';
+    var second = function (go) { return d.passed.length ? againBig(go) : moreBig(go); };
+    var third = d.passed.length ? moreChip : '';
+    if (d.phase === 'deck') {
+      var B = d.batch, cur = L[B[d.bi]], r = rdRec(cur), map = safeUrl(r.link) ? '<a class="exp-hskip rd-map" href="' + esc(r.link) + '" target="_blank" rel="noopener">' + rdIc('pin') + esc(T.map) + '</a>' : '';
+      h += '<div class="exp-head"><span class="exp-lbl">' + esc(T.title) + '</span><span class="exp-hr"><span class="exp-prog">' + esc(fmt(T.prog, { k: N, i: d.bi + 1, n: B.length })) + '</span>' + map + '</span></div><div class="exp-deck">';
+      for (var b = Math.min(B.length - 1, d.bi + 2); b > d.bi; b--) h += '<div class="exp-card back' + (b === d.bi + 2 ? ' back2' : '') + '" aria-hidden="true">' + rdCardBody(L[B[b]]) + '</div>';
+      h += '<div class="exp-card top" role="group" aria-label="' + esc(fmt(T.deckAria, { i: d.bi + 1, n: B.length })) + '">' + rdCardBody(cur) + heartBtn(cur.menu, ' rd-heart') +
+        '<span class="exp-stamp yes">' + esc(E.like) + '</span><span class="exp-stamp no">' + esc(E.pass) + '</span></div></div>' +
+        '<div class="exp-btns"><button type="button" data-rd="pass">' + esc(E.pass) + '</button><button type="button" class="b-like" data-rd="like">' + esc(E.like) + '</button><button type="button" class="b-go" data-rd="go">' + esc(E.go) + '</button></div>' +
+        '<div class="exp-sub">' + undo + rdRsvChip(cur) + (N >= 2 ? '<button type="button" class="exp-chip acc" data-rd="cup">' + expIc('cup') + esc(fmt(T.cupNow, { n: N })) + '</button>' : '') + '</div>';
+    } else if (d.phase === 'pause' && N === 0) {
+      h += '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(L.length ? fmt(T.noneT, { n: L.length }) : TXT.rec.empty) + '</h3><p>' + esc(T.noneP) + '</p>' +
+        second(true) + '<div class="exp-sub">' + undo + third + '</div></div>';
+    } else if (d.phase === 'pause' && N === 1) {
+      h += '<div class="exp-end"><h3>' + esc(E.oneT) + '</h3><p>' + esc(E.oneP) + '</p><div class="exp-mini">' + rdCardBody(d.liked[0]) + '</div>' +
+        '<button type="button" class="exp-big go" data-rd="one">' + esc(E.go) + '</button>' + second(false) + '<div class="exp-sub">' + undo + third + '</div></div>';
+    } else if (d.phase === 'pause') {
+      h += '<div class="exp-end"><h3>' + esc(fmt(T.pauseT, { n: N })) + '</h3>' + (N > EXP_CUP_MAX ? '<p>' + esc(fmt(E.pauseP8, { n: EXP_CUP_MAX })) + '</p>' : '') +
+        '<button type="button" class="exp-big go" data-rd="cup">' + esc(E.cup) + '</button>' + second(false) + '<div class="exp-sub">' + undo + third + '</div></div>';
+    } else if (d.phase === 'cup' && d.cup.champ) {
+      h += '<div class="exp-end champ">' + MASCOT.svg('happy', { size: 104 }) + '<h3>' + esc(fmt(E.champ, { menu: d.cup.champ.menu })) + '</h3><p>' + esc(E.champP) + '</p>' +
+        '<button type="button" class="exp-big go" data-rd="champ">' + esc(E.go) + '</button><button type="button" class="exp-big" data-rd="rematch">' + esc(E.rematch) + '</button></div>';
+    } else if (d.phase === 'cup') {
+      var c = d.cup, p = c.pairs[c.game];
+      h += '<div class="exp-cuphead"><div class="exp-round">' + esc(c.round) + '</div><div class="exp-game">' + esc(fmt(E.game, { n: c.game + 1, m: c.games })) +
+        (c.byes.length ? '・' + esc(fmt(E.bye, { n: c.byes.length })) : '') + '</div></div>' +
+        '<button type="button" class="exp-vsc" data-rdc="0" aria-label="' + esc(fmt(E.pickAria, { menu: p[0].menu })) + '">' + rdCardBody(p[0]) + '</button>' +
+        '<div class="exp-vs" aria-hidden="true">' + esc(E.vs) + '</div>' +
+        '<button type="button" class="exp-vsc" data-rdc="1" aria-label="' + esc(fmt(E.pickAria, { menu: p[1].menu })) + '">' + rdCardBody(p[1]) + '</button>';
+    } else if (d.phase === 'go' && d.pick) {
+      // 確定 바(화면 아래 고정)가 덮지 않게 回去挑를 위에 두고, 바가 닫혀 있을 때만 就這個를 다시 보인다
+      h += '<div class="exp-end champ"><h3>' + esc(T.pickT) + '</h3><p>' + esc(T.pickP) + '</p><div class="exp-sub"><button type="button" class="exp-chip" data-rd="back">' + expIc('back') + esc(T.back) + '</button></div>' +
+        '<div class="exp-mini">' + rdCardBody(d.pick) + heartBtn(d.pick.menu, ' inline') + '</div>' +
+        (state.selection ? '' : '<button type="button" class="exp-big go" data-rd="pickbar">' + esc(E.go) + '</button>') + '</div><div class="rd-pad"></div>';
+    }
+    return h + '</div>';
+  }
+  /** renderRec 안에서 부른다. 밀고 있는 중이면 손을 뗀 뒤 다시 그린다 */
+  function rdRender() {
+    var L = rdList();
+    if (!rd || rd.key !== rdKey(L)) rd = rdNew(L);
+    return rdHtml(rd, L);
+  }
+  function rdRedraw() {
+    if (rdDrag || rdAnim) { rdDirty = true; return; }
+    rdDirty = false;
+    if (state.recView === 'all') renderRec();
+  }
+  function rdSelect(it) {
+    var r = rdRec(it);
+    pmSeenAdd(r, '推薦');
+    select({ method: '推薦', menu: it.menu, note: recNote(r) }, null);
+    setTimeout(function () {
+      var w = $('recList').querySelector('.rd-wrap'), sc = $('scroller');
+      if (w && rd && rd.phase === 'go') sc.scrollTop += w.getBoundingClientRect().top - sc.getBoundingClientRect().top - 8;
+    }, 0);
+  }
+  /** 카드 반응 1번: dir = right|left|go */
+  function rdAct(dir) {
+    var d = rd, L = rdList();
+    if (!d || d.phase !== 'deck') return;
+    var cur = L[d.batch[d.bi]];
+    if (dir === 'go') { rdPick(d, cur, 'deck'); rdSelect(cur); rdRedraw(); return; }
+    expSwipe(d, L, dir === 'right' ? '想吃' : '略過', '', Date.now());
+    rdRedraw();
+  }
+  function rdFly(card, dir) {
+    if (!card || rdAnim) { rdAct(dir); return; }
+    rdAnim = true;
+    var w = Math.max(window.innerWidth, 400);
+    card.style.transition = 'transform .26s ease-in, opacity .26s ease-in';
+    expStamp(card, dir === 'right' ? EXP_THR + 1 : dir === 'left' ? -EXP_THR - 1 : 0, 0);
+    card.style.transform = dir === 'go' ? 'translate(0,-130%) rotate(-4deg)' : 'translate(' + (dir === 'right' ? w : -w) + 'px,30px) rotate(' + (dir === 'right' ? 28 : -28) + 'deg)';
+    card.style.opacity = '0';
+    setTimeout(function () { rdAnim = false; rdAct(dir); if (rdDirty) rdRedraw(); }, 270);
+  }
+  function rdClick(b) {
+    var d = rd, L = rdList(), k = b.getAttribute('data-rd');
+    if (!d || rdAnim) return;
+    if (b.hasAttribute('data-rdc')) {
+      if (d.phase !== 'cup' || d.cup.champ) return;
+      b.classList.add('picked');
+      expCupPick(d.cup, Number(b.getAttribute('data-rdc')));
+      rdAnim = true;
+      setTimeout(function () { rdAnim = false; rdRedraw(); }, 160);
+      return;
+    }
+    var card = $('recList').querySelector('.exp-deck .exp-card.top');
+    if (k === 'pass') return rdFly(card, 'left');
+    if (k === 'like') return rdFly(card, 'right');
+    if (k === 'go') return rdFly(card, 'go');
+    if (k === 'undo') { expUndo(d, L, Date.now()); rdRedraw(); return; }
+    if (k === 'cup') { expStartCup(d); rdRedraw(); scrollToContentTop(); return; }
+    if (k === 'rematch') { d.cup = expCupRound(expCupItems(d)); rdRedraw(); return; }
+    if (k === 'again') { rdAgain(d); rdRedraw(); return; }
+    if (k === 'more') { recMore(); return; }
+    if (k === 'one') { var o = d.liked[0]; rdPick(d, o, 'pause'); rdSelect(o); rdRedraw(); return; }
+    if (k === 'champ') { var ch = d.cup.champ; rdPick(d, ch, 'cup'); rdSelect(ch); rdRedraw(); return; }
+    if (k === 'pickbar') { if (d.pick) { rdSelect(d.pick); rdRedraw(); } return; }
+    if (k === 'back') { clearSelection(); rdBackFromPick(d); rdRedraw(); return; }
+    if (k === 'rsv') {
+      var n = b.getAttribute('data-rd-n'), it = L.filter(function (x) { return x.menu === n; })[0], r = it && rdRec(it);
+      if (!r) return;
+      pmSeenAdd(r, '推薦'); resvToggle({ menu: r.name, source: '推薦', sid: r.sid }); rdRedraw();
+    }
+  }
+  // 첫 화면 expFit과 같은 규칙: 스크롤 0에서 略過/想吃/就這個 줄 아래끝이 탭 막대 위 EXP_FIT_GAP 안에 들도록 사진 칸만 줄인다.
+  // 推薦 탭은 카드 위 줄(지역·今天想吃什麼？·全部/我的口袋·價格)이 많아 375×667에서는 최소 칸으로도 모자라 사진 칸을 아예 접는다(rd-noph).
+  function rdFit() {
+    var box = $('recList'), ph = box && box.querySelector('.exp-deck .exp-card.top .exp-ph'), btns = box && box.querySelector('.rd-wrap .exp-btns');
+    if (!box) return;
+    box.classList.remove('rd-noph');
+    if (!ph || !btns || !btns.offsetParent) { box.style.removeProperty('--exp-ph-h'); return; }
+    var sc = $('scroller'), tb = $('tabbar'), tr = tb && tb.classList.contains('on') ? tb.getBoundingClientRect() : null;
+    var lim = tr && tr.top > 0 && tr.top < innerHeight ? tr.top : innerHeight;
+    var full = ph.getBoundingClientRect().width * 9 / 16, cur = ph.getBoundingClientRect().height;
+    var over = btns.getBoundingClientRect().bottom + (sc ? sc.scrollTop : 0) - (lim - EXP_FIT_GAP);
+    var hh = Math.min(full, Math.floor(cur - over));
+    if (hh < EXP_PH_MIN) { box.classList.add('rd-noph'); box.style.setProperty('--exp-ph-h', '0px'); }
+    else if (hh >= full - 0.5) box.style.removeProperty('--exp-ph-h'); else box.style.setProperty('--exp-ph-h', hh + 'px');
+  }
+  addEventListener('resize', function () { if (tab === 'rec') rdFit(); });
+  $('recList').addEventListener('pointerdown', function (ev) {
+    var card = ev.target.closest('.exp-deck .exp-card.top');
+    if (!card || ev.target.closest('.heart, a, button') || rdAnim || (ev.button && ev.button > 0)) return;
+    if (expEdge(ev.clientX, window.innerWidth)) return;
+    rdDrag = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, dx: 0, dy: 0, card: card, lock: null, touch: ev.pointerType !== 'mouse', st0: $('scroller').scrollTop, pts: [] };
+    try { card.setPointerCapture(ev.pointerId); } catch (er) {}
+    card.style.transition = 'none';
+  });
+  $('recList').addEventListener('pointermove', function (ev) {
+    var g = rdDrag;
+    if (!g || ev.pointerId !== g.id) return;
+    g.dx = ev.clientX - g.x0; g.dy = ev.clientY - g.y0;
+    if (!g.lock && !(g.lock = expLock(g.dx, g.dy))) return;
+    if (g.lock === 'v') {
+      if (!g.touch) return;
+      $('scroller').scrollTop = g.st0 - g.dy;
+      g.pts.push([ev.timeStamp, g.dy]); if (g.pts.length > 6) g.pts.shift();
+      return;
+    }
+    g.card.style.transform = 'translate(' + g.dx + 'px,0) rotate(' + (g.dx / 14) + 'deg)';
+    g.dir = expStamp(g.card, g.dx, 0);
+  });
+  function rdDragEnd(ev) {
+    var g = rdDrag;
+    if (!g || ev.pointerId !== g.id) return;
+    rdDrag = null;
+    if (g.lock === 'v') {
+      var a = g.pts[0], z = g.pts[g.pts.length - 1];
+      if (ev.type !== 'pointercancel' && a && z && z[0] - a[0] > 0 && ev.timeStamp - z[0] < 100) expFlingGo((z[1] - a[1]) / (z[0] - a[0]));
+      if (rdDirty) rdRedraw();
+      return;
+    }
+    var dir = ev.type === 'pointercancel' || g.lock !== 'h' ? null : expSwipeDir(g.dx, 0);
+    if (dir !== (g.dir || null)) dir = null;
+    if (dir) { rdFly(g.card, dir); return; }
+    g.card.style.transition = 'transform .2s ease-out';
+    g.card.style.transform = '';
+    expStamp(g.card, 0, 0);
+    if (rdDirty) setTimeout(rdRedraw, 210);
+  }
+  $('recList').addEventListener('pointerup', rdDragEnd);
+  $('recList').addEventListener('pointercancel', rdDragEnd);
+  // @rec-end
   // ===== 考慮中: 다음 끼니 후보 여러 개(최대 5) 담기 (서버 toggleConsider·removeConsider, 첫 화면 카드는 getBootstrap resv) =====
   // state.resv = {cur:{date,slot,items:[{menu,source,sid}]}, next:{…}|null, target:{date,slot}} — target = ＋考慮가 담는 끼니 = 아직 기록 안 한 가장 가까운 끼니(지금 끼니를 기록하기 전엔 cur와 같음)
   // @resv-begin
@@ -4625,6 +4861,7 @@
     function set(el, on) { el.classList.toggle('on', on); el.textContent = on ? T.on : T.btn; el.setAttribute('aria-pressed', String(on)); el.setAttribute('aria-label', on ? T.ariaOn : T.aria); }
     Array.prototype.forEach.call(document.querySelectorAll('.rsv-btn[data-rsv-n]'), function (el) { set(el, rvHas(el.getAttribute('data-rsv-n'))); });
     var g = $('gResv'); if (g) set(g, !!(state.gachaResult && rvHas(state.gachaResult.name)));
+    if (document.querySelectorAll('.rd-rsv').length) rdRedraw();
   }
   /** 서버가 돌려준 그 끼니 후보로 바꿔 넣기(보내는 중인 것이 남아 있으면 기다림) */
   function rvApply(target, items) {
@@ -5087,7 +5324,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.04-c';
+  var APP_VERSION = '2026.12.08-a';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
