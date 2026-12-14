@@ -1819,7 +1819,7 @@
       "undo": "上一張",
       "prog": "♡ {k}　{i}／{n}",
       "deckAria": "{label}，第 {i} 張，共 {n} 張。往右滑想吃，往左滑略過",
-      "src": { "週菜單": "這週的菜單", "常備": "常備菜單・這週還沒吃", "推薦": "糰糰推薦" },
+      "src": { "最近常吃": "最近常吃・這一餐吃過 {n} 次", "週菜單": "這週的菜單", "常備": "常備菜單・這週還沒吃", "推薦": "糰糰推薦" },
       "noneT": "這次都沒有想吃的？",
       "noneP": "沒關係，糰糰下一餐再來",
       "skip": "這餐不用",
@@ -4254,7 +4254,7 @@
     return '<div class="exp-ph" style="background:' + expPhColor(it.type) + '" aria-hidden="true"><span>' + esc(ch.toUpperCase()) + '</span></div>';
   }
   function expCardBody(it) {
-    return expPhoto(it) + '<div class="exp-txt"><div class="exp-menu">' + esc(it.menu) + '</div><div class="exp-src">' + esc(TXT.exp.src[it.source] || '') + '</div></div>';
+    return expPhoto(it) + '<div class="exp-txt"><div class="exp-menu">' + esc(it.menu) + '</div><div class="exp-src">' + esc(fmt(TXT.exp.src[it.source] || '', { n: it.n })) + '</div></div>';
   }
   /** 칩·작은 카드 아이콘(글자 대신 뜻을 보이게). currentColor라 칩 색을 따른다 */
   function chipIc(k) {
@@ -5392,7 +5392,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.09-a';
+  var APP_VERSION = '2026.12.14-a';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
