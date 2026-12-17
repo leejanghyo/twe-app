@@ -4376,6 +4376,7 @@
     if (!box) return;
     if (expDrag || expAnim) { expDirty = true; return; }
     expDirty = false;
+    if (homeMode === 'solo' && e && (e.done || e.skip)) { homeMode = 'pick'; modePhase = null; }   // 就這個·這餐不用으로 카드가 끝나면 3버튼 첫 화면으로(復原하면 넘기던 더미라 다시 접힘)
     renderMode();
     var dec = token && !isClinic() ? expDecidedHtml(e, expUbar) : '';
     if (!expShow(e)) { box.innerHTML = dec + (expOffShow(e) ? expOffHtml(e) : ''); return; }
@@ -5461,7 +5462,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.17-a';
+  var APP_VERSION = '2026.12.17-b';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
