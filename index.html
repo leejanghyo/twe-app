@@ -5127,7 +5127,7 @@
   }
   function duoNew(stage) {
     return { stage: stage, v: null, mins: 10, mine: null, local: {}, sk: '', hist: [], queue: [], sending: false, poll: null, tick: null, skew: 0,
-             busy: false, pos: null, areas: null, areasErr: false, why: '', nearMsg: '', err: '', picking: false };
+             cleared: {}, busy: false, pos: null, areas: null, areasErr: false, why: '', nearMsg: '', err: '', picking: false };
   }
   function duoShow() { $('duoOv').hidden = false; document.body.classList.add('nr-on'); }
   /** [兩個人]: 이어 할 세션이 있으면 「繼續」도 보여 준다 */
@@ -5160,8 +5160,9 @@
     if (!d || !v) return;
     d.skew = (v.serverNowMs || Date.now()) - Date.now();
     if (!d.v || d.v.endMs !== v.endMs || v.sk !== d.sk) d.dueAsked = false;
-    if (v.sk !== d.sk) { d.sk = v.sk; d.hist = []; d.queue = []; d.local = {}; d.picking = false; }
-    if (v.step === 'cards' && v.mine) Object.keys(v.mine.votes || {}).forEach(function (k) { if (!d.local.hasOwnProperty(k)) d.local[k] = v.mine.votes[k] ? '想吃' : '略過'; });
+    if (v.sk !== d.sk) { d.sk = v.sk; d.hist = []; d.queue = []; d.local = {}; d.cleared = {}; d.picking = false; }
+    // 上一張로 지운 표는 지우기가 서버에 닿기 전 늦게 온 옛 답으로 되살리지 않는다
+    if (v.step === 'cards' && v.mine) Object.keys(v.mine.votes || {}).forEach(function (k) { if (!d.local.hasOwnProperty(k) && !d.cleared[k]) d.local[k] = v.mine.votes[k] ? '想吃' : '略過'; });
     d.v = v;
     if (d.stage === 'setup' || d.stage === 'loading' || d.stage === 'err') d.stage = 'live';
     duoRender();
@@ -5193,7 +5194,7 @@
   function duoQueue(d) { return (d.v && d.v.cards || []).filter(function (c) { return !d.local.hasOwnProperty(c.k); }); }
   function duoVoteCard(c, res) {
     var d = duo;
-    d.local[c.k] = res; d.hist.push(c.k); d.queue.push({ k: c.k, r: res });
+    d.local[c.k] = res; delete d.cleared[c.k]; d.hist.push(c.k); d.queue.push({ k: c.k, r: res });
     duoRender(); duoFlushSoon();
   }
   var duoFlushT = null;
@@ -5205,7 +5206,10 @@
     if (!d || !d.v || d.sending || !d.queue.length) return;
     var batch = d.queue.splice(0), sk = d.sk;
     d.sending = true;
-    api.withSuccessHandler(function (v) { d.sending = false; if (duo !== d) return; d.dueAsked = false; duoTake(v); if (d.queue.length) duoFlushSoon(); })
+    api.withSuccessHandler(function (v) {
+      d.sending = false; if (duo !== d) return;
+      d.dueAsked = false; duoTake(v); if (d.queue.length) duoFlushSoon();
+    })
       .withFailureHandler(function (er) {
         d.sending = false; if (duo !== d) return;
         if (d.sk === sk) d.queue = batch.concat(d.queue);
@@ -5215,7 +5219,7 @@
   function duoUndo() {
     var d = duo, k = d.hist.pop();
     if (!k) return;
-    delete d.local[k]; d.queue.push({ k: k, r: '' });
+    delete d.local[k]; d.cleared[k] = true; d.queue.push({ k: k, r: '' });
     duoRender(); duoFlushSoon();
   }
   // ----- 토너먼트·就這個·가게 -----
@@ -5341,7 +5345,7 @@
     }
     if (v.step === 'cup') {
       var c = v.cup, last = c.last;
-      if (last) h += '<div class="duo-last">' + esc(fmt(T.lastWin, { w: last.w === last.a || last.w === last.b ? duoKeyName(v, last.w) : '' })) + (last.split ? '・' + esc(last.how === 'heart' ? T.byHeart : T.byRand) : '') + '</div>';
+      if (last) h += '<div class="duo-last">' + esc(fmt(T.lastWin, { w: last.wm || duoKeyName(v, last.w) })) + (last.split ? '・' + esc(last.how === 'heart' ? T.byHeart : T.byRand) : '') + '</div>';
       var note = !c.inGame ? T.notIn : c.myPick !== null ? T.waitPick : T.pickP;
       h += '<div class="cup-lock duo-cup"><div class="exp-cuphead"><div class="exp-round">' + esc(c.round) + '</div><div class="exp-game">' + esc(fmt(E.game, { n: c.game, m: c.games })) +
         (c.byes ? '・' + esc(fmt(E.bye, { n: c.byes })) : '') + '</div></div><p class="duo-note">' + esc(note) + '</p>';
@@ -6222,7 +6226,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.17-d';
+  var APP_VERSION = '2026.12.17-e';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
