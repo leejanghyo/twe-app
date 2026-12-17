@@ -459,6 +459,22 @@
     :root { --ph0: #ef8a5c; --ph1: #e8a93a; --ph2: #5fae84; --ph3: #4f97d0; --ph4: #a97cc4; --ph5: #de6f8a; --ph6: #879a52; --ph7: #c9805a; --phx: #c4b3a2; --stamp-bg: rgba(255,255,255,.88); --stamp-no: #7d7570; }
     :root[data-theme="dark"] { --ph0: #b8603b; --ph1: #b07f22; --ph2: #3f805f; --ph3: #366d99; --ph4: #7b5793; --ph5: #a84c63; --ph6: #5f6f37; --ph7: #92583b; --phx: #6b5f55; --stamp-bg: rgba(23,19,15,.82); --stamp-no: #b9afa8; }
     .exp-wrap { margin: 13px 0 16px; }
+    .mode-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 4px; }
+    .mode-btn { font: inherit; cursor: pointer; border-radius: 18px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); min-height: 60px; padding: 8px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+    .mode-btn b { font-size: 19px; font-weight: 800; }
+    .mode-btn small { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .mode-btn.solo { grid-column: 1 / -1; min-height: 66px; background: var(--accent); border-color: var(--accent); color: #fff; }
+    .mode-btn.solo small { color: rgba(255,255,255,.88); }
+    .mode-btn:active { transform: scale(.98); }
+    .mode-lbl { font-size: 14px; font-weight: 800; color: var(--muted); margin: 14px 2px -6px; }
+    .mode-top { display: flex; margin: 8px 0 -4px; }
+    @media (max-height: 740px) {   /* 375×667 등: 3버튼을 한 줄로 줄여 아래 카드 버튼 줄까지 첫 화면에 */
+      .mode-pick { grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; margin-top: 8px; }
+      .mode-btn, .mode-btn.solo { grid-column: auto; min-height: 52px; padding: 6px 8px; }
+      .mode-btn b { font-size: 17px; }
+      .mode-btn small { display: none; }
+      .mode-lbl { margin-top: 10px; }
+    }
     .exp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; max-width: 320px; margin: 0 auto 8px; padding: 0 2px; }
     .exp-lbl { font-size: 15px; font-weight: 800; color: var(--accent); }
     .exp-prog { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
@@ -1154,6 +1170,7 @@
     </div>
 
     <div class="pg on" id="pgHome">
+      <div id="modeBox"></div>
       <div id="expBox"></div>
       <div id="resvBox"></div>
       <div id="pmBox"></div>
@@ -1657,6 +1674,16 @@
       "firstAdd": "新增",
       "firstRec": "或先去推薦看看"
     },
+    "mode": {
+      "solo": "自己決定",
+      "soloP": "滑卡片，選出今天吃什麼",
+      "duo": "兩個人",
+      "duoP": "一起決定",
+      "group": "一群人",
+      "groupP": "飯團投票",
+      "today": "今日卡片",
+      "home": "首頁"
+    },
     "rec": {
       "moreBusy": "糰糰翻找中…",
       "moreFail": "換一批失敗了，再按一次試試",
@@ -1836,6 +1863,8 @@
       "cupBack": "上一場",
       "cupExit": "回卡片",
       "restart": "重新挑選",
+      "near": "找附近的店",
+      "nearSoon": "找附近的店：即將推出",
       "skipToast": "好，這餐不用，糰糰下一餐再來",
       "offLine": "這餐不用",
       "reopen": "再看看",
@@ -2239,6 +2268,7 @@
     $('nowHint').textContent = peekOn ? peekPhrase(c.slot) : '';
     $('peekRow').hidden = !peekOn;
     if (peekOn && !$('peekMc').firstChild) $('peekMc').innerHTML = MASCOT.svg('base', { size: 30 });
+    renderMode();
     renderMain();
     renderRec();
   }
@@ -4191,6 +4221,7 @@
     if (c.champ) {
       return '<div class="exp-end champ">' + MASCOT.svg('happy', { size: 104 }) + '<h3>' + esc(fmt(E.champ, { menu: c.champ.menu })) + '</h3><p>' + esc(E.champP) + '</p>' +
         '<button type="button" class="exp-big go" ' + A + '="champ">' + esc(E.go) + '</button>' +
+        '<button type="button" class="exp-big" ' + A + '="near">' + chipIc('pin') + esc(E.near) + '</button>' +
         '<button type="button" class="exp-big" ' + A + '="rematch">' + chipIc('redo') + esc(E.rematch) + '</button>' +
         '<div class="exp-sub">' + chip('restart', 'reset', E.restart) + chip('cupexit', 'x', o.exit, ' mut') + '</div></div>';
     }
@@ -4310,14 +4341,50 @@
     return '<div class="mcard" role="group"><span class="mc-i">' + chipIc('no') + '</span><span class="mc-t"><span class="mc-l">' + esc((e && e.label) || '') + '</span><span class="mc-m">' + esc(TXT.exp.offLine) + '</span></span>' +
       '<button type="button" class="ichip acc" data-exp="reopen">' + chipIc('back') + esc(TXT.exp.reopen) + '</button></div>';
   }
+  // ===== 첫 화면 3버튼(v2 D1, 2026-12-17): pick = 自己決定·兩個人·一群人 + 今日卡片 / solo = 3버튼 접고 「首頁」 칩 =====
+  var homeMode = 'pick', modePhase = null;
+  function renderMode() {
+    var box = $('modeBox'), M = TXT.mode;
+    if (!box) return;
+    if (!token || isClinic()) { box.innerHTML = ''; return; }
+    if (homeMode === 'solo') {
+      box.innerHTML = '<div class="mode-top"><button type="button" class="ichip" data-mode="home">' + chipIc('back') + esc(M.home) + '</button></div>';
+      return;
+    }
+    box.innerHTML = '<div class="mode-pick">' +
+      '<button type="button" class="mode-btn solo" data-mode="solo"><b>' + esc(M.solo) + '</b><small>' + esc(M.soloP) + '</small></button>' +
+      '<button type="button" class="mode-btn" data-mode="duo"><b>' + esc(M.duo) + '</b><small>' + esc(M.duoP) + '</small></button>' +
+      '<button type="button" class="mode-btn" data-mode="group"><b>' + esc(M.group) + '</b><small>' + esc(M.groupP) + '</small></button></div>' +
+      (expShow(state.exp) ? '<div class="mode-lbl">' + esc(M.today) + '</div>' : '');
+  }
+  function modeSet(m, quiet) {
+    if (homeMode === m) return;
+    homeMode = m; renderMode();
+    if (!quiet) { $('scroller').scrollTop = 0; expFitSoon(); }
+  }
+  $('modeBox').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-mode]');
+    if (!b) return;
+    var k = b.getAttribute('data-mode');
+    if (k === 'solo') return modeSet('solo');
+    if (k === 'home') return modeSet('pick');
+    homeMode = 'pick'; renderMode();
+    showTab('groups');   // 兩個人·一群人: 블록 3·4 전까지 기존 飯團. 常備 탭을 누르면 3버튼 첫 화면으로 돌아온다
+  });
   function renderExp() {
     var box = $('expBox'), e = state.exp;
     if (!box) return;
     if (expDrag || expAnim) { expDirty = true; return; }
     expDirty = false;
+    renderMode();
     var dec = token && !isClinic() ? expDecidedHtml(e, expUbar) : '';
     if (!expShow(e)) { box.innerHTML = dec + (expOffShow(e) ? expOffHtml(e) : ''); return; }
     if (!expDeck || expDeck.key !== expKey(e)) expDeck = expSnapTake(e) || expNewDeck(e, Date.now());
+    // 묶음 끝·토너먼트 화면으로 넘어갈 때(또는 넘기던 더미로 앱을 열 때) 3버튼을 접는다: 위에 3버튼이 남으면 冠軍 버튼이 첫 화면 밖으로 밀린다.
+    // 같은 단계에서 「首頁」를 눌렀으면 다시 그려도 접지 않는다.
+    var ph = expDeck.key + '|' + expDeck.phase;
+    if (homeMode === 'pick' && (modePhase === null ? (expDeck.phase !== 'deck' || expDeck.bi > 0 || expDeck.liked.length > 0) : (ph !== modePhase && expDeck.phase !== 'deck'))) modeSet('solo', true);
+    modePhase = ph;
     box.innerHTML = dec + expHtml(e, expDeck);
     expFit();
   }
@@ -4613,6 +4680,7 @@
     if (k === 'undo') { expQueue(expUndo(d, e.list, Date.now())); renderExp(); return; }
     if (k === 'one') return expAccept(d.liked[0].menu, '確認', JSON.parse(JSON.stringify(d)));
     if (k === 'champ') return expAccept(d.cup.champ.menu, '冠軍', JSON.parse(JSON.stringify(d)));
+    if (k === 'near') { toast(TXT.exp.nearSoon); return; }
     if (k === 'rematch') { d.cup = expCupRound(expCupItems(d)); renderExp(); cupToTop($('expBox')); return; }
     // 上一場·回卡片은 實驗紀錄에 따로 남기지 않는다(서버 expLog가 모르는 이벤트 이름이면 묶음째 거절해 對決 행까지 버려짐). 되돌린 판을 다시 고르면 對決 행이 하나 더 남는다
     if (k === 'cupback') { if (expCupBack(d.cup)) renderExp(); return; }
@@ -4784,6 +4852,7 @@
     if (k === 'go') return rdFly(card, 'go');
     if (k === 'undo') { expUndo(d, L, Date.now()); rdRedraw(); return; }
     if (k === 'cup') { expStartCup(d); rdRedraw(); cupToTop($('recList')); return; }
+    if (k === 'near') { toast(TXT.exp.nearSoon); return; }
     if (k === 'rematch') { d.cup = expCupRound(expCupItems(d)); rdRedraw(); cupToTop($('recList')); return; }
     if (k === 'cupback') { if (expCupBack(d.cup)) rdRedraw(); return; }
     if (k === 'cupexit') { if (expCupExit(d)) { rdRedraw(); scrollToContentTop(); } return; }
@@ -5392,7 +5461,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.14-a';
+  var APP_VERSION = '2026.12.17-a';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
