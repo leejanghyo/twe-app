@@ -2025,7 +2025,7 @@
       "byHeart": "票數一樣，♡ 多的晉級",
       "byRand": "票數一樣，♡ 也一樣，糰糰抽一個",
       "waitPick": "等其他人選…",
-      "pickP": "每個人選一個，票多的晉級（60 秒沒選算棄權）",
+      "pickP": "每個人選一個，票多的晉級（{s} 秒沒選算棄權）",
       "champP": "大家最想吃的",
       "gacha": "還是沒有共同想吃，糰糰幫大家抽了一個",
       "doneP": "大家各記了一筆",
@@ -5409,7 +5409,7 @@
     if (v.step === 'cup') {
       var c = v.cup, last = c.last;
       if (last) h += '<div class="duo-last">' + esc(fmt(T.lastWin, { w: last.wm || duoKeyName(v, last.w) })) + (last.n ? '（' + esc(fmt(T.votes, { x: Math.max(last.n[0], last.n[1]), y: Math.min(last.n[0], last.n[1]) })) + '）' : '') + (last.split ? '・' + esc(last.how === 'heart' ? T.byHeart : T.byRand) : '') + '</div>';
-      var note = !c.inGame ? T.notIn : c.myPick !== null ? T.waitPick : T.pickP;
+      var note = !c.inGame ? T.notIn : c.myPick !== null ? T.waitPick : fmt(T.pickP, { s: c.sec || 60 });
       h += '<div class="cup-lock duo-cup"><div class="exp-cuphead"><div class="exp-round">' + esc(c.round) + '</div><div class="exp-game">' + esc(fmt(E.game, { n: c.game, m: c.games })) +
         (c.byes ? '・' + esc(fmt(E.bye, { n: c.byes })) : '') + '</div></div><p class="duo-note">' + esc(note) + '</p>';
       [0, 1].forEach(function (i) {
@@ -6290,7 +6290,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.17-g';
+  var APP_VERSION = '2026.12.17-h';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
