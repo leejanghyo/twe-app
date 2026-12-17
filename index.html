@@ -5151,9 +5151,11 @@
   (function () {
     try {
       var j = (new URLSearchParams(location.search).get('duo') || '').replace(/[^0-9a-zA-Z]/g, '').slice(0, 64);
-      if (j) { pendingDuo = j; lsSet(DUO_JOIN_KEY, j); } else pendingDuo = lsGet(DUO_JOIN_KEY) || '';
       var c = (new URLSearchParams(location.search).get('crowd') || '').replace(/[^0-9a-zA-Z]/g, '').slice(0, 64);
-      if (c) { pendingCrowd = c; lsSet(CROWD_JOIN_KEY, c); } else pendingCrowd = lsGet(CROWD_JOIN_KEY) || '';
+      // 주소의 새 링크가 이긴다: 전에 열다 만 다른 쪽 초대 코드가 남아 있으면 지운다(옛 코드로 잘못 들어가지 않게)
+      if (j) { pendingDuo = j; lsSet(DUO_JOIN_KEY, j); lsSet(CROWD_JOIN_KEY, ''); }
+      else if (c) { pendingCrowd = c; lsSet(CROWD_JOIN_KEY, c); lsSet(DUO_JOIN_KEY, ''); }
+      else { pendingDuo = lsGet(DUO_JOIN_KEY) || ''; pendingCrowd = pendingDuo ? '' : lsGet(CROWD_JOIN_KEY) || ''; }
     } catch (e) {}
   })();
   function duoClearPending(kind) {
@@ -6288,7 +6290,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.17-f';
+  var APP_VERSION = '2026.12.17-g';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
