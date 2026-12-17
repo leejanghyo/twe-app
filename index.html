@@ -252,6 +252,23 @@
     .grp-owner { display: flex; gap: 8px; } .grp-owner .btn { flex: 1; min-height: 44px; font-size: 14px !important; padding: 10px 6px !important; }
     .grp-soon { margin-top: 12px; color: var(--muted); font-size: 13px; }
     /* 飯團 화면 (목록 → 방 → 미니게임) */
+    /* 혼자 ② 주변 가게(v2 블록 2): 탭 막대까지 덮는 화면 — 冠軍 화면은 뒤에 그대로 있어 [回冠軍]으로 돌아간다 */
+    .nr { position: fixed; inset: 0; z-index: 30; background: var(--bg); }
+    .nr[hidden] { display: none; }
+    .nr-in { max-width: 760px; height: 100%; margin: 0 auto; display: flex; flex-direction: column; }
+    .nr-head { display: flex; align-items: center; gap: 6px; padding: calc(env(safe-area-inset-top, 0px) + 6px) 10px 6px; border-bottom: 1px solid var(--line); background: var(--card); }
+    .nr-title { flex: 1; min-width: 0; text-align: center; font-size: 17px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nr-body { flex: 1; overflow-y: auto; padding: 0 var(--gx, 16px) calc(env(safe-area-inset-bottom, 0px) + 20px); -webkit-overflow-scrolling: touch; }
+    .nr-wrap { margin-top: 10px; }
+    .nr-src { text-align: center; font-size: 12.5px; color: var(--muted); margin: 0 0 6px; }
+    .nr-cap { max-width: 320px; margin: 0 auto 8px; padding: 8px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--ink); font-size: 14px; font-weight: 700; text-align: center; }
+    .nr-p { color: var(--muted); font-size: 14px; }
+    .nr-areas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .nr-area { font: inherit; font-size: 15px; font-weight: 800; min-height: 48px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+    .nr-area:active { background: var(--accent-soft); }
+    .nr .exp-deck .exp-ph { height: auto; max-height: 120px; }
+    .nr a.ichip { text-decoration: none; }
+    body.nr-on .tabbar { visibility: hidden; }
     .gs { position: fixed; inset: 0 0 var(--tabh) 0; z-index: 25; background: var(--bg); display: none; flex-direction: column; }
     .gs-head { display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 8px) 8px 8px; border-bottom: 1px solid var(--line); background: var(--card); }
     .gs-title { flex: 1; text-align: center; font-size: 18px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1477,6 +1494,7 @@
   </div>
 
   <div class="upd-banner" id="updBanner" style="display:none" role="button">有新版本，點一下更新</div>
+  <div class="nr" id="nrOv" hidden role="dialog" aria-modal="true" aria-label="找附近的店"><div class="nr-in" id="nrIn"></div></div>
   <div class="toast" id="toast"></div>
   <div class="exp-ubar" id="expUbar" role="status" aria-live="polite"></div>
   <div class="inst" id="inst" role="dialog" aria-label="安裝說明"></div>
@@ -1490,7 +1508,7 @@
   var CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbzGFBPWChDqnWjOxScd4nokTNvxaQvdHm3M8yzeR6EUvnx-NrTCrsCzKJ9V3bhyl76p/exec' };
   // 실험 카드 저장본(@exp expSave*): 기록·설정을 바꾸는 요청을 보내는 순간 버린다. 그 전에 출발한 getBootstrap 답은 저장하지 않는다(expGen 비교)
   var expGen = 0, expBootGen = -1, expLocalGen = 0, EXP_SAVE_KEY = 'ttwhat.expSave';
-  var EXP_SAVE_KEEP = ['expLog', 'expOpen', 'previewInvite', 'saveNotifySettings', 'markFirst', 'submitFeedback', 'toggleConsider', 'askCraving'];   // 카드 더미(대상 끼니·목록)를 안 바꾸는 요청
+  var EXP_SAVE_KEEP = ['expLog', 'expOpen', 'previewInvite', 'saveNotifySettings', 'markFirst', 'submitFeedback', 'toggleConsider', 'askCraving', 'nearSearch', 'nearMore', 'nearAreas'];   // 카드 더미(대상 끼니·목록)를 안 바꾸는 요청
   function expReadOnlyApi(name) { return /^get/.test(name) || EXP_SAVE_KEEP.indexOf(name) >= 0; }
   var api = (function () {
     function make(onOk, onFail) {
@@ -1864,7 +1882,6 @@
       "cupExit": "回卡片",
       "restart": "重新挑選",
       "near": "找附近的店",
-      "nearSoon": "找附近的店：即將推出",
       "skipToast": "好，這餐不用，糰糰下一餐再來",
       "offLine": "這餐不用",
       "reopen": "再看看",
@@ -1879,6 +1896,40 @@
       "undone": "復原了，回到剛才的卡片",
       "decided": "{label}已決定：{menu}",
       "change": "改一下"
+    },
+    "nr": {
+      "title": "附近的「{menu}」",
+      "back": "回冠軍",
+      "home": "首頁",
+      "locating": "糰糰在找你附近的店…",
+      "locP": "位置只用在這一次搜尋，不會存起來",
+      "loading": "找店中…",
+      "areasT": "沒有拿到位置",
+      "deniedT": "沒有位置權限也沒關係",
+      "cappedAreaT": "改從地區找",
+      "areasP": "選一個地區，糰糰從那裡找",
+      "skipT": "這是家裡的菜",
+      "skipP": "不用找店，回去按「就這個」就好",
+      "retry": "再試一次",
+      "capT": "今天附近搜尋已用完",
+      "capP": "可以選一個地區，從糰糰的店家資料裡找",
+      "emptyT": "附近沒有找到開著的店",
+      "far": "再遠一點",
+      "farBusy": "找更遠的…",
+      "band": "{d} 內",
+      "deckAria": "附近的店第 {i} 張，共 {n} 張。往右滑想吃，往左滑略過",
+      "map": "地圖",
+      "open": "營業中",
+      "soon": "快打烊",
+      "done": "已記錄：{name}",
+      "noneT": "這一圈都略過了",
+      "again": "略過的再看（{n}）",
+      "pickArea": "改選地區",
+      "fromHere": "你附近",
+      "fromArea": "{a}附近",
+      "srcDb": "糰糰的店家資料",
+      "srcLive": "Google 即時",
+      "fail": "沒有成功，再試一次"
     },
     "recDeck": {
       "title": "今日推薦",
@@ -2217,7 +2268,7 @@
   var SWIPE_MIN_X = 70, SWIPE_RATIO = 2, SWIPE_MAX_MS = 700, swipe = null;
   function swipeBlocked(target) {
     if (grp.depth > 0 || !$('tabbar').classList.contains('on') || cupLocked()) return true;
-    var layers = document.querySelectorAll('.who-modal, .gs-sheet, .gacha, .gs');
+    var layers = document.querySelectorAll('.who-modal, .gs-sheet, .gacha, .gs, .nr');
     for (var i = 0; i < layers.length; i++) if (getComputedStyle(layers[i]).display !== 'none') return true;
     for (var el = target; el && el !== document.body; el = el.parentElement) {
       if (el.nodeType !== 1) continue;
@@ -4221,7 +4272,7 @@
     if (c.champ) {
       return '<div class="exp-end champ">' + MASCOT.svg('happy', { size: 104 }) + '<h3>' + esc(fmt(E.champ, { menu: c.champ.menu })) + '</h3><p>' + esc(E.champP) + '</p>' +
         '<button type="button" class="exp-big go" ' + A + '="champ">' + esc(E.go) + '</button>' +
-        '<button type="button" class="exp-big" ' + A + '="near">' + chipIc('pin') + esc(E.near) + '</button>' +
+        (o.near === false ? '' : '<button type="button" class="exp-big" ' + A + '="near">' + chipIc('pin') + esc(E.near) + '</button>') +
         '<button type="button" class="exp-big" ' + A + '="rematch">' + chipIc('redo') + esc(E.rematch) + '</button>' +
         '<div class="exp-sub">' + chip('restart', 'reset', E.restart) + chip('cupexit', 'x', o.exit, ' mut') + '</div></div>';
     }
@@ -4681,7 +4732,7 @@
     if (k === 'undo') { expQueue(expUndo(d, e.list, Date.now())); renderExp(); return; }
     if (k === 'one') return expAccept(d.liked[0].menu, '確認', JSON.parse(JSON.stringify(d)));
     if (k === 'champ') return expAccept(d.cup.champ.menu, '冠軍', JSON.parse(JSON.stringify(d)));
-    if (k === 'near') { toast(TXT.exp.nearSoon); return; }
+    if (k === 'near') { nrOpen(d.cup.champ.menu, d.cup.champ.type, 'exp'); return; }
     if (k === 'rematch') { d.cup = expCupRound(expCupItems(d)); renderExp(); cupToTop($('expBox')); return; }
     // 上一場·回卡片은 實驗紀錄에 따로 남기지 않는다(서버 expLog가 모르는 이벤트 이름이면 묶음째 거절해 對決 행까지 버려짐). 되돌린 판을 다시 고르면 對決 행이 하나 더 남는다
     if (k === 'cupback') { if (expCupBack(d.cup)) renderExp(); return; }
@@ -4723,6 +4774,268 @@
   }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && state.exp) expDirectSoon(); });
   // @exp-end
+  // @near-begin 혼자 ② 어디(v2 블록 2): 冠軍 [找附近的店] → 위치 1회(거부·실패면 地區 고르기) → 가게 카드(→想吃 ←略過 就這個) → 想吃끼리 토너먼트.
+  // 위치 좌표는 nr.pos(이 화면이 열려 있는 동안 메모리)에만 둔다. 기기 저장소·서버 기록에 넣지 않고, 닫으면 버린다.
+  // 띠(300m·800m·1.5km·3km)는 가까운 것부터 보이고 [再遠一點]으로 다음 띠, 띠를 다 보면 서버 실시간 1회(nearMore, 찾기당 최대 2호출은 서버가 막음).
+  var nr = null, nrDrag = null, nrAnim = false, nrDirty = false;
+  function nrOpen(menu, type, from) {
+    if (!token) return;
+    if (from === 'exp' && expQ.length) expFlush();   // 이 끼니 넘기기·對決 행을 끼니가 바뀌기 전에 보낸다
+    nr = { menu: String(menu || ''), type: String(type || ''), from: from, stage: 'locating', why: '', gen: 0, areasErr: false, pos: null, areaId: '', res: null, L: [], upto: -1, d: null, more: false, busy: false, msg: '', areas: null };
+    $('nrOv').hidden = false; document.body.classList.add('nr-on');
+    nrRender(); nrLocate();
+  }
+  function nrClose(home) {
+    var from = nr && nr.from;
+    nr = null; nrDrag = null; nrAnim = false;
+    $('nrOv').hidden = true; document.body.classList.remove('nr-on'); $('nrIn').innerHTML = '';
+    if (home) { if (from === 'rd') showTab('home'); modeSet('pick'); }
+  }
+  function nrLocate() {
+    var me = nr;
+    if (!navigator.geolocation) return nrAreas('fail');
+    navigator.geolocation.getCurrentPosition(function (p) {
+      if (nr !== me || me.stage !== 'locating') return;
+      me.pos = { lat: p.coords.latitude, lng: p.coords.longitude }; nrSearch();
+    }, function (er) {
+      if (nr !== me || me.stage !== 'locating') return;
+      nrAreas(er && er.code === 1 ? 'denied' : 'fail');
+    }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
+  }
+  function nrWhere(p) { if (nr.pos) { p.lat = nr.pos.lat; p.lng = nr.pos.lng; } else p.areaId = nr.areaId; return p; }
+  function nrAreas(why) {
+    var me = nr;
+    me.gen++; me.busy = false; me.stage = 'areas'; me.why = why || me.why; me.areasErr = false; nrRender();
+    if (me.areas && me.areas.length) return;
+    me.areas = null;
+    api.withSuccessHandler(function (r) { if (nr !== me) return; me.areas = (r && r.areas) || []; nrRender(); })
+      .withFailureHandler(function (er) { if (nr !== me) return; me.areasErr = true; nrRender(); toast((er && er.message) || TXT.nr.fail, true); }).nearAreas(token);
+  }
+  // 地區를 바꿔 다시 찾으면 gen이 올라가, 늦게 온 옛 찾기·再遠一點 답은 버린다(옛 sid 가게가 섞이지 않게)
+  function nrSearch() {
+    var me = nr, g = ++me.gen;
+    me.stage = 'loading'; me.busy = false; nrRender();
+    api.withSuccessHandler(function (r) { if (nr === me && me.gen === g) nrGot(r); })
+      .withFailureHandler(function (er) { if (nr !== me || me.gen !== g) return; me.stage = 'err'; me.msg = (er && er.message) || TXT.nr.fail; nrRender(); })
+      .nearSearch(token, nrWhere({ menu: me.menu, type: me.type }));
+  }
+  function nrItem(s) { return { menu: s.name, type: '', source: '附近', s: s }; }
+  function nrGot(r) {
+    var me = nr;
+    me.res = r; me.areas = r.areas || me.areas; me.more = !!r.more; me.msg = r.msg || '';
+    if (r.skip) { me.stage = 'skip'; nrRender(); return; }
+    me.L = (r.shops || []).map(nrItem);
+    me.d = { n: 1, batch: [], bi: 0, order: 0, seen: {}, passed: [], liked: [], last: null, phase: 'pause', cup: null, pick: null, t0: Date.now() };
+    me.upto = -1;
+    me.stage = 'deck';
+    if (!nrNextBand()) { me.stage = r.capped ? 'capped' : 'empty'; }
+    nrRender();
+  }
+  /** 다음 띠(가게가 있는 것) 카드를 더미에 붙인다. 없으면 false */
+  function nrNextBand() {
+    var me = nr, d = me.d, nb = -1;
+    me.L.forEach(function (it, i) { if (!d.seen[i] && it.s.band > me.upto && (nb < 0 || it.s.band < nb)) nb = it.s.band; });
+    if (nb < 0) return false;
+    me.upto = nb;
+    var add = [];
+    me.L.forEach(function (it, i) { if (!d.seen[i] && it.s.band <= nb) { d.seen[i] = true; add.push(i); } });
+    if (d.phase === 'deck') d.batch = d.batch.concat(add);
+    else { d.batch = add; d.bi = 0; d.phase = 'deck'; d.last = null; d.cup = null; }
+    return true;
+  }
+  function nrCanFar() { return !!nr && (nr.more || nr.L.some(function (it, i) { return !nr.d.seen[i]; })); }
+  /** [再遠一點]: 남은 띠 → 없으면 서버 실시간 1회 */
+  function nrFar() {
+    var me = nr;
+    if (!me || me.busy) return;
+    if (nrNextBand()) { nrRender(); nrTop(); return; }
+    if (!me.more || !me.res || !me.res.sid) return;
+    var g = me.gen;
+    me.busy = true; nrRender();
+    api.withSuccessHandler(function (r) {
+      if (nr !== me || me.gen !== g) return;
+      me.busy = false; me.more = !!r.more;
+      if (r.msg) { me.msg = r.msg; toast(r.msg, !!r.capped); }
+      (r.shops || []).forEach(function (s) { me.L.push(nrItem(s)); });
+      me.upto = -1;   // 새로 온 가게는 가까운 띠부터 다시
+      if (nrNextBand()) me.stage = 'deck';
+      else if (me.stage !== 'deck') me.stage = r.capped ? 'capped' : 'empty';
+      nrRender(); nrTop();
+    }).withFailureHandler(function (er) {
+      if (nr !== me || me.gen !== g) return;
+      me.busy = false; nrRender(); toast((er && er.message) || TXT.nr.fail, true);
+      if (er && er.code === 'NR_STALE') nrSearch();
+    }).nearMore(token, nrWhere({ sid: me.res.sid }));
+  }
+  /** 就這個 → 紀록(서버 nearPick). 실험 계정이면 이 끼니 남은 넘기기 행을 먼저 보낸 뒤 */
+  function nrPick(it) {
+    var me = nr;
+    if (!me || me.busy || !me.res) return;
+    me.busy = true; nrRender();
+    function go() {
+      api.withSuccessHandler(function (r) {
+        if (r && r.lv) applyLevel(r.lv, false);
+        toast(fmt(TXT.nr.done, { name: it.menu }));
+        if (nr === me) nrClose(true);
+        refreshBoot(true);
+      }).withFailureHandler(function (er) {
+        if (nr !== me) return;
+        me.busy = false; nrRender(); toast((er && er.message) || TXT.toast.recordFail, true);
+      }).nearPick(token, { sid: me.res.sid, id: it.s.id });
+    }
+    if (me.from === 'exp' && (expQ.length || expSending)) { expWait.push(go); expFlush(); } else go();
+  }
+  function nrDist(m) { return m < 1000 ? m + 'm' : (Math.round(m / 100) / 10) + 'km'; }
+  function nrInfo(s) {
+    return [nrDist(s.dist), s.rating ? '★' + s.rating + (s.reviews ? '（' + s.reviews + '）' : '') : '', s.open === 'soon' ? TXT.nr.soon : TXT.nr.open, s.price].filter(Boolean).join(' · ');
+  }
+  function nrCardBody(it) {
+    return expPhoto(it) + '<div class="exp-txt"><div class="exp-menu">' + esc(it.menu) + '</div><div class="exp-src">' + esc(nrInfo(it.s)) + '</div></div>';
+  }
+  function nrMap(it, cls) {
+    var u = it && safeUrl(it.s.map);
+    return u ? '<a class="' + (cls || 'ichip') + ' nr-map" href="' + esc(u) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(TXT.nr.map) + '</a>' : '';
+  }
+  function nrBandLbl(b) { return fmt(TXT.nr.band, { d: nrDist(NR_BANDS_M[b] || 3000) }); }
+  var NR_BANDS_M = [300, 800, 1500, 3000];
+  function nrAreasHtml() {
+    var me = nr, A = me.areas;
+    if (me.areasErr) return '<button type="button" class="exp-big go" data-nr="areasRetry">' + esc(TXT.nr.retry) + '</button>';
+    if (!A) return '<p class="nr-p">' + esc(TXT.nr.loading) + '</p>';
+    if (!A.length) return '';
+    return '<div class="nr-areas">' + A.map(function (a) { return '<button type="button" class="nr-area" data-nr="area" data-id="' + esc(a.id) + '">' + chipIc('pin') + esc(a.name) + '</button>'; }).join('') + '</div>';
+  }
+  function nrBodyHtml() {
+    var me = nr, T = TXT.nr, E = TXT.exp, d = me.d;
+    var srcLine = me.res && me.res.src !== 'none' ? '<div class="nr-src">' + esc(me.res.area && me.res.picked ? fmt(T.fromArea, { a: me.res.area.name }) : T.fromHere) + ' · ' + esc(me.res.src === 'live' ? T.srcLive : T.srcDb) + '</div>' : '';
+    var far = nrCanFar() ? '<button type="button" class="exp-big" data-nr="far"' + (me.busy ? ' disabled' : '') + '>' + chipIc('pin') + esc(me.busy ? T.farBusy : T.far) + '</button>' : '';
+    var areaChip = '<button type="button" class="ichip" data-nr="areas">' + chipIc('pin') + esc(T.pickArea) + '</button>';
+    var capLine = me.msg ? '<div class="nr-cap" role="status">' + esc(me.msg) + '</div>' : '';
+    if (me.stage === 'locating') return '<div class="exp-end nr-wait">' + MASCOT.svg('base', { size: 88, anim: true }) + '<h3>' + esc(T.locating) + '</h3><p>' + esc(T.locP) + '</p></div>';
+    if (me.stage === 'loading') return '<div class="exp-end nr-wait">' + MASCOT.svg('base', { size: 88, anim: true }) + '<h3>' + esc(T.loading) + '</h3></div>';
+    if (me.stage === 'areas') return '<div class="exp-end"><h3>' + esc(me.why === 'denied' ? T.deniedT : me.why === 'cap' ? T.cappedAreaT : T.areasT) + '</h3><p>' + esc(T.areasP) + '</p>' + nrAreasHtml() + '</div>';
+    if (me.stage === 'skip') return '<div class="exp-end">' + MASCOT.svg('surprise', { size: 80 }) + '<h3>' + esc(T.skipT) + '</h3><p>' + esc(T.skipP) + '</p></div>';
+    if (me.stage === 'err') return '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(me.msg) + '</h3><button type="button" class="exp-big go" data-nr="retry">' + esc(T.retry) + '</button><div class="exp-sub">' + areaChip + '</div></div>';
+    if (me.stage === 'capped') return '<div class="exp-end nr-capped">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(me.msg || T.capT) + '</h3><p>' + esc(T.capP) + '</p>' + nrAreasHtml() + '</div>';
+    if (me.stage === 'empty') return '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(T.emptyT) + '</h3>' + capLine + far + '<div class="exp-sub">' + areaChip + '</div></div>';
+    var L = me.L, N = d.liked.length, h = srcLine + capLine;
+    var undo = '<button type="button" class="ichip" data-nr="undo"' + (d.last ? '' : ' disabled') + '>' + chipIc('back') + esc(E.undo) + '</button>';
+    var again = d.passed.length ? '<button type="button" class="ichip" data-nr="again">' + chipIc('redo') + esc(fmt(T.again, { n: d.passed.length })) + '</button>' : '';
+    if (d.phase === 'deck') {
+      var B = d.batch, cur = L[B[d.bi]];
+      h += '<div class="exp-head"><span class="exp-lbl">' + esc(nrBandLbl(cur.s.band)) + '</span><span class="exp-hr"><span class="exp-prog">' + esc(fmt(E.prog, { k: N, i: d.bi + 1, n: B.length })) + '</span>' + nrMap(cur, 'exp-hskip rd-map') + '</span></div><div class="exp-deck">';
+      for (var b = Math.min(B.length - 1, d.bi + 2); b > d.bi; b--) h += '<div class="exp-card back' + (b === d.bi + 2 ? ' back2' : '') + '" aria-hidden="true">' + nrCardBody(L[B[b]]) + '</div>';
+      h += '<div class="exp-card top" role="group" aria-label="' + esc(fmt(T.deckAria, { i: d.bi + 1, n: B.length })) + '">' + nrCardBody(cur) +
+        '<span class="exp-stamp yes">' + esc(E.like) + '</span><span class="exp-stamp no">' + esc(E.pass) + '</span></div></div>' +
+        '<div class="exp-btns"><button type="button" data-nr="pass">' + esc(E.pass) + '</button><button type="button" class="b-like" data-nr="like">♡ ' + esc(E.like) + '</button><button type="button" class="b-go" data-nr="go"' + (me.busy ? ' disabled' : '') + '>' + esc(E.go) + '</button></div>' +
+        '<div class="exp-sub">' + undo + (N >= 2 ? '<button type="button" class="ichip acc" data-nr="cup">' + chipIc('cup') + esc(fmt(E.cupNow, { n: N })) + '</button>' : '') + (nrCanFar() ? '<button type="button" class="ichip" data-nr="far"' + (me.busy ? ' disabled' : '') + '>' + chipIc('pin') + esc(me.busy ? T.farBusy : T.far) + '</button>' : '') + '</div>';
+    } else if (d.phase === 'pause' && N === 0) {
+      h += '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(T.noneT) + '</h3>' + far.replace('class="exp-big"', 'class="exp-big go"') + '<div class="exp-sub">' + undo + again + areaChip + '</div></div>';
+    } else if (d.phase === 'pause' && N === 1) {
+      var one = d.liked[0];
+      h += '<div class="exp-end"><h3>' + esc(E.oneT) + '</h3><div class="exp-mini">' + nrCardBody(one) + '</div><button type="button" class="exp-big go" data-nr="one"' + (me.busy ? ' disabled' : '') + '>' + esc(E.go) + '</button>' + far +
+        '<div class="exp-sub">' + nrMap(one) + undo + again + '</div></div>';
+    } else if (d.phase === 'pause') {
+      h += '<div class="exp-end"><h3>' + esc(fmt(E.pauseT, { n: N })) + '</h3><button type="button" class="exp-big go" data-nr="cup">' + esc(E.cup) + '</button>' + far + '<div class="exp-sub">' + undo + again + '</div></div>';
+    } else if (d.phase === 'cup') {
+      h += cupHtml(d, { attr: 'data-nr', pick: 'data-nrc', body: nrCardBody, exit: E.cupExit, near: false });
+      if (d.cup.champ) h += '<div class="exp-sub">' + nrMap(d.cup.champ) + '</div>';
+    }
+    return h;
+  }
+  function nrRender() {
+    if (!nr) return;
+    if (nrDrag || nrAnim) { nrDirty = true; return; }
+    nrDirty = false;
+    var T = TXT.nr;
+    $('nrIn').innerHTML = '<div class="nr-head"><button type="button" class="ichip" data-nr="close">' + chipIc('back') + esc(T.back) + '</button>' +
+      '<div class="nr-title">' + esc(fmt(T.title, { menu: nr.menu })) + '</div><button type="button" class="ichip mut" data-nr="home">' + esc(T.home) + '</button></div>' +
+      '<div class="nr-body" id="nrBody"><div class="exp-wrap nr-wrap">' + nrBodyHtml() + '</div></div>';
+  }
+  function nrTop() { var b = $('nrBody'); if (b) b.scrollTop = 0; }
+  function nrAct(dir) {
+    var d = nr && nr.d;
+    if (!d || d.phase !== 'deck') return;
+    var cur = nr.L[d.batch[d.bi]];
+    if (dir === 'go') { nrPick(cur); return; }
+    expSwipe(d, nr.L, dir === 'right' ? '想吃' : '略過', '', Date.now());
+    nrRender();
+  }
+  function nrFly(card, dir) {
+    if (dir === 'go' || !card || nrAnim) { nrAct(dir); return; }
+    nrAnim = true;
+    var w = Math.max(window.innerWidth, 400);
+    card.style.transition = 'transform .26s ease-in, opacity .26s ease-in';
+    expStamp(card, dir === 'right' ? EXP_THR + 1 : -EXP_THR - 1, 0);
+    card.style.transform = 'translate(' + (dir === 'right' ? w : -w) + 'px,30px) rotate(' + (dir === 'right' ? 28 : -28) + 'deg)';
+    card.style.opacity = '0';
+    setTimeout(function () { nrAnim = false; nrAct(dir); if (nrDirty) nrRender(); }, 270);
+  }
+  $('nrIn').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-nr],[data-nrc]');
+    if (!b || !nr || b.disabled) return;
+    var k = b.getAttribute('data-nr'), d = nr.d;
+    if (k === 'close') return nrClose(false);
+    if (k === 'home') return nrClose(true);
+    if (k === 'area') { nr.pos = null; nr.areaId = b.getAttribute('data-id'); nr.msg = ''; return nrSearch(); }
+    if (k === 'areas') { nr.pos = null; return nrAreas(nr.stage === 'capped' || nr.msg ? 'cap' : nr.why); }
+    if (k === 'retry') return nr.pos || nr.areaId ? nrSearch() : (nr.stage = 'locating', nrRender(), nrLocate());
+    if (k === 'areasRetry') { nr.areas = null; return nrAreas(nr.why); }
+    if (k === 'far') return nrFar();
+    if (!d || nrAnim) return;
+    if (b.hasAttribute('data-nrc')) {
+      if (d.phase !== 'cup' || d.cup.champ) return;
+      expCupPick(d.cup, Number(b.getAttribute('data-nrc')));
+      cupPickShow(b, function (v) { nrAnim = v; }, function () { nrRender(); nrTop(); });
+      return;
+    }
+    var card = $('nrIn').querySelector('.exp-deck .exp-card.top');
+    if (k === 'pass') return nrFly(card, 'left');
+    if (k === 'like') return nrFly(card, 'right');
+    if (k === 'go') return nrFly(card, 'go');
+    if (k === 'undo') { expUndo(d, nr.L, Date.now()); nrRender(); return; }
+    if (k === 'again') { if (d.phase === 'pause' && d.passed.length) { d.batch = d.passed.splice(0); d.bi = 0; d.n++; d.phase = 'deck'; d.last = null; d.cup = null; nrRender(); } return; }
+    if (k === 'one') return nrPick(d.liked[0]);
+    if (k === 'cup') { expStartCup(d); nrRender(); nrTop(); return; }
+    if (k === 'champ') return nrPick(d.cup.champ);
+    if (k === 'rematch') { d.cup = expCupRound(expCupItems(d)); nrRender(); nrTop(); return; }
+    if (k === 'cupback') { if (expCupBack(d.cup)) nrRender(); return; }
+    if (k === 'cupexit') { if (expCupExit(d)) { nrRender(); nrTop(); } return; }
+    if (k === 'restart') { d.passed = []; d.liked = []; d.batch = Object.keys(d.seen).map(Number).sort(function (x, y) { return x - y; }); d.bi = 0; d.n++; d.phase = 'deck'; d.last = null; d.cup = null; nrRender(); nrTop(); }
+  });
+  $('nrIn').addEventListener('pointerdown', function (ev) {
+    var card = ev.target.closest('.exp-deck .exp-card.top');
+    if (!card || ev.target.closest('a, button') || nrAnim || (ev.button && ev.button > 0)) return;
+    if (expEdge(ev.clientX, window.innerWidth)) return;
+    nrDrag = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, dx: 0, dy: 0, card: card, lock: null, touch: ev.pointerType !== 'mouse', st0: $('nrBody').scrollTop };
+    try { card.setPointerCapture(ev.pointerId); } catch (er) {}
+    card.style.transition = 'none';
+  });
+  $('nrIn').addEventListener('pointermove', function (ev) {
+    var g = nrDrag;
+    if (!g || ev.pointerId !== g.id) return;
+    g.dx = ev.clientX - g.x0; g.dy = ev.clientY - g.y0;
+    if (!g.lock && !(g.lock = expLock(g.dx, g.dy))) return;
+    if (g.lock === 'v') { if (g.touch && $('nrBody')) $('nrBody').scrollTop = g.st0 - g.dy; return; }
+    g.card.style.transform = 'translate(' + g.dx + 'px,0) rotate(' + (g.dx / 14) + 'deg)';
+    g.dir = expStamp(g.card, g.dx, 0);
+  });
+  function nrDragEnd(ev) {
+    var g = nrDrag;
+    if (!g || ev.pointerId !== g.id) return;
+    nrDrag = null;
+    if (g.lock === 'v') { if (nrDirty) nrRender(); return; }
+    var dir = ev.type === 'pointercancel' || g.lock !== 'h' ? null : expSwipeDir(g.dx, 0);
+    if (dir !== (g.dir || null)) dir = null;
+    if (dir) { nrFly(g.card, dir); return; }
+    g.card.style.transition = 'transform .2s ease-out';
+    g.card.style.transform = '';
+    expStamp(g.card, 0, 0);
+    if (nrDirty) setTimeout(nrRender, 210);
+  }
+  $('nrIn').addEventListener('pointerup', nrDragEnd);
+  $('nrIn').addEventListener('pointercancel', nrDragEnd);
+  // @near-end
   // @rec-begin 推薦 탭 카드 더미: 추천 목록을 16장씩(換一批마다 다음 16장) 메인 실험 카드와 같은 손동작으로 넘기고(→想吃 ←略過) 想吃끼리 토너먼트.
   // 실험 부품(expSwipe·expCupRound·expLock…)은 계산만 빌린다. expQueue·expLog를 부르지 않으므로 넘기기·對決은 實驗紀錄에 남지 않는다.
   // 고르면(就這個·冠軍) 예전 推薦 카드를 누른 것과 같이 確定 바(選擇方式 推薦)를 연다.
@@ -4853,7 +5166,7 @@
     if (k === 'go') return rdFly(card, 'go');
     if (k === 'undo') { expUndo(d, L, Date.now()); rdRedraw(); return; }
     if (k === 'cup') { expStartCup(d); rdRedraw(); cupToTop($('recList')); return; }
-    if (k === 'near') { toast(TXT.exp.nearSoon); return; }
+    if (k === 'near') { nrOpen(d.cup.champ.menu, d.cup.champ.type, 'rd'); return; }
     if (k === 'rematch') { d.cup = expCupRound(expCupItems(d)); rdRedraw(); cupToTop($('recList')); return; }
     if (k === 'cupback') { if (expCupBack(d.cup)) rdRedraw(); return; }
     if (k === 'cupexit') { if (expCupExit(d)) { rdRedraw(); scrollToContentTop(); } return; }
@@ -5462,7 +5775,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.17-b';
+  var APP_VERSION = '2026.12.17-c';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
