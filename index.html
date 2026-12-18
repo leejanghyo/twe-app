@@ -2389,7 +2389,7 @@
     }
     if (!(rvQ && rvQ.length) && !rvBusy) { state.resv = boot.resv || null; renderResv(); }   // 考慮中 카드(서버 응답일 때만, 보관분에는 없음. 담기·빼기 보내는 중이면 그 결과를 기다림)
     state.pm = boot.prevMeal || null; renderPm();   // 「上一餐吃了什麼？」(서버 응답일 때만, 보관분에는 없음)
-    state.recap = boot.recap || null; renderRecap();
+    state.meId = (boot.me && boot.me.id) || ''; state.recap = boot.recap || null; renderRecap();
     if (boot.ann) { state.ann = boot.ann; annDot(); }   // 更新通知 빨간 점
     cacheWrite();
     renderTop();
@@ -3276,10 +3276,8 @@
     if (A.tm) c.drawImage(A.tm, cx - 160, 110, 320, 336);
     putText(c, fmt(TXT.share.eat, { menu: p.menu }), cx, 560, { size: 96, weight: 800, maxW: 920, min: 44 });
     var y = 680;
-    if (p.shop) {
-      putText(c, p.shop, cx, y, { size: 58, weight: 700, color: '#e4572e', maxW: 900, min: 34 }); y += 80;
-      if (typeof p.dist === 'number') { putText(c, nrDist(p.dist), cx, y, { size: 44, color: '#8a7f77' }); y += 70; }
-    }
+    if (p.shop) { putText(c, p.shop, cx, y, { size: 58, weight: 700, color: '#e4572e', maxW: 900, min: 34 }); y += 80; }
+    if (typeof p.dist === 'number') { putText(c, nrDist(p.dist), cx, y, { size: 44, color: '#8a7f77' }); y += 70; }
     var w = psWho(p);
     if (w) {
       c.font = '700 44px ' + CV_FONT; var tw = c.measureText(w).width + 80;
@@ -3287,8 +3285,8 @@
       putText(c, w, cx, y + 58, { size: 44, weight: 700, color: '#2b2420' });
     }
   }
-  // 주간 한 줄 회고: 서버가 월요일에만 recap을 준다. [知道了] → 같은 주(week = 그 월요일) 다시 안 보임
-  var RECAP_KEY = 'ttwhat.recapSeen';
+  // 주간 한 줄 회고: 서버가 월요일에만 recap을 준다. [知道了] → 같은 주(week = 그 월요일) 다시 안 보임. 같은 기기에서 계정을 바꿔도 따로(키에 계정 ID)
+  function rcpKey() { return 'ttwhat.recapSeen.' + (state.meId || ''); }
   function rcpText(r) {
     var T = TXT.recap, top = (r.top || []).slice(0, 3);
     return top.length ? fmt(T.t, { list: top.map(function (x) { return fmt(T.item, { n: x.n, t: x.t }); }).join('、'), n: r.total }) : fmt(T.only, { n: r.total });
@@ -3296,14 +3294,14 @@
   function renderRecap() {
     var box = $('recapBox'), r = state.recap;
     if (!box) return;
-    if (!r || !r.week || !token || isClinic() || lsGet(RECAP_KEY) === r.week) { box.innerHTML = ''; return; }
+    if (!r || !r.week || !token || isClinic() || !state.meId || lsGet(rcpKey()) === r.week) { box.innerHTML = ''; return; }
     box.innerHTML = '<div class="rcp-card" role="status"><span class="rcp-mc">' + MASCOT.svg('happy', { size: 40 }) + '</span><span class="rcp-t">' + esc(rcpText(r)) + '</span>' +
       '<button type="button" class="rcp-ok" data-rcp="ok">' + esc(TXT.recap.ok) + '</button></div>';
   }
   $('recapBox').addEventListener('click', function (ev) {
     var b = ev.target.closest ? ev.target.closest('[data-rcp]') : null, r = state.recap;
     if (!b || !r) return;
-    lsSet(RECAP_KEY, r.week); renderRecap();
+    lsSet(rcpKey(), r.week); renderRecap();
     if (typeof expFit === 'function') expFit();
   });
   // @b7b-end
@@ -6738,7 +6736,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.18-e';
+  var APP_VERSION = '2026.12.18-f';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
