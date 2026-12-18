@@ -2608,7 +2608,7 @@
       // 서버가 up·bandUp을 주면(같은 문턱으로 전후를 계산) 그것만 믿는다 — 문턱이 바뀐 뒤(12-01) 보관분 Lv와 비교해 거짓 연출이 뜨지 않게.
       var sameKind = !!prev.band && typeof lv.up !== 'boolean';
       if (lv.bandUp || (sameKind && lv.band > prev.band)) setTimeout(function () { showLevelUp(lv); }, inCel ? 3000 : 500);
-      else if (lv.up || (sameKind && lv.lv > prev.lv)) lvUpToast(lv, lv.quest ? 1000 + 3200 : 600);
+      else if (lv.up || (sameKind && lv.lv > prev.lv)) lvUpToast(lv, (inCel ? 2600 : 0) + (lv.quest ? 1000 + 3200 : 600));
     }
     if (!fromBoot && lv.quest) setTimeout(function () { questToast(lv.quest); }, inCel ? 3200 : 1000);   // 축하 카드와 겹치지 않게 닫힌 뒤
     renderProf();
@@ -2857,7 +2857,7 @@
       '<div class="cel-t">' + esc(fmt(TXT.cel.t, { menu: menu })) + '</div><div class="cel-p">' + esc(say[Math.floor(Math.random() * say.length)]) + '</div>' +
       (L ? '<div class="cel-lv"><span class="cel-lvn">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</span><span class="cel-bar"><i style="width:' + L.pct + '%"></i></span><span class="cel-xp">' + esc(TXT.cel.wait) + '</span></div>' : '') + '</div>';
     o.classList.add('on');
-    cel = { menu: menu, t: setTimeout(closeCel, CEL_WAIT_MS), filled: false };
+    cel = { menu: menu, t: setTimeout(closeCel, L ? CEL_WAIT_MS : 3000), filled: false };
     pmVis();
   }
   function closeCel() {
@@ -4657,7 +4657,7 @@
     expFit(); pmVis();
   }
   // ===== 糰糰幫我選(v2 블록 5): 「먹을 때가 된」 점수(서버 score) 상위 TD_POOL개 중 1장 → 就這個 / 換一個(TD_SWAPS번) / 找附近的店 =====
-  var TD_POOL = 5, TD_SWAPS = 3, td = null;
+  var TD_POOL = 5, TD_SWAPS = 3, td = null, tdLast = null;   // tdLast: 같은 끼니에 다시 열면 換一個 횟수·본 카드를 이어 간다
   /** 후보: 점수 있는 카드(最近常吃·週菜單·常備)를 점수 높은 순(같으면 목록 순) TD_POOL개. 점수 있는 카드가 모자라면 목록 순서로 채운다 */
   function tdPool(list) {
     var sc = [], rest = [];
@@ -4678,7 +4678,8 @@
     var pool = tdPool(e.list);
     if (!pool.length) return;
     var cur = Math.min(pool.length - 1, Math.floor(Math.random() * pool.length));
-    td = { key: expKey(e), pool: pool, cur: cur, seen: [cur], swaps: 0 };
+    td = tdLast && tdLast.key === expKey(e) && tdLast.pool.length === pool.length ? tdLast : { key: expKey(e), pool: pool, cur: cur, seen: [cur], swaps: 0 };
+    tdLast = td;
     modeSet('solo', true); renderExp(); $('scroller').scrollTop = 0;
   }
   function tdHtml(t) {
@@ -4701,7 +4702,7 @@
       renderExp(); return;
     }
     if (k === 'near') { nrOpen(it.menu, it.type, 'exp'); return; }
-    if (k === 'go') { td = null; expAccept(it.menu, '糰糰選', expDeck ? JSON.parse(JSON.stringify(expDeck)) : null, t.swaps); }
+    if (k === 'go') { td = null; tdLast = null; expAccept(it.menu, '糰糰選', expDeck ? JSON.parse(JSON.stringify(expDeck)) : null, t.swaps); }
   }
   /** 「今天午餐吃了什麼呀」 補記 상자: 결정 흐름(토너먼트·冠軍, 就這個 뒤 復原 막대, 糰糰幫我選, 축하 카드) 동안은 숨긴다 */
   function pmHide() { return !!(expUbar || td || cel || (expShow(state.exp) && expDeck && expDeck.phase === 'cup')); }
@@ -5144,6 +5145,7 @@
     function go() {
       api.withSuccessHandler(function (r) {
         celebrate(it.menu);
+        if (me.from === 'exp') { td = null; tdLast = null; }   // 糰糰幫我選·冠軍에서 연 가게를 기록했으면 그 화면을 다시 누르지 않게
         if (r && r.lv) applyLevel(r.lv, false);
         if (nr === me) nrClose(true);
         refreshBoot(true);
@@ -5387,9 +5389,9 @@
     if (d.stage === 'setup' || d.stage === 'loading' || d.stage === 'err') d.stage = 'live';
     duoRender();
     duoSchedule();
-    if (was === 'champ' && v.step === 'done' && v.rec && !v.rec.byMe) {   // 다른 사람이 就這個 → 내 몫 1행도 기록됨: 축하 + 경험치 막대
+    if ((was === 'cards' || was === 'cup' || was === 'champ') && v.step === 'done' && v.rec && !v.rec.byMe) {   // 다른 사람이 就這個 → 내 몫 1행도 기록됨: 축하 + 경험치 막대
       celebrate(v.rec.menu || duoName(v.champ));
-      api.withSuccessHandler(function (lv) { if (lv) applyLevel(lv, false); }).withFailureHandler(function () {}).getLevelSummary(token);
+      api.withSuccessHandler(function (lv) { if (lv) applyLevel(lv, false); else closeCel(); }).withFailureHandler(function () { closeCel(); }).getLevelSummary(token);
     }
   }
   /** 경기가 끝난 것(새 last)을 처음 보면 DUO_REV_MS 동안 「拉麵 2 : 1 牛肉麵」. 처음 연 화면·표 수 없는 옛 경기는 건너뜀. 누가 어느 쪽을 골랐는지는 서버가 주지 않는다 */
@@ -5416,8 +5418,8 @@
   function duoTallyHtml(L) {
     if (!L || !L.length) return '';
     return '<div class="duo-tally"><div class="dt-t">' + esc(duoTx(duo).tallyT) + '</div>' + L.map(function (t) {
-      var n = t.n || [0, 0];
-      return '<div class="dt-r"><span' + (t.wm === t.am ? ' class="w"' : '') + '>' + esc(t.am) + '</span><b>' + esc(n[0] + ' : ' + n[1]) + '</b><span' + (t.wm === t.am ? '' : ' class="w"') + '>' + esc(t.bm) + '</span></div>';
+      var n = t.n || [0, 0], aw = typeof t.aw === 'boolean' ? t.aw : t.wm === t.am;
+      return '<div class="dt-r"><span' + (aw ? ' class="w"' : '') + '>' + esc(t.am) + '</span><b>' + esc(n[0] + ' : ' + n[1]) + '</b><span' + (aw ? '' : ' class="w"') + '>' + esc(t.bm) + '</span></div>';
     }).join('') + '</div>';
   }
   function duoSchedule() {
@@ -6500,7 +6502,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.18-a';
+  var APP_VERSION = '2026.12.18-b';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
