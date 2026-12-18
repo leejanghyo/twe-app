@@ -5543,7 +5543,11 @@
     if (document.visibilityState !== 'visible' || d.sending || duoDrag || duoAnim) { d.poll = setTimeout(function () { duoPoll(d); }, DUO_POLL_MS); return; }
     if (d.queue.length) { duoFlush(); return; }
     api.withSuccessHandler(function (v) { if (duo === d) duoTake(v); })
-      .withFailureHandler(function () { if (duo === d) d.poll = setTimeout(function () { duoPoll(d); }, DUO_POLL_MS * 2); })[duoFn(duo, 'Get')](duoTok(d), d.v.id);
+      .withFailureHandler(function (er) {
+        if (duo !== d) return;
+        if (d.gtok && /找不到這一場/.test((er && er.message) || '')) { gstSave(null); duoStopPoll(d); d.stage = 'err'; d.err = er.message; return duoRender(); }   // 손님 판이 지워짐: 다시 물어도 같음
+        d.poll = setTimeout(function () { duoPoll(d); }, DUO_POLL_MS * 2);
+      })[duoFn(duo, 'Get')](duoTok(d), d.v.id);
   }
   function duoLeft(d) { return Math.max(0, Math.ceil((d.v.endMs - (Date.now() + d.skew)) / 1000)); }
   function duoTickClock(d) {
@@ -6618,7 +6622,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.18-c';
+  var APP_VERSION = '2026.12.18-d';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
