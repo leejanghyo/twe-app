@@ -278,8 +278,12 @@
     .duo-share-t { font-size: 16px; font-weight: 800; } .duo-share p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
     .duo-share-b { display: flex; flex-direction: column; align-items: center; gap: 6px; } .duo-share .exp-big { margin-top: 8px; }
     .crowd-mem { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 340px; margin: 0 auto 10px; }
-    .crowd-m { display: inline-flex; align-items: center; gap: 5px; max-width: 160px; padding: 4px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .crowd-m { display: inline-flex; align-items: center; gap: 5px; max-width: 210px; padding: 4px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .crowd-m.me { border-color: var(--accent); } .crowd-m small { font-weight: 500; color: var(--muted); font-size: 12px; }
+    .gst-tag { flex: none; padding: 1px 6px; border-radius: 6px; background: var(--line); color: var(--muted); font-size: 11px; font-weight: 700; }
+    .gst-cta { max-width: 340px; margin: 14px auto 0; padding: 12px; border-radius: 16px; background: var(--accent-soft); text-align: center; }
+    .gst-cta p { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: var(--ink); }
+    .who-box button.gst-btn { margin-top: 12px; font-size: 15px; padding: 11px; background: var(--card); color: var(--accent); border: 1.5px solid var(--accent); }
     .duo-mins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 320px; margin: 12px auto 0; }
     .duo-mins .nr-area.on { border-color: var(--accent); background: var(--accent-soft); }
     .exp-btns.duo-btns { grid-template-columns: 1fr 1fr; }
@@ -1318,6 +1322,7 @@
       <div class="nick-actions">
         <button class="btn n-save" id="claimSave" style="width:100%">註冊</button>
       </div>
+      <button class="btn gst-btn" id="claimGuest" type="button" style="display:none"></button>
       <div class="agree">註冊即表示同意<a data-legal="terms">服務條款</a>與<a data-legal="privacy">隱私權政策</a></div>
       <div class="id-switch"><a id="toLoginLink">已有帳號？登入</a></div>
     </div>
@@ -1332,7 +1337,21 @@
       <div class="nick-actions">
         <button class="btn n-save" id="loginSave" style="width:100%">登入</button>
       </div>
+      <button class="btn gst-btn" id="loginGuest" type="button" style="display:none"></button>
       <div class="id-switch"><a id="toClaimLink">還沒有帳號？註冊</a></div>
+    </div>
+  </div>
+
+  <div class="who-modal" id="guestModal">
+    <div class="who-box nick-box">
+      <h2>用暱稱加入</h2>
+      <div class="nick-guide" id="guestGuide"></div>
+      <input id="guestNick" maxlength="12" placeholder="暱稱（最多 12 個字）" autocomplete="off" autocorrect="off" spellcheck="false" style="margin-top:10px">
+      <div class="nick-err" id="guestErr"></div>
+      <div class="nick-actions">
+        <button class="btn n-cancel" id="guestBack" type="button">返回</button>
+        <button class="btn n-save" id="guestGo" type="button">加入</button>
+      </div>
     </div>
   </div>
 
@@ -2068,7 +2087,24 @@
       "copied": "連結複製好了",
       "shareText": "一起決定今天吃什麼！打開連結一起滑卡片 🍜",
       "src": { "最近常吃": "最近常吃", "週菜單": "這週的菜單", "常備": "常備菜單", "推薦": "糰糰推薦" },
-      "fail": "沒有成功，再試一次"
+      "fail": "沒有成功，再試一次",
+      "gst": {
+        "btn": "不登入，用暱稱加入",
+        "resume": "回到這一場（訪客）",
+        "p": "不用註冊，只在這一場使用。結束後暱稱就會刪掉，也不會留下紀錄",
+        "go": "加入",
+        "joining": "加入中…",
+        "empty": "請輸入暱稱",
+        "long": "暱稱最多 12 個字",
+        "tag": "訪客",
+        "doneT": "決定了：{menu}",
+        "doneP": "訪客不會留下紀錄",
+        "doneBy": "{by} 按了就這個・訪客不會留下紀錄",
+        "accDoneP": "已經幫你記了一筆（訪客不記錄）",
+        "accDoneBy": "{by} 按了就這個，已經幫你記了一筆",
+        "cta": "建立帳號，下次就能留下紀錄",
+        "signup": "建立帳號"
+      }
     },
     "crowd": {
       "titleSetup": "一群人一起決定",
@@ -5337,6 +5373,75 @@
     if (cr) { pendingCrowd = ''; lsSet(CROWD_JOIN_KEY, ''); } else { pendingDuo = ''; lsSet(DUO_JOIN_KEY, ''); }
     try { var u = new URL(location.href); u.searchParams.delete(cr ? 'crowd' : 'duo'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); } catch (e) {}
   }
+  // 손님(Guest.gs, 블록 7a): 로그인 없이 링크 판에만. 손님 토큰은 sessionStorage(탭을 닫으면 사라짐)에만 두고 판 끝·[建立帳號] 때 지운다
+  var GST_KEY = 'ttwhat.gst';
+  function gstLoad() { try { var o = JSON.parse(sessionStorage.getItem(GST_KEY) || 'null'); return o && o.tok && o.id ? o : null; } catch (e) { return null; } }
+  function gstSave(o) { try { if (o) sessionStorage.setItem(GST_KEY, JSON.stringify(o)); else sessionStorage.removeItem(GST_KEY); } catch (e) {} }
+  function duoTok(d) { return (d && d.gtok) || token; }
+  function gstKind() { return pendingDuo ? 'duo' : pendingCrowd ? 'crowd' : ''; }
+  /** 이어 할 손님 판: 주소의 새 링크가 다른 판이면 그 링크가 이긴다 */
+  function gstCur() {
+    var o = gstLoad(), k = gstKind();
+    return o && (!k || (o.kind === k && o.code === (k === 'crowd' ? pendingCrowd : pendingDuo))) ? o : null;
+  }
+  /** 로그인·가입 창의 손님 버튼: 로그인 안 했고 링크로 열었거나 이어 할 손님 판이 있을 때만 */
+  function gstSync() {
+    var o = gstCur(), show = !token && (!!o || !!gstKind()), G = TXT.duo.gst;
+    ['loginGuest', 'claimGuest'].forEach(function (id) { var b = $(id); if (b) { b.style.display = show ? '' : 'none'; b.textContent = o ? G.resume : G.btn; } });
+  }
+  function gstIdHide() { $('loginModal').style.display = 'none'; $('claimModal').style.display = 'none'; }
+  function gstOpenNick() {
+    var o = gstCur();
+    if (o) { if (gstKind()) duoClearPending(o.kind); return gstResume(o); }
+    if (!gstKind()) return gstSync();
+    gstIdHide();
+    $('guestGuide').textContent = TXT.duo.gst.p; $('guestErr').textContent = ''; $('guestGo').disabled = false; $('guestGo').textContent = TXT.duo.gst.go;
+    $('guestModal').style.display = 'flex';
+    setTimeout(function () { $('guestNick').focus(); }, 0);
+  }
+  function gstBackToLogin() { $('guestModal').style.display = 'none'; if (!token) { $('loginModal').style.display = 'flex'; gstSync(); } }
+  function gstJoin() {
+    var kind = gstKind(), code = kind === 'crowd' ? pendingCrowd : pendingDuo, G = TXT.duo.gst, go = $('guestGo');
+    var nick = String($('guestNick').value || '').replace(/\s+/g, ' ').trim();
+    if (!kind) return gstBackToLogin();
+    if (!nick) { $('guestErr').textContent = G.empty; return; }
+    if (Array.from(nick).length > 12) { $('guestErr').textContent = G.long; return; }
+    if (go.disabled) return;
+    go.disabled = true; go.textContent = G.joining; $('guestErr').textContent = '';
+    api.withSuccessHandler(function (r) {
+      go.disabled = false; go.textContent = G.go;
+      if (token || !r || !r.v) return;
+      duoClearPending(kind);
+      gstSave({ kind: kind, id: r.v.id, code: code, tok: r.gtok });
+      $('guestModal').style.display = 'none';
+      duo = duoNew('loading', kind); duo.gtok = r.gtok; duoShow(); duoTake(r.v);
+    }).withFailureHandler(function (er) { go.disabled = false; go.textContent = G.go; $('guestErr').textContent = (er && er.message) || TXT.duo.fail; })
+      [kind === 'crowd' ? 'crowdJoinGuest' : 'duoJoinGuest'](code, nick, '');
+  }
+  function gstResume(o) {
+    gstIdHide(); $('guestModal').style.display = 'none';
+    duo = duoNew('loading', o.kind); duo.gtok = o.tok; duoShow(); duoRender();
+    var me = duo;
+    api.withSuccessHandler(function (v) { if (duo === me) duoTake(v); })
+      .withFailureHandler(function (er) { gstSave(null); if (duo !== me) return; me.stage = 'err'; me.err = (er && er.message) || duoTx(me).fail; duoRender(); })
+      [duoFn(me, 'Get')](o.tok, o.id);
+  }
+  /** 끝 화면 [建立帳號]: 손님 토큰을 지우고 기존 가입 창으로 */
+  function gstSignup() {
+    gstSave(null); duoClose(false);
+    $('loginModal').style.display = 'none'; $('claimErr').textContent = '';
+    $('claimModal').style.display = 'flex'; gstSync();
+    setTimeout(function () { $('claimAccount').focus(); }, 0);
+  }
+  function gstTag() { return '<span class="gst-tag">' + esc(TXT.duo.gst.tag) + '</span>'; }
+  function gstCtaHtml(main) {
+    var G = TXT.duo.gst;
+    return '<div class="gst-cta"><p>' + esc(G.cta) + '</p><button type="button" class="exp-big' + (main ? ' go' : '') + '" data-duo="signup">' + esc(G.signup) + '</button></div>';
+  }
+  ['loginGuest', 'claimGuest'].forEach(function (id) { $(id).addEventListener('click', gstOpenNick); });
+  $('guestGo').addEventListener('click', gstJoin);
+  $('guestBack').addEventListener('click', gstBackToLogin);
+  $('guestNick').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) gstJoin(); });
   function duoCrowd(d) { return !!(d && d.kind === 'crowd'); }
   function duoFn(d, n) { return (duoCrowd(d) ? 'crowd' : 'duo') + n; }
   var duoCrowdTxt = null;
@@ -5367,9 +5472,11 @@
       [duoFn(me, 'Join')](token, code);
   }
   function duoClose(home) {
+    var guest = !!(duo && duo.gtok);
     if (duo) { duoFlush(); duoStopPoll(duo); }
     duo = null; duoDrag = null; duoAnim = false;
     $('duoOv').hidden = true; document.body.classList.remove('nr-on'); $('duoIn').innerHTML = '';
+    if (guest) { if (!token) { $('loginModal').style.display = 'flex'; gstSync(); } return; }   // 손님은 뒤가 로그인 창(판이 남아 있으면 「回到這一場」)
     if (home) { showTab('home'); modeSet('pick'); }
   }
   function duoStopPoll(d) { if (d.poll) clearTimeout(d.poll); if (d.tick) clearInterval(d.tick); d.poll = d.tick = null; }
@@ -5386,10 +5493,11 @@
     // 上一張로 지운 표는 지우기가 서버에 닿기 전 늦게 온 옛 답으로 되살리지 않는다
     if (v.step === 'cards' && v.mine) Object.keys(v.mine.votes || {}).forEach(function (k) { if (!d.local.hasOwnProperty(k) && !d.cleared[k]) d.local[k] = v.mine.votes[k] ? '想吃' : '略過'; });
     d.v = v;
+    if (d.gtok && !duoLive(v)) gstSave(null);   // 판이 끝나면 기기의 손님 토큰도 지운다(화면은 메모리 값으로 끝까지)
     if (d.stage === 'setup' || d.stage === 'loading' || d.stage === 'err') d.stage = 'live';
     duoRender();
     duoSchedule();
-    if ((was === 'cards' || was === 'cup' || was === 'champ') && v.step === 'done' && v.rec && !v.rec.byMe) {   // 다른 사람이 就這個 → 내 몫 1행도 기록됨: 축하 + 경험치 막대
+    if (!d.gtok && (was === 'cards' || was === 'cup' || was === 'champ') && v.step === 'done' && v.rec && !v.rec.byMe) {   // 다른 사람이 就這個 → 내 몫 1행도 기록됨: 축하 + 경험치 막대
       celebrate(v.rec.menu || duoName(v.champ));
       api.withSuccessHandler(function (lv) { if (lv) applyLevel(lv, false); else closeCel(); }).withFailureHandler(function () { closeCel(); }).getLevelSummary(token);
     }
@@ -5435,7 +5543,7 @@
     if (document.visibilityState !== 'visible' || d.sending || duoDrag || duoAnim) { d.poll = setTimeout(function () { duoPoll(d); }, DUO_POLL_MS); return; }
     if (d.queue.length) { duoFlush(); return; }
     api.withSuccessHandler(function (v) { if (duo === d) duoTake(v); })
-      .withFailureHandler(function () { if (duo === d) d.poll = setTimeout(function () { duoPoll(d); }, DUO_POLL_MS * 2); })[duoFn(duo, 'Get')](token, d.v.id);
+      .withFailureHandler(function () { if (duo === d) d.poll = setTimeout(function () { duoPoll(d); }, DUO_POLL_MS * 2); })[duoFn(duo, 'Get')](duoTok(d), d.v.id);
   }
   function duoLeft(d) { return Math.max(0, Math.ceil((d.v.endMs - (Date.now() + d.skew)) / 1000)); }
   function duoTickClock(d) {
@@ -5468,7 +5576,7 @@
         d.sending = false; if (duo !== d) return;
         if (d.sk === sk) d.queue = batch.concat(d.queue);
         toast((er && er.message) || duoTx(duo).fail, true); duoSchedule();
-      })[duoFn(duo, 'Vote')](token, d.v.id, { sk: sk, votes: batch });
+      })[duoFn(duo, 'Vote')](duoTok(d), d.v.id, { sk: sk, votes: batch });
   }
   function duoUndo() {
     var d = duo, k = d.hist.pop();
@@ -5483,7 +5591,7 @@
     d.picking = true; c.myPick = side; duoRender();
     api.withSuccessHandler(function (v) { if (duo !== d) return; d.picking = false; duoTake(v); })
       .withFailureHandler(function (er) { if (duo !== d) return; d.picking = false; c.myPick = null; duoRender(); toast((er && er.message) || duoTx(duo).fail, true); })
-      [duoFn(duo, 'CupPick')](token, d.v.id, { gk: c.gk, side: side });
+      [duoFn(duo, 'CupPick')](duoTok(d), d.v.id, { gk: c.gk, side: side });
   }
   function duoPickNow() {
     var d = duo;
@@ -5495,8 +5603,8 @@
       if (duo !== d) return;
       d.busy = false; duoTake(v);
       if (v.already) toast(fmt(duoTx(duo).already, { by: (v.rec && v.rec.by) || '' }));
-      refreshBoot(true);
-    }).withFailureHandler(function (er) { if (duo !== d) return; d.busy = false; duoRender(); toast((er && er.message) || TXT.toast.recordFail, true); })[duoFn(duo, 'Pick')](token, d.v.id);
+      if (!d.gtok) refreshBoot(true);
+    }).withFailureHandler(function (er) { if (duo !== d) return; d.busy = false; duoRender(); toast((er && er.message) || TXT.toast.recordFail, true); })[duoFn(duo, 'Pick')](duoTok(d), d.v.id);
   }
   function duoLocate() {
     var d = duo;
@@ -5527,7 +5635,7 @@
     }).withFailureHandler(function (er) {
       if (duo !== d) return;
       d.pos = null; d.stage = 'live'; d.nearMsg = (er && er.message) || duoTx(duo).fail; duoRender();
-    })[duoFn(duo, 'Near')](token, d.v.id, p);
+    })[duoFn(duo, 'Near')](duoTok(d), d.v.id, p);
   }
   // ----- 그리기 -----
   function duoCardBody(c) {
@@ -5544,7 +5652,7 @@
     if (v.members) return duoCrowdLine(v);
     var T = duoTx(duo), p = v.partner, who = p.joined ? p.nickname : T.partner;
     var st = !p.joined ? T.st.wait : (T.st[p.state] || '');
-    return '<div class="duo-bar" role="status"><span class="duo-who"><i class="duo-dot ' + esc(p.joined ? p.state : 'wait') + '"></i>' + esc(who) + '：' + esc(st) + '</span>' +
+    return '<div class="duo-bar" role="status"><span class="duo-who"><i class="duo-dot ' + esc(p.joined ? p.state : 'wait') + '"></i>' + esc(who) + (p.joined && p.guest ? gstTag() : '') + '：' + esc(st) + '</span>' +
       (v.step === 'cards' || v.step === 'cup' ? '<span class="duo-clock" id="duoClock">' + esc(fmt(T.left, { t: '' })) + '</span>' : '') + '</div>';
   }
   /** 一群人: 「N/8 人」 + 사람마다 점·상태(무엇을 골랐는지는 없음) */
@@ -5553,7 +5661,7 @@
     var clock = v.step === 'cards' || v.step === 'cup' ? '<span class="duo-clock" id="duoClock">' + esc(fmt(T.left, { t: '' })) + '</span>' : '';
     return '<div class="duo-bar" role="status"><span class="duo-who">' + esc(fmt(T.count, { n: ms.length, m: v.max || 8 })) + '</span>' + clock + '</div>' +
       '<div class="crowd-mem">' + ms.map(function (x) {
-        return '<span class="crowd-m' + (x.me ? ' me' : '') + '"><i class="duo-dot ' + esc(x.state) + '"></i>' + esc(x.nickname + (x.me ? T.meTag : '')) + '<small>' + esc(T.st[x.state] || '') + '</small></span>';
+        return '<span class="crowd-m' + (x.me ? ' me' : '') + '"><i class="duo-dot ' + esc(x.state) + '"></i>' + esc(x.nickname + (x.me ? T.meTag : '')) + (x.guest ? gstTag() : '') + '<small>' + esc(T.st[x.state] || '') + '</small></span>';
       }).join('') + '</div>';
   }
   /** 一群人 밀기 다 한 뒤 기다리는 문구 */
@@ -5593,7 +5701,7 @@
         '<div class="exp-sub"><button type="button" class="ichip" data-duo="backChamp">' + chipIc('back') + esc(T.backChamp) + '</button></div></div>';
     }
     if (!v) return wait(T.loading);
-    if (v.expired) return '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(T.expired) + '</h3><button type="button" class="exp-big go" data-duo="again">' + esc(T.again) + '</button></div>';
+    if (v.expired) return '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(T.expired) + '</h3>' + (v.guest ? gstCtaHtml(true) : '<button type="button" class="exp-big go" data-duo="again">' + esc(T.again) + '</button>') + '</div>';
     var h = duoPartnerLine(v), shop = v.stage === 'shop';
     if (shop && v.menuChamp) h += '<div class="nr-src">' + esc(fmt(T.shopFor, { menu: v.menuChamp.m })) + (v.near && v.near.area ? ' · ' + esc(fmt(TXT.nr.fromArea, { a: v.near.area })) : '') + '</div>';
     if (v.step === 'cards') {
@@ -5632,7 +5740,10 @@
     }
     if (v.step === 'champ' || v.step === 'done') {
       var ch = v.champ, rec = v.rec;
-      var top = v.step === 'done' ? '<h3>' + esc(fmt(T.doneT, { menu: duoName(ch) })) + '</h3><p>' + esc(rec && rec.byMe ? T.doneP : fmt(T.doneBy, { by: rec ? rec.by : '' })) + '</p>'
+      var G = T.gst, hasGst = v.members ? v.members.some(function (x) { return x.guest; }) : !!v.partner.guest;
+      var doneP = v.guest ? (rec && rec.byMe ? G.doneP : fmt(G.doneBy, { by: rec ? rec.by : '' }))
+        : hasGst ? (rec && rec.byMe ? G.accDoneP : fmt(G.accDoneBy, { by: rec ? rec.by : '' })) : rec && rec.byMe ? T.doneP : fmt(T.doneBy, { by: rec ? rec.by : '' });
+      var top = v.step === 'done' ? '<h3>' + esc(fmt(v.guest ? G.doneT : T.doneT, { menu: duoName(ch) })) + '</h3><p>' + esc(doneP) + '</p>'
         : '<h3>' + esc(fmt(E.champ, { menu: duoName(ch) })) + '</h3><p>' + esc(v.gacha ? T.gacha : v.msg === 'shopnone' ? T.shopnone : T.champP) + '</p>';
       h += '<div class="exp-end champ">' + MASCOT.svg('happy', { size: 96 }) + top + '<div class="exp-mini">' + duoCardBody(ch) + '</div>';
       if (v.step === 'champ') {
@@ -5642,12 +5753,13 @@
         if (d.nearMsg) h += '<div class="nr-cap" role="status">' + esc(d.nearMsg) + '</div>';
       }
       h += duoTallyHtml(v.tally);
+      if (v.guest) h += gstCtaHtml(v.step === 'done');
       h += '<div class="exp-sub">' + (shop ? duoMapChip(ch) : '') + (v.step === 'done' ? '<button type="button" class="ichip" data-duo="home">' + esc(T.home) + '</button>' : '') + '</div></div>';
       return h;
     }
     if (v.step === 'none') {
       return h + '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(T.noneT) + '</h3><p>' + esc(v.none === 'nobody' ? T.noneNobody : T.noneNolike) + '</p>' +
-        '<button type="button" class="exp-big go" data-duo="again">' + esc(T.again) + '</button><div class="exp-sub"><button type="button" class="ichip" data-duo="home">' + esc(T.home) + '</button></div></div>';
+        (v.guest ? gstCtaHtml(true) : '<button type="button" class="exp-big go" data-duo="again">' + esc(T.again) + '</button><div class="exp-sub"><button type="button" class="ichip" data-duo="home">' + esc(T.home) + '</button></div>') + '</div>';
     }
     return h;
   }
@@ -5715,6 +5827,7 @@
         .withFailureHandler(function (er) { if (duo !== d) return; d.stage = 'err'; d.err = (er && er.message) || duoTx(duo).fail; duoRender(); })[duoFn(duo, 'Get')](token, b.getAttribute('data-id'));
       return;
     }
+    if (k === 'signup') return gstSignup();
     if (k === 'again') { var kd = d.kind; duoClose(false); return duoOpenSetup(kd); }
     if (k === 'groups') { duoClose(false); return showTab('groups'); }
     if (k === 'share') return duoShare();
@@ -6474,9 +6587,12 @@
         .resolveLegacyWho(fromUrl);
       return;
     }
-    $('loginModal').style.display = 'flex';   // 첫 화면은 로그인(가입은 그 아래 링크)
-    setTimeout(function () { $('loginNick').focus(); }, 0);
     pendingBootstrapCb = cb;   // 로그인/가입이 끝나면 finishIdentity가 이 cb를 부른다
+    var gst = gstCur();
+    if (gst) { if (gstKind()) duoClearPending(gst.kind); gstResume(gst); return; }   // 손님으로 하던 판(새로고침): 로그인 창 대신 그 판으로
+    $('loginModal').style.display = 'flex';   // 첫 화면은 로그인(가입은 그 아래 링크)
+    gstSync();
+    setTimeout(function () { $('loginNick').focus(); }, 0);
   }
 
   function applyIdentity(tok, me) {
@@ -6502,7 +6618,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.18-b';
+  var APP_VERSION = '2026.12.18-c';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -6597,6 +6713,7 @@
   // 로그인·가입이 끝나면(또는 舊who 링크로 신원이 정해지면) 첫 화면 데이터를 받는다
   function finishIdentity(me) {
     var cb = pendingBootstrapCb; pendingBootstrapCb = null;
+    gstSave(null); $('guestModal').style.display = 'none';
     applyIdentity(me.token, me);
     if (cb) cb(); else fetchBoot('');
   }
