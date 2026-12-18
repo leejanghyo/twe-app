@@ -600,10 +600,13 @@
     .exp-cuphead { text-align: center; margin-bottom: 10px; }
     .exp-round { font-size: 24px; font-weight: 900; color: var(--accent); letter-spacing: 2px; }
     .exp-game { font-size: 13.5px; font-weight: 700; color: var(--muted); margin-top: 2px; }
-    .exp-vsc { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 340px; margin: 0 auto; padding: 12px; border-radius: 20px; border: 2px solid var(--line); background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: transform .12s, border-color .12s; }
-    .exp-vsc:active, .exp-vsc.picked { border-color: var(--accent); transform: scale(.98); }
-    .exp-vsc.picked { background: var(--accent-soft); box-shadow: 0 0 0 3px var(--accent); }
-    .cup-picking .exp-vsc:not(.picked) { opacity: .4; }
+    .exp-vsc { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; max-width: 340px; margin: 0 auto; padding: 12px; border-radius: 20px; border: 2px solid var(--line); background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: transform .08s, opacity .18s; }
+    .exp-vsc:active, .exp-vsc.picked { border-color: var(--accent); transform: scale(.97); }
+    .exp-vsc.picked { background: var(--accent-soft); }
+    .exp-vsc::after { content: ''; position: absolute; inset: -5px; border-radius: 24px; box-shadow: 0 0 0 3px var(--accent), 0 0 18px var(--accent); opacity: 0; transition: opacity .15s; pointer-events: none; }
+    .exp-vsc.picked::after { opacity: 1; }
+    .cup-picking .exp-vsc.picked { transform: scale(1.05); transition: transform .18s ease-out; }
+    .cup-picking .exp-vsc:not(.picked) { opacity: 0; transform: scale(.85); transition: transform .18s ease-in, opacity .18s ease-in; }
     .cup-nav { justify-content: space-between; max-width: 340px; margin: 0 auto 8px; }
     .exp-big .ic { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; margin-right: 5px; }
     .exp-vsc .exp-ph, .exp-mini .exp-ph { width: 104px; height: 104px; border-radius: 16px; flex: none; }
@@ -1119,22 +1122,22 @@
     .btn.sh-open svg { width: 16px; height: 16px; }
     .lv-share-row, .pkt-share-row { text-align: center; }
     .pkt-top .sh-open { margin: 8px 0 0 !important; }
-    .xp-fl { position: fixed; right: 14px; z-index: 75; pointer-events: none; font-size: 14px; font-weight: 800; padding: 4px 11px; border-radius: 999px; background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.18); animation: xpUp 1.2s ease-out forwards; }
+    .xp-fl { position: fixed; right: 14px; z-index: 75; pointer-events: none; font-size: 14px; font-weight: 800; padding: 4px 11px; border-radius: 999px; background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.18); animation: xpUp 1s ease-out forwards; }
     .xp-fl.bonus { background: var(--yolk); color: #2b2420; }
     @keyframes xpUp { 0% { opacity: 0; transform: translateY(8px) scale(.9); } 15% { opacity: 1; transform: translateY(0) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px); } }
     .cel { position: fixed; inset: 0; z-index: 78; display: none; pointer-events: none; }
     .cel.on { display: block; }
     .cel-cf { position: absolute; inset: 0; overflow: hidden; }
-    .cel-cf i { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; opacity: 0; animation: cfFall 1s ease-in forwards; }
+    .cel-cf i { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; opacity: 0; animation: cfFall .75s ease-in forwards; }
     .cel-box { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 70px); transform: translateX(-50%); width: min(320px, calc(100vw - 32px)); box-sizing: border-box; pointer-events: auto; cursor: pointer;
       background: var(--card); color: var(--ink); border: 2px solid var(--accent); border-radius: 22px; padding: 12px 16px 14px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.22); animation: lvPop .3s ease-out; }
-    .cel-box > svg { display: block; margin: 0 auto; animation: celHop .5s ease-out 2; }
+    .cel-box > svg { display: block; margin: 0 auto; animation: celHop .5s ease-out 1; }
     .cel-t { font-size: 20px; font-weight: 900; color: var(--accent); margin-top: 2px; overflow-wrap: anywhere; }
     .cel-p { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
     .cel-lv { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; margin-top: 10px; }
     .cel-lvn { font-size: 13px; font-weight: 800; color: var(--ink); }
     .cel-bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
-    .cel-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width .8s ease-out; }
+    .cel-bar i { display: block; width: 100%; height: 100%; border-radius: 999px; background: var(--accent); transform-origin: 0 50%; transition: transform .45s ease-out; }
     .cel-xp { font-size: 13px; font-weight: 800; color: var(--muted); white-space: nowrap; min-width: 64px; text-align: right; }
     .cel-xp.on { color: var(--accent); animation: lvPop .3s ease-out; }
     .cel-share { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; border: 1.5px solid var(--accent); background: var(--card); color: var(--accent); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 800; cursor: pointer; }
@@ -1145,6 +1148,34 @@
     @keyframes celHop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px) scale(1.04); } }
     .prof-bar i { transition: width .8s ease-out; }
     @media (prefers-reduced-motion: reduce) { .cel-cf { display: none; } .cel-box, .cel-box > svg, .cel-xp.on, .rev-n, .td-box .exp-mini { animation: none; } .cel-bar i, .prof-bar i { transition: none; } }
+    /* 카드 손맛(v2 블록 8): 움직임은 transform·opacity만. 시간은 JS FX 표와 맞춘다(전부 1초 이하) */
+    .fx-layer { position: fixed; inset: 0; z-index: 77; pointer-events: none; overflow: hidden; }
+    .fx-layer > * { position: fixed; pointer-events: none; will-change: transform, opacity; }
+    .fx-layer .exp-card { margin: 0; box-sizing: border-box; }
+    .fx-spark { width: 8px; height: 8px; border-radius: 50%; background: var(--yolk, #f7b538); }
+    .fx-spark.yes { background: var(--ok); }
+    .fx-spark.no { background: var(--muted); }
+    .fx-heart { width: 30px; height: 30px; margin: -15px 0 0 -15px; color: #e4572e; }
+    .fx-heart svg { width: 100%; height: 100%; fill: currentColor; }
+    .fx-combo { font-size: 15px; font-weight: 900; color: var(--ok); background: var(--card); border: 1.5px solid var(--ok); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+    .fx-cf { width: 8px; height: 14px; border-radius: 2px; }
+    .exp-glow { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; z-index: 3; }
+    .exp-glow.yes { box-shadow: inset 0 0 0 4px var(--ok), inset 0 0 28px var(--ok); }
+    .exp-glow.no { box-shadow: inset 0 0 0 4px var(--muted), inset 0 0 28px var(--muted); }
+    .exp-deck .exp-card.top.fx-pop { animation: fxPop .2s ease-out; }
+    @keyframes fxPop { 0% { transform: translateY(16px) scale(.94); } 65% { transform: translateY(-2px) scale(1.03); } 100% { transform: none; } }
+    .exp-card.rare { border-color: #e0a92e; border-width: 2.5px; }
+    .exp-card.rare.rec { border-color: #5aa9e6; }
+    .exp-card.rare .exp-shine { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; z-index: 2; opacity: 0;
+      background: linear-gradient(100deg, transparent 0%, rgba(255,240,190,.75) 50%, transparent 100%); transform: translateX(-120%); }
+    .exp-card.rare.rec .exp-shine { background: linear-gradient(100deg, transparent 0%, rgba(205,232,255,.8) 50%, transparent 100%); }
+    .exp-card.rare.fx-shine .exp-shine { animation: fxShine .9s ease-in-out 1; }
+    @keyframes fxShine { 0% { opacity: 1; transform: translateX(-120%); } 100% { opacity: 1; transform: translateX(260%); } }
+    .exp-btns button, .exp-big, .ichip, .mode-btn, .cel-share { touch-action: manipulation; transition: transform .08s ease-out; }
+    .exp-btns button:active, .exp-big:active, .ichip:active, .cel-share:active { transform: scale(.95); }
+    .exp-big:disabled:active, .ichip:disabled:active { transform: none; }
+    .exp-end.champ .exp-big.go { min-height: 60px; font-size: 20px; }
+    @media (prefers-reduced-motion: reduce) { .exp-deck .exp-card.top.fx-pop, .exp-card.rare.fx-shine .exp-shine { animation: none; } .cup-picking .exp-vsc.picked, .cup-picking .exp-vsc:not(.picked) { transition: none; } }
     .lvup { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; background: rgba(43,36,32,.35); }
     .lvup.on { display: flex; }
     .lvup-box { position: relative; background: var(--card); color: var(--ink); border-radius: 20px; padding: 18px 26px 20px; text-align: center; width: min(300px, 86vw); box-shadow: 0 10px 34px rgba(0,0,0,.3); animation: lvPop .35s ease-out; }
@@ -1154,7 +1185,7 @@
     .lvup-s { font-size: 14px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
     @keyframes lvPop { 0% { transform: scale(.85); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
     .lvup-cf { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-    .lvup-cf i { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; opacity: 0; animation: cfFall 1.7s ease-in forwards; }
+    .lvup-cf i { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; opacity: 0; animation: cfFall .75s ease-in forwards; }
     @keyframes cfFall { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--dx), 110vh) rotate(420deg); } }
     @media (prefers-reduced-motion: reduce) { .lvup-cf i, .xp-fl, .lvup-box { animation: none; } .lvup-cf { display: none; } .xp-fl { opacity: 1; } }
     .sh-box { width: min(380px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; padding: 18px 18px 16px; }
@@ -1392,6 +1423,7 @@
       <button class="btn set-fb" id="setNotify" type="button">通知</button>
       <button class="btn set-fb" id="setFb" type="button">意見回饋</button>
       <label class="theme-row" for="setDark"><span>深色模式</span><input type="checkbox" class="sw" id="setDark"></label>
+      <label class="theme-row" for="setSfx"><span>音效</span><input type="checkbox" class="sw" id="setSfx"></label>
       <button class="btn set-out" id="setOut" type="button">登出</button>
       <div class="set-links"><a class="ichip mut" role="button" data-legal="terms"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg>服務條款</a><a class="ichip mut" role="button" data-legal="privacy"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>隱私權政策</a></div>
       <div class="set-ver" id="setVer"></div>
@@ -1848,6 +1880,7 @@
       "netFail": "連不上線，糰糰也很無奈，等等再開",
       "loadFail": "糰糰沒載入成功，再試一次",
       "net": "連不上，糰糰等你再試",
+      "netWait": "網路不太穩，糰糰會一直幫你送",
       "err": "出狀況了，不是糰糰的錯",
       "maxPick": "最多選 3 個，糰糰的規定",
       "cantStart": "開不了，糰糰也很急",
@@ -2007,12 +2040,12 @@
       "tdP": "從最該吃的 {n} 個裡抽的",
       "tdSwap": "換一個（剩 {n} 次）",
       "tdNoSwap": "不能再換了",
-      "tdBack": "回卡片"
+      "tdBack": "回卡片",
+      "combo": "連續想吃 ×{n}"
     },
     "cel": {
       "t": "就這個！{menu}",
-      "say": ["糰糰也想吃！", "決定好了，開動！", "好選擇，吃飽飽！"],
-      "wait": "經驗計算中…"
+      "say": ["糰糰也想吃！", "決定好了，開動！", "好選擇，吃飽飽！"]
     },
     "nr": {
       "title": "附近的「{menu}」",
@@ -2896,7 +2929,7 @@
   function showLevelUp(lv) {
     var o = $('lvupOv'); if (!o) return;
     var cf = '', cols = ['#e4572e', '#f7b538', '#2f9e6b', '#5aa9e6', '#e87aa6'];
-    for (var i = 0; i < 18; i++) cf += '<i style="left:' + (4 + i * 5.4) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + ((i % 6) * 0.08) + 's;--dx:' + ((i % 2 ? 1 : -1) * (8 + (i % 5) * 4)) + 'px"></i>';
+    for (var i = 0; i < 18; i++) cf += '<i style="left:' + (4 + i * 5.4) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + ((i % 6) * 0.03) + 's;--dx:' + ((i % 2 ? 1 : -1) * (8 + (i % 5) * 4)) + 'px"></i>';
     o.innerHTML = '<div class="lvup-cf" aria-hidden="true">' + cf + '</div><div class="lvup-box">' + MASCOT.svg('happy', { size: 92 }) +
       '<div class="lvup-t">' + esc(fmt(TXT.lv.up, { n: lv.lv })) + '</div><div class="lvup-n">' + esc(lv.name) + '</div>' +
       '<div class="lvup-s">' + esc(TXT.lv.upSay[lvBand(lv)] || TXT.lv.upSay[0]) + '</div></div>';
@@ -2907,6 +2940,7 @@
   // 就這個 축하(v2 블록 5): 위쪽에 떠 있는 카드라 뒤 화면·復原 막대를 막지 않는다. 경험치는 서버 lv가 오면 applyLevel → celFill이 막대를 채운다(숫자 체계는 서버 그대로)
   var cel = null, CEL_WAIT_MS = 12000, CEL_SHARE_MS = 7000;   // 分享結果 버튼이 있으면 누를 틈을 준다   // expAccept 답이 10초 넘게 걸릴 때가 있어(12-03) 경험치가 올 때까지 기다린다. 채우면 2.4초 뒤 닫힘
   function celReduce() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+  function celPct(p) { return Math.max(0, Math.min(100, Number(p) || 0)) / 100; }
   function celebrate(menu, ps) {
     var o = $('celOv');
     if (!o || !token || isClinic()) return;
@@ -2915,9 +2949,10 @@
     if (!celReduce()) for (var i = 0; i < 16; i++) cf += '<i style="left:' + (4 + i * 6) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + ((i % 5) * 0.05) + 's;--dx:' + ((i % 2 ? 1 : -1) * (10 + (i % 4) * 6)) + 'px"></i>';
     o.innerHTML = '<div class="cel-cf" aria-hidden="true">' + cf + '</div><div class="cel-box" role="status" aria-live="polite">' + MASCOT.svg('happy', { size: 72 }) +
       '<div class="cel-t">' + esc(fmt(TXT.cel.t, { menu: menu })) + '</div><div class="cel-p">' + esc(say[Math.floor(Math.random() * say.length)]) + '</div>' +
-      (L ? '<div class="cel-lv"><span class="cel-lvn">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</span><span class="cel-bar"><i style="width:' + L.pct + '%"></i></span><span class="cel-xp">' + esc(TXT.cel.wait) + '</span></div>' : '') +
+      (L ? '<div class="cel-lv"><span class="cel-lvn">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</span><span class="cel-bar"><i style="transform:scaleX(' + celPct(L.pct) + ')"></i></span><span class="cel-xp"></span></div>' : '') +
       (ps ? psBtnHtml('cel-share') : '') + '</div>';
     o.classList.add('on');
+    fxSfx('champ'); fxBuzz(30);
     cel = { menu: menu, ps: ps || null, t: setTimeout(closeCel, L ? CEL_WAIT_MS : ps ? CEL_SHARE_MS : 3000), filled: false };
     pmVis();
   }
@@ -2937,15 +2972,12 @@
     xp.textContent = gain > 0 ? fmt(TXT.lv.xp, { n: gain }) : '';
     xp.classList.add('on');
     var up = typeof lv.lv === 'number' && typeof prev.lv === 'number' && lv.lv > prev.lv;
-    setTimeout(function () {
+    bar.style.transform = 'scaleX(' + (up ? 1 : celPct(lv.pct)) + ')';
+    if (up) setTimeout(function () {
       if (cel !== me) return;
-      bar.style.width = (up ? 100 : lv.pct) + '%';
-      if (up) setTimeout(function () {
-        if (cel !== me) return;
-        bar.style.transition = 'none'; bar.style.width = '0%'; lvn.textContent = fmt(TXT.lv.lvLabel, { n: lv.lv });
-        void bar.offsetWidth; bar.style.transition = ''; bar.style.width = lv.pct + '%';
-      }, 850);
-    }, 250);
+      bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)'; lvn.textContent = fmt(TXT.lv.lvLabel, { n: lv.lv });
+      void bar.offsetWidth; bar.style.transition = ''; bar.style.transform = 'scaleX(' + celPct(lv.pct) + ')';
+    }, FX.bar);
     clearTimeout(me.t); me.t = setTimeout(closeCel, Math.max(up ? 3200 : 2400, me.ps ? CEL_SHARE_MS : 0));
     return true;
   }
@@ -3888,6 +3920,8 @@
     crvSync();
     pkSyncHearts();
     if (state.recView === 'all' && tab === 'rec') rdFit();
+    var rc = state.recView === 'all' && rd && rd.phase === 'cup' && rd.cup;
+    fxCup($('recList'), rc ? rd.key + '|' + rc.round + '|' + rc.game + '|' + (rc.champ ? 'C' : '') : '', !!rc && rc.round === '決賽', !!(rc && rc.champ));
   }
   // ===== 今天想吃什麼？ (땡겨): 질문 3장(뒤로 가기 가능) → 서버에 물어 3~5곳. 문구는 TXT.crv 한 곳 =====
   var crvSeq = 0;
@@ -4458,6 +4492,174 @@
     var t = mealOf(twNow()).date, d = pm.date === t ? '今天' : pm.date === shiftDate_(t, -1) ? '昨天' : pm.date.slice(5).replace('-', '/');
     return d + (pm.slot === '午' ? '午餐' : '晚餐');
   }
+  // @fx-begin 카드 손맛(v2 블록 8): 효과는 #fxLayer(고정·누름 통과)에서 transform·opacity만, 시간은 FX 표(전부 1초 이하).
+  // 판단(想吃·略過·표)은 효과를 기다리지 않는다 — 날리는 카드는 효과 층으로 옮기고 다음 카드는 바로 그린다.
+  // 화면 어디든 누르면 돌던 효과를 바로 끝낸다. 動畫減少면 잔상·반짝이·하트·흔들림·종이꽃·들어오기 없이 짧게 사라지기만.
+  var FX = { fly: 180, ghost: 30, spark: 220, heart: 380, bump: 150, combo: 700, pop: 200, shine: 900, cupIn: 220, vs: 240, shake: 150, pick: 200, cf: 900, jump: 500, bar: 450, fade: 100 };
+  var FX_TILT = 12, FX_SFX_KEY = 'ttwhat.sfx', FX_CF = ['#e4572e', '#f7b538', '#2f9e6b', '#5aa9e6', '#e87aa6'];
+  var fxRun = [], fxStreak = 0, fxAc = null;
+  function fxReduce() { return celReduce(); }
+  function fxTilt(dx) { return Math.max(-FX_TILT, Math.min(FX_TILT, dx / 14)); }
+  function fxLayer() {
+    var l = $('fxLayer');
+    if (!l) { l = document.createElement('div'); l.id = 'fxLayer'; l.className = 'fx-layer'; l.setAttribute('aria-hidden', 'true'); document.body.appendChild(l); }
+    return l;
+  }
+  function fxEl(cls, x, y, html) {
+    var e = document.createElement('div');
+    e.className = cls; e.style.left = x + 'px'; e.style.top = y + 'px';
+    if (html) e.innerHTML = html;
+    fxLayer().appendChild(e);
+    return e;
+  }
+  function fxKill(el) { return function () { if (el && el.parentNode) el.parentNode.removeChild(el); }; }
+  function fxGo(el, kf, ms, o, end) {
+    if (!el || typeof el.animate !== 'function') { if (end) end(); return null; }
+    var a = el.animate(kf, Object.assign({ duration: ms, easing: 'ease-out', fill: 'forwards' }, o || {}));
+    fxRun.push(a);
+    var fin = function () { var i = fxRun.indexOf(a); if (i >= 0) fxRun.splice(i, 1); if (end) { var f = end; end = null; f(); } };
+    a.onfinish = fin; a.oncancel = fin;
+    return a;
+  }
+  function fxSkipAll() { fxRun.slice().forEach(function (a) { try { a.finish(); } catch (e) {} }); }
+  document.addEventListener('pointerdown', fxSkipAll, true);
+  function fxSfxOn() { try { return localStorage.getItem(FX_SFX_KEY) === '1'; } catch (e) { return false; } }
+  /** 짧은 효과음(設定 「音效」를 켠 기기만, 파일 없이 WebAudio). 각 0.2초 안 */
+  function fxSfx(kind) {
+    if (!fxSfxOn()) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      fxAc = fxAc || new AC();
+      if (fxAc.state === 'suspended') fxAc.resume();
+      var N = { like: [[660, 0, .07], [990, .06, .09]], pass: [[240, 0, .08]], vs: [[110, 0, .16]], champ: [[523, 0, .08], [659, .07, .08], [784, .14, .16]] }[kind];
+      if (!N) return;
+      var t0 = fxAc.currentTime;
+      N.forEach(function (n) {
+        var o = fxAc.createOscillator(), g = fxAc.createGain();
+        o.type = kind === 'vs' ? 'triangle' : 'sine'; o.frequency.value = n[0];
+        g.gain.setValueAtTime(0.0001, t0 + n[1]); g.gain.exponentialRampToValueAtTime(0.16, t0 + n[1] + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] + n[2]);
+        o.connect(g); g.connect(fxAc.destination); o.start(t0 + n[1]); o.stop(t0 + n[1] + n[2] + 0.02);
+      });
+    } catch (e) {}
+  }
+  /** 진동: 지원하는 기기만(아이폰 Safari는 vibrate가 없고, 화면 효과로 대신) */
+  function fxBuzz(ms) { try { if (navigator.vibrate && !/iPhone|iPad|iPod/.test(navigator.userAgent || '')) navigator.vibrate(ms); } catch (e) {} }
+  /**
+   * 카드 던지기: 놓은 자리(기울기 그대로)에서 효과 층으로 옮겨 FX.fly 동안 날리고, act()(판단·다음 카드 그리기)는 바로 부른다.
+   * root가 있으면 새 맨 위 카드를 아래에서 「툭」. 잔상 1장 + 반짝이 8개.
+   */
+  function fxThrow(card, dir, act, root) {
+    if (!card || !card.isConnected) { act(); return; }
+    var t = card.style.transform || '';
+    card.style.transition = 'none'; card.style.transform = 'none';
+    var r = card.getBoundingClientRect(), ph = card.querySelector('.exp-ph');
+    if (ph) ph.style.height = ph.getBoundingClientRect().height + 'px';
+    card.style.transform = t;
+    expStamp(card, dir === 'right' ? EXP_THR + 1 : dir === 'left' ? -EXP_THR - 1 : 0, 0);
+    act();
+    var nt = root && root.querySelector('.exp-deck .exp-card.top');
+    if (nt && nt !== card && !fxReduce()) nt.classList.add('fx-pop');
+    if (dir !== 'go') { fxSfx(dir === 'right' ? 'like' : 'pass'); fxBuzz(10); }
+    card.classList.remove('top', 'fx-pop', 'fx-shine'); card.removeAttribute('role'); card.setAttribute('aria-hidden', 'true');
+    card.style.left = r.left + 'px'; card.style.top = r.top + 'px'; card.style.width = r.width + 'px'; card.style.height = r.height + 'px';
+    var L = fxLayer();
+    L.appendChild(card);
+    if (fxReduce()) { fxGo(card, [{ opacity: 1 }, { opacity: 0 }], FX.fade, null, fxKill(card)); return; }
+    var w = Math.max(window.innerWidth, 400), t0 = t || 'none';
+    var t1 = dir === 'go' ? 'translate(0,-130%) rotate(-4deg)' : 'translate(' + (dir === 'right' ? w : -w) + 'px,30px) rotate(' + (dir === 'right' ? 24 : -24) + 'deg)';
+    var ease = 'cubic-bezier(.4,0,.9,.6)', gh = card.cloneNode(true);
+    gh.style.opacity = '0';
+    L.insertBefore(gh, card);
+    fxGo(gh, [{ transform: t0, opacity: .35 }, { transform: t1, opacity: 0 }], FX.fly, { delay: FX.ghost, easing: ease }, fxKill(gh));
+    fxGo(card, [{ transform: t0, opacity: 1 }, { transform: t1, opacity: 0 }], FX.fly, { easing: ease }, fxKill(card));
+    fxSparks(r, dir);
+  }
+  function fxSparks(r, dir) {
+    var x = dir === 'right' ? r.right - 12 : dir === 'left' ? r.left + 12 : r.left + r.width / 2, y = dir === 'go' ? r.top + 10 : r.top + r.height * 0.42;
+    var base = dir === 'right' ? 0 : dir === 'left' ? Math.PI : -Math.PI / 2;
+    for (var i = 0; i < 8; i++) {
+      var a = base + (i - 3.5) * 0.38, dist = 38 + (i % 3) * 16, s = fxEl('fx-spark ' + (dir === 'right' ? 'yes' : dir === 'left' ? 'no' : ''), x - 4, y - 4);
+      fxGo(s, [{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + Math.round(Math.cos(a) * dist) + 'px,' + Math.round(Math.sin(a) * dist) + 'px) scale(.2)', opacity: 0 }], FX.spark, null, fxKill(s));
+    }
+  }
+  /** 想吃: 하트가 카드에서 ♡ 카운터(.exp-prog)로 날아가 박히고 카운터가 통 튄다. 연속 n번째가 3 이상이면 콤보 글자 */
+  function fxHeart(r, root, n) {
+    var c = root && root.querySelector('.exp-prog');
+    if (fxReduce() || !r) return;
+    var x0 = r.left + r.width / 2, y0 = r.top + r.height * 0.4, cr = c ? c.getBoundingClientRect() : { left: x0, top: 60, height: 0, bottom: 60 };
+    var x1 = cr.left + 8, y1 = cr.top + cr.height / 2, h = fxEl('fx-heart', x0, y0, heartSvg());
+    fxGo(h, [{ transform: 'translate(0,0) scale(1.5)', opacity: 1 }, { transform: 'translate(' + Math.round((x1 - x0) * 0.45) + 'px,' + Math.round((y1 - y0) * 0.45 - 46) + 'px) scale(1.15)', opacity: 1, offset: 0.5 },
+      { transform: 'translate(' + Math.round(x1 - x0) + 'px,' + Math.round(y1 - y0) + 'px) scale(.45)', opacity: 0.9 }], FX.heart, { easing: 'ease-in' }, function () {
+      fxKill(h)();
+      var cc = root.querySelector('.exp-prog');
+      if (cc) fxGo(cc, [{ transform: 'scale(1)' }, { transform: 'scale(1.3)', offset: 0.45 }, { transform: 'scale(1)' }], FX.bump, { fill: 'none' });
+    });
+    if (n >= 3 && c) {
+      var k = fxEl('fx-combo', Math.max(8, Math.min(window.innerWidth - 150, cr.left - 40)), cr.bottom + 6, esc(fmt(TXT.exp.combo, { n: n })));
+      fxGo(k, [{ opacity: 0, transform: 'translateY(6px) scale(.9)' }, { opacity: 1, transform: 'translateY(0) scale(1.06)', offset: 0.25 }, { opacity: 1, transform: 'translateY(-6px)', offset: 0.75 }, { opacity: 0, transform: 'translateY(-14px)' }], FX.combo, null, fxKill(k));
+    }
+  }
+  /** 「먹을 때가 된」(서버 score 1 이상인 糰糰幫我選 후보 상위) = due, 推薦 = rec, 아니면 '' */
+  function fxRare(e, it) {
+    if (!e || !it) return '';
+    if (!e._rare) { var m = {}; tdPool(e.list).forEach(function (x) { if (typeof x.score === 'number' && x.score >= 1) m[x.menu] = 1; }); e._rare = m; }
+    return e._rare[it.menu] ? 'due' : it.source === '推薦' ? 'rec' : '';
+  }
+  /** 희귀 카드가 맨 위에 새로 올라왔을 때만 빛줄기 한 번(같은 카드를 다시 그릴 때는 안 돎) */
+  function fxShineTop(root, key) {
+    var t = root && root.querySelector('.exp-deck .exp-card.top.rare');
+    if (!t) { if (root) root._fxShine = ''; return; }
+    if (root._fxShine === key) return;
+    root._fxShine = key;
+    if (!fxReduce()) t.classList.add('fx-shine');
+  }
+  /**
+   * 토너먼트 경기 화면: 경기 열쇠(key)가 바뀔 때만 두 카드가 양쪽에서 들어오고 「VS」 쾅. 결승에 처음 들어가면 화면 살짝 흔들림. champ면 종이꽃 + 糰糰 점프.
+   * 兩個人·一群人은 4초마다 다시 그려도 열쇠가 같으면 다시 안 돈다. key가 ''면 기억만 지운다.
+   */
+  function fxCup(root, key, final, champ) {
+    if (!root) return;
+    var prev = root._fxCup || '', pf = !!root._fxFinal;
+    if (prev === key) return;
+    root._fxCup = key; root._fxFinal = !!(key && final && !champ);
+    if (!key || fxReduce()) return;
+    if (champ) { fxChamp(root); return; }
+    var v = root.querySelectorAll('.exp-vsc'), vs = root.querySelector('.exp-vs'), sp = 'cubic-bezier(.2,.8,.3,1.1)';
+    if (v[0]) fxGo(v[0], [{ transform: 'translateX(-70px)', opacity: 0 }, { transform: 'none', opacity: 1 }], FX.cupIn, { easing: sp, fill: 'none' });
+    if (v[1]) fxGo(v[1], [{ transform: 'translateX(70px)', opacity: 0 }, { transform: 'none', opacity: 1 }], FX.cupIn, { easing: sp, fill: 'none' });
+    if (vs) fxGo(vs, [{ transform: 'scale(2.4)', opacity: 0 }, { transform: 'scale(.92)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }], FX.vs, { fill: 'none' });
+    fxSfx('vs');
+    var w = root.querySelector('.cup-lock');
+    if (final && !pf && w) fxGo(w, [{ transform: 'none' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], FX.shake, { fill: 'none' });
+  }
+  /** 冠軍 화면이 처음 뜰 때: 종이꽃(상자 위에서 퍼졌다 떨어짐) + 糰糰 점프, 둘 다 FX.cf 안 */
+  function fxChamp(root) {
+    var box = root.querySelector('.exp-end.champ');
+    if (!box) return;
+    var r = box.getBoundingClientRect(), x = r.left + r.width / 2, y = Math.max(20, r.top + 40);
+    for (var i = 0; i < 18; i++) {
+      var p = fxEl('fx-cf', x - 4, y - 7), a = -Math.PI / 2 + (i - 8.5) * 0.17, sp = 90 + (i % 4) * 28;
+      p.style.background = FX_CF[i % FX_CF.length];
+      fxGo(p, [{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(' + Math.round(Math.cos(a) * sp) + 'px,' + Math.round(Math.sin(a) * sp) + 'px) rotate(' + (i * 40) + 'deg)', opacity: 1, offset: 0.4 },
+        { transform: 'translate(' + Math.round(Math.cos(a) * sp * 1.3) + 'px,' + Math.round(Math.sin(a) * sp + 260) + 'px) rotate(' + (i * 80) + 'deg)', opacity: 0 }], FX.cf, { easing: 'cubic-bezier(.2,.6,.4,1)' }, fxKill(p));
+    }
+    var m = box.querySelector(':scope > svg');
+    if (m) fxGo(m, [{ transform: 'none' }, { transform: 'translateY(-22px) scale(1.06)', offset: 0.4 }, { transform: 'none' }], FX.jump, { fill: 'none' });
+    fxSfx('champ'); fxBuzz(30);
+  }
+  /** 冠軍 화면 큰 버튼을 손가락 자리로: 冠軍 상자가 탭 막대(없으면 화면 끝) 12px 위까지 오도록 就這個 위 여백을 늘린다 */
+  function fxChampFit(box) {
+    var ch = box && box.querySelector('.exp-end.champ'), go = ch && ch.querySelector('.exp-big.go');
+    if (!go) return;
+    go.style.marginTop = '';
+    var tb = $('tabbar'), tr = tb && tb.classList.contains('on') ? tb.getBoundingClientRect() : null;
+    var lim = tr && tr.top > 0 && tr.top < window.innerHeight ? tr.top : window.innerHeight, cr = ch.getBoundingClientRect();
+    if (cr.top < 0 || cr.top > lim / 2) return;
+    var extra = Math.floor(lim - 12 - cr.bottom);
+    if (extra > 0) go.style.marginTop = (10 + extra) + 'px';
+  }
+  // @fx-end
   // @exp-begin 실험 모드(플래그 계정만): 카드 더미 8장씩 넘기기(→ 想吃 · ← 略過, 결정은 就這個 버튼만) → 8장마다 開始比 / 再來8張 / 這餐不用 → 담은 것끼리 토너먼트 → 우승 기록.
   // state.exp(서버) = {date, slot, label, list(최대 40), skip, max, decided}. null이면 아무것도 안 그림. skip이면 「這餐不用」 작은 카드 + 再看看 칩만. 넘기던 자리(expDeck)는 화면만 기억한다.
   // 기록 직후 아래 막대 「✓ ○○ [復原]」(6초), 그 뒤엔 첫 화면 已決定 작은 카드 [改一下] → 둘 다 그 끼니 실험 紀錄을 지우고 결정 직전 카드 더미로(expSnaps).
@@ -4625,7 +4827,7 @@
     d.phase = d.bi < d.batch.length ? 'deck' : 'pause';
     return true;
   }
-  var CUP_PICK_MS = 300;
+  var CUP_PICK_MS = FX.pick;
   /** 대결·冠軍 화면(메인 실험·推薦 카드 공용). o = {attr: 버튼 속성(data-exp|data-rd), pick: 대결 카드 속성, body: 카드 내용, exit: 回卡片|回推薦} */
   function cupHtml(d, o) {
     var E = TXT.exp, c = d.cup, A = o.attr;
@@ -4648,6 +4850,7 @@
   function cupToTop(box) {
     var w = box && box.querySelector('.cup-lock, .exp-end.champ'), sc = $('scroller');
     if (w && sc) sc.scrollTop += w.getBoundingClientRect().top - sc.getBoundingClientRect().top - 8;
+    fxChampFit(box);
   }
   /** 대결 중이면 탭 좌우 밀기를 막는다(보이는 탭에 대결 화면이 있을 때) */
   function cupLocked() {
@@ -4719,8 +4922,9 @@
       h += '<div class="exp-head"><span class="exp-lbl">' + esc(e.label) + '</span><span class="exp-hr"><span class="exp-prog">' + esc(fmt(T.prog, { k: N, i: d.bi + 1, n: B.length })) + '</span>' +
         '<button type="button" class="exp-hskip" data-exp="skip" data-via="按鈕">' + chipIc('no') + esc(T.skip) + '</button></span></div><div class="exp-deck">';
       for (var b = Math.min(B.length - 1, d.bi + 2); b > d.bi; b--) h += '<div class="exp-card back' + (b === d.bi + 2 ? ' back2' : '') + '" aria-hidden="true">' + expCardBody(L[B[b]]) + '</div>';
-      h += '<div class="exp-card top" role="group" aria-label="' + esc(fmt(T.deckAria, { label: e.label, i: d.bi + 1, n: B.length })) + '">' + expCardBody(expCur(d, L)) +
-        '<span class="exp-stamp yes">' + esc(T.like) + '</span><span class="exp-stamp no">' + esc(T.pass) + '</span></div></div>' +
+      var rk = fxRare(e, expCur(d, L));
+      h += '<div class="exp-card top' + (rk ? ' rare' + (rk === 'rec' ? ' rec' : '') : '') + '" role="group" aria-label="' + esc(fmt(T.deckAria, { label: e.label, i: d.bi + 1, n: B.length })) + '">' + expCardBody(expCur(d, L)) + (rk ? '<i class="exp-shine"></i>' : '') +
+        '<i class="exp-glow yes"></i><i class="exp-glow no"></i><span class="exp-stamp yes">' + esc(T.like) + '</span><span class="exp-stamp no">' + esc(T.pass) + '</span></div></div>' +
         '<div class="exp-btns"><button type="button" data-exp="pass">' + esc(T.pass) + '</button><button type="button" class="b-like" data-exp="like">♡ ' + esc(T.like) + '</button><button type="button" class="b-go" data-exp="go">' + esc(T.go) + '</button></div>' +
         '<div class="exp-sub">' + undo + (N >= 2 ? '<button type="button" class="ichip acc exp-cupnow" data-exp="cup">' + chipIc('cup') + esc(fmt(T.cupNow, { n: N })) + '</button>' : '') + '</div>';
     } else if (d.phase === 'pause' && N === 0) {
@@ -4803,6 +5007,10 @@
     modePhase = ph;
     box.innerHTML = dec + expHtml(e, expDeck);
     expFit(); pmVis();
+    var c = expDeck.phase === 'cup' && expDeck.cup;
+    fxShineTop(box, expDeck.key + '|' + expDeck.n + '|' + expDeck.bi);
+    fxCup(box, c ? expDeck.key + '|' + c.round + '|' + c.game + '|' + (c.champ ? 'C' : '') : '', !!c && c.round === '決賽', !!(c && c.champ));
+    if (c && c.champ) fxChampFit(box);
   }
   // ===== 糰糰幫我選(v2 블록 5): 「먹을 때가 된」 점수(서버 score) 상위 TD_POOL개 중 1장 → 就這個 / 換一個(TD_SWAPS번) / 找附近的店 =====
   var TD_POOL = 5, TD_SWAPS = 3, td = null, tdLast = null;   // tdLast: 같은 끼니에 다시 열면 換一個 횟수·본 카드를 이어 간다
@@ -5043,22 +5251,20 @@
     if (d.phase === 'go') { expAccept(d.pick.menu, '就這個', snap); return; }
     renderExp();
   }
+  /** 도장·가장자리 빛(想吃 초록·略過 회색)을 같은 비율로 */
   function expStamp(card, dx, dy) {
-    var s = expStampLv(dx, dy);
-    card.querySelector('.exp-stamp.yes').style.opacity = s.yes;
-    card.querySelector('.exp-stamp.no').style.opacity = s.no;
+    var s = expStampLv(dx, dy), q = function (k) { return card.querySelector(k) || { style: {} }; };
+    q('.exp-stamp.yes').style.opacity = s.yes; q('.exp-glow.yes').style.opacity = s.yes;
+    q('.exp-stamp.no').style.opacity = s.no; q('.exp-glow.no').style.opacity = s.no;
     return s.dir;
   }
-  /** 카드를 그 방향으로 날려 보낸 뒤 반응 처리(버튼도 같은 모양) */
+  /** 카드 반응은 바로(expAct), 날아가는 모양은 효과 층에서(fxThrow). 想吃이면 하트가 ♡ 카운터로 */
   function expFly(card, dir, via) {
-    if (!card || expAnim) { expAct(dir, via); return; }
-    expAnim = true;
-    var w = Math.max(window.innerWidth, 400);
-    card.style.transition = 'transform .26s ease-in, opacity .26s ease-in';
-    expStamp(card, dir === 'right' ? EXP_THR + 1 : dir === 'left' ? -EXP_THR - 1 : 0, 0);
-    card.style.transform = dir === 'go' ? 'translate(0,-130%) rotate(-4deg)' : 'translate(' + (dir === 'right' ? w : -w) + 'px,30px) rotate(' + (dir === 'right' ? 28 : -28) + 'deg)';
-    card.style.opacity = '0';
-    setTimeout(function () { expAnim = false; expAct(dir, via); expAfterDrag(); }, 270);
+    var root = $('expBox'), r = card ? card.getBoundingClientRect() : null;
+    fxStreak = dir === 'right' ? fxStreak + 1 : 0;
+    var n = fxStreak;
+    fxThrow(card, dir, function () { expAct(dir, via); expAfterDrag(); }, root);
+    if (dir === 'right') fxHeart(r, root, n);
   }
   var expFling = null;
   function expFlingStop() { if (expFling) cancelAnimationFrame(expFling); expFling = null; }
@@ -5093,7 +5299,7 @@
       g.pts.push([ev.timeStamp, g.dy]); if (g.pts.length > 6) g.pts.shift();
       return;
     }
-    g.card.style.transform = 'translate(' + g.dx + 'px,0) rotate(' + (g.dx / 14) + 'deg)';
+    g.card.style.transform = 'translate(' + g.dx + 'px,0) rotate(' + fxTilt(g.dx) + 'deg)';
     g.dir = expStamp(g.card, g.dx, 0);
   });
   function expDragEnd(ev) {
@@ -5137,7 +5343,8 @@
       return;
     }
     if (!b || !d || expBusy || expAnim || !expShow(e)) return;
-    var k = b.getAttribute('data-exp'), card = $('expBox').querySelector('.exp-card.top');
+    var k = b.getAttribute('data-exp'), card = $('expBox').querySelector('.exp-deck .exp-card.top');
+    if (k && k !== 'like') fxStreak = 0;
     if (b.hasAttribute('data-cup')) {
       if (d.phase !== 'cup' || d.cup.champ) return;
       expQueue(expCupPick(d.cup, Number(b.getAttribute('data-cup'))));
@@ -5353,7 +5560,7 @@
       h += '<div class="exp-head"><span class="exp-lbl">' + esc(nrBandLbl(cur.s.band)) + '</span><span class="exp-hr"><span class="exp-prog">' + esc(fmt(E.prog, { k: N, i: d.bi + 1, n: B.length })) + '</span>' + nrMap(cur, 'exp-hskip rd-map') + '</span></div><div class="exp-deck">';
       for (var b = Math.min(B.length - 1, d.bi + 2); b > d.bi; b--) h += '<div class="exp-card back' + (b === d.bi + 2 ? ' back2' : '') + '" aria-hidden="true">' + nrCardBody(L[B[b]]) + '</div>';
       h += '<div class="exp-card top" role="group" aria-label="' + esc(fmt(T.deckAria, { i: d.bi + 1, n: B.length })) + '">' + nrCardBody(cur) +
-        '<span class="exp-stamp yes">' + esc(E.like) + '</span><span class="exp-stamp no">' + esc(E.pass) + '</span></div></div>' +
+        '<i class="exp-glow yes"></i><i class="exp-glow no"></i><span class="exp-stamp yes">' + esc(E.like) + '</span><span class="exp-stamp no">' + esc(E.pass) + '</span></div></div>' +
         '<div class="exp-btns"><button type="button" data-nr="pass">' + esc(E.pass) + '</button><button type="button" class="b-like" data-nr="like">♡ ' + esc(E.like) + '</button><button type="button" class="b-go" data-nr="go"' + (me.busy ? ' disabled' : '') + '>' + esc(E.go) + '</button></div>' +
         '<div class="exp-sub">' + undo + (N >= 2 ? '<button type="button" class="ichip acc" data-nr="cup">' + chipIc('cup') + esc(fmt(E.cupNow, { n: N })) + '</button>' : '') + (nrCanFar() ? '<button type="button" class="ichip" data-nr="far"' + (me.busy ? ' disabled' : '') + '>' + chipIc('pin') + esc(me.busy ? T.farBusy : T.far) + '</button>' : '') + '</div>';
     } else if (d.phase === 'pause' && N === 0) {
@@ -5378,6 +5585,8 @@
     $('nrIn').innerHTML = '<div class="nr-head"><button type="button" class="ichip" data-nr="close">' + chipIc('back') + esc(T.back) + '</button>' +
       '<div class="nr-title">' + esc(fmt(T.title, { menu: nr.menu })) + '</div><button type="button" class="ichip mut" data-nr="home">' + esc(T.home) + '</button></div>' +
       '<div class="nr-body" id="nrBody"><div class="exp-wrap nr-wrap">' + nrBodyHtml() + '</div></div>';
+    var c = nr.d && nr.d.phase === 'cup' && nr.d.cup;
+    fxCup($('nrIn'), c ? 'nr|' + nr.d.key + '|' + c.round + '|' + c.game + '|' + (c.champ ? 'C' : '') : '', !!c && c.round === '決賽', !!(c && c.champ));
   }
   function nrTop() { var b = $('nrBody'); if (b) b.scrollTop = 0; }
   function nrAct(dir) {
@@ -5390,13 +5599,7 @@
   }
   function nrFly(card, dir) {
     if (dir === 'go' || !card || nrAnim) { nrAct(dir); return; }
-    nrAnim = true;
-    var w = Math.max(window.innerWidth, 400);
-    card.style.transition = 'transform .26s ease-in, opacity .26s ease-in';
-    expStamp(card, dir === 'right' ? EXP_THR + 1 : -EXP_THR - 1, 0);
-    card.style.transform = 'translate(' + (dir === 'right' ? w : -w) + 'px,30px) rotate(' + (dir === 'right' ? 28 : -28) + 'deg)';
-    card.style.opacity = '0';
-    setTimeout(function () { nrAnim = false; nrAct(dir); if (nrDirty) nrRender(); }, 270);
+    fxThrow(card, dir, function () { nrAct(dir); }, $('nrIn'));
   }
   $('nrIn').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-nr],[data-nrc]');
@@ -5444,7 +5647,7 @@
     g.dx = ev.clientX - g.x0; g.dy = ev.clientY - g.y0;
     if (!g.lock && !(g.lock = expLock(g.dx, g.dy))) return;
     if (g.lock === 'v') { if (g.touch && $('nrBody')) $('nrBody').scrollTop = g.st0 - g.dy; return; }
-    g.card.style.transform = 'translate(' + g.dx + 'px,0) rotate(' + (g.dx / 14) + 'deg)';
+    g.card.style.transform = 'translate(' + g.dx + 'px,0) rotate(' + fxTilt(g.dx) + 'deg)';
     g.dir = expStamp(g.card, g.dx, 0);
   });
   function nrDragEnd(ev) {
@@ -5601,9 +5804,11 @@
     if (!d.v || d.v.endMs !== v.endMs || v.sk !== d.sk) d.dueAsked = false;
     duoRevealCheck(d, v);
     var was = d.v && d.v.step;
-    if (v.sk !== d.sk) { d.sk = v.sk; d.hist = []; d.queue = []; d.local = {}; d.cleared = {}; d.picking = false; }
+    if (v.sk !== d.sk) { d.sk = v.sk; d.hist = []; d.queue = []; d.local = {}; d.cleared = {}; d.picking = false; d.netTry = 0; }
     // 上一張로 지운 표는 지우기가 서버에 닿기 전 늦게 온 옛 답으로 되살리지 않는다
     if (v.step === 'cards' && v.mine) Object.keys(v.mine.votes || {}).forEach(function (k) { if (!d.local.hasOwnProperty(k) && !d.cleared[k]) d.local[k] = v.mine.votes[k] ? '想吃' : '略過'; });
+    if (d.pend && v.cup && v.cup.gk === d.pend.gk && v.cup.myPick === null) v.cup.myPick = d.pend.side;   // 보내는 중인 내 고르기는 조회 답이 지우지 않게
+    else if (d.pend && !(v.cup && v.cup.gk === d.pend.gk)) duoCupForget(d);   // 경기가 넘어가면 옛 고르기 재시도 타이머까지 정리
     if (v.champ && typeof v.champ.dist === 'number') d.cd = { k: v.champ.k, dist: v.champ.dist };   // 끝난 판은 서버가 거리를 지우므로 冠軍 화면에서 본 값을 공유 카드용으로 둔다
     d.v = v;
     if (d.gtok && !duoLive(v)) gstSave(null);   // 판이 끝나면 기기의 손님 토큰도 지운다(화면은 메모리 값으로 끝까지)
@@ -5686,15 +5891,28 @@
     var batch = d.queue.splice(0), sk = d.sk;
     d.sending = true;
     api.withSuccessHandler(function (v) {
-      d.sending = false; if (duo !== d) return;
+      d.sending = false; d.netTry = 0; if (duo !== d) return;
       d.dueAsked = false; duoTake(v); if (d.queue.length) duoFlushSoon();
     })
       .withFailureHandler(function (er) {
         d.sending = false; if (duo !== d) return;
         if (d.sk === sk) d.queue = batch.concat(d.queue);
+        if (er && er.code === 'NETWORK' && d.sk === sk) { duoNetRetry(d, duoFlush); return; }
         toast((er && er.message) || duoTx(duo).fail, true); duoSchedule();
       })[duoFn(duo, 'Vote')](duoTok(d), d.v.id, { sk: sk, votes: batch });
   }
+  /** 통신이 끊겨 못 보낸 표·경기 고르기는 알림 없이 1→2→4→8→15초 뒤 다시(같은 카드 표·같은 경기 고르기는 서버가 덮어써서 한 번만 셈) */
+  var DUO_RETRY_MS = [1000, 2000, 4000, 8000, 15000];
+  // 표(retryT·netTry)와 경기 고르기(cupT·cupTry)는 타이머·횟수를 따로 둔다(한쪽 재시도가 다른 쪽을 지우거나 밀지 않게)
+  function duoNetRetry(d, f, cup) {
+    var tk = cup ? 'cupT' : 'retryT', nk = cup ? 'cupTry' : 'netTry';
+    if (d[tk]) clearTimeout(d[tk]);
+    var ms = DUO_RETRY_MS[Math.min(d[nk] || 0, DUO_RETRY_MS.length - 1)];
+    d[nk] = (d[nk] || 0) + 1;
+    if (d[nk] === DUO_RETRY_MS.length) toast(TXT.toast.netWait);   // 15초 넘게 계속 끊기면 한 번만(계속 다시 보냄)
+    d[tk] = setTimeout(function () { d[tk] = null; if (duo === d) f(); }, ms);
+  }
+  function duoCupForget(d) { if (d.cupT) clearTimeout(d.cupT); d.cupT = null; d.cupTry = 0; d.pend = null; d.picking = false; }
   function duoUndo() {
     var d = duo, k = d.hist.pop();
     if (!k) return;
@@ -5705,10 +5923,23 @@
   function duoCupPick(side) {
     var d = duo, c = d.v.cup;
     if (d.picking || !c || c.myPick !== null || !c.inGame) return;
-    d.picking = true; c.myPick = side; duoRender();
-    api.withSuccessHandler(function (v) { if (duo !== d) return; d.picking = false; duoTake(v); })
-      .withFailureHandler(function (er) { if (duo !== d) return; d.picking = false; c.myPick = null; duoRender(); toast((er && er.message) || duoTx(duo).fail, true); })
-      [duoFn(duo, 'CupPick')](duoTok(d), d.v.id, { gk: c.gk, side: side });
+    d.picking = true; c.myPick = side; d.pend = { gk: c.gk, side: side }; duoRender();
+    duoCupSend(d, c.gk, side);
+  }
+  /** 내 고르기 보내기. d.pend(보내는 중인 경기·쪽)는 첫 전송부터 두어 그 사이 4초 조회 답이 고르기를 지우지 않게 한다 */
+  function duoCupSend(d, gk, side) {
+    var mine = function () { return !!d.pend && d.pend.gk === gk; };
+    api.withSuccessHandler(function (v) { if (duo !== d) return; if (mine()) duoCupForget(d); duoTake(v); })
+      .withFailureHandler(function (er) {
+        if (duo !== d || !mine()) return;
+        var c = d.v && d.v.cup;
+        if (er && er.code === 'NETWORK' && c && c.gk === gk) {
+          duoNetRetry(d, function () { var c2 = d.v && d.v.cup; if (mine() && c2 && c2.gk === gk) duoCupSend(d, gk, side); else if (mine()) duoCupForget(d); }, true);
+          return;
+        }
+        duoCupForget(d); if (c && c.gk === gk) c.myPick = null; duoRender(); toast((er && er.message) || duoTx(duo).fail, true);
+      })
+      [duoFn(duo, 'CupPick')](duoTok(d), d.v.id, { gk: gk, side: side });
   }
   function duoPickNow() {
     var d = duo;
@@ -5831,7 +6062,7 @@
         h += '<div class="exp-head"><span class="exp-lbl">' + esc(shop ? T.shopsLbl : v.label) + '</span><span class="exp-hr"><span class="exp-prog">' + esc(fmt(E.prog, { k: liked, i: done + 1, n: N })) + '</span>' + (shop ? duoMapChip(cur).replace('class="ichip nr-map"', 'class="exp-hskip rd-map nr-map"') : '') + '</span></div><div class="exp-deck">';
         for (var b = Math.min(Q.length - 1, 2); b > 0; b--) h += '<div class="exp-card back' + (b === 2 ? ' back2' : '') + '" aria-hidden="true">' + duoCardBody(Q[b]) + '</div>';
         h += '<div class="exp-card top" role="group" aria-label="' + esc(fmt(T.deckAria, { i: done + 1, n: N })) + '">' + duoCardBody(cur) +
-          '<span class="exp-stamp yes">' + esc(E.like) + '</span><span class="exp-stamp no">' + esc(E.pass) + '</span></div></div>' +
+          '<i class="exp-glow yes"></i><i class="exp-glow no"></i><span class="exp-stamp yes">' + esc(E.like) + '</span><span class="exp-stamp no">' + esc(E.pass) + '</span></div></div>' +
           '<div class="exp-btns duo-btns"><button type="button" data-duo="pass">' + esc(E.pass) + '</button><button type="button" class="b-like" data-duo="like">♡ ' + esc(E.like) + '</button></div>' +
           '<div class="exp-sub">' + undo + '</div>';
       } else {
@@ -5895,6 +6126,8 @@
       '<div class="nr-title">' + esc(title) + '</div><button type="button" class="ichip mut" data-duo="home">' + esc(T.home) + '</button></div>' +
       '<div class="nr-body" id="duoBody"><div class="exp-wrap nr-wrap">' + duoBodyHtml() + '</div></div>';
     if (duo.v) duoTickClock(duo);
+    var rt = $('duoIn'), cupEl = v && v.cup && rt.querySelector('.duo-cup'), chEl = v && v.step === 'champ' && rt.querySelector('.exp-end.champ');
+    fxCup(rt, cupEl ? 'duo|' + v.id + '|' + v.cup.gk : chEl ? 'duo|' + v.id + '|champ|' + v.stage : '', !!cupEl && v.cup.round === '決賽', !!chEl);
   }
   function duoShare() {
     var v = duo && duo.v;
@@ -5916,13 +6149,7 @@
     if (!cur) return;
     var res = dir === 'right' ? '想吃' : '略過';
     if (!card || duoAnim) { duoVoteCard(cur, res); return; }
-    duoAnim = true;
-    var w = Math.max(window.innerWidth, 400);
-    card.style.transition = 'transform .26s ease-in, opacity .26s ease-in';
-    expStamp(card, dir === 'right' ? EXP_THR + 1 : -EXP_THR - 1, 0);
-    card.style.transform = 'translate(' + (dir === 'right' ? w : -w) + 'px,30px) rotate(' + (dir === 'right' ? 28 : -28) + 'deg)';
-    card.style.opacity = '0';
-    setTimeout(function () { duoAnim = false; if (duo === d) duoVoteCard(cur, res); }, 270);
+    fxThrow(card, dir, function () { if (duo === d) duoVoteCard(cur, res); }, $('duoIn'));
   }
   $('duoIn').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-duo],[data-duoc]');
@@ -5974,7 +6201,7 @@
     g.dx = ev.clientX - g.x0; g.dy = ev.clientY - g.y0;
     if (!g.lock && !(g.lock = expLock(g.dx, g.dy))) return;
     if (g.lock === 'v') { if (g.touch && $('duoBody')) $('duoBody').scrollTop = g.st0 - g.dy; return; }
-    g.card.style.transform = 'translate(' + g.dx + 'px,0) rotate(' + (g.dx / 14) + 'deg)';
+    g.card.style.transform = 'translate(' + g.dx + 'px,0) rotate(' + fxTilt(g.dx) + 'deg)';
     g.dir = expStamp(g.card, g.dx, 0);
   });
   function duoDragEnd(ev) {
@@ -6048,7 +6275,7 @@
       h += '<div class="exp-head"><span class="exp-lbl">' + esc(T.title) + '</span><span class="exp-hr"><span class="exp-prog">' + esc(fmt(T.prog, { k: N, i: d.bi + 1, n: B.length })) + '</span>' + map + '</span></div><div class="exp-deck">';
       for (var b = Math.min(B.length - 1, d.bi + 2); b > d.bi; b--) h += '<div class="exp-card back' + (b === d.bi + 2 ? ' back2' : '') + '" aria-hidden="true">' + rdCardBody(L[B[b]]) + '</div>';
       h += '<div class="exp-card top" role="group" aria-label="' + esc(fmt(T.deckAria, { i: d.bi + 1, n: B.length })) + '">' + rdCardBody(cur) + heartBtn(cur.menu, ' rd-heart') +
-        '<span class="exp-stamp yes">' + esc(E.like) + '</span><span class="exp-stamp no">' + esc(E.pass) + '</span></div></div>' +
+        '<i class="exp-glow yes"></i><i class="exp-glow no"></i><span class="exp-stamp yes">' + esc(E.like) + '</span><span class="exp-stamp no">' + esc(E.pass) + '</span></div></div>' +
         '<div class="exp-btns"><button type="button" data-rd="pass">' + esc(E.pass) + '</button><button type="button" class="b-like" data-rd="like">' + esc(E.like) + '</button><button type="button" class="b-go" data-rd="go">' + esc(E.go) + '</button></div>' +
         '<div class="exp-sub">' + undo + rdRsvChip(cur) + (N >= 2 ? '<button type="button" class="ichip acc" data-rd="cup">' + chipIc('cup') + esc(fmt(T.cupNow, { n: N })) + '</button>' : '') + '</div>';
     } else if (d.phase === 'pause' && N === 0) {
@@ -6101,13 +6328,7 @@
   }
   function rdFly(card, dir) {
     if (!card || rdAnim) { rdAct(dir); return; }
-    rdAnim = true;
-    var w = Math.max(window.innerWidth, 400);
-    card.style.transition = 'transform .26s ease-in, opacity .26s ease-in';
-    expStamp(card, dir === 'right' ? EXP_THR + 1 : dir === 'left' ? -EXP_THR - 1 : 0, 0);
-    card.style.transform = dir === 'go' ? 'translate(0,-130%) rotate(-4deg)' : 'translate(' + (dir === 'right' ? w : -w) + 'px,30px) rotate(' + (dir === 'right' ? 28 : -28) + 'deg)';
-    card.style.opacity = '0';
-    setTimeout(function () { rdAnim = false; rdAct(dir); if (rdDirty) rdRedraw(); }, 270);
+    fxThrow(card, dir, function () { rdAct(dir); }, $('recList'));
   }
   function rdClick(b) {
     var d = rd, L = rdList(), k = b.getAttribute('data-rd');
@@ -6176,7 +6397,7 @@
       g.pts.push([ev.timeStamp, g.dy]); if (g.pts.length > 6) g.pts.shift();
       return;
     }
-    g.card.style.transform = 'translate(' + g.dx + 'px,0) rotate(' + (g.dx / 14) + 'deg)';
+    g.card.style.transform = 'translate(' + g.dx + 'px,0) rotate(' + fxTilt(g.dx) + 'deg)';
     g.dir = expStamp(g.card, g.dx, 0);
   });
   function rdDragEnd(ev) {
@@ -6736,7 +6957,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.18-f';
+  var APP_VERSION = '2026.12.19-a';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -6804,6 +7025,8 @@
       applyTheme(this.checked);
       try { localStorage.setItem('ttwhat.theme', this.checked ? 'dark' : 'light'); } catch (e) {}
     });
+    $('setSfx').checked = fxSfxOn();
+    $('setSfx').addEventListener('change', function () { try { if (this.checked) localStorage.setItem(FX_SFX_KEY, '1'); else localStorage.removeItem(FX_SFX_KEY); } catch (e) {} if (this.checked) fxSfx('like'); });
   })();
 
   // ===== 처음 안내 3장 (가입 → 暱稱 설정 직후 1번만. 본 여부는 이 기기에 저장, 서버 변경 없음) =====
