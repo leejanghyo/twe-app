@@ -1137,6 +1137,11 @@
     .cel-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width .8s ease-out; }
     .cel-xp { font-size: 13px; font-weight: 800; color: var(--muted); white-space: nowrap; min-width: 64px; text-align: right; }
     .cel-xp.on { color: var(--accent); animation: lvPop .3s ease-out; }
+    .cel-share { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; border: 1.5px solid var(--accent); background: var(--card); color: var(--accent); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .rcp-card { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 8px 10px; margin: 4px 0 10px; }
+    .rcp-card .rcp-mc { flex: 0 0 auto; display: flex; }
+    .rcp-card .rcp-t { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+    .rcp-card .rcp-ok { flex: 0 0 auto; border: 0; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 6px 12px; font-size: 13.5px; font-weight: 800; cursor: pointer; }
     @keyframes celHop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px) scale(1.04); } }
     .prof-bar i { transition: width .8s ease-out; }
     @media (prefers-reduced-motion: reduce) { .cel-cf { display: none; } .cel-box, .cel-box > svg, .cel-xp.on, .rev-n, .td-box .exp-mini { animation: none; } .cel-bar i, .prof-bar i { transition: none; } }
@@ -1254,6 +1259,7 @@
     </div>
 
     <div class="pg on" id="pgHome">
+      <div id="recapBox"></div>
       <div id="modeBox"></div>
       <div id="expBox"></div>
       <div id="resvBox"></div>
@@ -1940,7 +1946,23 @@
       "saveHint": "長按圖片儲存，再到 LINE、IG 貼上",
       "badges": "勳章 {a} / {b}",
       "topNoneSub": "去過就按「又去了」，糰糰幫你數",
-      "frames": ["簡約", "手帳", "糰糰"]
+      "frames": ["簡約", "手帳", "糰糰"],
+      "pickBtn": "分享結果",
+      "pickT": "分享結果",
+      "eat": "今天吃：{menu}",
+      "byDuo": "兩個人一起決定",
+      "byCrowd": "{n} 人一起決定",
+      "link": "leejanghyo.github.io/twe-app",
+      "text": "今天吃：{menu} — 今天又吃什麼 https://leejanghyo.github.io/twe-app/",
+      "textShop": "今天吃：{menu}（{shop}）— 今天又吃什麼 https://leejanghyo.github.io/twe-app/",
+      "copied": "文字已複製，可以貼到聊天裡",
+      "pickHint": "手機可以直接傳到 LINE、IG。傳不出去的話，會出現圖片，長按圖片就能儲存，文字也會幫你複製。"
+    },
+    "recap": {
+      "t": "上週你吃了 {list}，一共 {n} 餐",
+      "item": "{n} 次{t}",
+      "only": "上週你一共記了 {n} 餐",
+      "ok": "知道了"
     },
     "exp": {
       "go": "就這個",
@@ -2077,6 +2099,7 @@
       "noneT": "這次沒有決定",
       "noneNobody": "時間到了，還沒有人滑卡片",
       "noneNolike": "兩個人都沒有想吃的",
+      "noneIdle": "冠軍出來 30 分鐘都沒人按就這個，這一場先結束了",
       "left": "剩 {t}",
       "partner": "對方",
       "st": { "wait": "還沒加入", "swiping": "滑卡中", "done": "滑完了", "picking": "還在選", "picked": "選好了", "out": "在看", "in": "在線上" },
@@ -2366,6 +2389,7 @@
     }
     if (!(rvQ && rvQ.length) && !rvBusy) { state.resv = boot.resv || null; renderResv(); }   // 考慮中 카드(서버 응답일 때만, 보관분에는 없음. 담기·빼기 보내는 중이면 그 결과를 기다림)
     state.pm = boot.prevMeal || null; renderPm();   // 「上一餐吃了什麼？」(서버 응답일 때만, 보관분에는 없음)
+    state.recap = boot.recap || null; renderRecap();
     if (boot.ann) { state.ann = boot.ann; annDot(); }   // 更新通知 빨간 점
     cacheWrite();
     renderTop();
@@ -2881,9 +2905,9 @@
   }
   $('lvupOv').addEventListener('click', closeLevelUp);
   // 就這個 축하(v2 블록 5): 위쪽에 떠 있는 카드라 뒤 화면·復原 막대를 막지 않는다. 경험치는 서버 lv가 오면 applyLevel → celFill이 막대를 채운다(숫자 체계는 서버 그대로)
-  var cel = null, CEL_WAIT_MS = 12000;   // expAccept 답이 10초 넘게 걸릴 때가 있어(12-03) 경험치가 올 때까지 기다린다. 채우면 2.4초 뒤 닫힘
+  var cel = null, CEL_WAIT_MS = 12000, CEL_SHARE_MS = 7000;   // 分享結果 버튼이 있으면 누를 틈을 준다   // expAccept 답이 10초 넘게 걸릴 때가 있어(12-03) 경험치가 올 때까지 기다린다. 채우면 2.4초 뒤 닫힘
   function celReduce() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
-  function celebrate(menu) {
+  function celebrate(menu, ps) {
     var o = $('celOv');
     if (!o || !token || isClinic()) return;
     closeCel();
@@ -2891,9 +2915,10 @@
     if (!celReduce()) for (var i = 0; i < 16; i++) cf += '<i style="left:' + (4 + i * 6) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + ((i % 5) * 0.05) + 's;--dx:' + ((i % 2 ? 1 : -1) * (10 + (i % 4) * 6)) + 'px"></i>';
     o.innerHTML = '<div class="cel-cf" aria-hidden="true">' + cf + '</div><div class="cel-box" role="status" aria-live="polite">' + MASCOT.svg('happy', { size: 72 }) +
       '<div class="cel-t">' + esc(fmt(TXT.cel.t, { menu: menu })) + '</div><div class="cel-p">' + esc(say[Math.floor(Math.random() * say.length)]) + '</div>' +
-      (L ? '<div class="cel-lv"><span class="cel-lvn">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</span><span class="cel-bar"><i style="width:' + L.pct + '%"></i></span><span class="cel-xp">' + esc(TXT.cel.wait) + '</span></div>' : '') + '</div>';
+      (L ? '<div class="cel-lv"><span class="cel-lvn">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</span><span class="cel-bar"><i style="width:' + L.pct + '%"></i></span><span class="cel-xp">' + esc(TXT.cel.wait) + '</span></div>' : '') +
+      (ps ? psBtnHtml('cel-share') : '') + '</div>';
     o.classList.add('on');
-    cel = { menu: menu, t: setTimeout(closeCel, L ? CEL_WAIT_MS : 3000), filled: false };
+    cel = { menu: menu, ps: ps || null, t: setTimeout(closeCel, L ? CEL_WAIT_MS : ps ? CEL_SHARE_MS : 3000), filled: false };
     pmVis();
   }
   function closeCel() {
@@ -2921,10 +2946,14 @@
         void bar.offsetWidth; bar.style.transition = ''; bar.style.width = lv.pct + '%';
       }, 850);
     }, 250);
-    clearTimeout(me.t); me.t = setTimeout(closeCel, up ? 3200 : 2400);
+    clearTimeout(me.t); me.t = setTimeout(closeCel, Math.max(up ? 3200 : 2400, me.ps ? CEL_SHARE_MS : 0));
     return true;
   }
-  $('celOv').addEventListener('click', function (ev) { if (ev.target.closest('.cel-box')) closeCel(); });
+  $('celOv').addEventListener('click', function (ev) {
+    var ps = cel && cel.ps;
+    if (ev.target.closest('[data-ps]') && ps) { closeCel(); openPickShare(ps); return; }
+    if (ev.target.closest('.cel-box')) closeCel();
+  });
   // 「처음 해 봄」: 서버가 5종류만 받는다. 이미 받은 종류·이번 실행에서 이미 보낸 종류는 다시 안 보냄.
   function firstOnce(kind) {
     if (!token || isClinic()) return;
@@ -3117,18 +3146,25 @@
   function renderCard() {
     var seq = ++SH.seq, cv = $('shCanvas'), kind = SH.kind, D = SH.data;
     SH.file = null; $('shGo').disabled = true;
-    var ready = kind === 'top5' ? !!D.pk : kind === 'level' ? !!D.level : !!D.week[SH.weekOff];
+    var ready = kind === 'pick' ? !!SH.pick : kind === 'top5' ? !!D.pk : kind === 'level' ? !!D.level : !!D.week[SH.weekOff];
     $('shLoad').style.display = ready ? 'none' : 'flex';
     if (!ready) return Promise.resolve();
     return cardAssets(kind).then(function (A) {
       if (seq !== SH.seq) return;
       var c = cv.getContext('2d'); c.clearRect(0, 0, CARD_W, CARD_H);
+      if (kind === 'pick') {   // 결과 카드: 닉네임은 내 것도 그리지 않는다(닉네임 토글과 무관)
+        drawFrame(c, SH.frame, CARD_COLORS[SH.color].bg, {});
+        drawPick(c, SH.pick, A);
+        drawFooter(c);
+        putText(c, TXT.share.link, CARD_W - 96, 1270, { size: 30, color: '#8a7f77', align: 'right' });
+      } else {
       drawFrame(c, SH.frame, CARD_COLORS[SH.color].bg, A);
       drawHeader(c, kind, myNick(), SH.nick);
       if (kind === 'top5') drawTop5(c, D.pk);
       else if (kind === 'level') drawLevel(c, D.level, A);
       else drawWeek(c, D.week[SH.weekOff], A);
       drawFooter(c);
+      }
       cv.toBlob(function (blob) {
         if (seq !== SH.seq || !blob) return;
         try { SH.file = new File([blob], 'twe-card.png', { type: 'image/png' }); } catch (e) { SH.file = blob; }
@@ -3157,8 +3193,14 @@
     Array.prototype.forEach.call(document.querySelectorAll('#shColors button'), function (b) { b.classList.toggle('on', Number(b.getAttribute('data-c')) === SH.color); });
     $('shNick').checked = SH.nick;
   }
+  function shPickMode(on) {
+    $('shKinds').style.display = on ? 'none' : '';
+    var nk = document.querySelector('.sh-nick'); if (nk) nk.style.display = on ? 'none' : '';
+    $('shTitle').textContent = on ? TXT.share.pickT : TXT.share.title;
+  }
   function openShare(kind) {
     if (!token || isClinic()) return;
+    shPickMode(false); SH.pick = null;
     SH.kind = kind; SH.weekOff = kind === 'week' ? wk.off : 0; SH.data = { pk: null, level: null, week: {} }; SH.seq++;
     $('shHint').textContent = TXT.share.hint;
     $('shModal').style.display = 'flex'; shSync();
@@ -3170,7 +3212,9 @@
   function shGo() {
     var f = SH.file; if (!f) return;
     if (navigator.canShare && navigator.share && f instanceof File && navigator.canShare({ files: [f] })) {
-      navigator.share({ files: [f], title: TXT.share.app }).then(shDone).catch(function (e) { if (e && e.name === 'AbortError') return; shShowImg(); });
+      var sd = { files: [f], title: TXT.share.app };
+      if (SH.kind === 'pick' && SH.pick) sd.text = psText(SH.pick);
+      navigator.share(sd).then(shDone).catch(function (e) { if (e && e.name === 'AbortError') return; shShowImg(); });
     } else shShowImg();
   }
   function shShowImg() {
@@ -3178,6 +3222,7 @@
     try { if (SH.url) URL.revokeObjectURL(SH.url); } catch (e) {}
     SH.url = URL.createObjectURL(SH.blob);
     $('shImg').src = SH.url; $('shImgModal').style.display = 'flex'; shDone();
+    if (SH.kind === 'pick' && SH.pick) psCopy(psText(SH.pick));
   }
   $('shColors').innerHTML = CARD_COLORS.map(function (c, i) { return '<button type="button" data-c="' + i + '" aria-label="' + c.n + '" style="background:' + c.bg + '"></button>'; }).join('');
   $('shClose').addEventListener('click', closeShare);
@@ -3194,6 +3239,74 @@
     var b = ev.target && ev.target.closest ? ev.target.closest('[data-share]') : null;
     if (b) openShare(b.getAttribute('data-share'));
   });
+
+  // @b7b-begin 결과 카드 공유·주간 회고(v2 블록 7b). 결과 카드에는 메뉴·가게 이름·거리·인원 수만(닉네임·地區·좌표 없음). 앱이 직접 보내지 않는다.
+  /** 혼자: 메뉴(+ 주변 가게 s = {name, dist}) */
+  function psSolo(menu, s) {
+    var p = { who: 'solo', menu: String(menu || ''), shop: '', dist: null };
+    if (s && s.name) { p.shop = String(s.name); if (typeof s.dist === 'number') p.dist = s.dist; }
+    if (!p.menu) { p.menu = p.shop; p.shop = ''; }   // 메뉴 없이 가게만 정한 경우
+    return p;
+  }
+  /** 兩個人·一群人: 가게 단계에서 정했으면 메뉴 = 메뉴 冠軍, 가게 = 冠軍. 거리는 冠軍 화면에서 기억한 값(d.cd). 인원 수만 */
+  function psDuo(d, v) {
+    var ch = v.champ || {}, shop = v.stage === 'shop' && !!v.menuChamp;
+    var p = { who: v.members ? 'crowd' : 'duo', n: v.members ? v.members.length : 2, menu: shop ? String(v.menuChamp.m || '') : String(ch.m || (v.rec && v.rec.menu) || ''), shop: shop ? String(ch.m || '') : '', dist: null };
+    if (shop) { if (typeof ch.dist === 'number') p.dist = ch.dist; else if (d && d.cd && d.cd.k === ch.k) p.dist = d.cd.dist; }
+    return p;
+  }
+  function psText(p) { return p.shop ? fmt(TXT.share.textShop, { menu: p.menu, shop: p.shop }) : fmt(TXT.share.text, { menu: p.menu }); }
+  function psWho(p) { return p.who === 'duo' ? TXT.share.byDuo : p.who === 'crowd' ? fmt(TXT.share.byCrowd, { n: p.n }) : ''; }
+  function psBtnHtml(cls, attr) { return '<button type="button" class="' + cls + '" ' + (attr || 'data-ps="1"') + '>' + chipIc('share') + esc(TXT.share.pickBtn) + '</button>'; }
+  function psCopy(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast(TXT.share.copied); }, function () {});
+    } catch (e) {}
+  }
+  function openPickShare(p) {
+    if (!p || !p.menu || isClinic()) return;
+    shPickMode(true);
+    SH.kind = 'pick'; SH.pick = p; SH.data = { pk: null, level: null, week: {} }; SH.seq++;
+    $('shHint').textContent = TXT.share.pickHint;
+    $('shModal').style.display = 'flex'; shSync();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(renderCard); else renderCard();
+  }
+  function drawPick(c, p, A) {
+    var cx = CARD_W / 2;
+    if (A.tm) c.drawImage(A.tm, cx - 160, 110, 320, 336);
+    putText(c, fmt(TXT.share.eat, { menu: p.menu }), cx, 560, { size: 96, weight: 800, maxW: 920, min: 44 });
+    var y = 680;
+    if (p.shop) {
+      putText(c, p.shop, cx, y, { size: 58, weight: 700, color: '#e4572e', maxW: 900, min: 34 }); y += 80;
+      if (typeof p.dist === 'number') { putText(c, nrDist(p.dist), cx, y, { size: 44, color: '#8a7f77' }); y += 70; }
+    }
+    var w = psWho(p);
+    if (w) {
+      c.font = '700 44px ' + CV_FONT; var tw = c.measureText(w).width + 80;
+      c.fillStyle = 'rgba(255,255,255,.82)'; rrect(c, cx - tw / 2, y + 20, tw, 76, 38); c.fill();
+      putText(c, w, cx, y + 58, { size: 44, weight: 700, color: '#2b2420' });
+    }
+  }
+  // 주간 한 줄 회고: 서버가 월요일에만 recap을 준다. [知道了] → 같은 주(week = 그 월요일) 다시 안 보임
+  var RECAP_KEY = 'ttwhat.recapSeen';
+  function rcpText(r) {
+    var T = TXT.recap, top = (r.top || []).slice(0, 3);
+    return top.length ? fmt(T.t, { list: top.map(function (x) { return fmt(T.item, { n: x.n, t: x.t }); }).join('、'), n: r.total }) : fmt(T.only, { n: r.total });
+  }
+  function renderRecap() {
+    var box = $('recapBox'), r = state.recap;
+    if (!box) return;
+    if (!r || !r.week || !token || isClinic() || lsGet(RECAP_KEY) === r.week) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="rcp-card" role="status"><span class="rcp-mc">' + MASCOT.svg('happy', { size: 40 }) + '</span><span class="rcp-t">' + esc(rcpText(r)) + '</span>' +
+      '<button type="button" class="rcp-ok" data-rcp="ok">' + esc(TXT.recap.ok) + '</button></div>';
+  }
+  $('recapBox').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('[data-rcp]') : null, r = state.recap;
+    if (!b || !r) return;
+    lsSet(RECAP_KEY, r.week); renderRecap();
+    if (typeof expFit === 'function') expFit();
+  });
+  // @b7b-end
 
   // ----- 口袋名單 -----
   function pkKey(n) { return String(n || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
@@ -4594,6 +4707,7 @@
       skip: '<path d="M5 5l9 7-9 7z"/><path d="M18 5v14"/>', set: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
       clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>',
       pin: '<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>', cup: '<path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/>',
+      share: '<path d="M8.5 10H7a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 7 20h10a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 17 10h-1.5M12 3.5v11M8.6 7 12 3.5 15.4 7"/>',
       redo: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/>', reset: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/>' };
     return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[k] || '') + '</svg>';
   }
@@ -4827,7 +4941,7 @@
   function expAccept(menu, via, snap, swaps) {
     var e = state.exp;
     if (snap) expSnapPut(e, snap);
-    expBusy = true; e.done = true; expUbarShow(menu, e.date, e.slot); renderExp(); celebrate(menu);
+    expBusy = true; e.done = true; expUbarShow(menu, e.date, e.slot); renderExp(); celebrate(menu, psSolo(menu));
     function go() {
       var t = expTake(e.date, e.slot, 30);
       expQ = t.keep; expSaveQ();
@@ -5180,7 +5294,7 @@
     me.busy = true; nrRender();
     function go() {
       api.withSuccessHandler(function (r) {
-        celebrate(it.menu);
+        celebrate(it.menu, psSolo(me.menu, it.s));
         if (me.from === 'exp') { td = null; tdLast = null; }   // 糰糰幫我選·冠軍에서 연 가게를 기록했으면 그 화면을 다시 누르지 않게
         if (r && r.lv) applyLevel(r.lv, false);
         if (nr === me) nrClose(true);
@@ -5492,13 +5606,14 @@
     if (v.sk !== d.sk) { d.sk = v.sk; d.hist = []; d.queue = []; d.local = {}; d.cleared = {}; d.picking = false; }
     // 上一張로 지운 표는 지우기가 서버에 닿기 전 늦게 온 옛 답으로 되살리지 않는다
     if (v.step === 'cards' && v.mine) Object.keys(v.mine.votes || {}).forEach(function (k) { if (!d.local.hasOwnProperty(k) && !d.cleared[k]) d.local[k] = v.mine.votes[k] ? '想吃' : '略過'; });
+    if (v.champ && typeof v.champ.dist === 'number') d.cd = { k: v.champ.k, dist: v.champ.dist };   // 끝난 판은 서버가 거리를 지우므로 冠軍 화면에서 본 값을 공유 카드용으로 둔다
     d.v = v;
     if (d.gtok && !duoLive(v)) gstSave(null);   // 판이 끝나면 기기의 손님 토큰도 지운다(화면은 메모리 값으로 끝까지)
     if (d.stage === 'setup' || d.stage === 'loading' || d.stage === 'err') d.stage = 'live';
     duoRender();
     duoSchedule();
     if (!d.gtok && (was === 'cards' || was === 'cup' || was === 'champ') && v.step === 'done' && v.rec && !v.rec.byMe) {   // 다른 사람이 就這個 → 내 몫 1행도 기록됨: 축하 + 경험치 막대
-      celebrate(v.rec.menu || duoName(v.champ));
+      celebrate(v.rec.menu || duoName(v.champ), psDuo(d, v));
       api.withSuccessHandler(function (lv) { if (lv) applyLevel(lv, false); else closeCel(); }).withFailureHandler(function () { closeCel(); }).getLevelSummary(token);
     }
   }
@@ -5602,7 +5717,7 @@
     if (d.busy) return;
     d.busy = true; duoRender();
     api.withSuccessHandler(function (v) {
-      if (v && !v.already) celebrate((v.rec && v.rec.menu) || duoName(v.champ));
+      if (v && !v.already) celebrate((v.rec && v.rec.menu) || duoName(v.champ), psDuo(d, v));
       if (v && v.lv) applyLevel(v.lv, false);
       if (duo !== d) return;
       d.busy = false; duoTake(v);
@@ -5758,11 +5873,11 @@
       }
       h += duoTallyHtml(v.tally);
       if (v.guest) h += gstCtaHtml(v.step === 'done');
-      h += '<div class="exp-sub">' + (shop ? duoMapChip(ch) : '') + (v.step === 'done' ? '<button type="button" class="ichip" data-duo="home">' + esc(T.home) + '</button>' : '') + '</div></div>';
+      h += '<div class="exp-sub">' + (shop ? duoMapChip(ch) : '') + (v.step === 'done' ? psBtnHtml('ichip', 'data-duo="shareRes"') + '<button type="button" class="ichip" data-duo="home">' + esc(T.home) + '</button>' : '') + '</div></div>';
       return h;
     }
     if (v.step === 'none') {
-      return h + '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(T.noneT) + '</h3><p>' + esc(v.none === 'nobody' ? T.noneNobody : T.noneNolike) + '</p>' +
+      return h + '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(T.noneT) + '</h3><p>' + esc(v.none === 'nobody' ? T.noneNobody : v.none === 'idle' ? T.noneIdle : T.noneNolike) + '</p>' +
         (v.guest ? gstCtaHtml(true) : '<button type="button" class="exp-big go" data-duo="again">' + esc(T.again) + '</button><div class="exp-sub"><button type="button" class="ichip" data-duo="home">' + esc(T.home) + '</button></div>') + '</div>';
     }
     return h;
@@ -5835,6 +5950,7 @@
     if (k === 'again') { var kd = d.kind; duoClose(false); return duoOpenSetup(kd); }
     if (k === 'groups') { duoClose(false); return showTab('groups'); }
     if (k === 'share') return duoShare();
+    if (k === 'shareRes') return d.v ? openPickShare(psDuo(d, d.v)) : null;
     if (k === 'copy') return duoCopy();
     if (k === 'undo') return duoUndo();
     if (k === 'pick') return duoPickNow();
@@ -6622,7 +6738,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.18-d';
+  var APP_VERSION = '2026.12.18-e';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
