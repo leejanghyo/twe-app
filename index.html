@@ -4961,14 +4961,14 @@
   ['乾麵', 'dry_noodle'], ['陽春麵', 'dry_noodle'], ['炸醬麵', 'dry_noodle'], ['麻醬麵', 'dry_noodle'], ['擔仔麵', 'dry_noodle'], ['麵', 'dry_noodle'],
   ['河粉', 'pho'], ['越南', 'pho'], ['pho', 'pho'],
   ['便當', 'bento'], ['炒飯', 'fried_rice'], ['咖哩', 'curry_rice'], ['咖喱', 'curry_rice'], ['滷肉飯', 'braised_pork_rice'], ['魯肉飯', 'braised_pork_rice'],
-  ['丼', 'donburi'], ['蓋飯', 'donburi'], ['定食', 'teishoku'], ['日式定食', 'teishoku'], ['日式', 'teishoku'],
+  ['丼', 'donburi'], ['蓋飯', 'donburi'], ['定食', 'teishoku'], ['日式定食', 'teishoku'],
   ['鵝肉', 'goose'], ['鴨肉', 'goose'], ['雞肉飯', 'goose'],
-  ['漢堡', 'burger'], ['漢堡王', 'burger'], ['麥當勞', 'burger'], ['摩斯', 'burger'], ['burger', 'burger'], ['速食', 'burger'],
-  ['披薩', 'pizza'], ['pizza', 'pizza'], ['牛排', 'steak'], ['steak', 'steak'], ['西式', 'steak'],
+  ['漢堡', 'burger'], ['漢堡王', 'burger'], ['麥當勞', 'burger'], ['摩斯', 'burger'], ['burger', 'burger'],
+  ['披薩', 'pizza'], ['pizza', 'pizza'], ['牛排', 'steak'], ['steak', 'steak'],
   ['三明治', 'sandwich'], ['潛艇堡', 'sandwich'], ['subway', 'sandwich'], ['炸雞', 'fried_chicken'], ['雞排', 'fried_chicken'], ['鹹酥雞', 'fried_chicken'], ['肯德基', 'fried_chicken'],
   ['壽司', 'sushi'], ['生魚片', 'sushi'], ['sushi', 'sushi'], ['韓式', 'korean'], ['拌飯', 'korean'], ['韓國', 'korean'], ['泡菜', 'korean'],
-  ['泰式', 'thai'], ['打拋', 'thai'], ['椒麻雞', 'thai'], ['東南亞', 'thai'],
-  ['水餃', 'dumplings'], ['鍋貼', 'dumplings'], ['餃子', 'dumplings'], ['中式', 'dumplings'],
+  ['泰式', 'thai'], ['打拋', 'thai'], ['椒麻雞', 'thai'],
+  ['水餃', 'dumplings'], ['鍋貼', 'dumplings'], ['餃子', 'dumplings'],
   ['港式', 'dim_sum'], ['點心', 'dim_sum'], ['腸粉', 'dim_sum'], ['小籠包', 'dim_sum'], ['燒賣', 'dim_sum'],
   ['火鍋', 'hot_pot'], ['涮涮鍋', 'hot_pot'], ['麻辣鍋', 'hot_pot'], ['鍋物', 'hot_pot'], ['鍋物・火鍋', 'hot_pot'],
   ['燒肉', 'bbq'], ['燒烤', 'bbq'], ['烤肉', 'bbq'], ['燒肉・海鮮', 'bbq'], ['居酒屋', 'izakaya'], ['串燒', 'izakaya'],
@@ -4979,7 +4979,9 @@
   ['甜點', 'dessert'], ['蛋糕', 'dessert'], ['豆花', 'dessert'], ['剉冰', 'dessert'], ['飲料・甜點', 'dessert'],
   ['咖啡', 'cafe'], ['cafe', 'cafe'], ['麵包', 'cafe'], ['可頌', 'cafe'], ['佛卡夏', 'cafe'],
   ['從家裡帶', 'home_food'], ['自己煮', 'home_food'], ['家裡', 'home_food'], ['冰箱', 'home_food'],
-  ['冷凍', 'frozen'], ['冷凍庫・常備', 'frozen']
+  ['冷凍', 'frozen'], ['冷凍庫・常備', 'frozen'],
+  // 일반 분류(類型 라벨)는 맨 뒤: 같은 길이면 위쪽 줄이 이기므로 「日式壽司」→ 壽司, 「中式早餐」→ 早餐
+  ['日式', 'teishoku'], ['速食', 'burger'], ['西式', 'steak'], ['東南亞', 'thai'], ['中式', 'dumplings']
 ].map(function (r) { return [r[0], r[1], '草稿']; });
   var PIC_KIND = { noodle: ['ramen', 'beef_noodle', 'udon', 'dry_noodle', 'pho'], rice: ['bento', 'fried_rice', 'curry_rice', 'braised_pork_rice', 'donburi', 'teishoku', 'goose'],
     west: ['pasta', 'burger', 'pizza', 'steak', 'sandwich', 'fried_chicken', 'brunch'], jp: ['sushi', 'izakaya'], asia: ['korean', 'thai', 'dumplings', 'dim_sum', 'hot_pot', 'bbq'],
@@ -6815,7 +6817,7 @@
   function backfillSend(p, ok, fail) {
     api.withSuccessHandler(function (res) {
       toast(res && res.dup ? TXT.rcd.bfDup : TXT.rcd.bfDone);
-      if (res && !res.dup) dexAdd([picOf(p.menu)]);
+      if (res && !res.dup && typeof refreshBoot === 'function') refreshBoot(true);   // 도감은 서버 셈(不算菜單·分類·가게)으로 다시 받음
       if (res && res.lv) applyLevel(res.lv, false);
       if ($('historyModal').style.display === 'flex') loadHistory();
       if (ok) ok(res);
@@ -7135,7 +7137,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.19-b';
+  var APP_VERSION = '2026.12.19-c';
   $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
