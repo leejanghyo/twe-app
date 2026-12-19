@@ -5068,8 +5068,8 @@
     var m = f.parentNode.querySelector('.champ-more'), on = !!(m && m.hidden);
     if (!m) return;
     m.hidden = !on; f.setAttribute('aria-expanded', String(on)); f.classList.toggle('on', on);
-    // 375×667에서는 펼친 줄이 탭 막대 밑에 생긴다 → 그 줄이 탭 막대 12px 위로 오게 올린다
-    var tb = $('tabbar'), sc = $('scroller'), lim = tb && tb.classList.contains('on') ? tb.getBoundingClientRect().top : innerHeight;
+    // 375×667에서는 펼친 줄이 탭 막대(덮개면 화면 끝) 밑에 생긴다 → 12px 위로 오게 올린다
+    var ov = f.closest('.nr-body'), tb = $('tabbar'), sc = ov || $('scroller'), lim = !ov && tb && tb.classList.contains('on') ? tb.getBoundingClientRect().top : innerHeight;   // 덮개(주변 가게) 안이면 그 상자를 화면 끝 기준으로
     if (on && sc) { var over = m.getBoundingClientRect().bottom + 12 - lim; if (over > 0) sc.scrollTop += over; }
     if (on && !fxReduce()) fxGo(m, [{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], FX.pop, { fill: 'none' });
   });
@@ -5285,7 +5285,8 @@
   }
   // @b11-begin 카드 아래 둥근 아이콘 버튼 길게 누르기(v2 블록 11 D21). 버튼 그리기(ibtns)·출처 배지는 @b6 블록 안(모의 시험이 같이 잘라 씀)
   // 길게 누르기(IB_HOLD ms, IB_SLOP px 안): 글자 말풍선을 띄우고 그 누름의 클릭은 버린다(기록 안 남음)
-  var IB_HOLD = 450, IB_SLOP = 10, ibHold = null, ibEat = 0;
+  // ibEat = 말풍선을 띄운 버튼: 그 누름 뒤 그 버튼의 클릭 1번만 버린다(시간 창 없음 — 오래 눌렀다 떼도 기록 안 남음). 새로 누르면 잊는다
+  var IB_HOLD = 450, IB_SLOP = 10, ibHold = null, ibEat = null, ibTipT = 0;
   function ibTip(b) {
     ibTipHide();
     var l = b.querySelector('.ib-l'), r = b.getBoundingClientRect();
@@ -5299,26 +5300,26 @@
   }
   function ibTipHide() { var t = $('ibTip'); if (t) t.parentNode.removeChild(t); }
   document.addEventListener('pointerdown', function (ev) {
-    ibTipHide();
+    ibTipHide(); clearTimeout(ibTipT); ibEat = null;
     var b = ev.target.closest && ev.target.closest('.ib');
     if (!b || b.disabled) return;
     var me = { b: b, x: ev.clientX, y: ev.clientY, id: ev.pointerId };
-    me.t = setTimeout(function () { if (ibHold === me) { ibEat = Date.now(); ibTip(b); } }, IB_HOLD);
+    me.t = setTimeout(function () { if (ibHold === me) { ibEat = b; ibTip(b); } }, IB_HOLD);
     ibHold = me;
   }, true);
   document.addEventListener('pointermove', function (ev) {
     var g = ibHold;
     if (g && ev.pointerId === g.id && Math.abs(ev.clientX - g.x) + Math.abs(ev.clientY - g.y) > IB_SLOP) { clearTimeout(g.t); ibHold = null; }
   }, true);
-  function ibUp() { if (ibHold) { clearTimeout(ibHold.t); ibHold = null; } if (ibEat) setTimeout(ibTipHide, 1200); }
+  function ibUp() { if (ibHold) { clearTimeout(ibHold.t); ibHold = null; } if (ibEat) { clearTimeout(ibTipT); ibTipT = setTimeout(ibTipHide, 1200); } }
   document.addEventListener('pointerup', ibUp, true);
   document.addEventListener('pointercancel', ibUp, true);
-  // 말풍선을 띄운 누름 뒤 첫 클릭(2초 안)만 버린다 — 다른 곳 클릭이면 그냥 지움
   document.addEventListener('click', function (ev) {
-    if (!ibEat) return;
-    var b = ev.target.closest && ev.target.closest('.ib'), fresh = Date.now() - ibEat < 2000;
-    ibEat = 0;
-    if (b && fresh) { ev.stopPropagation(); ev.preventDefault(); }
+    var e = ibEat;
+    if (!e) return;
+    ibEat = null;
+    var b = ev.target.closest && ev.target.closest('.ib');
+    if (b === e) { ev.stopPropagation(); ev.preventDefault(); }
   }, true);
   document.addEventListener('contextmenu', function (ev) { if (ev.target.closest && ev.target.closest('.ib')) ev.preventDefault(); }, true);
   // @b11-end
@@ -7403,7 +7404,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.19-f';
+  var APP_VERSION = '2026.12.19-g';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
