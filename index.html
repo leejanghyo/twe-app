@@ -496,6 +496,10 @@
     .mode-btn:active { transform: scale(.97); }
     .mode-dot { position: absolute; top: -6px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #e0372f; color: #fff; font-size: 11px; font-weight: 800; font-style: normal; line-height: 18px; box-sizing: border-box; }
     @media (max-width: 359px) { .mode-btn { font-size: 13.5px; } }
+    /* 모드 줄 접힘(v2 블록 12 D22): 넘기는 중엔 얇은 한 칸 */
+    .mode-pick.folded { display: flex; justify-content: center; }
+    .mode-fold { font: inherit; font-size: 13px; font-weight: 700; color: var(--muted); background: transparent; border: 1.5px dashed var(--line); border-radius: 999px; min-height: 32px; padding: 0 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    .mode-fold .ic { width: 14px; height: 14px; }
     .td-box h3 { margin-top: 2px; }
     .td-box .exp-mini { animation: tdPop .35s ease-out; }
     .td-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 320px; margin: 0 auto; }
@@ -1195,6 +1199,17 @@
       background: linear-gradient(100deg, transparent 0%, rgba(255,240,190,.75) 50%, transparent 100%); transform: translateX(-120%); }
     .exp-card.rare.rec .exp-shine { background: linear-gradient(100deg, transparent 0%, rgba(205,232,255,.8) 50%, transparent 100%); }
     .exp-card.rare.fx-shine .exp-shine { animation: fxShine .9s ease-in-out 1; }
+    /* 卡包 카드(v2 블록 12): 금색 테두리 + 糰糰 뒷면 무늬 + 대표 그림 3장 겹침 */
+    .exp-card.pack { border-color: #e0a92e; border-width: 3px; box-shadow: 0 0 0 3px rgba(247,181,56,.28), 0 10px 26px rgba(224,169,46,.30); }
+    .exp-ph.pack-ph { background: radial-gradient(circle at 50% 45%, #ffb27f 0, var(--accent) 70%); background-color: var(--accent); overflow: hidden; }
+    .exp-ph.pack-ph::before { content: ""; position: absolute; inset: 0; background: radial-gradient(rgba(255,255,255,.22) 2px, transparent 2.5px) 0 0 / 18px 18px; }
+    .exp-ph.pack-ph .pk-m { position: absolute; right: 8px; bottom: 6px; opacity: .9; z-index: 2; }
+    .exp-ph.pack-ph img { position: absolute; top: 50%; left: 50%; width: 40%; height: auto; aspect-ratio: 1; object-fit: contain; padding: 6px; box-sizing: border-box; background: #fff8ef; border-radius: 16px; border: 3px solid #fff; box-shadow: 0 6px 16px rgba(0,0,0,.25); animation: none; }
+    .exp-ph.pack-ph img.pk-i0 { transform: translate(-112%, -44%) rotate(-12deg); }
+    .exp-ph.pack-ph img.pk-i1 { transform: translate(-50%, -54%); z-index: 1; }
+    .exp-ph.pack-ph img.pk-i2 { transform: translate(12%, -44%) rotate(12deg); }
+    .exp-bd.pk-bd { background: #e0a92e; color: #fff; }
+    .fx-pkimg { position: fixed; border-radius: 16px; border: 3px solid #fff; object-fit: contain; padding: 6px; box-sizing: border-box; background: #fff8ef; pointer-events: none; }
     @keyframes fxShine { 0% { opacity: 1; transform: translateX(-120%); } 100% { opacity: 1; transform: translateX(260%); } }
     .exp-btns button, .exp-big, .ichip, .mode-btn, .cel-share { touch-action: manipulation; transition: transform .08s ease-out; }
     .exp-btns button:active, .exp-big:active, .ichip:active, .cel-share:active { transform: scale(.95); }
@@ -1915,7 +1930,9 @@
       "tdAria": "糰糰幫我選（沒有卡片時開扭蛋）",
       "live": "{n} 個飯團進行中",
       "gacha": "扭蛋機",
-      "more": "更多"
+      "more": "更多",
+      "fold": "換個方式",
+      "foldAria": "換個方式：自己決定・兩個人・一群人・糰糰幫我選"
     },
     "rec": {
       "moreBusy": "糰糰翻找中…",
@@ -2105,7 +2122,16 @@
       "undo": "上一張",
       "prog": "♡ {k}　{i}／{n}",
       "deckAria": "{label}，第 {i} 張，共 {n} 張。往右滑想吃，往左滑略過",
-      "src": { "最近常吃": "最近常吃・這一餐吃過 {n} 次", "週菜單": "這週的菜單", "常備": "常備菜單・這週還沒吃", "推薦": "糰糰推薦" },
+      "src": { "最近常吃": "最近常吃・這一餐吃過 {n} 次", "週菜單": "這週的菜單", "常備": "常備菜單・這週還沒吃", "推薦": "糰糰推薦", "入門": "糰糰入門卡・先挑挑看", "卡包": "主題卡包" },
+      "pkName": "{name} 卡包",
+      "pkSub": "{n} 張主題卡・往右打開",
+      "pkOpen": "打開",
+      "pkAria": "{name} 卡包，{n} 張主題卡。往右滑打開，往左滑略過",
+      "pkBack": "回主卡堆",
+      "seedAsk": "把 {menu} 放進常備？",
+      "seedAskSub": "點這裡放進去",
+      "seedDone": "放進常備了：{menu}",
+      "seedFail": "沒有放成功，再試一次",
       "noneT": "這次都沒有想吃的？",
       "noneP": "沒關係，糰糰下一餐再來",
       "skip": "這餐不用",
@@ -4634,7 +4660,7 @@
   // 판단(想吃·略過·표)은 효과를 기다리지 않는다 — 날리는 카드는 효과 층으로 옮기고 다음 카드는 바로 그린다.
   // 화면 어디든 누르면 돌던 효과를 바로 끝낸다. 動畫減少면 잔상·반짝이·하트·흔들림·종이꽃·들어오기 없이 짧게 사라지기만.
   var FX = { fly: 180, ghost: 30, spark: 220, heart: 380, bump: 150, combo: 700, pop: 200, shine: 900, cupIn: 220, vs: 240, shake: 150, pick: 200, cf: 900, jump: 500, bar: 450, fade: 100,
-    flip: 250, whoosh: 220, burst: 300, zoom: 320, land: 300 };
+    flip: 250, whoosh: 220, burst: 300, zoom: 320, land: 300, pkOpen: 480 };
   var FX_TILT = 12, FX_SFX_KEY = 'ttwhat.sfx', FX_CF = ['#e4572e', '#f7b538', '#2f9e6b', '#5aa9e6', '#e87aa6'];
   var fxRun = [], fxStreak = 0, fxAc = null;
   function fxReduce() { return celReduce(); }
@@ -4803,6 +4829,31 @@
     return fxGo(c, [{ transform: 'none' }, { transform: 'translate(' + Math.round(T.left - r.left) + 'px,' + Math.round(T.top - r.top) + 'px) scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')' }],
       ms || FX.zoom, { easing: 'cubic-bezier(.2,.75,.3,1)' }, function () { if (to) to.style.opacity = ''; fxKill(c)(); });
   }
+  /**
+   * 卡包 열기(v2 블록 12): act(미니 더미로 다시 그리기)는 바로, 효과는 위에서만 — 대표 그림 3장이 퍼져 날아가고 새 맨 위 카드가 접혔다 펼쳐짐(FX.pkOpen).
+   * 그 카드의 뒤집기(fxEnter)는 끄고 이것만. 누르면 건너뜀(fxSkipAll), 動畫減少면 act만.
+   */
+  function fxPackOpen(card, act) {
+    var ims = card ? Array.prototype.slice.call(card.querySelectorAll('.pack-ph img')) : [], rs = ims.map(function (x) { return x.getBoundingClientRect(); });
+    if (act) act();
+    if (!card || fxReduce()) return;
+    var t = $('expBox') && $('expBox').querySelector('.exp-deck .exp-card.top');
+    if (t) {
+      if (t.getAnimations) t.getAnimations().forEach(function (a) { try { a.cancel(); } catch (e) {} });
+      Array.prototype.forEach.call(t.querySelectorAll('.exp-cback'), function (x) { x.parentNode.removeChild(x); });
+      fxGo(t, [{ transform: 'perspective(900px) rotateX(75deg) scale(.6)', opacity: 0.15 }, { transform: 'perspective(900px) rotateX(-6deg) scale(1.02)', opacity: 1, offset: 0.75 }, { transform: 'none', opacity: 1 }], FX.pkOpen, { easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'none' });
+    }
+    ims.forEach(function (im, i) {
+      var r = rs[i];
+      if (!r || r.width < 4) return;
+      var c = document.createElement('img');
+      c.className = 'fx-pkimg'; c.src = im.src; c.alt = '';
+      c.style.left = r.left + 'px'; c.style.top = r.top + 'px'; c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
+      fxLayer().appendChild(c);
+      fxGo(c, [{ transform: 'none', opacity: 1 }, { transform: 'translate(' + ((i - 1) * 130) + 'px,' + (-90 - (i % 2) * 40) + 'px) rotate(' + ((i - 1) * 28) + 'deg) scale(.7)', opacity: 0 }], FX.pkOpen, { easing: 'cubic-bezier(.2,.7,.3,1)' }, fxKill(c));
+    });
+    fxSfx('like');
+  }
   /** 「먹을 때가 된」(서버 score 1 이상인 糰糰幫我選 후보 상위) = due, 推薦 = rec, 아니면 '' */
   function fxRare(e, it) {
     if (!e || !it) return '';
@@ -4895,7 +4946,7 @@
   }
   function expSaveWrite(e) {
     if (!token || !e || e.skip || !e.list || !e.list.length) { expSaveDrop(); return; }
-    var o = { date: e.date, slot: e.slot, label: e.label, list: e.list, skip: false, max: e.max, decided: e.decided || [] };
+    var o = { date: e.date, slot: e.slot, label: e.label, list: e.list, skip: false, max: e.max, decided: e.decided || [], packs: e.packs || [] };
     try { localStorage.setItem(EXP_SAVE_KEY, JSON.stringify({ v: 1, h: hash_(token), mk: expSaveMk(mealOf(twNow())), at: Date.now(), e: o })); } catch (er) {}
   }
   function expSaveDrop() { expGen++; try { localStorage.removeItem(EXP_SAVE_KEY); } catch (er) {} }
@@ -4906,6 +4957,12 @@
   function expTakeServer(ne) {
     if (expDrag || expAnim) { expPend = { e: ne }; return; }
     var old = state.exp;
+    // 入門 카드: 常備를 넣으면 서버 목록에서 빠지지만 이번 끼니 더미에선 그대로(서버 기록 검사는 入門 카드를 늘 받음)
+    if (ne && old && old.list && ne.list && old.date === ne.date && old.slot === ne.slot) {
+      var hv = {}; ne.list.forEach(function (x) { hv[x.menu] = 1; });
+      var keepS = old.list.filter(function (x) { return x.source === '入門' && !hv[x.menu]; });
+      if (keepS.length) ne.list = ne.list.concat(keepS);
+    }
     if (ne && old && old.list && expDeck && expDeck.key === expKey(old) && expKey(old) !== expKey(ne)) expDeck = expMigrate(expDeck, old, ne);
     state.exp = ne;
     renderExp();
@@ -4935,6 +4992,7 @@
     var before = d.batch.slice(0, d.bi).map(ni).filter(has), after = d.batch.slice(d.bi).map(ni).filter(has);
     nd.batch = before.concat(after); nd.bi = before.length; nd.last = null;
     if (nd.phase === 'deck' && nd.bi >= nd.batch.length) nd.phase = 'pause';
+    if (d.pk && d.pk.st === 'wait') { var pat = nd.bi + Math.max(0, d.pk.at - d.bi); nd.pk = nd.phase === 'deck' && pat < nd.batch.length ? Object.assign({}, d.pk, { at: pat }) : null; }
     if (nd.phase === 'go') { nd.pick = nit(d.pick); if (!nd.pick) nd.phase = 'pause'; }
     if (nd.phase === 'cup') {
       var c = d.cup, all = [].concat(c.byes, c.winners, c.champ ? [c.champ] : []);
@@ -4943,9 +5001,11 @@
     }
     return nd;
   }
-  function expNewDeck(e, now) {
+  function expNewDeck(e, now, prev) {
     var d = { key: expKey(e), n: 0, batch: [], bi: 0, order: 0, seen: {}, passed: [], liked: [], last: null, phase: 'deck', cup: null, pick: null, t0: now };
+    if (prev && prev.pkUsed && String(prev.key || '').indexOf(e.date + '|' + e.slot + '|') === 0) d.pkUsed = prev.pkUsed.slice();   // 같은 끼니 처음부터 다시 봐도 쓴 卡包은 안 나옴
     expNextBatch(d, e.list);
+    d.pk = expPackPick(e, d, mealOf(twNow()));
     return d;
   }
   /** 다음 8장: 아직 안 본 것(목록 순서) → 모자라면 略過했던 것(먼저 넘긴 것부터). 없으면 false */
@@ -4955,7 +5015,7 @@
     while (c.length < EXP_BATCH && d.passed.length) c.push(d.passed.shift());
     if (!c.length) return false;
     c.forEach(function (i) { d.seen[i] = true; });
-    d.batch = c; d.bi = 0; d.n++; d.phase = 'deck'; d.last = null; d.cup = null;
+    d.batch = c; d.bi = 0; d.n++; d.phase = 'deck'; d.last = null; d.cup = null; d.pk = null; d.sub = null;
     return true;
   }
   function expHasMore(d, list) {
@@ -5036,6 +5096,57 @@
     d.phase = d.bi < d.batch.length ? 'deck' : 'pause';
     return true;
   }
+  // @b12-begin 카드 늘리기(v2 블록 12 D22): 卡包 자리 고르기·미니 더미·모드 줄 접기 판단(모의 시험이 잘라 씀)
+  // 卡包은 묶음 배열(batch)에 넣지 않고 d.pk = {at, pack, st}로 둔다: 묶음 자리·看過 順序·expMigrate가 메뉴 카드만 다루게. 卡包 내용은 d 안에 통째로(저장본·改一下 복원에 서버 packs가 없어도 그대로)
+  var PK_SKIP_MOD = 3;   // 묶음 해시 % 3 == 0이면 그 묶음엔 卡包 없음(가끔)
+  function pkHash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  /** 時段: 不限 / 午·晚 = 그 더미 끼니 / 宵夜 = 오늘 晚 더미이고 지금 21:00~02:59(내일 점심 더미엔 안 나옴). m = mealOf(지금) */
+  function pkWinOk(p, e, m) {
+    if (p.win === '午' || p.win === '晚') return e.slot === p.win;
+    if (p.win === '宵夜') return !!m && e.slot === '晚' && m.date === e.date && m.current === '晚' && m.ext >= 1260;
+    return true;
+  }
+  /** 새 묶음의 卡包 한 장: {at(묶음 3~6번째 카드 앞), pack, st:'wait'} 또는 null. 같은 끼니에 고른 卡包(d.pkUsed)은 다시 안 고름 */
+  function expPackPick(e, d, m) {
+    var B = d.batch || [], used = d.pkUsed || (d.pkUsed = []);
+    if (!e || B.length < 3 || d.phase !== 'deck') return null;
+    var ok = (e.packs || []).filter(function (p) { return p && p.name && p.cards && p.cards.length && used.indexOf(p.name) < 0 && pkWinOk(p, e, m); });
+    var h = pkHash(e.date + '|' + e.slot + '|' + d.n + '|' + used.length);
+    if (!ok.length || h % PK_SKIP_MOD === 0) return null;
+    var p = ok[(h >>> 3) % ok.length];
+    used.push(p.name);
+    return { at: Math.min(B.length - 1, 2 + ((h >>> 7) % 4)), pack: p, st: 'wait' };
+  }
+  /** 지금 맨 위가 卡包 카드인가(미니 더미 밖, 넘기는 중, 그 자리) */
+  function pkHere(d) { return !!(d && !d.sub && d.pk && d.pk.st === 'wait' && d.phase === 'deck' && d.bi === d.pk.at && d.bi < d.batch.length); }
+  /** 오른쪽(打開): 그 卡包 카드로 미니 더미. 順序는 주 더미 것을 이어 센다. 卡包 카드 자체는 기록 안 함 */
+  function expPackOpen(d, now) {
+    var p = d.pk.pack, list = p.cards.slice(0, EXP_BATCH).map(function (c) { return { menu: c.menu, source: '卡包', pic: c.pic || '', type: '' }; }), seen = {};
+    list.forEach(function (x, i) { seen[i] = true; });
+    d.pk.st = 'open'; d.last = null;
+    d.sub = { name: p.name, list: list, d: { key: 'pk|' + p.name, n: 1, batch: list.map(function (x, i) { return i; }), bi: 0, order: d.order, seen: seen, passed: [], liked: [], last: null, phase: 'deck', cup: null, pick: null, t0: now } };
+  }
+  /** 回主卡堆: 미니 더미 想吃은 버리고 주 더미 그 자리(卡包 다음 카드)로 */
+  function expPackClose(d, now) { if (!d || !d.sub) return false; d.order = d.sub.d.order; d.sub = null; d.last = null; d.t0 = now; return true; }
+  /** 왼쪽: 넘김(기록 없음, 묶음 자리 그대로 → 다음은 원래 카드) */
+  function expPackSkip(d) { d.pk.st = 'skip'; }
+  /** 지금 손대는 더미: 卡包 안이면 미니 더미 */
+  function expAD(e) { var d = expDeck; return d && d.sub ? { d: d.sub.d, L: d.sub.list, pk: d.sub.name } : { d: d, L: e && e.list ? e.list : [], pk: '' }; }
+  /** 미니 더미에서 나온 實驗紀錄 행에 卡包 이름(서버가 그 卡包 카드인지 보고 來源 卡包으로 씀) + 주 더미 順序 맞추기 */
+  function expPk(row) {
+    var d0 = expDeck;
+    if (d0 && d0.sub) { d0.order = d0.sub.d.order; if (row) row.pk = d0.sub.name; }
+    return row;
+  }
+  /** 모드 줄 접기 열쇠: 넘기는 중(그 묶음 1장 이상·卡包 안)·토너먼트 대결 중이면 그 단계 열쇠, 아니면 ''(펼침 — 더미 처음·끝·冠軍) */
+  function modeFoldKey(d) {
+    if (!d) return '';
+    var a = d.sub ? d.sub.d : d, k = d.key + '|' + d.n + '|' + (d.sub ? 'pk:' + d.sub.name : '');
+    if (a.phase === 'cup' && a.cup && !a.cup.champ) return k + '|cup';
+    if (a.phase === 'deck' && (a.bi > 0 || d.sub)) return k + '|deck';
+    return '';
+  }
+  // @b12-end
   var CUP_PICK_MS = FX.pick;
   /** 대결·冠軍 화면(메인 실험·推薦 카드 공용). o = {attr: 버튼 속성(data-exp|data-rd), pick: 대결 카드 속성, body: 카드 내용, exit: 回卡片|回推薦} */
   function cupHtml(d, o) {
@@ -5138,7 +5249,7 @@
     return h + '</div>';
   }
   /** 출처 배지(카드 그림 왼쪽 아래): 最近常吃→常吃, 週菜單→週, 常備→常, 推薦→推. 전체 글자는 aria-label·title */
-  var SRC_BD = { '最近常吃': '常吃', '週菜單': '週', '常備': '常', '推薦': '推' };
+  var SRC_BD = { '最近常吃': '常吃', '週菜單': '週', '常備': '常', '推薦': '推', '入門': '新', '卡包': '包' };
   function srcBadge(src, full) {
     var s = SRC_BD[src];
     return s ? '<b class="src-bd" title="' + esc(full) + '" aria-label="' + esc(full) + '">' + esc(s) + '</b>' : '';   // span이면 그림 받은 뒤 글자 숨김(.pic-on > span)에 같이 숨는다
@@ -5323,22 +5434,36 @@
   }, true);
   document.addEventListener('contextmenu', function (ev) { if (ev.target.closest && ev.target.closest('.ib')) ev.preventDefault(); }, true);
   // @b11-end
-  function expHtml(e, d) {
-    var T = TXT.exp, L = e.list, h = '<div class="exp-wrap">', N = d.liked.length;
+  /** 卡包 카드: 이름·장 수·대표 그림 3장 겹침, 糰糰 뒷면 무늬. 밀기 도장은 打開/略過 */
+  function expPackCard(pk) {
+    var p = pk.pack, E = TXT.exp, cov = (p.cover && p.cover.length ? p.cover : p.cards.map(function (c) { return c.pic; })).slice(0, 3);
+    return '<div class="exp-card top pack rare" role="group" aria-label="' + esc(fmt(E.pkAria, { name: p.name, n: p.cards.length })) + '">' +
+      '<div class="exp-ph pack-ph">' + cov.map(function (id, i) { return '<img class="pk-i' + i + '" src="' + picSrc(id) + '" alt="" decoding="async">'; }).join('') +
+      '<span class="pk-m" aria-hidden="true">' + MASCOT.svg('happy', { size: 44 }) + '</span></div>' +
+      '<div class="exp-txt"><div class="exp-menu">' + esc(fmt(E.pkName, { name: p.name })) + '</div><div class="exp-src">' + esc(fmt(E.pkSub, { n: p.cards.length })) + '</div></div>' +
+      '<i class="exp-shine"></i><i class="exp-glow yes"></i><i class="exp-glow no"></i><span class="exp-stamp yes">' + esc(E.pkOpen) + '</span><span class="exp-stamp no">' + esc(E.pass) + '</span></div>';
+  }
+  function expHtml(e, d0) {
+    var sub = d0.sub, d = sub ? sub.d : d0, T = TXT.exp, L = sub ? sub.list : e.list, h = '<div class="exp-wrap">', N = d.liked.length;
     var undo = '<button type="button" class="ichip" data-exp="undo"' + (d.last ? '' : ' disabled') + '>' + chipIc('back') + esc(T.undo) + '</button>';
-    var more = expHasMore(d, L) ? '<button type="button" class="exp-big" data-exp="more">' + esc(T.more) + '</button>' : '<button type="button" class="exp-big" data-exp="again">' + esc(T.again) + '</button>';
+    var more = sub ? '<button type="button" class="exp-big" data-exp="pkback">' + esc(T.pkBack) + '</button>' :
+      expHasMore(d, L) ? '<button type="button" class="exp-big" data-exp="more">' + esc(T.more) + '</button>' : '<button type="button" class="exp-big" data-exp="again">' + esc(T.again) + '</button>';
     var skip = '<button type="button" class="ichip mut" data-exp="skip">' + chipIc('no') + esc(T.skip) + '</button>';
     if (d.phase === 'deck') {
-      var B = d.batch;
-      h += '<div class="exp-deck"><div class="exp-badges"><span class="exp-bd exp-heartbd" aria-label="' + esc(T.like + ' ' + N) + '">♡ ' + N + '</span><span class="exp-bd-r"><span class="exp-bd">' + (d.bi + 1) + '/' + B.length + '</span>' +
+      var B = d.batch, pkTop = pkHere(d0), b0 = pkTop ? d.bi - 1 : d.bi;
+      h += '<div class="exp-deck"><div class="exp-badges"><span class="exp-bd exp-heartbd" aria-label="' + esc(T.like + ' ' + N) + '">♡ ' + N + '</span>' + (sub ? '<span class="exp-bd pk-bd">' + esc(fmt(T.pkName, { name: sub.name })) + '</span>' : '') +
+        '<span class="exp-bd-r"><span class="exp-bd">' + (d.bi + 1) + '/' + B.length + '</span>' +
         '<button type="button" class="exp-bd exp-more" data-exp="menu" aria-label="' + esc(TXT.mode.more) + '" aria-haspopup="true">⋯</button>' +
-        '<span class="exp-pop" hidden><button type="button" data-exp="skip" data-via="按鈕">' + chipIc('no') + esc(T.skip) + '</button></span></span></div>';
-      for (var b = Math.min(B.length - 1, d.bi + 2); b > d.bi; b--) h += '<div class="exp-card back' + (b === d.bi + 2 ? ' back2' : '') + '" aria-hidden="true">' + expCardBody(L[B[b]]) + '</div>';
-      picWarm(B.slice(d.bi + 1, d.bi + 4).map(function (b) { return L[b]; }));
-      var rk = fxRare(e, expCur(d, L));
-      h += '<div class="exp-card top' + (rk ? ' rare' + (rk === 'rec' ? ' rec' : '') : '') + '" role="group" aria-label="' + esc(fmt(T.deckAria, { label: e.label, i: d.bi + 1, n: B.length })) + '">' + expCardBody(expCur(d, L)) + (rk ? '<i class="exp-shine"></i>' : '') +
-        '<i class="exp-glow yes"></i><i class="exp-glow no"></i><span class="exp-stamp yes">' + esc(T.like) + '</span><span class="exp-stamp no">' + esc(T.pass) + '</span></div></div>' +
-        ibtns('data-exp', ['pass', 'like', 'go'], { undo: !!d.last }) +
+        '<span class="exp-pop" hidden>' + (sub ? '<button type="button" data-exp="pkback">' + chipIc('back') + esc(T.pkBack) + '</button>' : '') + '<button type="button" data-exp="skip" data-via="按鈕">' + chipIc('no') + esc(T.skip) + '</button></span></span></div>';
+      for (var b = Math.min(B.length - 1, b0 + 2); b > b0; b--) h += '<div class="exp-card back' + (b === b0 + 2 ? ' back2' : '') + '" aria-hidden="true">' + expCardBody(L[B[b]]) + '</div>';
+      picWarm(B.slice(b0 + 1, b0 + 4).map(function (b) { return L[b]; }));
+      if (pkTop) h += expPackCard(d0.pk) + '</div>';
+      else {
+        var rk = fxRare(e, expCur(d, L));
+        h += '<div class="exp-card top' + (rk ? ' rare' + (rk === 'rec' ? ' rec' : '') : '') + '" role="group" aria-label="' + esc(fmt(T.deckAria, { label: sub ? fmt(T.pkName, { name: sub.name }) : e.label, i: d.bi + 1, n: B.length })) + '">' + expCardBody(expCur(d, L)) + (rk ? '<i class="exp-shine"></i>' : '') +
+          '<i class="exp-glow yes"></i><i class="exp-glow no"></i><span class="exp-stamp yes">' + esc(T.like) + '</span><span class="exp-stamp no">' + esc(T.pass) + '</span></div></div>';
+      }
+      h += ibtns('data-exp', ['pass', 'like', 'go'], { undo: !!d.last, dis: pkTop ? { go: true } : null }) +
         (N >= 2 ? '<div class="exp-sub"><button type="button" class="ichip acc exp-cupnow" data-exp="cup">' + chipIc('cup') + esc(fmt(T.cupNow, { n: N })) + '</button></div>' : '');
     } else if (d.phase === 'pause' && N === 0) {
       h += '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(T.noneT) + '</h3><p>' + esc(T.noneP) + '</p>' +
@@ -5371,11 +5496,16 @@
       '<button type="button" class="ichip acc" data-exp="reopen">' + chipIc('back') + esc(TXT.exp.reopen) + '</button></div>';
   }
   // ===== 첫 화면 모드 줄(v2 D1 → 블록 10 D20): [自己決定][兩個人][一群人][주사위] 한 줄. homeMode solo(카드 넘기는 중·토너먼트)는 自己決定 눌린 표시만, 줄은 접지 않음 =====
-  var homeMode = 'pick', modePhase = null;
+  var homeMode = 'pick', modePhase = null, modeOpenK = '';
+  function modeFolded() { var k = expShow(state.exp) && !td ? modeFoldKey(expDeck) : ''; return k && k !== modeOpenK ? k : ''; }
   function renderMode() {
     var box = $('modeBox'), M = TXT.mode;
     if (!box) return;
     if (!token || isClinic()) { box.innerHTML = ''; return; }
+    if (modeFolded()) {   // v2 블록 12: 넘기는 중엔 얇은 한 칸(누르면 그 단계 동안 펼침)
+      if (!box.querySelector('.mode-fold')) box.innerHTML = '<div class="mode-pick folded"><button type="button" class="mode-fold" data-mode="unfold" aria-expanded="false" aria-label="' + esc(M.foldAria) + '">' + esc(M.fold) + chipIc('down') + '</button></div>';
+      return;
+    }
     var live = liveRounds().length;
     box.innerHTML = '<div class="mode-pick">' +
       '<button type="button" class="mode-btn solo' + (homeMode === 'solo' && !td ? ' on' : '') + '" data-mode="solo" aria-label="' + esc(M.solo + '，' + M.soloP) + '">' + esc(M.solo) + '</button>' +
@@ -5395,6 +5525,7 @@
     var k = b.getAttribute('data-mode');
     if (k === 'solo') { if (td) { td = null; homeMode = 'solo'; renderExp(); $('scroller').scrollTop = 0; return; } return modeSet('solo'); }
     if (k === 'home') { if (td) { td = null; renderExp(); } return modeSet('pick'); }
+    if (k === 'unfold') { modeOpenK = modeFoldKey(expDeck); renderMode(); expFitSoon(); var f = $('modeBox').querySelector('[data-mode="duo"]'); if (f) f.focus(); return; }
     if (k === 'td') return expShow(state.exp) ? tdOpen() : showTab('gacha');
     if (k === 'duo') return duoOpenSetup('duo');
     if (k === 'group') return duoOpenSetup('crowd');   // 飯團은 아래 탭에서 그대로
@@ -5409,7 +5540,7 @@
     var dec = token && !isClinic() ? expDecidedHtml(e, expUbar) : '';
     placeMain();
     if (!expShow(e)) { td = null; renderMode(); box.innerHTML = dec + (expOffShow(e) ? expOffHtml(e) : ''); pmVis(); return; }
-    if (!expDeck || expDeck.key !== expKey(e)) expDeck = expSnapTake(e) || expNewDeck(e, Date.now());
+    if (!expDeck || expDeck.key !== expKey(e)) expDeck = expSnapTake(e) || expNewDeck(e, Date.now(), expDeck);
     if (td && td.key !== expKey(e)) { td = null; renderMode(); }
     if (td) { if (homeMode !== 'solo') modeSet('solo', true); else renderMode(); box.innerHTML = dec + tdHtml(td); pmVis(); return; }
     // 묶음 끝·토너먼트 화면으로 넘어갈 때(또는 넘기던 더미로 앱을 열 때) 3버튼을 접는다: 위에 3버튼이 남으면 冠軍 버튼이 첫 화면 밖으로 밀린다.
@@ -5418,12 +5549,13 @@
     if (homeMode === 'pick' && (modePhase === null ? (expDeck.phase !== 'deck' || expDeck.bi > 0 || expDeck.liked.length > 0) : (ph !== modePhase && expDeck.phase !== 'deck'))) modeSet('solo', true);
     modePhase = ph;
     box.innerHTML = dec + expHtml(e, expDeck);
+    renderMode();
     expFit(); pmVis();
-    var c = expDeck.phase === 'cup' && expDeck.cup;
-    fxEnter(box, expDeck.phase === 'deck' ? expDeck.key + '|' + expDeck.n + '|' + expDeck.bi : '', expDeck.bi);
-    if (expDeck.phase === 'deck' && box.offsetParent) fxHint(box);
-    fxShineTop(box, expDeck.key + '|' + expDeck.n + '|' + expDeck.bi);
-    fxCup(box, c ? expDeck.key + '|' + c.round + '|' + c.game + '|' + (c.champ ? 'C' : '') : '', !!c && c.round === '決賽', !!(c && c.champ));
+    var A = expAD(e), ad = A.d, c = ad.phase === 'cup' && ad.cup, kp = A.pk ? 'pk|' + A.pk + '|' : expDeck.key + '|' + expDeck.n + '|', kt = kp + ad.bi + (pkHere(expDeck) ? '|pk' : '');
+    fxEnter(box, ad.phase === 'deck' ? kt : '', ad.bi);
+    if (ad.phase === 'deck' && box.offsetParent) fxHint(box);
+    fxShineTop(box, kt);
+    fxCup(box, c ? kp + c.round + '|' + c.game + '|' + (c.champ ? 'C' : '') : '', !!c && c.round === '決賽', !!(c && c.champ));
     if (c && c.champ) fxChampFit(box);
   }
   // ===== 糰糰幫我選(v2 블록 5): 「먹을 때가 된」 점수(서버 score) 상위 TD_POOL개 중 1장 → 就這個 / 換一個(TD_SWAPS번) / 找附近的店 =====
@@ -5479,7 +5611,7 @@
     }
   }
   /** 「今天午餐吃了什麼呀」 補記 상자: 결정 흐름(토너먼트·冠軍, 就這個 뒤 復原 막대, 糰糰幫我選, 축하 카드) 동안은 숨긴다 */
-  function pmHide() { return !!(expUbar || td || cel || (expShow(state.exp) && expDeck && expDeck.phase === 'cup')); }
+  function pmHide() { return !!(expUbar || td || cel || (expShow(state.exp) && expDeck && (expDeck.phase === 'cup' || (expDeck.sub && expDeck.sub.d.phase === 'cup')))); }
   function pmVis() { var b = $('pmBox'); if (b) b.hidden = pmHide(); }
   // 첫 화면(스크롤 0)에서 카드가 남은 높이를 차지: 버튼 줄과 아래 작은 줄(上一張·開始比)이 탭 막대(없으면 화면 끝) 위 EXP_FIT_GAP 안에 들도록 카드 높이를 정하고,
   // 사진 칸 = 카드 높이 × EXP_PH_RATIO(글자 칸은 EXP_TXT_MIN 이상 남김). 카드 높이 상한 = 폭 × EXP_CARD_MAX(키 큰 화면에서 길쭉해지지 않게).
@@ -5569,7 +5701,7 @@
     }).expLog(token, { date: batch[0].date, slot: batch[0].slot, rows: batch.map(function (x) { return x.row; }) });
   }
   /** 기록: 보내던 묶음이 끝난 뒤, 그 끼니의 남은 행(방금 넘긴 카드 포함)과 함께 보낸다 → 實驗紀錄에서 「紀錄」이 마지막 */
-  function expAccept(menu, via, snap, swaps) {
+  function expAccept(menu, via, snap, swaps, pk) {
     var e = state.exp;
     if (snap) expSnapPut(e, snap);
     expBusy = true; e.done = true; expUbarShow(menu, e.date, e.slot); renderExp(); celebrate(menu, expPs(menu));
@@ -5587,7 +5719,7 @@
         if (er && er.code === 'NETWORK') { expQ = t.batch.concat(expQ); expSaveQ(); }
         renderExp(); toast((er && er.message) || TXT.toast.recordFail, true);
         if (er && er.code === 'EXP_STALE') refreshBoot(true);
-      }).expAccept(token, { date: e.date, slot: e.slot, menu: menu, via: via, rows: rows, swaps: via === '糰糰選' ? swaps || 0 : undefined });
+      }).expAccept(token, { date: e.date, slot: e.slot, menu: menu, via: via, rows: rows, swaps: via === '糰糰選' ? swaps || 0 : undefined, pk: pk || undefined });
     }
     if (expSending || expUndoing) expWait.push(go); else go();
   }
@@ -5676,13 +5808,36 @@
   });
   /** 카드 반응 1번(밀기 끝·버튼): dir = right|left|go(就這個 버튼) */
   function expAct(dir, via) {
-    var e = state.exp, d = expDeck;
-    if (!expShow(e) || !d || d.phase !== 'deck') return;
-    var res = dir === 'right' ? '想吃' : dir === 'left' ? '略過' : '就這個';
-    var snap = res === '就這個' ? JSON.parse(JSON.stringify(d)) : null;
-    expQueue(expSwipe(d, e.list, res, via, Date.now()), res !== '就這個');
-    if (d.phase === 'go') { expAccept(d.pick.menu, '就這個', snap); return; }
+    var e = state.exp, d0 = expDeck;
+    if (!expShow(e) || !d0) return;
+    if (pkHere(d0)) {   // 卡包 카드: 왼쪽 넘김·오른쪽 열기, 기록 없음(就這個 없음)
+      if (dir === 'left') expPackSkip(d0); else if (dir === 'right') expPackOpen(d0, Date.now()); else return;
+      renderExp(); return;
+    }
+    var A = expAD(e), d = A.d;
+    if (d.phase !== 'deck') return;
+    var res = dir === 'right' ? '想吃' : dir === 'left' ? '略過' : '就這個', it = expCur(d, A.L);
+    var snap = res === '就這個' ? JSON.parse(JSON.stringify(d0)) : null;
+    expQueue(expPk(expSwipe(d, A.L, res, via, Date.now())), res !== '就這個');
+    if (d.phase === 'go') { expAccept(d.pick.menu, '就這個', snap, 0, A.pk); return; }
+    if (res === '想吃' && it && it.source === '入門') seedAsk(it);
     renderExp();
+  }
+  // 入門 카드 想吃 → 그 끼니 처음 1번만 「常備에 넣을까?」 토스트(누르면 固定菜單 1줄, 時段 不限·每日). 分類는 그림으로
+  var SEED_ASK_KEY = 'ttwhat.seedAsk';
+  var SEED_CAT = { ramen: '麵', beef_noodle: '麵', udon: '麵', dry_noodle: '麵', pho: '麵', pasta: '麵', burger: '速食', pizza: '速食', sandwich: '速食', fried_chicken: '速食',
+    fried_rice: '炒飯', bento: '便當', braised_pork_rice: '便當', goose: '便當', curry_rice: '便當', teishoku: '日式定食', donburi: '日式定食', sushi: '日式定食',
+    izakaya: '居酒屋', stir_fry: '熱炒', seafood: '熱炒', breakfast: '早餐・輕食', brunch: '早餐・輕食', dessert: '飲料・甜點', cafe: '飲料・甜點', hot_pot: '鍋物・火鍋' };
+  function seedAsk(it) {
+    var e = state.exp, k = e.date + '|' + e.slot;
+    try { if (localStorage.getItem(SEED_ASK_KEY) === k) return; localStorage.setItem(SEED_ASK_KEY, k); } catch (er) { return; }
+    toast(fmt(TXT.exp.seedAsk, { menu: it.menu }), false, { sub: TXT.exp.seedAskSub, tap: function () { seedAdd(it); } });
+  }
+  function seedAdd(it) {
+    var id = it.pic || picOfItem(it);
+    api.withSuccessHandler(function () { toast(fmt(TXT.exp.seedDone, { menu: it.menu })); })
+      .withFailureHandler(function (er) { toast((er && er.message) || TXT.exp.seedFail, true); })
+      .addFixedMenuItem({ token: token, name: it.menu, category: SEED_CAT[id] || '其他', slot: '', days: [] });
   }
   /** 도장·가장자리 빛(想吃 초록·略過 회색)을 같은 비율로 */
   function expStamp(card, dx, dy) {
@@ -5702,6 +5857,13 @@
   /** 카드 반응은 바로(expAct), 날아가는 모양은 효과 층에서(fxThrow). 想吃이면 하트가 ♡ 카운터로, 就這個면 그림이 축하 카드로 */
   function expFly(card, dir, via) {
     var root = $('expBox'), r = card ? card.getBoundingClientRect() : null;
+    if (card && card.classList && card.classList.contains('pack')) {
+      if (dir === 'go') return;
+      fxStreak = 0;
+      if (dir === 'right') { fxPackOpen(card, function () { expAct(dir, via); expAfterDrag(); }); return; }
+      fxThrow(card, dir, function () { expAct(dir, via); expAfterDrag(); }, root);
+      return;
+    }
     if (dir === 'go') { fxStreak = 0; expGoZoom(card && card.querySelector('.exp-ph'), function () { expAct(dir, via); expAfterDrag(); }); return; }
     fxStreak = dir === 'right' ? fxStreak + 1 : 0;
     var n = fxStreak;
@@ -5786,11 +5948,13 @@
       return;
     }
     if (!b || !d || expBusy || expAnim || !expShow(e)) return;
+    var d0 = d, A = expAD(e), L = A.L;
+    d = A.d;
     var k = b.getAttribute('data-exp'), card = $('expBox').querySelector('.exp-deck .exp-card.top');
     if (k && k !== 'like') fxStreak = 0;
     if (b.hasAttribute('data-cup')) {
       if (d.phase !== 'cup' || d.cup.champ) return;
-      expQueue(expCupPick(d.cup, Number(b.getAttribute('data-cup'))));
+      expQueue(expPk(expCupPick(d.cup, Number(b.getAttribute('data-cup')))));
       var toChamp = !!d.cup.champ;
       cupPickShow(b, function (v) { expAnim = v; }, toChamp ? function () { cupChampZoom(b, $('expBox'), renderExp); } : renderExp);
       return;
@@ -5798,24 +5962,26 @@
     if (k === 'pass') return expFly(card, 'left', '按鈕');
     if (k === 'like') return expFly(card, 'right', '按鈕');
     if (k === 'go') return expFly(card, 'go', '按鈕');
-    if (k === 'undo') { expQueue(expUndo(d, e.list, Date.now())); renderExp(); return; }
-    if (k === 'one') { var sn1 = JSON.parse(JSON.stringify(d)); return expGoZoom(b.closest('.exp-end').querySelector('.exp-mini .exp-ph'), function () { expAccept(d.liked[0].menu, '確認', sn1); }); }
-    if (k === 'champ') { var snc = JSON.parse(JSON.stringify(d)); return expGoZoom(b.closest('.exp-end').querySelector('.champ-pic .exp-ph'), function () { expAccept(d.cup.champ.menu, '冠軍', snc); }); }
+    if (k === 'undo') { expQueue(expPk(expUndo(d, L, Date.now()))); renderExp(); return; }
+    if (k === 'pkback') { if (expPackClose(d0, Date.now())) renderExp(); return; }
+    if (k === 'one') { var sn1 = JSON.parse(JSON.stringify(d0)); return expGoZoom(b.closest('.exp-end').querySelector('.exp-mini .exp-ph'), function () { expAccept(d.liked[0].menu, '確認', sn1, 0, A.pk); }); }
+    if (k === 'champ') { var snc = JSON.parse(JSON.stringify(d0)); return expGoZoom(b.closest('.exp-end').querySelector('.champ-pic .exp-ph'), function () { expAccept(d.cup.champ.menu, '冠軍', snc, 0, A.pk); }); }
     if (k === 'near') { nrOpen(d.cup.champ.menu, d.cup.champ.type, 'exp'); return; }
     if (k === 'rematch') { d.cup = expCupRound(expCupItems(d)); renderExp(); cupToTop($('expBox')); return; }
     // 上一場·回卡片은 實驗紀錄에 따로 남기지 않는다(서버 expLog가 모르는 이벤트 이름이면 묶음째 거절해 對決 행까지 버려짐). 되돌린 판을 다시 고르면 對決 행이 하나 더 남는다
     if (k === 'cupback') { if (expCupBack(d.cup)) renderExp(); return; }
     if (k === 'cupexit') { if (expCupExit(d)) { d.t0 = Date.now(); renderExp(); } return; }
-    if (k === 'more') { expQueue(expMore(d, e.list, Date.now())); renderExp(); return; }
-    if (k === 'cup') { expQueue(expStartCup(d)); renderExp(); cupToTop($('expBox')); return; }
+    if (k === 'more') { if (A.pk) return; var mr = expMore(d, e.list, Date.now()); if (mr) d.pk = expPackPick(e, d, mealOf(twNow())); expQueue(mr); renderExp(); return; }
+    if (k === 'cup') { expQueue(expPk(expStartCup(d))); renderExp(); cupToTop($('expBox')); return; }
     if (k === 'again' || k === 'restart') {
-      expDeck = expNewDeck(e, Date.now()); renderExp();
+      if (A.pk) { expPackClose(d0, Date.now()); renderExp(); return; }   // 卡包 안 重新挑選 = 주 더미로(從頭再看 기록은 주 더미 것만)
+      expDeck = expNewDeck(e, Date.now(), d0); renderExp();
       expAfterUndo(function () { api.withSuccessHandler(function () {}).withFailureHandler(function () {}).expReact(token, { date: e.date, slot: e.slot, act: 'restart' }); });
       return;
     }
     if (k === 'skip') {   // 카드 위 작은 버튼(契機 按鈕)·묶음 끝 링크 같은 這餐不用. 넘기던 자리는 再看看 때 돌려놓으려고 기기에도 둔다
       var via = b.getAttribute('data-via') || '';
-      expSnapPut(e, d); e.skip = true; renderExp(); toast(TXT.exp.skipToast);
+      expSnapPut(e, d0); e.skip = true; renderExp(); toast(TXT.exp.skipToast);
       expAfterUndo(function () {
         api.withSuccessHandler(function () {}).withFailureHandler(function (er) { expSnapTake(e); e.skip = false; renderExp(); toast((er && er.message) || TXT.exp.fail, true); })
           .expReact(token, { date: e.date, slot: e.slot, act: 'skip', via: via });
@@ -7404,7 +7570,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.19-g';
+  var APP_VERSION = '2026.12.19-h';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
