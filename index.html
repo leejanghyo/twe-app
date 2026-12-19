@@ -5829,14 +5829,14 @@
     fried_rice: '炒飯', bento: '便當', braised_pork_rice: '便當', goose: '便當', curry_rice: '便當', teishoku: '日式定食', donburi: '日式定食', sushi: '日式定食',
     izakaya: '居酒屋', stir_fry: '熱炒', seafood: '熱炒', breakfast: '早餐・輕食', brunch: '早餐・輕食', dessert: '飲料・甜點', cafe: '飲料・甜點', hot_pot: '鍋物・火鍋' };
   function seedAsk(it) {
-    var e = state.exp, k = e.date + '|' + e.slot;
+    var e = state.exp, k = hash_(token || '') + '|' + e.date + '|' + e.slot;
     try { if (localStorage.getItem(SEED_ASK_KEY) === k) return; localStorage.setItem(SEED_ASK_KEY, k); } catch (er) { return; }
     toast(fmt(TXT.exp.seedAsk, { menu: it.menu }), false, { sub: TXT.exp.seedAskSub, tap: function () { seedAdd(it); } });
   }
   function seedAdd(it) {
     var id = it.pic || picOfItem(it);
     api.withSuccessHandler(function () { toast(fmt(TXT.exp.seedDone, { menu: it.menu })); })
-      .withFailureHandler(function (er) { toast((er && er.message) || TXT.exp.seedFail, true); })
+      .withFailureHandler(function (er) { try { localStorage.removeItem(SEED_ASK_KEY); } catch (x) {} toast((er && er.message) || TXT.exp.seedFail, true); })   // 실패하면 다음 入門 想吃 때 다시 물음
       .addFixedMenuItem({ token: token, name: it.menu, category: SEED_CAT[id] || '其他', slot: '', days: [] });
   }
   /** 도장·가장자리 빛(想吃 초록·略過 회색)을 같은 비율로 */
@@ -7570,7 +7570,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.19-h';
+  var APP_VERSION = '2026.12.19-i';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
