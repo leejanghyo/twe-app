@@ -1039,6 +1039,7 @@
     .meal-chip.off { border-color: var(--line); background: var(--line); color: var(--muted); }
     .meal-chip.busy { opacity: .55; }
     .meal-chip:empty { display: none; }
+    #expBox.slot-busy { opacity: .45; pointer-events: none; transition: opacity .15s; }
     .meal-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 120px; background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.16); padding: 4px; }
     .meal-menu[hidden] { display: none; }
     .meal-menu button { display: block; width: 100%; min-height: 44px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 16px; font-weight: 800; color: var(--ink); cursor: pointer; }
@@ -2511,7 +2512,7 @@
     bootstrapIdentity(onIdentityReady);
   }
 
-  function setTabsBusy(b) { $('mealChip').disabled = b; $('mealChip').classList.toggle('busy', b); }
+  function setTabsBusy(b) { $('mealChip').disabled = b; $('mealChip').classList.toggle('busy', b); $('expBox').classList.toggle('slot-busy', b); }
   function mealMenu(open) {
     $('mealMenu').hidden = !open; $('mealChip').setAttribute('aria-expanded', String(!!open));
   }
@@ -2522,7 +2523,7 @@
     if (state.ctx && state.ctx.slot === t.dataset.slot) return;
     clearSelection();
     $('main').innerHTML = loaderHtml(SWITCH_MSGS);
-    setTabsBusy(true);
+    setTabsBusy(true);   // 그동안 첫 화면 카드도 잠금(옛 끼니 카드로 就這個·這餐不用이 나가지 않게)
     fetchBoot(t.dataset.slot, { done: function () { setTabsBusy(false); }, fail: function () { setTabsBusy(false); renderHome(); } });
   });
   document.addEventListener('click', function (ev) {
@@ -2581,6 +2582,7 @@
     if (t === 'groups') renderGroupsPage();
     if (t === 'rec' || t === 'gacha') ensureRec();
     if (t === 'dex') renderDexPage(true);
+    if (t === 'home') homeRefit();
     if (!same) refreshBoot(false);
   }
   Array.prototype.forEach.call(document.querySelectorAll('.tb, #menuSeg [data-tab]'), function (b) {
@@ -2588,6 +2590,8 @@
   });
   document.addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('[data-back]')) showTab('home'); });
   /** 常備 목록(#main)은 한 벌: 我的菜單·常備면 그 칸, 아니면 첫 화면(카드 더미가 보이는 동안은 첫 화면에서 숨김 — 더미 없는 계정·진료실은 그대로 보임) */
+  /** 첫 화면이 숨어 있던 동안(다른 탭에서 끼니 바꿈 등) 잰 크기는 틀리므로 돌아오면 카드·冠軍 맞춤을 다시 */
+  function homeRefit() { requestAnimationFrame(function () { expFit(); fxChampFit($('expBox')); }); }
   function homeCards() { return !!token && !isClinic() && expShow(state.exp); }
   function placeMain() {
     var m = $('main'), home = tab !== 'fixed', host = home ? $('pgHome') : $('fixedHost');
@@ -4726,11 +4730,14 @@
   var CHAMP_PIC_MIN = 120;
   function fxChampFit(box) {
     var ch = box && box.querySelector('.exp-end.champ'), go = ch && ch.querySelector('.exp-big.go'), pic = ch && ch.querySelector('.champ-pic');
-    if (!go || !pic) return;
-    pic.style.width = '';
+    if (!go || !pic || !ch.offsetParent) return;   // 첫 화면이 숨어 있으면(다른 탭) 재지 않음 — 돌아올 때 homeRefit
+    // 冠軍은 상자 위끝까지 스크롤된 채 보이므로 지금 보이는 자리(스크롤 그대로)로 맞춘다. 상자가 화면 밖이면 맞춘 크기를 그대로 둠
     var tb = $('tabbar'), tr = tb && tb.classList.contains('on') ? tb.getBoundingClientRect() : null;
-    var lim = tr && tr.top > 0 && tr.top < window.innerHeight ? tr.top : window.innerHeight, cr = ch.getBoundingClientRect();
-    if (cr.top < 0 || cr.top > lim / 2) return;
+    var lim = tr && tr.top > 0 && tr.top < window.innerHeight ? tr.top : window.innerHeight;
+    var cr0 = ch.getBoundingClientRect();
+    if (cr0.top < 0 || cr0.top > lim / 2) return;
+    pic.style.width = '';
+    var cr = ch.getBoundingClientRect();
     var extra = Math.floor(lim - 12 - cr.bottom), w0 = pic.getBoundingClientRect().width, maxW = ch.clientWidth - 28;
     var w = Math.max(CHAMP_PIC_MIN, Math.min(maxW, Math.floor(w0 + extra * 15 / 11)));
     if (Math.abs(w - w0) >= 1) pic.style.width = w + 'px';
@@ -5193,7 +5200,7 @@
     placeMain();
     if (!expShow(e)) { td = null; renderMode(); box.innerHTML = dec + (expOffShow(e) ? expOffHtml(e) : ''); pmVis(); return; }
     if (!expDeck || expDeck.key !== expKey(e)) expDeck = expSnapTake(e) || expNewDeck(e, Date.now());
-    if (td && td.key !== expKey(e)) td = null;
+    if (td && td.key !== expKey(e)) { td = null; renderMode(); }
     if (td) { if (homeMode !== 'solo') modeSet('solo', true); else renderMode(); box.innerHTML = dec + tdHtml(td); pmVis(); return; }
     // 묶음 끝·토너먼트 화면으로 넘어갈 때(또는 넘기던 더미로 앱을 열 때) 3버튼을 접는다: 위에 3버튼이 남으면 冠軍 버튼이 첫 화면 밖으로 밀린다.
     // 같은 단계에서 「首頁」를 눌렀으면 다시 그려도 접지 않는다.
@@ -7171,7 +7178,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.19-d';
+  var APP_VERSION = '2026.12.19-e';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
