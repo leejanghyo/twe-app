@@ -52,37 +52,10 @@
       font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
     }
     .wrap { position: fixed; inset: 0; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; padding: 0; --gx: 16px; }
-    .wrap > .topbar { flex: 0 0 auto; padding: 14px var(--gx) 0; }
     .scroller { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
       padding: 14px var(--gx) calc(var(--tabh) + 110px); }
     header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     h1 { margin: 0; font-size: 28px; }
-    .today { color: var(--muted); font-size: 15px; }
-    .slot-badge {
-      display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 999px;
-      background: var(--accent); color: #fff; font-weight: 700;
-    }
-    .slot-badge.off { background: #b9b0a8; }
-    .night-badge { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      border: 1px solid var(--accent); color: var(--accent); background: var(--accent-soft); vertical-align: 1px; }
-    .test-flag { font-size: 12px; color: var(--danger); margin-left: 6px; }
-    .tabs { display: inline-flex; margin-top: 14px; background: var(--line); border-radius: 999px; padding: 4px; }
-    .tabs button {
-      border: 0; background: transparent; font: inherit; font-weight: 700; font-size: 16px;
-      padding: 6px 26px; border-radius: 999px; cursor: pointer; color: var(--muted);
-    }
-    .tabs button.active { background: var(--card); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-    .tabs button:disabled { cursor: default; }
-    /* 常備: 아직 끼니 시간이 아닐 때 糰糰 얼굴 + 말풍선 한 줄(가운데) */
-    .peek-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 0; }
-    .peek-row[hidden] { display: none; }
-    .peek-mc { flex: 0 0 auto; display: inline-flex; width: 30px; height: 30px; }
-    .peek-mc svg { width: 30px; height: 30px; display: block; }
-    .peek-bubble { position: relative; flex: 0 1 auto; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--ink);
-      background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 14px; padding: 6px 12px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .peek-bubble::before { content: ''; position: absolute; left: -6px; top: 50%; width: 10px; height: 10px; margin-top: -5px;
-      background: var(--accent-soft); border-left: 1.5px solid var(--accent); border-bottom: 1.5px solid var(--accent); transform: rotate(45deg); }
     section { margin-top: 26px; }
     .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     h2 { margin: 0; font-size: 19px; }
@@ -513,18 +486,16 @@
     :root { --ph0: #ef8a5c; --ph1: #e8a93a; --ph2: #5fae84; --ph3: #4f97d0; --ph4: #a97cc4; --ph5: #de6f8a; --ph6: #879a52; --ph7: #c9805a; --phx: #c4b3a2; --stamp-bg: rgba(255,255,255,.88); --stamp-no: #7d7570; }
     :root[data-theme="dark"] { --ph0: #b8603b; --ph1: #b07f22; --ph2: #3f805f; --ph3: #366d99; --ph4: #7b5793; --ph5: #a84c63; --ph6: #5f6f37; --ph7: #92583b; --phx: #6b5f55; --stamp-bg: rgba(23,19,15,.82); --stamp-no: #b9afa8; }
     .exp-wrap { margin: 13px 0 16px; }
-    .mode-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 4px; }
-    .mode-btn { font: inherit; cursor: pointer; border-radius: 18px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); min-height: 60px; padding: 8px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-    .mode-btn b { font-size: 19px; font-weight: 800; }
-    .mode-btn small { font-size: 13px; color: var(--muted); font-weight: 600; }
-    .mode-btn.solo { grid-column: 1 / -1; min-height: 66px; background: var(--accent); border-color: var(--accent); color: #fff; }
-    .mode-btn.solo small { color: rgba(255,255,255,.88); }
-    .mode-btn:active { transform: scale(.98); }
-    .mode-lbl { font-size: 14px; font-weight: 800; color: var(--muted); margin: 14px 2px -6px; }
-    .mode-top { display: flex; margin: 8px 0 -4px; }
-    .mode-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 2px -6px; }
-    .mode-row .mode-lbl { margin: 0; }
-    .mode-td { min-height: 40px; font-size: 14px; padding: 0 14px; }
+    #expBox .exp-wrap { margin: 8px 0 12px; }
+    .mode-pick { display: grid; grid-template-columns: 1.25fr 1fr 1fr 44px; gap: 6px; margin: 2px 0 0; }
+    .mode-btn { position: relative; font: inherit; font-size: 15px; font-weight: 800; white-space: nowrap; cursor: pointer; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); min-height: 44px; padding: 0 4px; display: flex; align-items: center; justify-content: center; }
+    .mode-btn.solo { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .mode-btn.solo.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+    .mode-btn.dice { font-size: 20px; padding: 0; }
+    .mode-btn.dice.on { border-color: var(--accent); background: var(--accent-soft); }
+    .mode-btn:active { transform: scale(.97); }
+    .mode-dot { position: absolute; top: -6px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #e0372f; color: #fff; font-size: 11px; font-weight: 800; font-style: normal; line-height: 18px; box-sizing: border-box; }
+    @media (max-width: 359px) { .mode-btn { font-size: 13.5px; } }
     .td-box h3 { margin-top: 2px; }
     .td-box .exp-mini { animation: tdPop .35s ease-out; }
     .td-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 320px; margin: 0 auto; }
@@ -534,13 +505,6 @@
     .champ-more { flex-wrap: nowrap; gap: 6px; }
     .champ-more .ichip { min-height: 40px; padding: 0 10px 0 8px; font-size: 13px; color: var(--muted); }
     .champ-more .ichip .ic { width: 15px; height: 15px; }
-    @media (max-height: 740px) {   /* 375×667 등: 3버튼을 한 줄로 줄여 아래 카드 버튼 줄까지 첫 화면에 */
-      .mode-pick { grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; margin-top: 8px; }
-      .mode-btn, .mode-btn.solo { grid-column: auto; min-height: 52px; padding: 6px 8px; }
-      .mode-btn b { font-size: 17px; }
-      .mode-btn small { display: none; }
-      .mode-lbl { margin-top: 10px; }
-    }
     .exp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; max-width: 320px; margin: 0 auto 8px; padding: 0 2px; }
     .exp-lbl { font-size: 15px; font-weight: 800; color: var(--accent); }
     .exp-prog { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
@@ -570,9 +534,6 @@
     .champ-pic .exp-ph { border-radius: 22px; }
     .exp-end.champ > svg { margin-top: -30px; position: relative; }
     .cel-dex { margin-top: 6px; font-weight: 800; color: var(--accent); }
-    .prof-l, .prof-r { display: flex; align-items: center; gap: inherit; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-    .prof-r { flex: 1 1 auto; min-width: 64px; flex-direction: column; align-items: stretch; justify-content: center; gap: 5px; }
-    .prof-r .prof-bar { flex: none; width: 100%; }
     .prof-dex { font-size: 13px; font-weight: 700; color: var(--muted); text-align: right; white-space: nowrap; }
     .dex-n { font-size: 22px; font-weight: 800; color: var(--accent); text-align: center; margin: 4px 0 2px; }
     .dex-hint { text-align: center; color: var(--muted); margin: 0 0 12px; font-size: 14px; }
@@ -589,6 +550,23 @@
     .exp-deck .exp-ph { height: var(--exp-ph-h, auto); }
     .exp-deck .exp-ph span { font-size: min(76px, calc(var(--exp-ph-h, 200px) * .6)); }
     .exp-txt { padding: 12px 14px 14px; text-align: center; }
+    #expBox .exp-deck { width: 340px; padding-bottom: 16px; }
+    #expBox .exp-deck .exp-card.back { bottom: 16px; }
+    #expBox .exp-deck .exp-card { height: var(--exp-card-h, auto); }
+    #expBox .exp-deck .exp-txt { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+    #expBox .exp-deck .exp-menu { font-size: 26px; }
+    #expBox .exp-btns { max-width: 340px; }
+    #expBox .exp-sub { margin-top: 8px; }
+    #expBox .exp-sub .ichip { min-height: 36px; }
+    .exp-badges { position: absolute; left: 10px; right: 10px; top: 10px; z-index: 6; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+    .exp-bd-r { position: relative; display: flex; gap: 6px; align-items: center; }
+    .exp-bd { pointer-events: auto; display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--card); color: var(--muted); font-size: 13px; font-weight: 800; box-shadow: 0 1px 4px rgba(0,0,0,.14); }
+    .exp-more { border: 0; font: inherit; font-size: 18px; font-weight: 900; letter-spacing: 1px; cursor: pointer; position: relative; }
+    .exp-more::after { content: ""; position: absolute; inset: -8px -6px; }
+    .exp-pop { pointer-events: auto; position: absolute; right: 0; top: 34px; background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.16); padding: 4px; }
+    .exp-pop[hidden] { display: none; }
+    .exp-pop button { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 800; color: var(--ink); white-space: nowrap; cursor: pointer; }
+    .exp-pop .ic { width: 16px; height: 16px; }
     .exp-menu { font-size: 22px; font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; color: var(--ink); }
     .exp-src { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
     .exp-stamp { position: absolute; top: 22px; z-index: 4; padding: 2px 12px; border: 4px solid; border-radius: 12px; background: var(--stamp-bg); font-size: 30px; font-weight: 900; letter-spacing: 2px; opacity: 0; pointer-events: none; }
@@ -750,12 +728,6 @@
     @media (max-width: 720px) {
       .wrap { --gx: 14px; }
       h1 { font-size: 24px; }
-      .today { font-size: 14px; }
-
-      /* 午/晚 탭: 가로 꽉 차게 */
-      #slotBar { display: block; }
-      .tabs { display: flex; width: 100%; margin-top: 12px; }
-      .tabs button { flex: 1; padding: 11px 0; font-size: 17px; }
 
       section { margin-top: 10px; }
 
@@ -829,9 +801,7 @@
     body[data-tab="groups"] .slot-only { display: none !important; }
     .pg { display: none; }
     .pg.on { display: block; }
-    .topbar { display: flex; align-items: center; gap: 6px; min-height: 40px; }
-    .topbar .who { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 4px; }
-    .topbar .nick-tap { font-size: 17px; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .set-who .nick-tap { font-size: 17px; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ico-btn { position: relative; border: 0; background: var(--line); cursor: pointer; color: var(--ink); border-radius: 50%; width: 38px; height: 38px; flex: 0 0 auto;
       display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
     .ico-btn:active { background: var(--accent-soft); }
@@ -921,8 +891,6 @@
     :root[data-theme="dark"] .ld-shadow { fill: #000; } :root[data-theme="dark"] .rnd-chip, :root[data-theme="dark"] .mc { background: var(--card); }
 
     .ver-tag { font-size: 10px; color: #b9b0a8; user-select: none; -webkit-user-select: none; cursor: default; white-space: nowrap; }
-    #verTop { margin-left: 6px; }
-    #verTag { text-align: center; font-size: 11px; margin-top: 28px; margin-bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); }
     .upd-banner {
       position: fixed; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 60;
       background: var(--accent); color: #fff; font-weight: 700; font-size: 15px; text-align: center;
@@ -1047,23 +1015,49 @@
     .empty .night-area { margin-top: 10px; text-align: left; }
     .hours-note { margin: 8px 0 4px; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.5; }
     .gacha .hours-note { color: rgba(255,255,255,.62); margin-top: 14px; }
-    /* 첫 화면 프로필 줄(한 줄): 등급 이미지 자리 + 레벨 이름 + 진행 막대.
-       크기 = 기준값 × 배율, 배율은 폭 430px 이하 1.5 → 768px 이상 2(사이는 직선) — clamp(1.5b, 0.8639b + 0.14793b·vw, 2b) (@prof-scale) */
-    /* @prof-scale-begin */
-    .prof { flex: 0 0 auto; display: flex; align-items: center; gap: clamp(12px, calc(6.91px + 1.1834vw), 16px); padding: 12px var(--gx) 2px; min-height: clamp(63px, calc(36.28px + 6.213vw), 84px); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    /* 위 한 줄(블록 10): [糰糰 얼굴·Lv·막대·圖鑑 N/38 → 圖鑑] [끼니 칩] [⚙] */
+    .top1 { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 8px var(--gx) 2px; min-height: 52px; }
+    .prof { flex: 1 1 auto; min-width: 0; display: flex; }
     .prof[hidden] { display: none !important; }
+    .prof-b, .dex-lv { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
+    .prof-mid { flex: 1 1 auto; min-width: 36px; display: flex; flex-direction: column; gap: 4px; }
     .prof-ico, .lv-ico { position: relative; border-radius: 50%; background: var(--accent-soft); border: 1.5px solid var(--accent); color: var(--accent);
       display: flex; align-items: center; justify-content: center; font-weight: 800; overflow: hidden; flex: 0 0 auto; }
-    .prof-ico { width: clamp(39px, calc(22.46px + 3.846vw), 52px); height: clamp(39px, calc(22.46px + 3.846vw), 52px); font-size: clamp(18px, calc(10.37px + 1.775vw), 24px); border-width: 2px; }
+    .prof-ico { width: 40px; height: 40px; font-size: 18px; border-width: 2px; }
     .lv-ico { width: 84px; height: 84px; font-size: 34px; border-width: 3px; margin: 0 auto; }
     .prof-ico img, .lv-ico img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; }
     .prof-ico.has .n, .lv-ico.has .n { display: none; }
-    .prof-name { font-size: clamp(21px, calc(12.09px + 2.071vw), 28px); font-weight: 700; white-space: nowrap; }
-    .prof-lv { font-size: clamp(22.5px, calc(12.96px + 2.219vw), 30px); font-weight: 800; white-space: nowrap; color: var(--accent); }
-    .prof-band { font-size: clamp(18px, calc(10.37px + 1.775vw), 24px); font-weight: 600; white-space: nowrap; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-    .prof-bar { flex: 1 1 auto; min-width: 36px; height: clamp(8px, calc(5.46px + 0.5917vw), 10px); border-radius: 999px; background: var(--line); overflow: hidden; }
+    .prof-lv { font-size: 16px; font-weight: 800; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--accent); }
+    .prof-bar { flex: none; width: 100%; height: 7px; border-radius: 999px; background: var(--line); overflow: hidden; }
     .prof-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
-    /* @prof-scale-end */
+    .prof-dex { flex: 0 0 auto; font-size: 13px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+    .meal-wrap { position: relative; flex: 0 0 auto; margin-left: auto; }
+    .meal-chip { display: inline-flex; align-items: center; gap: 3px; min-height: 40px; padding: 0 10px 0 14px; border-radius: 999px; border: 1.5px solid var(--accent); background: var(--accent-soft); color: var(--accent); font: inherit; font-size: 15px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+    .meal-chip small { font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: var(--card); }
+    .meal-chip small.tf { color: var(--danger); }
+    .meal-chip .ic { width: 15px; height: 15px; }
+    .meal-chip.off { border-color: var(--line); background: var(--line); color: var(--muted); }
+    .meal-chip.busy { opacity: .55; }
+    .meal-chip:empty { display: none; }
+    .meal-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 120px; background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.16); padding: 4px; }
+    .meal-menu[hidden] { display: none; }
+    .meal-menu button { display: block; width: 100%; min-height: 44px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 16px; font-weight: 800; color: var(--ink); cursor: pointer; }
+    .meal-menu button.on { color: var(--accent); background: var(--accent-soft); }
+    #setBtn { width: 40px; height: 40px; }
+    .set-who { display: flex; align-items: baseline; justify-content: center; gap: 6px; margin: -4px 0 10px; font-size: 17px; font-weight: 700; }
+    .set-icons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .set-icons [hidden] { display: none; }
+    .set-icons .set-ib { position: relative; display: flex; width: auto; margin: 0; padding: 0 4px; white-space: nowrap; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; border: 0; border-radius: 14px; background: var(--line); color: var(--ink); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .set-icons .set-ib svg { width: 22px; height: 22px; flex: none; }
+    .set-icons .set-ib .ico-dot { top: 8px; right: calc(50% - 18px); }
+    .pg-back { border: 0; background: var(--line); color: var(--ink); font: inherit; font-size: 26px; font-weight: 700; line-height: 1; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; padding: 0 0 3px; }
+    #menuSeg { display: none; }
+    body[data-tab="fixed"] #menuSeg, body[data-tab="rec"] #menuSeg { display: flex; }
+    .dex-lv { padding: 6px 4px 12px; }
+    .dex-lv .prof-lv { font-size: 17px; }
+    .dex-lv-go { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 800; color: var(--muted); }
+    .dex-lv-go .ic { width: 15px; height: 15px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     /* 吃貨等級 화면 */
     .lv-box { width: min(380px, 100%); max-height: calc(100vh - 150px); overflow-y: auto; text-align: center; padding-bottom: 18px; }
     .lv-box h2 { padding: 0 34px; }
@@ -1291,12 +1285,10 @@
     })();
   </script>
   <div class="wrap">
-    <div class="prof home-only" id="prof" hidden></div>
-    <div class="topbar home-only" id="topbar">
-      <span class="who" id="whoBox"></span><span class="ver-tag" id="verTop"></span>
-      <button class="ico-btn" id="historyBtn" type="button" title="食物紀錄" aria-label="食物紀錄"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button>
-      <button class="ico-btn" id="bellBtn" type="button" title="更新通知" aria-label="更新通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i class="ico-dot" id="bellDot"></i></button>
-      <button class="ico-btn" id="setBtn" type="button" title="設定" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    <div class="top1 slot-only" id="topRow">
+      <div class="prof" id="prof" hidden></div>
+      <div class="meal-wrap"><button class="meal-chip" id="mealChip" type="button" aria-haspopup="true" aria-expanded="false"></button><div class="meal-menu" id="mealMenu" role="menu" hidden><button type="button" role="menuitem" data-slot="午">午餐</button><button type="button" role="menuitem" data-slot="晚">晚餐</button></div></div>
+      <button class="ico-btn" id="setBtn" type="button" title="設定" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><i class="ico-dot" id="setDot"></i></button>
     </div>
     <div class="scroller" id="scroller">
     <div class="promo home-only" id="promo" style="display:none">
@@ -1308,14 +1300,6 @@
       <span id="nickBannerText">👋 歡迎！請先為自己取個暱稱，別人會看到這個名字。</span>
       <button id="nickBannerBtn">設定暱稱</button>
     </div>
-    <div class="slot-only" id="slotTop">
-      <div class="today" id="today" style="margin-top:6px"></div>
-      <div id="slotBar" style="display:none">
-        <div class="tabs"><button data-slot="午">午餐</button><button data-slot="晚">晚餐</button></div>
-        <div class="peek-row" id="peekRow" hidden><span class="peek-mc" id="peekMc"></span><span class="peek-bubble" id="nowHint"></span></div>
-      </div>
-    </div>
-
     <div class="pg on" id="pgHome">
       <div id="recapBox"></div>
       <div id="modeBox"></div>
@@ -1325,13 +1309,21 @@
       <div id="pmBox"></div>
     </div>
 
+    <div class="seg menu-seg" id="menuSeg"><button type="button" data-tab="fixed">常備菜單</button><button type="button" data-tab="rec">推薦菜單</button></div>
+    <div class="pg" id="pgFixed"><div id="fixedHost"></div></div>
+
+    <div class="pg" id="pgDex">
+      <div class="pg-head"><h2>吃貨圖鑑</h2></div>
+      <div id="dexPage"></div>
+    </div>
+
     <div class="pg" id="pgGroups">
-      <div class="pg-head"><h2>飯團</h2><button class="pg-act" type="button" data-act="create" aria-label="建立飯團">＋</button></div>
+      <div class="pg-head"><button class="pg-back" type="button" data-back="1" aria-label="回首頁">‹</button><h2>飯團</h2><button class="pg-act" type="button" data-act="create" aria-label="建立飯團">＋</button></div>
       <div id="grpList"></div>
     </div>
 
     <div class="pg" id="pgRec">
-      <div class="pg-head"><h2>推薦菜單</h2><button class="pg-act txt" id="gachaBtn" type="button" style="background:var(--btn-dark)" disabled>扭蛋試試</button></div>
+      <div class="pg-head"><h2 class="sr-only">推薦菜單</h2><span></span><button class="pg-act txt" id="gachaBtn" type="button" style="background:var(--btn-dark)" disabled>扭蛋試試</button></div>
       <button class="rec-area" id="recArea" type="button" style="display:none"></button>
       <div id="cravBox"></div>
       <div class="seg" id="recSeg"><button type="button" data-v="all" class="active">全部</button><button type="button" data-v="mine">我的口袋</button></div>
@@ -1340,18 +1332,17 @@
     </div>
 
     <div class="pg" id="pgGacha">
+      <div class="pg-head"><button class="pg-back" type="button" data-back="1" aria-label="回首頁">‹</button><h2>扭蛋</h2><span></span></div>
       <div id="gachaPage"></div>
     </div>
-    <div id="verTag" class="ver-tag home-only"></div>
     </div>
   </div>
 
   <nav class="tabbar" id="tabbar" aria-label="功能">
     <div class="tabbar-in">
-      <button class="tb on" type="button" data-tab="home"><span class="ti ti-svg" id="tabHomeIcon"></span><span class="tl">常備</span></button>
-      <button class="tb" type="button" data-tab="groups"><span class="ti ti-svg" id="tabGroupIcon"></span><span class="tl">飯團</span><i class="tb-badge" id="tbBadge"></i></button>
-      <button class="tb" type="button" data-tab="rec"><span class="ti ti-svg" id="tabRecIcon"></span><span class="tl">推薦</span></button>
-      <button class="tb" type="button" data-tab="gacha"><span class="ti ti-svg" id="tabGachaIcon"></span><span class="tl">扭蛋</span></button>
+      <button class="tb on" type="button" data-tab="home"><span class="ti ti-svg" id="tabHomeIcon"></span><span class="tl">首頁</span></button>
+      <button class="tb" type="button" data-tab="menu"><span class="ti ti-svg" id="tabMenuIcon"></span><span class="tl">我的菜單</span></button>
+      <button class="tb" type="button" data-tab="dex"><span class="ti ti-svg" id="tabDexIcon"></span><span class="tl">圖鑑</span></button>
     </div>
   </nav>
 
@@ -1445,6 +1436,8 @@
     <div class="who-box nick-box set-box">
       <button class="x-btn" id="setClose" type="button" aria-label="關閉">✕</button>
       <h2>設定</h2>
+      <div class="set-who"><span class="who" id="whoBox"></span></div>
+      <div class="set-icons"><button class="set-ib" id="historyBtn" type="button" title="食物紀錄" aria-label="食物紀錄"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>食物紀錄</span></button><button class="set-ib" id="bellBtn" type="button" title="更新通知" aria-label="更新通知"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>更新通知</span><i class="ico-dot" id="bellDot"></i></button><button class="set-ib" id="setLv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.4 6.7 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg><span>我的等級</span></button></div>
       <button class="btn set-nick" id="setNick" type="button">修改暱稱</button>
       <button class="btn set-fb" id="setArea" type="button">我的地區</button>
       <button class="btn set-fb" id="setNotify" type="button">通知</button>
@@ -1772,6 +1765,8 @@
       // 推薦: 반짝이
       rec: function () { return tabSq('<path d="M10.5 4.5Q11.2 10 16.5 10.8Q11.2 11.6 10.5 17.1Q9.8 11.6 4.5 10.8Q9.8 10 10.5 4.5Z"/><path d="M18.5 3.5v4M16.5 5.5h4"/><path d="M18 15.5v4M16 17.5h4"/>'); },
       // 扭蛋: 동그란 유리통 + 몸통 + 손잡이(뽑기 기계)
+      menu: function () { return tabSq('<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5"/>'); },
+      dex: function () { return tabSq('<rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><path d="M16.5 13.5v6M13.5 16.5h6"/>'); },
       gacha: function () { return tabSq('<circle cx="12" cy="9.2" r="6.2"/><path d="M5.8 9.2h12.4"/><rect x="5.5" y="15.4" width="13" height="5.6" rx="2"/><circle cx="12" cy="18.2" r="1.1"/><path d="M9.3 6.2q1-1.2 2.4-1.4"/>'); }
     };
     // 버튼용 작은 아이콘
@@ -1783,9 +1778,8 @@
     return { tab: tab, btn: btn };
   })();
   $('tabHomeIcon').innerHTML = ICON.tab.home();
-  $('tabGroupIcon').innerHTML = ICON.tab.groups();
-  $('tabRecIcon').innerHTML = ICON.tab.rec();
-  $('tabGachaIcon').innerHTML = ICON.tab.gacha();
+  $('tabMenuIcon').innerHTML = ICON.tab.menu();
+  $('tabDexIcon').innerHTML = ICON.tab.dex();
 
 
   // ===== 糰糰 말투 문구 모음 — 앱 안의 안내·로딩·오류·결과·가챠 문구는 전부 여기서 고친다 =====
@@ -1855,9 +1849,13 @@
       "duoP": "一起決定",
       "group": "一群人",
       "groupP": "三到八人一起決定",
-      "today": "今日卡片",
       "home": "首頁",
-      "td": "🎲 糰糰幫我選"
+      "td": "🎲 糰糰幫我選",
+      "dice": "🎲",
+      "tdAria": "糰糰幫我選（沒有卡片時開扭蛋）",
+      "live": "{n} 個飯團進行中",
+      "gacha": "扭蛋機",
+      "more": "更多"
     },
     "rec": {
       "moreBusy": "糰糰翻找中…",
@@ -2031,6 +2029,7 @@
       "short": "圖鑑 {n}/{all}",
       "plus": "圖鑑 +1　{name}",
       "hint": "記下吃過的料理，圖鑑就會亮起來",
+      "login": "登入後，吃過的料理會收進圖鑑",
       "names": {"ramen": "拉麵", "beef_noodle": "牛肉麵", "udon": "烏龍麵", "pasta": "義大利麵", "dry_noodle": "乾麵", "pho": "越南河粉", "bento": "便當", "fried_rice": "炒飯", "curry_rice": "咖哩飯", "braised_pork_rice": "滷肉飯", "donburi": "丼飯", "teishoku": "定食", "goose": "鵝肉飯", "burger": "漢堡", "pizza": "披薩", "steak": "牛排", "sandwich": "三明治", "fried_chicken": "炸雞", "sushi": "壽司", "korean": "韓式", "thai": "泰式", "dumplings": "水餃", "dim_sum": "港式點心", "hot_pot": "火鍋", "bbq": "燒肉", "izakaya": "居酒屋", "stir_fry": "熱炒", "xiaochi": "小吃", "breakfast": "早餐", "brunch": "早午餐", "seafood": "海鮮", "vegetarian": "素食", "dessert": "甜點", "cafe": "咖啡", "home_food": "家常便當", "frozen": "冷凍庫", "mystery": "神秘料理", "store": "街角小店"}
     },
     "recap": {
@@ -2469,7 +2468,7 @@
     if (boot.ann) { state.ann = boot.ann; annDot(); }   // 更新通知 빨간 점
     cacheWrite();
     renderTop();
-    if (changed || !$('today').innerHTML) renderHome();
+    if (changed || !$('mealChip').dataset.s) renderHome();
     renderGroupsUI();
   }
 
@@ -2512,19 +2511,32 @@
     bootstrapIdentity(onIdentityReady);
   }
 
-  function setTabsBusy(b) {
-    Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (t) { t.disabled = b; });
+  function setTabsBusy(b) { $('mealChip').disabled = b; $('mealChip').classList.toggle('busy', b); }
+  function mealMenu(open) {
+    $('mealMenu').hidden = !open; $('mealChip').setAttribute('aria-expanded', String(!!open));
   }
-
-  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (t) {
-    t.addEventListener('click', function () {
-      if (state.ctx && state.ctx.slot === t.dataset.slot) return;
-      clearSelection();
-      $('main').innerHTML = loaderHtml(SWITCH_MSGS);
-      setTabsBusy(true);
-      fetchBoot(t.dataset.slot, { done: function () { setTabsBusy(false); }, fail: function () { setTabsBusy(false); renderHome(); } });
-    });
+  $('mealChip').addEventListener('click', function () { mealMenu($('mealMenu').hidden); });
+  $('mealMenu').addEventListener('click', function (ev) {
+    var t = ev.target.closest('[data-slot]'); if (!t) return;
+    mealMenu(false);
+    if (state.ctx && state.ctx.slot === t.dataset.slot) return;
+    clearSelection();
+    $('main').innerHTML = loaderHtml(SWITCH_MSGS);
+    setTabsBusy(true);
+    fetchBoot(t.dataset.slot, { done: function () { setTabsBusy(false); }, fail: function () { setTabsBusy(false); renderHome(); } });
   });
+  document.addEventListener('click', function (ev) {
+    if (!$('mealMenu').hidden && !(ev.target.closest && ev.target.closest('.meal-wrap'))) mealMenu(false);
+    if (!(ev.target.closest && ev.target.closest('.exp-badges'))) Array.prototype.forEach.call(document.querySelectorAll('.exp-pop:not([hidden])'), function (m) { m.hidden = true; });
+  });
+  function renderMealChip() {
+    var c = state.ctx, b = $('mealChip'); if (!c) return;
+    b.dataset.s = c.slot;
+    b.classList.toggle('off', !c.isMealTime);
+    b.innerHTML = esc(c.slot === '午' ? '午餐' : '晚餐') + (c.slot === '晚' && recNightNow() ? '<small>' + esc(TXT.rec.night) + '</small>' : '') +
+      (c.isOverride ? '<small class="tf">測試</small>' : '') + chipIc('down');
+    Array.prototype.forEach.call($('mealMenu').querySelectorAll('[data-slot]'), function (t) { t.classList.toggle('on', t.dataset.slot === c.slot); });
+  }
 
   function clearSelection() {
     var had = !!state.selection;
@@ -2549,24 +2561,39 @@
   });
 
   // ===== 아래 탭바 =====
-  var TABS = ['home', 'groups', 'rec', 'gacha'];
+  // 아래 탭 3개(首頁·我的菜單·圖鑑). 我的菜單 = 'fixed'(常備)·'rec'(推薦) 두 쪽, 飯團·扭蛋은 탭 막대 밖 페이지(一群人 설정 [去飯團]·🎲·알림 링크로 감)
+  var TABS = ['home', 'fixed', 'rec', 'dex'], PAGES = ['home', 'fixed', 'rec', 'dex', 'groups', 'gacha'], menuLast = 'fixed';
+  function isMenuTab(t) { return t === 'fixed' || t === 'rec'; }
   function showTab(t) {
+    if (t === 'menu') t = menuLast;
     if (grp.depth > 0) closeRoom();
     var same = tab === t;
     tab = t; document.body.dataset.tab = t;
-    TABS.forEach(function (k) {
+    if (isMenuTab(t)) menuLast = t;
+    PAGES.forEach(function (k) {
       var pg = $('pg' + k.charAt(0).toUpperCase() + k.slice(1)); if (pg) pg.classList.toggle('on', k === t);
     });
-    Array.prototype.forEach.call(document.querySelectorAll('.tb'), function (b) { b.classList.toggle('on', b.dataset.tab === t); });
+    Array.prototype.forEach.call(document.querySelectorAll('.tb'), function (b) { b.classList.toggle('on', b.dataset.tab === t || (b.dataset.tab === 'menu' && isMenuTab(t))); });
+    Array.prototype.forEach.call($('menuSeg').querySelectorAll('[data-tab]'), function (b) { b.classList.toggle('active', b.dataset.tab === t); });
+    placeMain();
     if (!same) clearSelection();
     $('scroller').scrollTop = 0;
     if (t === 'groups') renderGroupsPage();
     if (t === 'rec' || t === 'gacha') ensureRec();
+    if (t === 'dex') renderDexPage(true);
     if (!same) refreshBoot(false);
   }
-  Array.prototype.forEach.call(document.querySelectorAll('.tb'), function (b) {
+  Array.prototype.forEach.call(document.querySelectorAll('.tb, #menuSeg [data-tab]'), function (b) {
     b.addEventListener('click', function () { showTab(b.dataset.tab); });
   });
+  document.addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('[data-back]')) showTab('home'); });
+  /** 常備 목록(#main)은 한 벌: 我的菜單·常備면 그 칸, 아니면 첫 화면(카드 더미가 보이는 동안은 첫 화면에서 숨김 — 더미 없는 계정·진료실은 그대로 보임) */
+  function homeCards() { return !!token && !isClinic() && expShow(state.exp); }
+  function placeMain() {
+    var m = $('main'), home = tab !== 'fixed', host = home ? $('pgHome') : $('fixedHost');
+    if (m.parentNode !== host) { if (home) host.insertBefore(m, $('pmBox')); else host.appendChild(m); }
+    m.hidden = home && homeCards();
+  }
 
   // 탭 화면에서 좌우로 밀면 옆 탭으로(구조만 참고한 일반적인 스와이프). 방 안·팝업/시트·가로로 스크롤되는 영역·입력칸에서는 작동하지 않는다.
   var SWIPE_MIN_X = 70, SWIPE_RATIO = 2, SWIPE_MAX_MS = 700, swipe = null;
@@ -2593,36 +2620,17 @@
     var t = ev.changedTouches[0], dx = t.clientX - s0.x, dy = t.clientY - s0.y;
     if (Date.now() - s0.t > SWIPE_MAX_MS || Math.abs(dx) < SWIPE_MIN_X || Math.abs(dx) < Math.abs(dy) * SWIPE_RATIO) return;
     if (swipeBlocked(document.body)) return;   // 밀던 사이에 팝업이 열렸으면 무시
+    if (TABS.indexOf(tab) < 0) return;   // 飯團·扭蛋 페이지는 밀어서 안 넘김(‹로 돌아감)
     var i = TABS.indexOf(tab) + (dx < 0 ? 1 : -1);
     if (i >= 0 && i < TABS.length) showTab(TABS[i]);
   }, { passive: true });
   document.addEventListener('touchcancel', function () { swipe = null; }, { passive: true });
 
   // ===== 常備(홈) =====
-  // 식사 시간 전에 미리 볼 때 🍙가 하는 말 (끼니별로 앱을 연 동안 한 번만 뽑아 다시 그려도 안 바뀜)
-  var PEEK = TXT.peek;
-  var peekPick = {};
-  function peekPhrase(slot) {
-    var a = PEEK[slot] || PEEK['午'];
-    if (peekPick[slot] == null) peekPick[slot] = Math.floor(Math.random() * a.length);
-    return a[peekPick[slot]];
-  }
-
   function renderHome() {
     var c = state.ctx; if (!c) return;
     renderPromo(state.promotionCandidates || []);
-    $('today').innerHTML = esc(c.date) + '（星期' + esc(c.weekday) + '）' +
-      '<span class="slot-badge' + (c.isMealTime ? '' : ' off') + '">' + esc(c.slot) + '</span>' +
-      (c.slot === '晚' && recNightNow() ? '<span class="night-badge">' + esc(TXT.rec.night) + '</span>' : '') +
-      (c.isOverride ? '<span class="test-flag">測試模式</span>' : '');
-    $('slotBar').style.display = 'block';
-    Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (t) {
-      t.classList.toggle('active', t.dataset.slot === c.slot);
-    });
-    var peekOn = !c.isMealTime;
-    $('nowHint').textContent = peekOn ? peekPhrase(c.slot) : '';
-    $('peekRow').hidden = !peekOn;
-    if (peekOn && !$('peekMc').firstChild) $('peekMc').innerHTML = MASCOT.svg('base', { size: 30 });
+    renderMealChip();
     renderMode();
     renderMain();
     renderRec();
@@ -2849,8 +2857,9 @@
     if (!L || !token || isClinic()) { el.hidden = true; return; }
     el.hidden = false;
     var D = state.pics && state.pics.dex, dx = D ? fmt(TXT.dex.short, { n: D.length, all: PIC_IDS.length }) : TXT.dex.title;
-    el.innerHTML = '<button type="button" class="prof-l" data-pf="lv" aria-label="' + esc(TXT.lv.title) + '">' + lvIco(L, 'prof-ico') + '<span class="prof-lv">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</span><span class="prof-band">' + esc(L.name) + '</span></button>' +
-      '<button type="button" class="prof-r" data-pf="dex" aria-label="' + esc(TXT.dex.title + ' ' + dx) + '"><span class="prof-bar"><i style="width:' + L.pct + '%"></i></span><span class="prof-dex">' + esc(dx) + '</span></button>';
+    el.innerHTML = '<button type="button" class="prof-b" data-pf="dex" aria-label="' + esc(fmt(TXT.lv.lvLabel, { n: L.lv }) + ' ' + L.name + ' · ' + TXT.dex.title + ' ' + dx) + '">' + lvIco(L, 'prof-ico') +
+      '<span class="prof-mid"><span class="prof-lv">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</span><span class="prof-bar"><i style="width:' + L.pct + '%"></i></span></span><span class="prof-dex">' + esc(dx) + '</span></button>';
+    if (tab === 'dex') renderDexPage(false);
   }
   function lvTopHtml(L) {
     return lvIco(L, 'lv-ico') + '<div class="lv-big">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</div><div class="lv-sub">' + esc(L.name) + '</div>' +
@@ -2904,10 +2913,7 @@
   }
   $('lvBody').addEventListener('click', lvExplainTap);
   $('lvBody').addEventListener('keydown', lvExplainTap);
-  $('prof').addEventListener('click', function (ev) {
-    var b = ev.target.closest ? ev.target.closest('[data-pf]') : null;
-    if (b && b.getAttribute('data-pf') === 'dex') openDex(); else openLevel();
-  });
+  $('prof').addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('[data-pf]')) showTab('dex'); });
   // 圖鑑 창은 等級 창 위에 열리고, 닫으면 연 자리(첫 화면 또는 等級 창)로 돌아간다
   document.addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('[data-dexopen]')) openDex(); });
   $('dexClose').addEventListener('click', closeDex);
@@ -3836,7 +3842,7 @@
     annDot();
   }
   function annUnread(items) { var r = annReadId(); return (items || []).some(function (x) { return (Number(x.id) || 0) > r; }); }
-  function annDot() { $('bellDot').classList.toggle('on', annUnread(state.ann)); }
+  function annDot() { var u = annUnread(state.ann); $('bellDot').classList.toggle('on', u); $('setDot').classList.toggle('on', u); }
   // 버전 비교: '2026.12.01-c' 형식(날짜 + 글자). 이 앱이 공지의 版本보다 오래됐으면 true
   function annVerOlder(mine, ver) {
     var k = function (v) { var m = String(v || '').trim().match(/^(\d{4})\.(\d{2})\.(\d{2})(?:-([a-z]+))?$/); return m ? m[1] + m[2] + m[3] + '-' + ('          ' + (m[4] || '')).slice(-10) : null; };
@@ -4178,9 +4184,7 @@
 
   function liveRounds() { return (state.groups || []).filter(function (g) { return g.round; }); }
   function renderGroupsUI() {
-    var n = liveRounds().length;
-    $('tbBadge').textContent = n > 9 ? '9+' : String(n);
-    $('tbBadge').classList.toggle('on', n > 0);
+    renderMode();
     if (tab === 'groups') renderGroupsPage();
     if ($('annModal').style.display === 'flex') renderLive();
   }
@@ -4197,7 +4201,14 @@
     $('annModal').style.display = 'none'; grpEnterRoom(el.dataset.id);
   });
 
-  $('setBtn').addEventListener('click', function () { $('setModal').style.display = 'flex'; });
+  $('setBtn').addEventListener('click', function () {
+    var mem = !!token && !isClinic();
+    $('setLv').hidden = !mem || !state.level; $('historyBtn').hidden = !token;
+    $('setModal').style.display = 'flex';
+  });
+  // ⚙ 안 食物紀錄·更新通知·我的等級: 설정 창을 닫고 그 창을 연다(창 두 개가 겹치지 않게)
+  ['historyBtn', 'bellBtn'].forEach(function (id) { $(id).addEventListener('click', function () { $('setModal').style.display = 'none'; }, true); });
+  $('setLv').addEventListener('click', function () { $('setModal').style.display = 'none'; openLevel(); });
   $('setClose').addEventListener('click', function () { $('setModal').style.display = 'none'; });
   $('setNick').addEventListener('click', function () { $('setModal').style.display = 'none'; openNickEditor(); });
   $('setOut').addEventListener('click', function () { $('setModal').style.display = 'none'; doLogout(); });
@@ -4711,15 +4722,18 @@
     fxSfx('champ'); fxBuzz(30);
   }
   /** 冠軍 화면 큰 버튼을 손가락 자리로: 冠軍 상자가 탭 막대(없으면 화면 끝) 12px 위까지 오도록 就這個 위 여백을 늘린다 */
+  // 冠軍 상자가 탭 막대 위에 딱 맞게 그림(.champ-pic, 15:11) 폭을 늘이거나 줄인다. 버튼은 글자 바로 아래(남는 높이는 버림)
+  var CHAMP_PIC_MIN = 120;
   function fxChampFit(box) {
-    var ch = box && box.querySelector('.exp-end.champ'), go = ch && ch.querySelector('.exp-big.go');
-    if (!go) return;
-    go.style.marginTop = '';
+    var ch = box && box.querySelector('.exp-end.champ'), go = ch && ch.querySelector('.exp-big.go'), pic = ch && ch.querySelector('.champ-pic');
+    if (!go || !pic) return;
+    pic.style.width = '';
     var tb = $('tabbar'), tr = tb && tb.classList.contains('on') ? tb.getBoundingClientRect() : null;
     var lim = tr && tr.top > 0 && tr.top < window.innerHeight ? tr.top : window.innerHeight, cr = ch.getBoundingClientRect();
     if (cr.top < 0 || cr.top > lim / 2) return;
-    var extra = Math.floor(lim - 12 - cr.bottom);
-    if (extra > 0) go.style.marginTop = (10 + extra) + 'px';
+    var extra = Math.floor(lim - 12 - cr.bottom), w0 = pic.getBoundingClientRect().width, maxW = ch.clientWidth - 28;
+    var w = Math.max(CHAMP_PIC_MIN, Math.min(maxW, Math.floor(w0 + extra * 15 / 11)));
+    if (Math.abs(w - w0) >= 1) pic.style.width = w + 'px';
   }
   // @fx-end
   // @exp-begin 실험 모드(플래그 계정만): 카드 더미 8장씩 넘기기(→ 想吃 · ← 略過, 결정은 就這個 버튼만) → 8장마다 開始比 / 再來8張 / 這餐不用 → 담은 것끼리 토너먼트 → 우승 기록.
@@ -5056,6 +5070,17 @@
   }
   function closeDex() { $('dexModal').style.display = 'none'; }
   // @b6-end
+  var dexPageKey = '';
+  /** 圖鑑 탭: 위에 Lv 줄(→ 等級 창) + 38칸. 모은 수·Lv가 그대로면 다시 그리지 않음(그림 깜빡임 없게) */
+  function renderDexPage(force) {
+    var L = state.level, D = (state.pics && state.pics.dex) || [], box = $('dexPage');
+    if (!token || isClinic()) { dexPageKey = ''; box.innerHTML = '<div class="empty">' + esc(TXT.dex.login) + '</div>'; return; }
+    var k = D.join(',') + '|' + (L ? L.lv + ':' + L.pct : '');
+    if (!force && k === dexPageKey) return;
+    dexPageKey = k;
+    box.innerHTML = (L ? '<button type="button" class="dex-lv" data-lvopen="1">' + lvIco(L, 'prof-ico') + '<span class="prof-mid"><span class="prof-lv">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '　' + esc(L.name) + '</span><span class="prof-bar"><i style="width:' + L.pct + '%"></i></span></span><span class="dex-lv-go">' + esc(TXT.lv.title) + chipIc('next') + '</span></button>' : '') + dexHtml();
+  }
+  $('dexPage').addEventListener('click', function (ev) { if (ev.target.closest('[data-lvopen]')) openLevel(); });
   function expPhColor(type) {
     if (!type) return 'var(--phx)';
     var h = 0;
@@ -5073,7 +5098,7 @@
   /** 칩·작은 카드 아이콘(글자 대신 뜻을 보이게). currentColor라 칩 색을 따른다 */
   function chipIc(k) {
     var P = { ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>', back: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
-      no: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', down: '<path d="M6 9l6 6 6-6"/>', up: '<path d="M6 15l6-6 6 6"/>',
+      no: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', down: '<path d="M6 9l6 6 6-6"/>', up: '<path d="M6 15l6-6 6 6"/>', next: '<path d="M9 6l6 6-6 6"/>',
       skip: '<path d="M5 5l9 7-9 7z"/><path d="M18 5v14"/>', set: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
       clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>',
       pin: '<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>', cup: '<path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/>',
@@ -5088,8 +5113,9 @@
     var skip = '<button type="button" class="ichip mut" data-exp="skip">' + chipIc('no') + esc(T.skip) + '</button>';
     if (d.phase === 'deck') {
       var B = d.batch;
-      h += '<div class="exp-head"><span class="exp-lbl">' + esc(e.label) + '</span><span class="exp-hr"><span class="exp-prog">' + esc(fmt(T.prog, { k: N, i: d.bi + 1, n: B.length })) + '</span>' +
-        '<button type="button" class="exp-hskip" data-exp="skip" data-via="按鈕">' + chipIc('no') + esc(T.skip) + '</button></span></div><div class="exp-deck">';
+      h += '<div class="exp-deck"><div class="exp-badges"><span class="exp-bd" aria-label="' + esc(T.like + ' ' + N) + '">♡ ' + N + '</span><span class="exp-bd-r"><span class="exp-bd">' + (d.bi + 1) + '/' + B.length + '</span>' +
+        '<button type="button" class="exp-bd exp-more" data-exp="menu" aria-label="' + esc(TXT.mode.more) + '" aria-haspopup="true">⋯</button>' +
+        '<span class="exp-pop" hidden><button type="button" data-exp="skip" data-via="按鈕">' + chipIc('no') + esc(T.skip) + '</button></span></span></div>';
       for (var b = Math.min(B.length - 1, d.bi + 2); b > d.bi; b--) h += '<div class="exp-card back' + (b === d.bi + 2 ? ' back2' : '') + '" aria-hidden="true">' + expCardBody(L[B[b]]) + '</div>';
       picWarm(B.slice(d.bi + 1, d.bi + 4).map(function (b) { return L[b]; }));
       var rk = fxRare(e, expCur(d, L));
@@ -5127,21 +5153,19 @@
     return '<div class="mcard" role="group"><span class="mc-i">' + chipIc('no') + '</span><span class="mc-t"><span class="mc-l">' + esc((e && e.label) || '') + '</span><span class="mc-m">' + esc(TXT.exp.offLine) + '</span></span>' +
       '<button type="button" class="ichip acc" data-exp="reopen">' + chipIc('back') + esc(TXT.exp.reopen) + '</button></div>';
   }
-  // ===== 첫 화면 3버튼(v2 D1, 2026-12-17): pick = 自己決定·兩個人·一群人 + 今日卡片 / solo = 3버튼 접고 「首頁」 칩 =====
+  // ===== 첫 화면 모드 줄(v2 D1 → 블록 10 D20): [自己決定][兩個人][一群人][주사위] 한 줄. homeMode solo(카드 넘기는 중·토너먼트)는 自己決定 눌린 표시만, 줄은 접지 않음 =====
   var homeMode = 'pick', modePhase = null;
   function renderMode() {
     var box = $('modeBox'), M = TXT.mode;
     if (!box) return;
     if (!token || isClinic()) { box.innerHTML = ''; return; }
-    if (homeMode === 'solo') {
-      box.innerHTML = '<div class="mode-top"><button type="button" class="ichip" data-mode="home">' + chipIc('back') + esc(M.home) + '</button></div>';
-      return;
-    }
+    var live = liveRounds().length;
     box.innerHTML = '<div class="mode-pick">' +
-      '<button type="button" class="mode-btn solo" data-mode="solo"><b>' + esc(M.solo) + '</b><small>' + esc(M.soloP) + '</small></button>' +
-      '<button type="button" class="mode-btn" data-mode="duo"><b>' + esc(M.duo) + '</b><small>' + esc(M.duoP) + '</small></button>' +
-      '<button type="button" class="mode-btn" data-mode="group"><b>' + esc(M.group) + '</b><small>' + esc(M.groupP) + '</small></button></div>' +
-      (expShow(state.exp) ? '<div class="mode-row"><span class="mode-lbl">' + esc(M.today) + '</span><button type="button" class="ichip acc mode-td" data-mode="td">' + esc(M.td) + '</button></div>' : '');
+      '<button type="button" class="mode-btn solo' + (homeMode === 'solo' && !td ? ' on' : '') + '" data-mode="solo" aria-label="' + esc(M.solo + '，' + M.soloP) + '">' + esc(M.solo) + '</button>' +
+      '<button type="button" class="mode-btn" data-mode="duo" aria-label="' + esc(M.duo + M.duoP) + '">' + esc(M.duo) + '</button>' +
+      '<button type="button" class="mode-btn" data-mode="group" aria-label="' + esc(M.group + M.groupP + (live ? '，' + fmt(M.live, { n: live }) : '')) + '">' + esc(M.group) +
+      (live ? '<i class="mode-dot">' + (live > 9 ? '9+' : live) + '</i>' : '') + '</button>' +
+      '<button type="button" class="mode-btn dice' + (td ? ' on' : '') + '" data-mode="td" aria-label="' + esc(M.tdAria) + '">' + esc(M.dice) + '</button></div>';
   }
   function modeSet(m, quiet) {
     if (homeMode === m) return;
@@ -5152,9 +5176,9 @@
     var b = ev.target.closest('[data-mode]');
     if (!b) return;
     var k = b.getAttribute('data-mode');
-    if (k === 'solo') return modeSet('solo');
+    if (k === 'solo') { if (td) { td = null; homeMode = 'solo'; renderExp(); $('scroller').scrollTop = 0; return; } return modeSet('solo'); }
     if (k === 'home') { if (td) { td = null; renderExp(); } return modeSet('pick'); }
-    if (k === 'td') return tdOpen();
+    if (k === 'td') return expShow(state.exp) ? tdOpen() : showTab('gacha');
     if (k === 'duo') return duoOpenSetup('duo');
     if (k === 'group') return duoOpenSetup('crowd');   // 飯團은 아래 탭에서 그대로
   });
@@ -5166,10 +5190,11 @@
     if (homeMode === 'solo' && e && (e.done || e.skip)) { homeMode = 'pick'; modePhase = null; }   // 就這個·這餐不用으로 카드가 끝나면 3버튼 첫 화면으로(復原하면 넘기던 더미라 다시 접힘)
     renderMode();
     var dec = token && !isClinic() ? expDecidedHtml(e, expUbar) : '';
-    if (!expShow(e)) { td = null; box.innerHTML = dec + (expOffShow(e) ? expOffHtml(e) : ''); pmVis(); return; }
+    placeMain();
+    if (!expShow(e)) { td = null; renderMode(); box.innerHTML = dec + (expOffShow(e) ? expOffHtml(e) : ''); pmVis(); return; }
     if (!expDeck || expDeck.key !== expKey(e)) expDeck = expSnapTake(e) || expNewDeck(e, Date.now());
     if (td && td.key !== expKey(e)) td = null;
-    if (td) { if (homeMode !== 'solo') modeSet('solo', true); box.innerHTML = dec + tdHtml(td); pmVis(); return; }
+    if (td) { if (homeMode !== 'solo') modeSet('solo', true); else renderMode(); box.innerHTML = dec + tdHtml(td); pmVis(); return; }
     // 묶음 끝·토너먼트 화면으로 넘어갈 때(또는 넘기던 더미로 앱을 열 때) 3버튼을 접는다: 위에 3버튼이 남으면 冠軍 버튼이 첫 화면 밖으로 밀린다.
     // 같은 단계에서 「首頁」를 눌렀으면 다시 그려도 접지 않는다.
     var ph = expDeck.key + '|' + expDeck.phase;
@@ -5215,13 +5240,14 @@
       '<button type="button" class="exp-big go" data-td="go">' + esc(T.go) + '</button>' +
       '<div class="td-row"><button type="button" class="exp-big" data-td="swap"' + (canSwap ? '' : ' disabled') + '>' + chipIc('redo') + esc(left > 0 ? fmt(T.tdSwap, { n: left }) : T.tdNoSwap) + '</button>' +
       '<button type="button" class="exp-big" data-td="near">' + chipIc('pin') + esc(T.near) + '</button></div>' +
-      '<div class="exp-sub"><button type="button" class="ichip mut" data-td="back">' + chipIc('x') + esc(T.tdBack) + '</button></div></div></div>';
+      '<div class="exp-sub"><button type="button" class="ichip mut" data-td="back">' + chipIc('x') + esc(T.tdBack) + '</button><button type="button" class="ichip mut" data-td="gacha">' + esc(TXT.mode.gacha) + '</button></div></div></div>';
   }
   function tdClick(k) {
     var t = td;
     if (!t || expBusy || expUndoing) return;
     var it = t.pool[t.cur];
     if (k === 'back') { td = null; renderExp(); return; }
+    if (k === 'gacha') { showTab('gacha'); return; }
     if (k === 'swap') {
       if (t.swaps >= TD_SWAPS || t.pool.length < 2) return;
       t.swaps++; t.cur = tdNext(t, Math.random()); if (t.seen.indexOf(t.cur) < 0) t.seen.push(t.cur);
@@ -5233,18 +5259,25 @@
   /** 「今天午餐吃了什麼呀」 補記 상자: 결정 흐름(토너먼트·冠軍, 就這個 뒤 復原 막대, 糰糰幫我選, 축하 카드) 동안은 숨긴다 */
   function pmHide() { return !!(expUbar || td || cel || (expShow(state.exp) && expDeck && expDeck.phase === 'cup')); }
   function pmVis() { var b = $('pmBox'); if (b) b.hidden = pmHide(); }
-  // 첫 화면(스크롤 0)에서 버튼 줄 아래끝이 탭 막대(없으면 화면 끝) 위 EXP_FIT_GAP 안에 들도록 사진 칸만 줄인다. 글자·버튼 크기는 그대로.
-  var EXP_FIT_GAP = 12, EXP_PH_MIN = 56, expFitRaf = 0;
+  // 첫 화면(스크롤 0)에서 카드가 남은 높이를 차지: 버튼 줄과 아래 작은 줄(上一張·開始比)이 탭 막대(없으면 화면 끝) 위 EXP_FIT_GAP 안에 들도록 카드 높이를 정하고,
+  // 사진 칸 = 카드 높이 × EXP_PH_RATIO(글자 칸은 EXP_TXT_MIN 이상 남김). 카드 높이 상한 = 폭 × EXP_CARD_MAX(키 큰 화면에서 길쭉해지지 않게).
+  var EXP_FIT_GAP = 10, EXP_PH_MIN = 56, EXP_PH_RATIO = 0.6, EXP_TXT_MIN = 84, EXP_CARD_MAX = 1.45, expFitRaf = 0;
+  function expFitH(cardH, over, w) {
+    var H = Math.min(Math.floor(cardH - over), Math.round(w * EXP_CARD_MAX));
+    var ph = Math.max(EXP_PH_MIN, Math.min(Math.round(H * EXP_PH_RATIO), H - EXP_TXT_MIN));
+    return { card: Math.max(ph + EXP_TXT_MIN, H), ph: ph };
+  }
   function expFit() {
-    var box = $('expBox'), ph = box && box.querySelector('.exp-deck .exp-card.top .exp-ph'), btns = box && box.querySelector('.exp-btns');
+    var box = $('expBox'), card = box && box.querySelector('.exp-deck .exp-card.top'), ph = card && card.querySelector('.exp-ph'), btns = box && box.querySelector('.exp-btns');
     if (!box) return;
-    if (!ph || !btns || !btns.offsetParent) { box.style.removeProperty('--exp-ph-h'); return; }
+    if (!ph || !btns || !btns.offsetParent) { box.style.removeProperty('--exp-ph-h'); box.style.removeProperty('--exp-card-h'); return; }
     var sc = $('scroller'), tb = $('tabbar'), tr = tb && tb.classList.contains('on') ? tb.getBoundingClientRect() : null;
     var lim = tr && tr.top > 0 && tr.top < innerHeight ? tr.top : innerHeight;
-    var full = ph.getBoundingClientRect().width * 9 / 16, cur = ph.getBoundingClientRect().height;
-    var over = btns.getBoundingClientRect().bottom + (sc ? sc.scrollTop : 0) - (lim - EXP_FIT_GAP);
-    var h = Math.max(EXP_PH_MIN, Math.min(full, Math.floor(cur - over)));
-    if (h >= full - 0.5) box.style.removeProperty('--exp-ph-h'); else box.style.setProperty('--exp-ph-h', h + 'px');
+    var sub = btns.nextElementSibling, last = sub && sub.classList.contains('exp-sub') && sub.offsetHeight ? sub : btns;
+    var r = card.getBoundingClientRect();
+    var over = last.getBoundingClientRect().bottom + (sc ? sc.scrollTop : 0) - (lim - EXP_FIT_GAP);
+    var f = expFitH(r.height, over, r.width);
+    box.style.setProperty('--exp-card-h', f.card + 'px'); box.style.setProperty('--exp-ph-h', f.ph + 'px');
   }
   function expFitSoon() { if (expFitRaf) return; expFitRaf = requestAnimationFrame(function () { expFitRaf = 0; expFit(); }); }
   (function () {
@@ -5504,6 +5537,7 @@
     var tb = ev.target.closest('[data-td]');
     if (tb) { if (!tb.disabled) tdClick(tb.getAttribute('data-td')); return; }
     var e = state.exp, d = expDeck, b = ev.target.closest('[data-exp],[data-cup]');
+    if (b && b.getAttribute('data-exp') === 'menu') { var pop = b.parentNode.querySelector('.exp-pop'); if (pop) pop.hidden = !pop.hidden; return; }
     if (b && b.getAttribute('data-exp') === 'change') { expUndoGo(b.getAttribute('data-d'), b.getAttribute('data-s'), '改一下'); return; }
     if (b && b.getAttribute('data-exp') === 'reopen') {   // 這餐不用 누르기 전 자리로(앱을 다시 열었으면 기기에 둔 더미, 없으면 처음부터)
       if (expBusy || !expOffShow(e)) return;
@@ -7137,8 +7171,8 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.19-c';
-  $('verTag').textContent = $('verTop').textContent = $('setVer').textContent = 'v' + APP_VERSION;
+  var APP_VERSION = '2026.12.19-d';
+  $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
     var now = Date.now();
