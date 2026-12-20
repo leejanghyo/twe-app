@@ -1722,6 +1722,7 @@
   <div class="nr" id="duoOv" hidden role="dialog" aria-modal="true" aria-label="兩個人一起決定"><div class="nr-in" id="duoIn"></div></div>
   <div class="toast" id="toast"></div>
   <div class="exp-ubar" id="expUbar" role="status" aria-live="polite"></div>
+  <div class="exp-ubar" id="delUbar" role="status" aria-live="polite"></div>
   <div class="inst" id="inst" role="dialog" aria-label="安裝說明"></div>
   <div class="inst-veil" id="instVeil" aria-hidden="true"></div>
   <div class="inst-arrow" id="instArrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M5.5 13 12 19.5 18.5 13"/></svg></div>
@@ -1735,6 +1736,8 @@
   var expGen = 0, expBootGen = -1, expLocalGen = 0, EXP_SAVE_KEY = 'ttwhat.expSave';
   var EXP_SAVE_KEEP = ['expLog', 'expOpen', 'previewInvite', 'saveNotifySettings', 'markFirst', 'submitFeedback', 'toggleConsider', 'askCraving', 'nearSearch', 'nearMore', 'nearAreas'];   // 카드 더미(대상 끼니·목록)를 안 바꾸는 요청
   function expReadOnlyApi(name) { return /^get/.test(name) || EXP_SAVE_KEEP.indexOf(name) >= 0; }
+  var apiKeep = false;   // 앱을 숨기거나 닫는 순간 보내는 요청(지우기 5초 기다림 중)은 페이지가 사라져도 끝까지 가게
+  var delGone = {};      // 지우기 5초 기다림·보내는 중인 것(常備 id · 紀錄 'r:'열쇠): 그 사이 서버 목록을 다시 받아도 화면에 안 되살림
   var api = (function () {
     function make(onOk, onFail) {
       return new Proxy({}, {
@@ -1746,7 +1749,7 @@
             if (!expReadOnlyApi(String(name))) expSaveDrop();
             // text/plain 으로 보내 브라우저 사전검사(OPTIONS)를 피한다
             fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                                    body: JSON.stringify({ action: String(name), args: args }), redirect: 'follow' })
+                                    body: JSON.stringify({ action: String(name), args: args }), redirect: 'follow', keepalive: apiKeep })
               .then(function (r) { return r.json(); })
               .then(function (j) { return { j: j }; }, function () { return { e: TXT.toast.net, net: true }; })
               .then(function (res) {   // 핸들러는 fetch 체인 밖에서 호출 (핸들러 예외가 실패로 오인되지 않도록)
@@ -2361,6 +2364,17 @@
       "full": "考慮中最多 5 個，先刪一個吧",
       "fail": "沒有記下來，再試一次"
     },
+    "recq": {
+      "later": "紀錄還沒送出，下次打開會自動再送",
+      "sent": "之前的紀錄送出了：{menu}",
+      "lost": "這筆紀錄太久沒送出，沒有記到：{menu}",
+      "rejected": "這筆紀錄沒有記到：{menu}（{msg}）"
+    },
+    "delu": {
+      "done": "已刪除",
+      "undo": "復原",
+      "undone": "復原了"
+    },
     "rcd": {
       "pmQ": "上一餐吃了什麼？",
       "self": "自己輸入",
@@ -2375,7 +2389,7 @@
       "bfDone": "補記好了，糰糰記下來了",
       "bfDup": "這一餐已經有紀錄，這次不加經驗值",
       "edited": "改好了",
-      "delConfirm": "確定要刪除這筆紀錄嗎？\n（這筆拿到的經驗值會收回）",
+      "notYet": "這一餐還沒到喔",
       "delDone": "已刪除",
       "delDoneXp": "已刪除，經驗值 -{n}",
       "edit": "改菜單",
@@ -2534,11 +2548,12 @@
     var sig = JSON.stringify([app.ctx, app.fixed, app.fixedCategories, app.promotionCandidates]);
     var changed = sig !== state.appSig;
     state.appSig = sig;
-    state.ctx = app.ctx; state.fixed = app.fixed || []; state.fixedCategories = app.fixedCategories || [];
+    state.ctx = app.ctx; state.fixed = (app.fixed || []).filter(function (m) { return !delGone[m.id]; }); state.fixedCategories = app.fixedCategories || [];
     state.promotionCandidates = app.promotionCandidates || [];
     state.groups = boot.groups || [];
     if (boot.area) { state.area = boot.area; renderAreaLabel(); }
     $('tabbar').classList.add('on');
+    recKick();   // 지난번에 못 보낸 기록(v2 블록 9)
     if (boot.level) applyLevel(boot.level, true);   // 서버가 준 요약 1칸(프로필 줄). 새 勳章 한마디는 서버 응답일 때만
     if (Object.prototype.hasOwnProperty.call(boot, 'exp') && !expBusy && !expUndoing) {   // 실험 모드 카드 더미(플래그 계정만). 저장본을 먼저 그렸으면 여기서 서버 답으로 바꾼다
       var eg = expBootGen; expBootGen = -1;
@@ -2831,14 +2846,15 @@
   function heartSvg() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21.2l7.7-7.7 1.1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>'; }
   function fmt(t, o) { return String(t).replace(/\{(\w+)\}/g, function (_, k) { return o[k] == null ? '' : o[k]; }); }
 
-  function applyLevel(lv, fromBoot) {
+  // shown = 기록 즉시로 이미 보여 준 경험치(예상값). 축하 카드가 아직 떠 있으면 막대를 서버 값으로 다시 맞추고, 닫혔으면 더 받은 몫만 떠오름
+  function applyLevel(lv, fromBoot, shown) {
     if (!lv) return;
     var prev = state.level;
     state.level = lv;
     if (!fromBoot && prev && typeof prev.xp === 'number') {   // 행동 직후 응답: 올라간 만큼 +N 經驗이 1초 떠오르고, 레벨이 오르면 糰糰 한마디
       var gain = typeof lv.gain === 'number' ? lv.gain : Math.max(0, lv.xp - prev.xp), bonus = lv.bonus || 0;
-      var inCel = celFill(prev, lv, gain);
-      if (!inCel && gain - bonus > 0) floatXp(fmt(TXT.lv.xp, { n: gain - bonus }));
+      var inCel = celFill(prev, lv, gain, !!shown);
+      if (!inCel && gain - bonus - (shown || 0) > 0) floatXp(fmt(TXT.lv.xp, { n: gain - bonus - (shown || 0) }));
       if (!inCel && bonus > 0) setTimeout(function () { floatXp(fmt(TXT.lv.bonus, { n: bonus }), 'bonus'); }, 350);
       // 구간이 바뀌면 기존 레벨업 연출, 같은 구간 안에서 Lv만 오르면 토스트 1줄. 옛 캐시(band 없음)와는 숫자를 비교하지 않는다.
       // 서버가 up·bandUp을 주면(같은 문턱으로 전후를 계산) 그것만 믿는다 — 문턱이 바뀐 뒤(12-01) 보관분 Lv와 비교해 거짓 연출이 뜨지 않게.
@@ -3122,9 +3138,10 @@
     pmVis();
   }
   /** 축하 카드가 떠 있고 아직 안 채웠으면 막대를 prev → lv로 채우고 true(떠오르는 +N은 생략). 레벨이 오르면 끝까지 찬 뒤 새 Lv 막대 */
-  function celFill(prev, lv, gain) {
+  // again = 기록 즉시(v2 블록 9): 예상값(+10)으로 이미 채운 막대를 서버 값으로 다시 맞춤
+  function celFill(prev, lv, gain, again) {
     var o = $('celOv'), me = cel;
-    if (!me || me.filled || !o) return false;
+    if (!me || !o || me.filled !== !!again) return false;
     var bar = o.querySelector('.cel-bar i'), xp = o.querySelector('.cel-xp'), lvn = o.querySelector('.cel-lvn');
     if (!bar) return false;
     me.filled = true;
@@ -5789,23 +5806,105 @@
     var e = state.exp;
     if (snap) expSnapPut(e, snap);
     expBusy = true; e.done = true; expUbarShow(menu, e.date, e.slot); renderExp(); celebrate(menu, expPs(menu));
+    var shown = lvGuessFill();
+    function mine() { return expUbar && expUbar.date === e.date && expUbar.slot === e.slot; }
     function go() {
       var t = expTake(e.date, e.slot, 30);
       expQ = t.keep; expSaveQ();
       var rows = t.batch.map(function (x) { return x.row; });
-      api.withSuccessHandler(function (res) {
-        expBusy = false;
-        if (res && res.lv) applyLevel(res.lv, false);
-        if (expUbar && expUbar.date === e.date && expUbar.slot === e.slot) { expUbarReady(); if (expUbar.want) { expUndoGo(e.date, e.slot, '復原'); return; } expUbarDraw(); }
-        refreshBoot(true);
-      }).withFailureHandler(function (er) {
-        expBusy = false; e.done = false; expUbarHide(); closeCel();
-        if (er && er.code === 'NETWORK') { expQ = t.batch.concat(expQ); expSaveQ(); }
-        renderExp(); toast((er && er.message) || TXT.toast.recordFail, true);
-        if (er && er.code === 'EXP_STALE') refreshBoot(true);
-      }).expAccept(token, { date: e.date, slot: e.slot, menu: menu, via: via, rows: rows, swaps: via === '糰糰選' ? swaps || 0 : undefined, pk: pk || undefined });
+      recPut('acc', { date: e.date, slot: e.slot, menu: menu, via: via, rows: rows, swaps: via === '糰糰選' ? swaps || 0 : undefined, pk: pk || undefined, source: pk ? '卡包' : expSrc(menu) }, {
+        ok: function (res) {
+          expBusy = false;
+          if (res.lv) applyLevel(res.lv, false, shown);
+          if (mine()) { expUbarReady(); if (expUbar.want) { expUndoGo(e.date, e.slot, '復原'); return; } expUbarDraw(); }
+          refreshBoot(true);
+        },
+        fail: function (er) {   // 서버가 거절: 화면을 서버 값으로 되돌림(예상 경험치·도감 포함)
+          expBusy = false; e.done = false; expUbarHide(); closeCel(); dexDrop(dexLast); dexLast = [];
+          renderExp(); toast((er && er.message) || TXT.toast.recordFail, true);
+          refreshBoot(true);
+        },
+        late: function (it) {   // 다시 보내기를 다 써도 못 보냄: 줄에 남겨 다음에 열 때. 그 전에 復原을 눌렀으면 아예 안 보냄
+          expBusy = false;
+          if (mine() && expUbar.want) {
+            recDrop(it.rid); dexDrop(dexLast); dexLast = [];
+            expUbar.want = false; expUbarHide(); e.done = false; renderExp(); toast(TXT.exp.undone); refreshBoot(true);
+            return;
+          }
+          if (mine()) expUbarHide();
+        }
+      });
     }
     if (expSending || expUndoing) expWait.push(go); else go();
+  }
+  function expSrc(menu) {
+    var L = (state.exp && state.exp.list) || [];
+    for (var i = 0; i < L.length; i++) if (L[i].menu === menu) return L[i].source || '';
+    return '';
+  }
+  // ===== 기록 즉시(v2 블록 9): 就這個·確認·冠軍·糰糰選·補記는 화면이 먼저 끝나고 서버엔 뒤에서 보낸다 =====
+  // 보낼 것 줄(기기 보관): 서버가 받거나 거절할 때까지 남김 → 앱을 다시 열거나 온라인이 되면 다시. 같은 기록은 서버가 rid·시트 지문으로 한 번만 쓴다.
+  // 다시 보낼 오류(연결·잠금 시간 초과 등)는 2·5·15초 뒤 조용히, 그래도 안 되면 토스트 한 번. 거절(검사 오류)은 줄에서 빼고 알린다.
+  // 12시간 넘게 못 보낸 것은 서버가 처음 누른 시각을 안 믿으므로(RID_AT_MS) 버리고 알린다.
+  var REC_Q_KEY = 'ttwhat.recQ', REC_WAIT_MS = [2000, 5000, 15000], REC_KEEP_MS = 12 * 3600 * 1000 - 60000, LV_XP_LOG = 10;   // LV_XP_LOG = 서버 XP_LOG(Pocket.gs)
+  var recQ = recLoad(), recBusy = false, recTry = 0, recT = 0, recStop = false, recCb = {};
+  function recLoad() {
+    try { var q = JSON.parse(localStorage.getItem(REC_Q_KEY) || '[]'); return Array.isArray(q) ? q.filter(function (x) { return x && x.rid && x.tk && x.p && (x.kind === 'acc' || x.kind === 'bf'); }) : []; } catch (er) { return []; }
+  }
+  function recSave() { try { if (recQ.length) localStorage.setItem(REC_Q_KEY, JSON.stringify(recQ)); else localStorage.removeItem(REC_Q_KEY); } catch (er) {} }
+  function recRetryable(er) { return !!er && (er.code === 'NETWORK' || /鎖定|lock|timed? ?out|逾時|too many|maximum execution|Service/i.test(String(er.message || ''))); }
+  /** 줄에 넣고 보냄. cb(이번 실행에서만) = {ok(res), fail(er) 거절, late(it) 다시 보내기를 다 씀(그 뒤 cb는 지워져 다음 보내기는 retry로)} */
+  function recPut(kind, p, cb) {
+    var it = { rid: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), kind: kind, p: p, at: Date.now(), tk: token };
+    recQ.push(it); recSave();
+    if (cb) recCb[it.rid] = cb;
+    recStop = false; recTry = 0;   // 새로 누른 기록은 쉬던 중이어도 바로 시도(앞에 남은 것부터)
+    recPump();
+    return it;
+  }
+  function recDrop(rid) { recQ = recQ.filter(function (x) { return x.rid !== rid; }); recSave(); delete recCb[rid]; }
+  function recPump() {
+    if (recBusy || recT || recStop || !token || !recQ.length) return;
+    var now = Date.now(), old = recQ.filter(function (x) { return !(now - x.at < REC_KEEP_MS); });
+    if (old.length) { recQ = recQ.filter(function (x) { return old.indexOf(x) < 0; }); recSave(); toast(fmt(TXT.recq.lost, { menu: old.map(function (x) { return x.p.menu; }).join('、') }), true); }
+    var it = recQ[0]; if (!it) return;
+    var cb = recCb[it.rid] || null, p = JSON.parse(JSON.stringify(it.p));
+    p.rid = it.rid; p.at = it.at;
+    if (!cb) p.retry = true;   // 지난 실행에서 남은 것
+    recBusy = true;
+    function next() { recBusy = false; recPump(); }
+    var call = api.withSuccessHandler(function (res) {
+      res = res || {};
+      recTry = 0; recDrop(it.rid);
+      if (cb) cb.ok(res);
+      else if (it.tk === token) { if (res.lv) applyLevel(res.lv, false); toast(fmt(TXT.recq.sent, { menu: it.p.menu })); refreshBoot(true); }   // 다른 계정으로 만든 것은 그 계정 값이라 화면에 안 씀
+      next();
+    }).withFailureHandler(function (er) {
+      if (recRetryable(er)) {
+        recBusy = false;
+        if (recTry < REC_WAIT_MS.length) { recT = setTimeout(function () { recT = 0; recPump(); }, REC_WAIT_MS[recTry++]); return; }
+        recTry = 0; recStop = true;   // 다음 부팅·온라인·새 기록(recKick·recPut)까지 쉰다
+        // 줄에 남은 이번 실행 기록 모두: 화면을 풀어 주고(late), 그 뒤 다시 보낼 땐 지난 것처럼(retry·「之前的紀錄送出了」)
+        recQ.slice().forEach(function (x) { var c = recCb[x.rid]; if (!c) return; delete recCb[x.rid]; if (c.late) c.late(x); });
+        if (recQ.length) toast(TXT.recq.later);   // late가 復原으로 다 뺐으면 알릴 것 없음
+        return;
+      }
+      recDrop(it.rid);
+      if (cb) cb.fail(er); else toast(fmt(TXT.recq.rejected, { menu: it.p.menu, msg: (er && er.message) || '' }), true);
+      next();
+    });
+    if (it.kind === 'acc') call.expAccept(it.tk, p); else { p.token = it.tk; call.backfillRecord(p); }
+  }
+  /** 다시 보내기를 다 쓰면 recStop으로 쉰다 → 온라인·부팅 때 다시 */
+  function recKick() { if (recT) { clearTimeout(recT); recT = 0; } recStop = false; recTry = 0; recPump(); }
+  window.addEventListener('online', recKick);
+  /** 축하 카드 경험치 막대를 예상값(+LV_XP_LOG)으로 바로 채움 → 채운 만큼(서버 답에서 뺄 몫). Lv 넘김은 예상하지 않음(그 Lv 끝까지만) */
+  function lvGuessFill() {
+    var L = state.level;
+    if (!L || typeof L.xp !== 'number' || typeof L.curMin !== 'number') return 0;
+    var xp = L.xp + LV_XP_LOG, hi = L.nextMin, lo = L.curMin;
+    var g = { lv: L.lv, pct: hi != null && hi > lo ? Math.min(100, Math.floor((xp - lo) / (hi - lo) * 100)) : 100 };
+    return celFill(L, g, LV_XP_LOG) ? LV_XP_LOG : 0;
   }
   /** 「✓ ○○ [復原]」 막대. 6초는 서버가 기록을 받은 뒤부터 센다(받기까지 10초 넘게 걸릴 때가 있음 — 12-03 캡처). 받기 전에 누르면 받은 뒤 바로 復原 */
   /** 결과 카드 데이터 + 그 카드의 類型·推薦 가게 여부(도감 그림 맞추기용, 공유 카드에는 안 그림) */
@@ -7335,16 +7434,19 @@
       lsSet(PM_DONE_KEY, ''); renderPm(); toast((e && e.message) || TXT.rcd.fail, true);
     });
   });
+  /** 補記(v2 블록 9 기록 즉시): 바로 「補記好了」, 서버엔 보낼 것 줄로. ok = 바로, fail = 서버가 거절했을 때(화면 되돌리기) */
   function backfillSend(p, ok, fail) {
-    api.withSuccessHandler(function (res) {
-      toast(res && res.dup ? TXT.rcd.bfDup : TXT.rcd.bfDone);
-      if (res && !res.dup && typeof refreshBoot === 'function') refreshBoot(true);   // 도감은 서버 셈(不算菜單·分類·가게)으로 다시 받음
-      if (res && res.lv) applyLevel(res.lv, false);
-      if ($('historyModal').style.display === 'flex') loadHistory();
-      if (ok) ok(res);
-    }).withFailureHandler(function (e) {
-      if (fail) fail(e); else toast((e && e.message) || TXT.rcd.fail, true);
-    }).backfillRecord({ token: token, date: p.date, slot: p.slot, menu: p.menu, method: p.method || '補記', note: p.note || '' });
+    toast(TXT.rcd.bfDone);
+    recPut('bf', { date: p.date, slot: p.slot, menu: p.menu, method: p.method || '補記', note: p.note || '' }, {
+      ok: function (res) {
+        if (res.dup && !res.again) toast(TXT.rcd.bfDup);
+        if (res.lv) applyLevel(res.lv, false);
+        if ($('historyModal').style.display === 'flex') loadHistory();
+        refreshBoot(true);   // 도감은 서버 셈(不算菜單·分類·가게)으로 다시 받음
+      },
+      fail: function (e) { if (fail) fail(e); else toast((e && e.message) || TXT.rcd.fail, true); }
+    });
+    if (ok) ok();
   }
   /** 補記 표시를 뺀 備註(고치기 칸에 보여 줄 값 — 서버가 「補記」 표시를 다시 붙인다) */
   function stripBf(n) { return String(n || '').replace(/^補記(\s*\/\s*)?/, ''); }
@@ -7379,13 +7481,16 @@
         .withFailureHandler(fail).editRecord(token, recKey(r), menu, note);
       return;
     }
-    var p = { date: $('rfDate').value, slot: $('rfSlot').value, menu: menu, method: '補記', note: note }, mode = rf.mode;
+    var p = { date: $('rfDate').value, slot: $('rfSlot').value, menu: menu, method: '補記', note: note }, mode = rf.mode, t = mealOf(twNow());
+    if (p.date === t.date && p.slot === '晚' && t.ext < 15 * 60) { fail({ message: TXT.rcd.notYet }); return; }   // 서버도 같은 규칙(아직 안 온 끼니) — 창을 닫기 전에 막는다
+    var pmWas = state.pm && ((state.pm.date === p.date && state.pm.slot === p.slot) || mode === 'pm') ? state.pm : null;
     backfillSend(p, function () {
-      rfClose();
-      if (state.pm && state.pm.date === p.date && state.pm.slot === p.slot) pmDone(state.pm);
-      else if (mode === 'pm' && state.pm) pmDone(state.pm);
-      refreshBoot(true);
-    }, fail);
+      rf.busy = false; rfClose();
+      if (pmWas) pmDone(pmWas);
+    }, function (e) {
+      if (pmWas) { lsSet(PM_DONE_KEY, ''); renderPm(); }
+      toast((e && e.message) || TXT.rcd.fail, true);
+    });
   }
   $('rfCancel').addEventListener('click', rfClose);
   $('rfSave').addEventListener('click', rfSave);
@@ -7395,14 +7500,41 @@
   });
   /** 서버에 보내는 행 열쇠: 행 번호(힌트) + 日期·時段·菜單(서버가 다시 확인) */
   function recKey(r) { return { row: r.row, date: r.date, slot: r.slot, menu: r.menu }; }
+  // 지우기(v2 블록 9): 확인창 없이 화면에서 먼저 빼고 「已刪除 · 復原」 5초. 復原 = 아무것도 안 보냄(시트 그대로).
+  // 5초가 지나거나, 그 전에 다른 것을 지우거나, 앱을 숨기·닫으면 그때 서버에 보낸다(막대도 같이 사라져 보낸 뒤 復原은 없음).
+  var DEL_MS = 5000, delP = null;
+  function delLater(send, undo) {
+    delFlush(false);
+    delP = { send: send, undo: undo, t: setTimeout(function () { delFlush(false); }, DEL_MS) };
+    var el = $('delUbar');
+    el.innerHTML = '<span>' + chipIc('ok') + esc(TXT.delu.done) + '</span><button type="button" data-du="1">' + chipIc('back') + esc(TXT.delu.undo) + '</button>';
+    el.className = 'exp-ubar show';
+  }
+  function delBarHide() { var el = $('delUbar'); if (el) el.className = 'exp-ubar'; }
+  function delFlush(keep) {
+    var d = delP; if (!d) return;
+    delP = null; clearTimeout(d.t); delBarHide();
+    apiKeep = !!keep;
+    try { d.send(); } finally { apiKeep = false; }
+  }
+  $('delUbar').addEventListener('click', function (ev) {
+    if (!ev.target.closest('[data-du]') || !delP) return;
+    var d = delP; delP = null; clearTimeout(d.t); delBarHide();
+    d.undo(); toast(TXT.delu.undone);
+  });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') delFlush(true); });
+  window.addEventListener('pagehide', function () { delFlush(true); });
   function recDelete(r) {
-    if (!confirm(TXT.rcd.delConfirm)) return;
-    api.withSuccessHandler(function (res) {
-      toast(res && res.lost > 0 ? fmt(TXT.rcd.delDoneXp, { n: res.lost }) : TXT.rcd.delDone);
-      if (res && res.lv) applyLevel(res.lv, false);
-      loadHistory();
-      refreshBoot(true);
-    }).withFailureHandler(function (e) { toast((e && e.message) || TXT.rcd.fail, true); }).deleteRecord(token, recKey(r));
+    var k = histGoneKey(r);
+    delGone[k] = 1; renderHistory(histRows);
+    function done() { delete delGone[k]; if ($('historyModal').style.display === 'flex') loadHistory(); }
+    delLater(function () {
+      api.withSuccessHandler(function (res) {
+        if (res && res.lost > 0) toast(fmt(TXT.rcd.delDoneXp, { n: res.lost }));
+        if (res && res.lv) applyLevel(res.lv, false);
+        done(); refreshBoot(true);
+      }).withFailureHandler(function (e) { toast((e && e.message) || TXT.rcd.fail, true); done(); }).deleteRecord(token, recKey(r));
+    }, function () { delete delGone[k]; renderHistory(histRows); });
   }
 
   function select(sel, el) {
@@ -7661,7 +7793,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.20-a';
+  var APP_VERSION = '2026.12.20-b';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -7984,16 +8116,19 @@
   });
   $('fxDelete').addEventListener('click', function () {
     if (!fxEditId) return;
-    if (!confirm('確定要刪除這項常備菜單嗎？')) return;
-    $('fxDelete').disabled = true;
-    api
-      .withSuccessHandler(function () {
-        $('fxDelete').disabled = false;
-        closeFixedAdd(); toast(TXT.toast.deleted);
-        fetchBoot(state.ctx ? state.ctx.slot : '', { quiet: true });
-      })
-      .withFailureHandler(function (e) { $('fxDelete').disabled = false; $('fxErr').textContent = e.message || '刪除失敗'; })
-      .deleteFixedMenuItem(fxEditId, token);
+    var id = fxEditId, at = -1, item = null;
+    state.fixed.forEach(function (m, i) { if (m.id === id) { at = i; item = m; } });
+    closeFixedAdd();
+    delGone[id] = 1;
+    if (item) { state.fixed = state.fixed.filter(function (m) { return m.id !== id; }); renderMain(); }
+    function again() { delete delGone[id]; fetchBoot(state.ctx ? state.ctx.slot : '', { quiet: true }); }
+    delLater(function () {
+      api.withSuccessHandler(again).withFailureHandler(function (e) { toast(e.message || '刪除失敗', true); again(); }).deleteFixedMenuItem(id, token);
+    }, function () {   // 그 사이 늘어난 것은 두고 지운 것만 제자리에
+      delete delGone[id];
+      if (!item || state.fixed.some(function (m) { return m.id === id; })) return;
+      state.fixed.splice(Math.min(at, state.fixed.length), 0, item); renderMain();
+    });
   });
 
   // ===== 食物紀錄 (날짜별 식사 기록 + 이번 달 요약, 좌우로 넘기는 카드 2장) =====
@@ -8060,12 +8195,14 @@
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
   var histRows = [];
+  function histGoneKey(r) { return 'r:' + r.date + '|' + r.slot + '|' + r.menu + '|' + (r.note || ''); }   // 행 번호는 앞 줄을 지우면 바뀌어 안 씀
   function renderHistory(rows) {
     histRows = rows || [];
     if (!rows || !rows.length) { $('historyList').innerHTML = '<div class="history-empty">最近 30 天還沒有紀錄</div>'; return; }
     var byDate = [], map = {};
     rows.forEach(function (r, i) {
       r._i = i;
+      if (delGone[histGoneKey(r)]) return;   // 지우기 5초 기다림·보내는 중
       if (!map[r.date]) { map[r.date] = []; byDate.push(r.date); }
       map[r.date].push(r);
     });
