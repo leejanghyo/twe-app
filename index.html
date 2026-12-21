@@ -253,6 +253,43 @@
     .crowd-mem { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 340px; margin: 0 auto 10px; }
     .crowd-m { display: inline-flex; align-items: center; gap: 5px; max-width: 210px; padding: 4px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .crowd-m.me { border-color: var(--accent); } .crowd-m small { font-weight: 500; color: var(--muted); font-size: 12px; }
+    /* 糰糰 꾸미기·방 참여자 줄·수집 연출(v2 블록 13) */
+    .tt { position: relative; display: inline-block; width: var(--s); height: var(--s); flex: none; }
+    .tt > img { position: absolute; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+    .tt-b { inset: 0; width: 100%; height: 100%; }
+    .tt-n { position: absolute; inset: 0; -webkit-mask: url(tt/nori.png) center / 100% 100% no-repeat; mask: url(tt/nori.png) center / 100% 100% no-repeat; }
+    .tt-p { height: auto; }
+    .tt.off { opacity: .35; filter: grayscale(1); }
+    .ttr { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; max-width: 360px; margin: 2px auto 10px; }
+    .ttm { position: relative; display: flex; flex-direction: column; align-items: center; width: 74px; padding-top: 24px; }
+    .ttm-say { position: absolute; top: 0; left: 50%; transform: translateX(-50%); max-width: 82px; padding: 2px 7px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); z-index: 1; }
+    .ttm-say::after { content: ''; position: absolute; left: 50%; bottom: -4px; width: 6px; height: 6px; background: inherit; border: inherit; border-width: 0 1px 1px 0; transform: translateX(-50%) rotate(45deg); }
+    .ttm[data-st="done"] .ttm-say, .ttm[data-st="picked"] .ttm-say, .ttm[data-st="in"] .ttm-say { background: rgba(47,158,68,.16); border-color: rgba(47,158,68,.55); color: #2f9e44; }
+    .ttm[data-st="out"] .ttm-say, .ttm[data-st="none"] .ttm-say, .ttm.ghost .ttm-say { color: var(--muted); }
+    .ttm-name { max-width: 74px; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .ttm.me .ttm-name { color: var(--accent); }
+    .ttm.pop .tt { animation: ttPop .32s cubic-bezier(.3,1.6,.5,1); }
+    .ttm.nudge .tt { animation: ttNudge 2.4s ease-in-out .4s infinite; transform-origin: 50% 90%; }
+    @keyframes ttPop { 0% { transform: scale(1); } 45% { transform: translateY(-6px) scale(1.14); } 100% { transform: none; } }
+    @keyframes ttNudge { 0%, 78%, 100% { transform: none; } 84% { transform: rotate(-7deg); } 90% { transform: rotate(6deg); } 95% { transform: rotate(-3deg); } }
+    /* .who-box button(큰 버튼 공통)을 이기려고 .who-box를 붙인다 */
+    .ttd { margin: 4px 0 14px; padding: 10px 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+    .ttd-pv { display: flex; justify-content: center; }
+    .ttd-t { font-weight: 800; font-size: 14px; margin: 2px 0 8px; text-align: center; }
+    .ttd-ps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .who-box .ttd-c { position: relative; display: flex; width: auto; margin: 0; aspect-ratio: 1; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); padding: 5px 5px 12px; align-items: center; justify-content: center; cursor: pointer; font-size: 11px; }
+    .ttd-c img { max-width: 100%; max-height: 100%; }
+    .who-box .ttd-c.on { border-color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent) inset; }
+    .ttd-c.lock img { opacity: .25; filter: grayscale(1); }
+    .ttd-c small { position: absolute; left: 0; right: 0; bottom: 2px; font-size: 9px; font-weight: 800; color: var(--muted); text-align: center; white-space: nowrap; }
+    .ttd-x { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .ttd-ks { display: flex; gap: 10px; margin-top: 10px; justify-content: center; flex-wrap: wrap; }
+    .who-box .ttd-k { position: relative; display: block; flex: none; width: 30px; height: 30px; margin: 0; border-radius: 50%; border: 2px solid var(--card); box-shadow: 0 0 0 1.5px var(--line); background: var(--k); cursor: pointer; padding: 0; }
+    .who-box .ttd-k.on { box-shadow: 0 0 0 2.5px var(--accent); }
+    .ttd-k.lock { opacity: .35; }
+    .ttd-k small { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: #fff; }
+    .fx-rw { position: fixed; width: 28px; height: 28px; pointer-events: none; z-index: 9999; will-change: transform, opacity; }
+    @media (prefers-reduced-motion: reduce) { .ttm.pop .tt, .ttm.nudge .tt { animation: none; } }
     .gst-tag { flex: none; padding: 1px 6px; border-radius: 6px; background: var(--line); color: var(--muted); font-size: 11px; font-weight: 700; }
     .gst-cta { max-width: 340px; margin: 14px auto 0; padding: 12px; border-radius: 16px; background: var(--accent-soft); text-align: center; }
     .gst-cta p { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: var(--ink); }
@@ -2294,6 +2331,17 @@
         "signup": "建立帳號"
       }
     },
+    "tt": {
+      "rowLabel": "房間裡的糰糰",
+      "st": { "door": "門外等", "entered": "進來了", "swiping": "挑選中", "picking": "投票中", "done": "投好了✓", "picked": "投好了✓", "in": "決定了", "out": "下一場再投", "none": "沒有結果" },
+      "title": "打扮我的糰糰",
+      "none": "不戴",
+      "parts": ["", "草帽", "毛帽", "蝴蝶結", "貓耳", "廚師帽", "墨鏡", "小花", "耳機", "領結"],
+      "colors": ["海苔", "紅色海苔", "粉紅海苔", "黃色海苔", "藍色海苔", "紫色海苔"],
+      "lockAt": "Lv {n} 解鎖",
+      "newPart": "新配件：{name}（等級裡可以打扮）",
+      "saveFail": "打扮沒有存到，再試一次"
+    },
     "crowd": {
       "titleSetup": "一群人一起決定",
       "title": "一群人・{label}",
@@ -2524,7 +2572,7 @@
     if (!token || !state.ctx) return;
     try {
       localStorage.setItem(CACHE_KEY, JSON.stringify({ v: 2, h: hash_(token), at: Date.now(),
-        me: { nickname: myNick() || '', oldWho: who },
+        me: { nickname: myNick() || '', oldWho: who, tt: state.myTt || '', id: state.meId || '' },
         app: { ctx: state.ctx, fixed: state.fixed, fixedCategories: state.fixedCategories, promotionCandidates: state.promotionCandidates },
         groups: state.groups, rec: state.recommended, recKey: state.recKey || '', recAt: state.recAt || 0, area: state.area, lv: state.level ? Object.assign({}, state.level, { pending: [] }) : null, pics: state.pics }));
     } catch (e) {}
@@ -2566,7 +2614,7 @@
     }
     if (!(rvQ && rvQ.length) && !rvBusy) { state.resv = boot.resv || null; renderResv(); }   // 考慮中 카드(서버 응답일 때만, 보관분에는 없음. 담기·빼기 보내는 중이면 그 결과를 기다림)
     state.pm = boot.prevMeal || null; renderPm();   // 「上一餐吃了什麼？」(서버 응답일 때만, 보관분에는 없음)
-    state.meId = (boot.me && boot.me.id) || ''; state.recap = boot.recap || null; renderRecap();
+    state.meId = (boot.me && boot.me.id) || ''; state.recap = boot.recap || null; renderRecap(); if (!ttFresh()) state.myTt = (boot.me && boot.me.tt) || '';
     if (Object.prototype.hasOwnProperty.call(boot, 'pics') && boot.pics) { state.pics = boot.pics; renderProf(); }   // 실패(null)면 저장본 값 그대로
     if (boot.ann) { state.ann = boot.ann; annDot(); }   // 更新通知 빨간 점
     cacheWrite();
@@ -2851,6 +2899,7 @@
     if (!lv) return;
     var prev = state.level;
     state.level = lv;
+    if (!fromBoot) ttUnlockCheck(prev, lv);
     if (!fromBoot && prev && typeof prev.xp === 'number') {   // 행동 직후 응답: 올라간 만큼 +N 經驗이 1초 떠오르고, 레벨이 오르면 糰糰 한마디
       var gain = typeof lv.gain === 'number' ? lv.gain : Math.max(0, lv.xp - prev.xp), bonus = lv.bonus || 0;
       var inCel = celFill(prev, lv, gain, !!shown);
@@ -2980,11 +3029,11 @@
     var lo = typeof L.curMin === 'number' ? L.curMin : 0;
     return fmt(TXT.lv.exp, { a: Math.max(0, L.xp - lo), b: Math.max(1, L.nextMin - lo) });
   }
-  function renderLvTop() { var t = $('lvTop'); if (t && state.level) t.innerHTML = lvTopHtml(state.level); }
+  function renderLvTop() { var t = $('lvTop'); if (t && state.level) t.innerHTML = lvTopHtml(state.level); ttDressDraw(); }
   function openLevel() {
     if (!state.level || !token) return;
     $('lvTitle').textContent = TXT.lv.title;
-    $('lvBody').innerHTML = '<div id="lvTop">' + lvTopHtml(state.level) + '</div><div class="lv-share-row">' + shareBtnHtml('level') + '<button class="btn" type="button" data-dexopen="1">' + esc(TXT.dex.title) + '</button></div><div id="lvQuest"></div>' +
+    $('lvBody').innerHTML = '<div id="lvTop">' + lvTopHtml(state.level) + '</div><div id="ttDress">' + ttDressHtml() + '</div><div class="lv-share-row">' + shareBtnHtml('level') + '<button class="btn" type="button" data-dexopen="1">' + esc(TXT.dex.title) + '</button></div><div id="lvQuest"></div>' +
       '<h3>' + esc(TXT.week.title) + '</h3><div id="wkBox"></div><h3>' + esc(TXT.lv.badges) + '</h3>' + tierLegendHtml() + '<div id="lvBadges" class="lv-sub">' + esc(TXT.lv.loading) + '</div>';
     $('lvModal').style.display = 'flex';
     wk.data = {}; wkLoad(0);
@@ -3020,6 +3069,7 @@
     }
   }
   $('lvBody').addEventListener('click', lvExplainTap);
+  $('lvBody').addEventListener('click', ttDressTap);
   $('lvBody').addEventListener('keydown', lvExplainTap);
   $('prof').addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('[data-pf]')) showTab('dex'); });
   // 圖鑑 창은 等級 창 위에 열리고, 닫으면 연 자리(첫 화면 또는 等級 창)로 돌아간다
@@ -3127,6 +3177,7 @@
       (ps ? psBtnHtml('cel-share') : '') + '</div>';
     o.classList.add('on');
     stk('win', o.querySelector('.cel-box'), FX.zoom);
+    fxCollect(o.querySelector('.cel-pic'), nw.length ? 8 : 6);   // 도감 새 칸이면 8개
     fxSfx('champ'); fxBuzz(30);
     cel = { menu: menu, ps: ps || null, t: setTimeout(closeCel, L ? CEL_WAIT_MS : ps ? CEL_SHARE_MS : 3000), filled: false };
     pmVis();
@@ -4856,6 +4907,7 @@
   function fxPackOpen(card, act) {
     var ims = card ? Array.prototype.slice.call(card.querySelectorAll('.pack-ph img')) : [], rs = ims.map(function (x) { return x.getBoundingClientRect(); });
     if (act) act();
+    fxCollect(rs[1] || rs[0] || card, 6);
     if (!card || fxReduce()) return;
     var t = $('expBox') && $('expBox').querySelector('.exp-deck .exp-card.top');
     if (t) {
@@ -4987,7 +5039,7 @@
   }
   /** 혼자 더미 想吃·略過(卡包 카드 제외): 想吃 = like, 略過 3장 연속 = hmm, 그 밖의 略過는 STK_NOPE_EVERY번째마다 nope */
   function stkSwipe(dir, r) {
-    if (dir === 'right') { stkPass = 0; stk('like', r); return; }
+    if (dir === 'right') { stkPass = 0; stk('like', r); fxCollect(r, 5); return; }
     if (dir !== 'left') { stkPass = 0; return; }
     stkPass++; stkPassAll++;
     if (stkPass === STK_PASS_HMM) stk('hmm', r);
@@ -5849,7 +5901,7 @@
   var REC_Q_KEY = 'ttwhat.recQ', REC_WAIT_MS = [2000, 5000, 15000], REC_KEEP_MS = 12 * 3600 * 1000 - 60000, LV_XP_LOG = 10;   // LV_XP_LOG = 서버 XP_LOG(Pocket.gs)
   var recQ = recLoad(), recBusy = false, recTry = 0, recT = 0, recStop = false, recCb = {};
   function recLoad() {
-    try { var q = JSON.parse(localStorage.getItem(REC_Q_KEY) || '[]'); return Array.isArray(q) ? q.filter(function (x) { return x && x.rid && x.tk && x.p && (x.kind === 'acc' || x.kind === 'bf'); }) : []; } catch (er) { return []; }
+    try { var q = JSON.parse(localStorage.getItem(REC_Q_KEY) || '[]'); return Array.isArray(q) ? q.filter(function (x) { return x && x.rid && x.tk && x.p && /^(acc|bf|duo|crowd)$/.test(x.kind); }) : []; } catch (er) { return []; }
   }
   function recSave() { try { if (recQ.length) localStorage.setItem(REC_Q_KEY, JSON.stringify(recQ)); else localStorage.removeItem(REC_Q_KEY); } catch (er) {} }
   function recRetryable(er) { return !!er && (er.code === 'NETWORK' || /鎖定|lock|timed? ?out|逾時|too many|maximum execution|Service/i.test(String(er.message || ''))); }
@@ -5893,7 +5945,10 @@
       if (cb) cb.fail(er); else toast(fmt(TXT.recq.rejected, { menu: it.p.menu, msg: (er && er.message) || '' }), true);
       next();
     });
-    if (it.kind === 'acc') call.expAccept(it.tk, p); else { p.token = it.tk; call.backfillRecord(p); }
+    if (it.kind === 'acc') call.expAccept(it.tk, p);
+    else if (it.kind === 'duo') call.duoPick(it.tk, p.id, { stage: p.stage, menu: p.menu });
+    else if (it.kind === 'crowd') call.crowdPick(it.tk, p.id, { stage: p.stage, menu: p.menu });
+    else { p.token = it.tk; call.backfillRecord(p); }
   }
   /** 다시 보내기를 다 쓰면 recStop으로 쉰다 → 온라인·부팅 때 다시 */
   function recKick() { if (recT) { clearTimeout(recT); recT = 0; } recStop = false; recTry = 0; recPump(); }
@@ -6597,9 +6652,11 @@
   function duoTake(v) {
     var d = duo;
     if (!d || !v) return;
+    if (d.v && d.v.id === v.id && typeof v.ver === 'number' && typeof d.v.ver === 'number' && v.ver < d.v.ver) { duoRender(); duoSchedule(); return; }   // 저장 전 행을 읽은 늦은 답: 단계·참여자 줄·결과 연출 기억 모두 건드리지 않게 통째로 버림
     d.skew = (v.serverNowMs || Date.now()) - Date.now();
     if (!d.v || d.v.endMs !== v.endMs || v.sk !== d.sk) d.dueAsked = false;
     duoRevealCheck(d, v);
+    if (d.pickSent && d.pickSent === duoPickKey(v) && v.step === 'champ') v = Object.assign({}, v, { step: 'done', rec: { byMe: true, by: '', menu: duoName(v.champ) } });   // 就這個를 줄에 넣은 뒤 서버가 받기 전 조회 답
     var was = d.v && d.v.step;
     if (v.sk !== d.sk) { d.sk = v.sk; d.hist = []; d.queue = []; d.local = {}; d.cleared = {}; d.picking = false; d.netTry = 0; }
     // 上一張로 지운 표는 지우기가 서버에 닿기 전 늦게 온 옛 답으로 되살리지 않는다
@@ -6738,7 +6795,34 @@
       })
       [duoFn(duo, 'CupPick')](duoTok(d), d.v.id, { gk: gk, side: side });
   }
+  // 兩個人·一群人 就吃這個(v2 블록 13): 로그인 멤버는 기록 즉시(축하·예상 +10 먼저, 서버엔 보낼 것 줄). 서버는 끝난 판이면 already라 다시 보내도 한 번만.
+  // 過期·還沒有冠軍처럼 다시 보내도 안 될 오류는 줄에서 빼고 「沒有記到」 + 서버 값으로 되돌림. 손님은 기록·경험치가 없어 옛 길(답을 기다림)
   function duoPickNow() {
+    var d = duo;
+    if (d.busy || !d.v) return;
+    if (d.gtok || d.v.step !== 'champ' || !d.v.champ) return duoPickWait();
+    var v = d.v, menu = duoName(v.champ), kind = duoCrowd(d) ? 'crowd' : 'duo';
+    d.pickSent = duoPickKey(v);
+    celebrate(menu, psDuo(d, v));
+    var shown = lvGuessFill();
+    duoTake(v);
+    recPut(kind, { id: v.id, menu: menu, stage: v.stage }, {
+      ok: function (res) {
+        if (res.lv) applyLevel(res.lv, false, shown);
+        if (duo === d) { d.pickSent = null; duoTake(res); if (res.already && res.rec && !res.rec.byMe) toast(fmt(duoTx(d).already, { by: res.rec.by || '' })); }
+        refreshBoot(true);
+      },
+      fail: function (er) {
+        if (duo === d) { d.pickSent = null; duoPoll(d); }
+        closeCel(); toast(fmt(TXT.recq.rejected, { menu: menu, msg: (er && er.message) || '' }), true);
+        refreshBoot(true);
+      },
+      late: function () { if (duo === d) { d.pickSent = null; duoPoll(d); } }   // 줄에 남겨 나중에 보냄: 방 화면은 서버 값으로 다시 조회(완료에 묶이지 않게)
+    });
+  }
+  /** 就這個를 줄에 넣은 그 冠軍(같은 판·단계·열쇠)만 완료로 덮어 보임 — 같은 판 가게 단계의 새 冠軍은 해당 없음 */
+  function duoPickKey(v) { return v.id + '|' + v.stage + '|' + v.sk + '|' + duoName(v.champ); }
+  function duoPickWait() {
     var d = duo;
     if (d.busy) return;
     d.busy = true; duoRender();
@@ -6793,9 +6877,61 @@
     var u = c && safeUrl(c.map);
     return u ? '<a class="ichip nr-map" href="' + esc(u) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(TXT.nr.map) + '</a>' : '';
   }
+  // @tt-begin 糰糰 그림·방 참여자 줄(v2 블록 13)
+  // 코드 p<부품 0-9>c<김 띠 색 0-5>(서버 Users.gs ttSave와 같은 표). 그림 tt/base.png(기본 糰糰) + tt/nori.png(김 띠 모양, mask) + tt/p/<부품>.png
+  var TT_PARTS = ['', 'hat', 'beanie', 'ribbon', 'cat', 'chef', 'glasses', 'flower', 'phones', 'bowtie'];
+  var TT_PART_LV = [1, 2, 4, 6, 8, 10, 13, 16, 20, 25], TT_COLOR_LV = [1, 3, 7, 12, 18, 24];
+  var TT_COLORS = ['', '#e5534b', '#f29bb0', '#f2c14e', '#5b8def', '#9b7be0'];
+  // 부품 자리(糰糰 상자 % 기준, x·y = 부품 가운데, w = 너비, r = 각도). 숫자는 여기만 — 캡처(tools/v2block13_capture.js 꾸미기 장면)로 맞춘다
+  var TT_FIT = {
+    hat: { x: 50, y: 9, w: 60, r: -6 }, beanie: { x: 50, y: 12, w: 38, r: 0 }, ribbon: { x: 63, y: 17, w: 32, r: 18 },
+    cat: { x: 50, y: 19, w: 50, r: 0 }, chef: { x: 50, y: 8, w: 44, r: 0 }, glasses: { x: 50, y: 37, w: 50, r: 0 },
+    flower: { x: 33, y: 22, w: 24, r: -14 }, phones: { x: 50, y: 33, w: 72, r: 0 }, bowtie: { x: 50, y: 65, w: 28, r: 0 }
+  };
+  function ttParse(code) { var m = /^p([0-9])c([0-5])$/.exec(String(code || '')); return m ? { p: +m[1], c: +m[2] } : { p: 0, c: 0 }; }
+  function ttCode(p, c) { return 'p' + p + 'c' + c; }
+  function ttHtml(code, px, cls) {
+    var t = ttParse(code), nm = TT_PARTS[t.p], f = nm && TT_FIT[nm];
+    return '<span class="tt' + (cls ? ' ' + cls : '') + '" style="--s:' + px + 'px" aria-hidden="true"><img class="tt-b" src="tt/base.png" alt="">' +
+      (TT_COLORS[t.c] ? '<i class="tt-n" style="background:' + TT_COLORS[t.c] + '"></i>' : '') +
+      (f ? '<img class="tt-p" src="tt/p/' + nm + '.png" alt="" style="left:' + f.x + '%;top:' + f.y + '%;width:' + f.w + '%;transform:translate(-50%,-50%) rotate(' + f.r + 'deg)">' : '') + '</span>';
+  }
+  function ttMine() { return state.myTt || ''; }
+
+  // ---- 방 참여자 줄 ----
+  // 상태(서버 값 → 말풍선): 문 밖 대기(duo 빈 자리) · entered 입장 · swiping 고르는 중 · picking 투표 중 · done/picked 투표 끝 · in(冠軍·끝) 결정 완료 · out 다음 판 · none 결과 없음
+  var TT_WAITING = { entered: 1, swiping: 1, picking: 1 };
+  function ttMemState(v, x) {
+    if (v.step === 'none') return 'none';
+    if (v.step === 'champ' || v.step === 'done') return 'in';
+    if (!x.me) return x.state;
+    var d = duo;   // 내 줄만 낙관: 지금 단계·라운드·경기(gk) 그대로일 때 화면이 아는 내 값
+    if (v.step === 'cards' && v.cards) { var n = Object.keys(d.local || {}).length; return n >= v.cards.length ? 'done' : n > 0 ? 'swiping' : 'entered'; }
+    if (v.step === 'cup' && v.cup) { if (x.state === 'out') return 'out'; return v.cup.myPick != null || (d.pend && d.pend.gk === v.cup.gk) ? 'picked' : 'picking'; }
+    return x.state;
+  }
+  function ttMemKey(x, i) { return (x.me ? 'me' : x.starter ? 'a' : 'm') + '|' + x.nickname + '|' + (x.guest ? 'g' : '') + (x.me || x.starter ? '' : '|' + i); }
+  function ttRowHtml(v) {
+    var d = duo, T = duoTx(d), L = TXT.tt.st, ms = (v.members || []).map(function (x, i) { return { x: x, st: ttMemState(v, x), k: ttMemKey(x, i), i: i }; });
+    var anyDone = ms.some(function (m) { return m.st === 'done' || m.st === 'picked'; });   // 下一場再投(out)은 끝낸 사람이 아님
+    ms.sort(function (a, b) { return (TT_WAITING[b.st] ? 1 : 0) - (TT_WAITING[a.st] ? 1 : 0) || a.i - b.i; });   // 아직 안 고른 사람이 맨 앞
+    var prev = d.ttSt || {}, now = {};
+    var cells = ms.map(function (m) {
+      now[m.k] = m.st;
+      var pop = prev[m.k] && prev[m.k] !== m.st, nudge = !pop && anyDone && TT_WAITING[m.st];   // 톡이 흔들림에 덮이지 않게 이번 그림은 톡만
+      return '<div class="ttm' + (m.x.me ? ' me' : '') + (pop ? ' pop' : '') + (nudge ? ' nudge' : '') + '" data-st="' + esc(m.st) + '">' +
+        '<span class="ttm-say">' + esc(L[m.st] || '') + '</span>' + ttHtml(m.x.me ? ttMine() || m.x.tt : m.x.tt, 44) +
+        '<span class="ttm-name">' + esc(m.x.nickname + (m.x.me ? TXT.crowd.meTag : '')) + (m.x.guest ? gstTag() : '') + '</span></div>';
+    });
+    if (!duoCrowd(d) && v.partner && !v.partner.joined) cells.push('<div class="ttm ghost" data-st="door"><span class="ttm-say">' + esc(L.door) + '</span>' + ttHtml('', 44, 'off') + '<span class="ttm-name">' + esc(T.partner) + '</span></div>');
+    d.ttSt = now;
+    return '<div class="ttr" role="list" aria-label="' + esc(TXT.tt.rowLabel) + '">' + cells.join('') + '</div>';
+  }
+
+  // @tt-end
   function duoName(c) { return c ? c.m : ''; }
   function duoPartnerLine(v) {
-    if (v.members) return duoCrowdLine(v);
+    if (v.members) return duoCrowdLine(v);   // 서버가 members를 주면(블록 13 뒤) 둘 다 糰糰 참여자 줄
     var T = duoTx(duo), p = v.partner, who = p.joined ? p.nickname : T.partner;
     var st = !p.joined ? T.st.wait : (T.st[p.state] || '');
     return '<div class="duo-bar" role="status"><span class="duo-who"><i class="duo-dot ' + esc(p.joined ? p.state : 'wait') + '"></i>' + esc(who) + (p.joined && p.guest ? gstTag() : '') + '：' + esc(st) + '</span>' +
@@ -6805,10 +6941,7 @@
   function duoCrowdLine(v) {
     var T = duoTx(duo), ms = v.members || [];
     var clock = v.step === 'cards' || v.step === 'cup' ? '<span class="duo-clock" id="duoClock">' + esc(fmt(T.left, { t: '' })) + '</span>' : '';
-    return '<div class="duo-bar" role="status"><span class="duo-who">' + esc(fmt(T.count, { n: ms.length, m: v.max || 8 })) + '</span>' + clock + '</div>' +
-      '<div class="crowd-mem">' + ms.map(function (x) {
-        return '<span class="crowd-m' + (x.me ? ' me' : '') + '"><i class="duo-dot ' + esc(x.state) + '"></i>' + esc(x.nickname + (x.me ? T.meTag : '')) + (x.guest ? gstTag() : '') + '<small>' + esc(T.st[x.state] || '') + '</small></span>';
-      }).join('') + '</div>';
+    return '<div class="duo-bar" role="status"><span class="duo-who">' + esc(duoCrowd(duo) ? fmt(T.count, { n: ms.length, m: v.max || 8 }) : TXT.tt.rowLabel) + '</span>' + clock + '</div>' + ttRowHtml(v);
   }
   /** 一群人 밀기 다 한 뒤 기다리는 문구 */
   function duoCrowdWait(v) {
@@ -7020,6 +7153,93 @@
   $('duoIn').addEventListener('pointercancel', duoDragEnd);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && duo && duo.v && duoLive(duo.v)) { duoStopPoll(duo); duoPoll(duo); } });
   // @duo-end
+  // @ttx-begin 糰糰 꾸미기(Lv 화면)·새 부품 알림·수집 연출(v2 블록 13, 기기 저장소를 써서 @duo 블록 밖)
+  // ---- 꾸미기(Lv 화면 안) ----
+  function ttDressHtml() {
+    var L = state.level, lv = (L && L.lv) || 1, t = ttParse(ttMine()), D = TXT.tt;
+    var parts = TT_PARTS.map(function (nm, i) {
+      var lock = lv < TT_PART_LV[i];
+      return '<button type="button" class="ttd-c' + (t.p === i ? ' on' : '') + (lock ? ' lock' : '') + '" data-ttp="' + i + '"' + (lock ? ' aria-disabled="true"' : '') + ' aria-label="' + esc((i ? D.parts[i] : D.none) + (lock ? ' ' + fmt(D.lockAt, { n: TT_PART_LV[i] }) : '')) + '">' +
+        (i ? '<img src="tt/p/' + nm + '.png" alt="">' : '<span class="ttd-x">' + esc(D.none) + '</span>') + (lock ? '<small>' + esc(fmt(D.lockAt, { n: TT_PART_LV[i] })) + '</small>' : '') + '</button>';
+    }).join('');
+    var cols = TT_COLORS.map(function (c, i) {
+      var lock = lv < TT_COLOR_LV[i];
+      return '<button type="button" class="ttd-k' + (t.c === i ? ' on' : '') + (lock ? ' lock' : '') + '" data-ttc="' + i + '" style="--k:' + (c || '#34443a') + '"' + (lock ? ' aria-disabled="true"' : '') + ' aria-label="' + esc(D.colors[i] + (lock ? ' ' + fmt(D.lockAt, { n: TT_COLOR_LV[i] }) : '')) + '">' + (lock ? '<small>' + esc(TT_COLOR_LV[i]) + '</small>' : '') + '</button>';
+    }).join('');
+    return '<div class="ttd"><div class="ttd-t">' + esc(D.title) + '</div><div class="ttd-pv">' + ttHtml(ttMine(), 96) + '</div><div class="ttd-ps">' + parts + '</div><div class="ttd-ks">' + cols + '</div></div>';
+  }
+  function ttDressDraw() { var b = $('ttDress'); if (b) b.innerHTML = ttDressHtml(); }
+  function ttDressTap(ev) {
+    var el = ev.target.closest && ev.target.closest('[data-ttp],[data-ttc]'); if (!el || !token) return;
+    var L = state.level, lv = (L && L.lv) || 1, t = ttParse(ttMine());
+    if (el.dataset.ttp != null) { var p = +el.dataset.ttp; if (lv < TT_PART_LV[p]) return toast(fmt(TXT.tt.lockAt, { n: TT_PART_LV[p] })); t.p = t.p === p ? 0 : p; }
+    else { var c = +el.dataset.ttc; if (lv < TT_COLOR_LV[c]) return toast(fmt(TXT.tt.lockAt, { n: TT_COLOR_LV[c] })); t.c = c; }
+    var code = ttCode(t.p, t.c);
+    if (code === ttMine()) return;
+    if (ttSv.ok == null) ttSv.ok = ttMine();
+    state.myTt = code; ttDressDraw(); cacheWrite();
+    ttSend(code);
+  }
+  // 저장은 하나씩(연타하면 마지막 것만 이어서): 서버 잠금 순서가 뒤바뀌어 화면·서버가 어긋나지 않게. 실패로 끝나면 서버가 마지막으로 받은 값(ok)으로 되돌림
+  var ttSv = { busy: false, next: null, ok: null, err: null, at: 0 };
+  /** 꾸미기를 보내는 중이거나 막 보냈으면(15초) 그 전에 읽힌 부팅 답이 화면 값을 옛 것으로 덮지 않게 */
+  function ttFresh() { return ttSv.busy || Date.now() - ttSv.at < 15000; }
+  function ttSend(code) {
+    if (ttSv.busy) { ttSv.next = code; return; }
+    ttSv.busy = true;
+    function done(er) {
+      ttSv.busy = false; ttSv.err = er || null; ttSv.at = Date.now();
+      if (ttSv.next) { var n = ttSv.next; ttSv.next = null; ttSend(n); return; }
+      if (ttSv.err) { state.myTt = ttSv.ok || ''; ttDressDraw(); cacheWrite(); toast((ttSv.err && ttSv.err.message) || TXT.tt.saveFail, true); }
+      ttSv.ok = null;
+    }
+    api.withSuccessHandler(function (r) { ttSv.ok = (r && r.tt) || code; done(null); }).withFailureHandler(function (er) { done(er || {}); }).ttSave(token, code);
+  }
+  /** Lv가 올라 새 부품·색이 열렸으면 한 번만(계정별 기억) 수집 연출 + 토스트 */
+  function ttUnlockCheck(prev, lv) {
+    if (!prev || !lv || !(lv.lv > prev.lv) || !token) return;
+    var k = 'ttwhat.ttSeen.' + (state.meId || hash_(token)), seen = 0;
+    try { seen = Number(localStorage.getItem(k)) || prev.lv; } catch (e) { seen = prev.lv; }
+    var got = [];
+    TT_PART_LV.forEach(function (n, i) { if (i && n > seen && n <= lv.lv) got.push(TXT.tt.parts[i]); });
+    TT_COLOR_LV.forEach(function (n, i) { if (i && n > seen && n <= lv.lv) got.push(TXT.tt.colors[i]); });
+    try { localStorage.setItem(k, String(lv.lv)); } catch (e) {}
+    if (!got.length) return;
+    setTimeout(function () { fxCollect(null, 8); toast(fmt(TXT.tt.newPart, { name: got.join('・') })); }, 900);
+  }
+
+  // ---- 수집 연출(D24): 보상 아이콘 5~8개가 흩어졌다가 Lv 막대로 빨려 들어가고 막대가 톡. 0.8초 안, 누르면 끝(fxSkipAll), 動畫減少면 숫자만 ----
+  var TT_REWARDS = ['coin', 'star', 'heart', 'spark', 'nori', 'card', 'chop', 'rice', 'fire'], TT_FX_MS = 760, ttFxOn = false;
+  function ttBarEl() {
+    var c = document.querySelector('#celOv.on .cel-bar');
+    if (c) return c;
+    var b = document.querySelector('#prof:not([hidden]) .prof-bar');
+    return b && b.getBoundingClientRect().width > 0 ? b : null;
+  }
+  /** src = 누른 요소나 DOMRect(없으면 화면 가운데), n = 아이콘 수(5~8), plus = 動畫減少·겹칠 때 띄울 글(없으면 안 띄움) */
+  function fxCollect(src, n, plus) {
+    if (!token || isClinic()) return;
+    if (fxReduce() || ttFxOn) { if (plus) floatXp(plus); return; }
+    var r = src && src.getBoundingClientRect ? src.getBoundingClientRect() : src && src.width != null ? src : null;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var cx = r ? r.left + r.width / 2 : vw / 2, cy = r ? r.top + r.height / 2 : vh / 2;
+    var bar = ttBarEl(), br = bar ? bar.getBoundingClientRect() : { left: vw / 2 - 40, top: 8, width: 80, height: 6 };
+    var tx = br.left + br.width * 0.7, ty = br.top + br.height / 2;
+    n = Math.max(5, Math.min(8, n || 6)); ttFxOn = true;
+    var left = n, lay = fxLayer();
+    function one() { if (--left > 0) return; ttFxOn = false; if (bar) fxGo(bar, [{ transform: 'scaleY(1)' }, { transform: 'scaleY(1.9)', offset: 0.4 }, { transform: 'scaleY(1)' }], FX.bump, { fill: 'none' }); }
+    for (var i = 0; i < n; i++) {
+      var im = document.createElement('img'), a = (i / n) * Math.PI * 2 + Math.random() * 0.6, rad = 38 + Math.random() * 34;
+      im.className = 'fx-rw'; im.alt = ''; im.src = 'tt/r/' + TT_REWARDS[(i + n) % TT_REWARDS.length] + '.png';
+      im.style.left = (cx - 14) + 'px'; im.style.top = (cy - 14) + 'px';
+      lay.appendChild(im);
+      var sx = Math.cos(a) * rad, sy = Math.sin(a) * rad - 18, ex = tx - cx, ey = ty - cy;
+      fxGo(im, [{ transform: 'translate(0,0) scale(.4)', opacity: 0 }, { transform: 'translate(' + sx + 'px,' + sy + 'px) scale(1)', opacity: 1, offset: 0.35 },
+        { transform: 'translate(' + sx + 'px,' + sy + 'px) scale(1)', opacity: 1, offset: 0.45 }, { transform: 'translate(' + ex + 'px,' + ey + 'px) scale(.35)', opacity: 0.2 }],
+        TT_FX_MS - i * 12, { easing: 'cubic-bezier(.4,0,.6,1)', delay: i * 12 }, (function (el) { return function () { fxKill(el)(); one(); }; })(im));
+    }
+  }
+  // @ttx-end
   // @rec-begin 推薦 탭 카드 더미: 추천 목록을 16장씩(換一批마다 다음 16장) 메인 실험 카드와 같은 손동작으로 넘기고(→想吃 ←略過) 想吃끼리 토너먼트.
   // 실험 부품(expSwipe·expCupRound·expLock…)은 계산만 빌린다. expQueue·expLog를 부르지 않으므로 넘기기·對決은 實驗紀錄에 남지 않는다.
   // 고르면(就這個·冠軍) 예전 推薦 카드를 누른 것과 같이 確定 바(選擇方式 推薦)를 연다.
@@ -7793,7 +8013,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.20-b';
+  var APP_VERSION = '2026.12.21-a';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -8206,6 +8426,7 @@
       if (!map[r.date]) { map[r.date] = []; byDate.push(r.date); }
       map[r.date].push(r);
     });
+    if (!byDate.length) { $('historyList').innerHTML = '<div class="history-empty">最近 30 天還沒有紀錄</div>'; return; }
     $('historyList').innerHTML = byDate.map(function (d) {
       return '<div class="history-day"><h4>' + esc(d) + '</h4>' + map[d].map(function (r) {
         var ed = !!(r.editable && r.row);   // 본인 행 + 최근 7일: 누르면 改菜單·刪除
@@ -8873,7 +9094,7 @@
     var saved = lsGet(TOKEN_KEY);
     var c = saved ? cacheRead(saved) : null;
     if (!c) return;
-    applyIdentity(saved, { nickname: c.me.nickname, oldWho: c.me.oldWho });
+    applyIdentity(saved, { nickname: c.me.nickname, oldWho: c.me.oldWho }); state.myTt = c.me.tt || ''; state.meId = state.meId || c.me.id || '';
     if (c.app && c.app.ctx && c.app.ctx.date === mealOf(twNow()).date) {   // 끼니 날짜(00:00~02:59는 전날)가 같을 때만
       state.ctx = c.app.ctx; state.fixed = c.app.fixed || []; state.fixedCategories = c.app.fixedCategories || [];
       state.promotionCandidates = c.app.promotionCandidates || [];
