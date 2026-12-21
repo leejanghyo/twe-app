@@ -660,6 +660,10 @@
     .exp-vsc .exp-menu { font-size: 21px; text-align: left; }
     .exp-vsc .exp-src { text-align: left; }
     .exp-mini { display: flex; align-items: center; gap: 14px; text-align: left; margin: 10px 0 2px; }
+    /* 글자 칸이 사진·♡ 옆에서 한 글자 폭까지 줄지 않게(가게 이름이 세로로 찌그러지던 것): 남는 폭을 다 쓰고 이름은 2줄까지 */
+    .exp-mini .exp-txt { flex: 1 1 0; min-width: 0; padding: 0; text-align: left; }
+    .exp-mini .exp-menu { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+    @media (max-width: 420px) { .exp-mini { gap: 10px; } .exp-mini .exp-ph { width: 84px; height: 84px; } .exp-mini .exp-ph span { font-size: 40px; } .exp-mini .exp-menu { font-size: 20px; } }
     .rd-wrap .exp-card.top .heart.rd-heart { top: 8px; right: 8px; width: 44px; height: 44px; z-index: 5; }
     .rd-wrap .exp-card.top .heart.rd-heart svg { width: 22px; height: 22px; }
     .rd-wrap .exp-head .rd-map { text-decoration: none; }
@@ -1080,7 +1084,11 @@
     .meal-chip.off { border-color: var(--line); background: var(--line); color: var(--muted); }
     .meal-chip.busy { opacity: .55; }
     .meal-chip:empty { display: none; }
-    #expBox.slot-busy { opacity: .45; pointer-events: none; transition: opacity .15s; }
+    #expBox.slot-busy { position: relative; cursor: pointer; }
+    #expBox.slot-busy > * { opacity: .45; pointer-events: none; transition: opacity .15s; }
+    #expBox.slot-busy::after { content: attr(data-why); position: absolute; left: 50%; top: 88px; transform: translateX(-50%); max-width: calc(100% - 32px); box-sizing: border-box;
+      padding: 10px 16px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 800; text-align: center; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+    .ld .ld-why { display: block; margin-top: 10px; font-size: 13px; color: var(--muted); }
     .meal-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 120px; background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.16); padding: 4px; }
     .meal-menu[hidden] { display: none; }
     .meal-menu button { display: block; width: 100%; min-height: 44px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 16px; font-weight: 800; color: var(--ink); cursor: pointer; }
@@ -1146,6 +1154,9 @@
     .bd-legend .lg.t2 { background: linear-gradient(135deg, var(--t2a), var(--t2b)); color: var(--t2ink); }
     .bd-legend .lg.t3 { background: linear-gradient(135deg, var(--t3a), var(--t3b)); color: var(--t3ink); }
     .fx-head { font-size: 15px; font-weight: 700; margin: 2px 2px 8px; }
+    .fx-stale { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); font-size: 12px; font-weight: 700; vertical-align: middle; }
+    .fx-stale button { min-height: 32px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: inherit; font-weight: 800; }
+    #secFixed.stale .card { opacity: .7; }
     .bd.off svg { color: var(--muted); }
     .qs, .bd { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .qs-sub { font-size: 12px; color: var(--muted); margin: -4px 0 8px; text-align: left; }
@@ -1775,6 +1786,10 @@
   function expReadOnlyApi(name) { return /^get/.test(name) || EXP_SAVE_KEEP.indexOf(name) >= 0; }
   var apiKeep = false;   // 앱을 숨기거나 닫는 순간 보내는 요청(지우기 5초 기다림 중)은 페이지가 사라져도 끝까지 가게
   var delGone = {};      // 지우기 5초 기다림·보내는 중인 것(常備 id · 紀錄 'r:'열쇠): 그 사이 서버 목록을 다시 받아도 화면에 안 되살림
+  // @apito-begin 화면 잠금 뒤에 있는 요청만 시간 제한(아이폰은 앱을 내렸다 올리면 답이 영영 안 올 때가 있음). 넘으면 TIMEOUT 실패, 늦은 답은 버림.
+  // 기록은 rid(서버 잠금 안 6시간 캐시·시트 지문)로 한 번만 쓰인다. expLog의 cid 거르기는 잠금 밖이라, 첫 요청이 서버에서 아직 도는 중에 다시 보낸 것이 겹치면
+  // 實驗紀錄 看過·對決 행이 두 번 들어갈 수 있다(식사 紀錄은 아님). expUndo는 rid가 없어 넣지 않는다. 쓰기 요청을 여기 더할 땐 서버 중복 막기부터 확인.
+  var API_TO = { getBootstrap: 20000, expAccept: 30000, duoPick: 30000, crowdPick: 30000, backfillRecord: 30000, expLog: 30000 };
   var api = (function () {
     function make(onOk, onFail) {
       return new Proxy({}, {
@@ -1782,27 +1797,32 @@
           if (name === 'withSuccessHandler') return function (fn) { return make(fn, onFail); };
           if (name === 'withFailureHandler') return function (fn) { return make(onOk, fn); };
           return function () {
-            var args = Array.prototype.slice.call(arguments);
+            var args = Array.prototype.slice.call(arguments), settled = false, to = API_TO[String(name)], tt = 0;
             if (!expReadOnlyApi(String(name))) expSaveDrop();
+            function finish(res) {   // 핸들러는 fetch 체인 밖에서 호출 (핸들러 예외가 실패로 오인되지 않도록)
+              if (settled) return;
+              settled = true; if (tt) clearTimeout(tt);
+              if (res.j && res.j.ok) { if (onOk) onOk(res.j.data); }
+              else if (onFail) {
+                var er = new Error(res.e || (res.j && res.j.error) || TXT.toast.err);
+                er.code = res.to ? 'TIMEOUT' : res.net ? 'NETWORK' : (res.j && res.j.code) || '';
+                onFail(er);
+              }
+            }
+            if (to) tt = setTimeout(function () { finish({ e: TXT.toast.slowNet, to: true }); }, to);
             // text/plain 으로 보내 브라우저 사전검사(OPTIONS)를 피한다
             fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                                     body: JSON.stringify({ action: String(name), args: args }), redirect: 'follow', keepalive: apiKeep })
               .then(function (r) { return r.json(); })
               .then(function (j) { return { j: j }; }, function () { return { e: TXT.toast.net, net: true }; })
-              .then(function (res) {   // 핸들러는 fetch 체인 밖에서 호출 (핸들러 예외가 실패로 오인되지 않도록)
-                if (res.j && res.j.ok) { if (onOk) onOk(res.j.data); }
-                else if (onFail) {
-                  var er = new Error(res.e || (res.j && res.j.error) || TXT.toast.err);
-                  er.code = res.net ? 'NETWORK' : (res.j && res.j.code) || '';
-                  onFail(er);
-                }
-              });
+              .then(finish);
           };
         }
       });
     }
     return make(null, null);
   })();
+  // @apito-end
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -1953,6 +1973,10 @@
     ],
     "home": {
       "listTitle": "我的常備菜單",
+      "stale": "更新中…",
+      "staleFail": "連不上，先顯示上次的",
+      "staleRetry": "再試一次",
+      "staleTap": "常備還在更新，等一下再點",
       "noFixed": "這餐沒有常備菜單，糰糰也沒轍",
       "firstEmpty": "還沒有常備菜單？先加一個常吃的吧",
       "firstAdd": "新增",
@@ -2030,6 +2054,10 @@
       "netFail": "連不上線，糰糰也很無奈，等等再開",
       "loadFail": "糰糰沒載入成功，再試一次",
       "net": "連不上，糰糰等你再試",
+      "slowNet": "連線逾時，糰糰等太久了",
+      "slotWhy": "正在換成{meal}…點一下取消",
+      "slotCancel": "沒換成{meal}，再點一次試試",
+      "unstuck": "剛剛卡住了，糰糰幫你解開",
       "netWait": "網路不太穩，糰糰會一直幫你送",
       "err": "出狀況了，不是糰糰的錯",
       "maxPick": "最多選 3 個，糰糰的規定",
@@ -2596,6 +2624,7 @@
     var sig = JSON.stringify([app.ctx, app.fixed, app.fixedCategories, app.promotionCandidates]);
     var changed = sig !== state.appSig;
     state.appSig = sig;
+    if (state.fixedStale) { state.fixedStale = false; changed = true; }
     state.ctx = app.ctx; state.fixed = (app.fixed || []).filter(function (m) { return !delGone[m.id]; }); state.fixedCategories = app.fixedCategories || [];
     state.promotionCandidates = app.promotionCandidates || [];
     state.groups = boot.groups || [];
@@ -2633,24 +2662,28 @@
         if (seq !== bootSeq) return;
         state.bootAt = Date.now();
         expBootGen = g0;
-        applyIdentity(token, b.me);
-        applyBoot(b);
-        setTimeout(stkPre, 0);   // 첫 그리기 뒤 스티커 그림 받기(첫 카드 그림보다 먼저 받지 않게)
-        if (opts.done) opts.done();
+        try {
+          applyIdentity(token, b.me);
+          applyBoot(b);
+          setTimeout(stkPre, 0);   // 첫 그리기 뒤 스티커 그림 받기(첫 카드 그림보다 먼저 받지 않게)
+        } finally { if (opts.done) opts.done(); }   // 그리다 오류가 나도 끼니 바꾸기 막은 풂
       })
       .withFailureHandler(function (e) {
         if (seq !== bootSeq) return;
         if (isNoUser_(e)) { relogin_(); return; }
         if (opts.quiet) return;   // 조용한 갱신 실패는 지난 데이터를 그대로 둔다
-        if (!state.ctx) $('main').innerHTML = '<div class="state-msg">' + esc(TXT.toast.loadFail) + '<small>' + esc(e.message) + '</small></div>';
+        if (!state.ctx && state.fixedStale) fxStaleFail();
+        else if (!state.ctx) $('main').innerHTML = '<div class="state-msg">' + esc(TXT.toast.loadFail) + '<small>' + esc(e.message) + '</small></div>';
         else toast((e && e.message) || TXT.toast.loadFail, true);
         if (opts.fail) opts.fail();
       })
       .getBootstrap(token, document.body.dataset.day || '', slot || '');
+    return seq;
   }
   // 탭 전환·앱 복귀 때 조용히 갱신(15초 안에 이미 받았으면 생략)
   function refreshBoot(force) {
     if (!token || !state.ctx) return;
+    if (slotSw) { slotSw.refresh = true; return; }   // 끼니 바꾸는 중엔 옛 끼니로 끼어들지 않고(그 답을 버리게 됨) 끝난 뒤 한 번
     if (!force && Date.now() - state.bootAt < 15000) return;
     fetchBoot(state.ctx.slot, { quiet: true });
   }
@@ -2663,7 +2696,42 @@
     bootstrapIdentity(onIdentityReady);
   }
 
-  function setTabsBusy(b) { $('mealChip').disabled = b; $('mealChip').classList.toggle('busy', b); $('expBox').classList.toggle('slot-busy', b); }
+  // @slotsw-begin 끼니 바꾸기: 첫 화면 카드를 잠그고(옛 끼니 카드로 就這個·這餐不用이 나가지 않게) 이유 문구를 보임. 누르면 취소, SLOT_SW_MS 넘으면 자동 취소
+  var slotSw = null, SLOT_SW_MS = 25000;   // getBootstrap 시간 제한(20초) 실패가 먼저 풀고, 이건 그 뒤 받침
+  function setTabsBusy(b, why) {
+    $('mealChip').disabled = b; $('mealChip').classList.toggle('busy', b);
+    var x = $('expBox'); x.classList.toggle('slot-busy', b);
+    if (b) x.setAttribute('data-why', why || ''); else x.removeAttribute('data-why');
+  }
+  function slotLabel(sl) { return sl === '午' ? '午餐' : '晚餐'; }
+  function slotSwStart(sl) {
+    var m = slotLabel(sl), why = fmt(TXT.toast.slotWhy, { meal: m });
+    clearSelection();
+    $('main').innerHTML = loaderHtml(SWITCH_MSGS).replace(/<\/div><\/div>$/, '<small class="ld-why">' + esc(why) + '</small></div></div>');
+    slotSw = { slot: sl, label: m, at: Date.now(), refresh: false, seq: 0 };
+    setTabsBusy(true, why);
+    var me = slotSw;
+    me.seq = fetchBoot(sl, { done: function () { if (slotSw === me) slotSwEnd(true); }, fail: function () { if (slotSw === me) slotSwEnd(false); } });
+  }
+  /** ok=false: 그 답은 버리고(bootSeq 올림) 원래 끼니로 다시 그림. why = 'tap'|'auto'면 알림 */
+  function slotSwEnd(ok, why) {
+    var s = slotSw; if (!s) return;
+    slotSw = null; setTabsBusy(false);
+    if (!ok) {
+      if (s.seq === bootSeq) bootSeq++;
+      renderHome();
+      if (why) toast(fmt(TXT.toast.slotCancel, { meal: s.label }), why === 'auto');
+    }
+    if (s.refresh) refreshBoot(true);
+  }
+  $('expBox').addEventListener('click', function (ev) {
+    if (!slotSw) return;
+    ev.stopPropagation(); ev.preventDefault(); slotSwEnd(false, 'tap');
+  }, true);
+  $('main').addEventListener('click', function (ev) {
+    if (slotSw && ev.target.closest && ev.target.closest('.ld')) slotSwEnd(false, 'tap');
+  });
+  // @slotsw-end
   function mealMenu(open) {
     $('mealMenu').hidden = !open; $('mealChip').setAttribute('aria-expanded', String(!!open));
   }
@@ -2671,11 +2739,8 @@
   $('mealMenu').addEventListener('click', function (ev) {
     var t = ev.target.closest('[data-slot]'); if (!t) return;
     mealMenu(false);
-    if (state.ctx && state.ctx.slot === t.dataset.slot) return;
-    clearSelection();
-    $('main').innerHTML = loaderHtml(SWITCH_MSGS);
-    setTabsBusy(true);   // 그동안 첫 화면 카드도 잠금(옛 끼니 카드로 就這個·這餐不用이 나가지 않게)
-    fetchBoot(t.dataset.slot, { done: function () { setTabsBusy(false); }, fail: function () { setTabsBusy(false); renderHome(); } });
+    if (slotSw || (state.ctx && state.ctx.slot === t.dataset.slot)) return;
+    slotSwStart(t.dataset.slot);
   });
   document.addEventListener('click', function (ev) {
     if (!$('mealMenu').hidden && !(ev.target.closest && ev.target.closest('.meal-wrap'))) mealMenu(false);
@@ -2791,9 +2856,22 @@
     renderRec();
   }
 
+  // 常備 저장본(지난 끼니 날짜)을 먼저 보일 때: 꼬리표 + 누르기 막음(지난 요일·끼니 목록으로 기록하지 않게). 서버 답(applyBoot)이 오면 풂
+  function fxStalePill() {
+    if (!state.fixedStale) return '';
+    var f = state.fixedStale === 'fail';
+    return '<span class="fx-stale" role="status">' + esc(f ? TXT.home.staleFail : TXT.home.stale) + (f ? '<button type="button" id="fxStaleRetry">' + esc(TXT.home.staleRetry) + '</button>' : '') + '</span>';
+  }
+  function fxStaleFail() { if (!state.fixedStale) return; state.fixedStale = 'fail'; renderMain(); }
+  document.addEventListener('click', function (ev) {
+    if (!(ev.target.closest && ev.target.closest('#fxStaleRetry'))) return;
+    state.fixedStale = true; renderMain();
+    var cb = identityRetryCb; identityRetryCb = null;
+    if (cb) bootstrapIdentity(cb); else fetchBoot('');
+  });
   function renderMain() {
     var c = state.ctx;
-    var html = '<section id="secFixed">';
+    var html = '<section id="secFixed"' + (state.fixedStale ? ' class="stale"' : '') + '>';
     var firstEmpty = !state.fixed.length && !state.fixedCategories.length;   // 내 固定菜單이 아예 0개: 빈 화면 대신 「新增」 한 가지만 권한다 (그 요일·끼니에만 없으면 아래 짧은 안내)
     var noneNow = !state.fixed.length && !firstEmpty;
     if (firstEmpty) {
@@ -2801,7 +2879,7 @@
         '<button class="btn fe-add" id="feAdd" type="button">' + esc(TXT.home.firstAdd) + '</button>' +
         '<button class="fe-rec" id="feRec" type="button">' + esc(TXT.home.firstRec) + '</button></div>';
     } else {
-      html += '<h2 class="fx-head">' + esc(TXT.home.listTitle) + '</h2>';
+      html += '<h2 class="fx-head">' + esc(TXT.home.listTitle) + fxStalePill() + '</h2>';
       html += noneNow ? stateHtml('sulk', TXT.home.noFixed) : renderFixedGroups();
       html += '<div class="add-fixed-wrap"><button class="add-fixed-fab" id="addFixedBtn" type="button" title="新增常備菜單" aria-label="新增常備菜單">+</button></div>';
     }
@@ -2817,11 +2895,12 @@
     Array.prototype.forEach.call($('main').querySelectorAll('.card'), function (el) {
       var i = Number(el.dataset.i), name = state.fixed[i].name;
       if (state.selection && state.selection.method === '固定' && state.selection.menu === name) el.classList.add('selected');
-      el.addEventListener('click', function () { selectCard({ method: '固定', menu: name, note: '' }, el); });
+      el.addEventListener('click', function () { if (state.fixedStale) { toast(TXT.home.staleTap); return; } selectCard({ method: '固定', menu: name, note: '' }, el); });
     });
     Array.prototype.forEach.call($('main').querySelectorAll('.rsv-btn[data-rsv-k="fixed"]'), function (el) {
       el.addEventListener('click', function (ev) {
         ev.stopPropagation();
+        if (state.fixedStale) { toast(TXT.home.staleTap); return; }
         var m = state.fixed[Number(el.getAttribute('data-rsv-i'))];
         if (m) resvToggle({ menu: m.name, source: '常備', sid: '' });
       });
@@ -5076,7 +5155,7 @@
   var EXP_UBAR_MS = 6000;
   var expBusy = false, expViaAt = 0, expDirectT = null, expDeck = null, expDrag = null, expAnim = false, expDirty = false, expUbar = null;
   var EXP_Q_KEY = 'ttwhat.expQ', EXP_SNAP_KEY = 'ttwhat.expSnap';
-  var expQ = expLoadQ(), expSending = false, expWait = [];
+  var expQ = expLoadQ(), expSending = false, expWait = [], expSendAt = 0, expSendGen = 0;
   function expKey(e) { return e.date + '|' + e.slot + '|' + e.list.map(function (x) { return x.menu; }).join('\u0001'); }
   // 저장본: 마지막 서버 카드 더미를 기기에 두고 다음 열기 때 서버 답(수 초)을 기다리지 않고 먼저 그린다.
   // 같은 계정·같은 끼니(기기 시계 mealOf)·12시간 안·這餐不用 아님일 때만. 서버가 null(실험 꺼짐)을 주거나 기록 등 쓰기 요청을 보내면 버린다.
@@ -5844,12 +5923,15 @@
     if (expQ.length !== n0) expSaveQ();
     if (!expQ.length) { expWait.splice(0).forEach(function (f) { f(); }); return; }
     var t = expTake(expQ[0].date, expQ[0].slot, 30), batch = t.batch;
-    expSending = true;
+    expSending = true; expSendAt = Date.now();
+    var g = expSendGen;
     function back() { expSending = false; }
     api.withSuccessHandler(function () {
-      expQ = expQ.filter(function (x) { return batch.indexOf(x) < 0; }); expSaveQ(); back(); expFlush();
+      expQ = expQ.filter(function (x) { return batch.indexOf(x) < 0; }); expSaveQ();
+      if (g === expSendGen) { back(); expFlush(); }
     }).withFailureHandler(function (er) {
-      if (!(er && er.code === 'NETWORK')) { expQ = expQ.filter(function (x) { return batch.indexOf(x) < 0; }); expSaveQ(); }
+      if (g !== expSendGen) return;   // 지킴이가 푼 뒤 온 실패: 묶음은 줄에 남아 있고 다시 보내도 cid로 한 번만 쓰임
+      if (!(er && (er.code === 'NETWORK' || er.code === 'TIMEOUT'))) { expQ = expQ.filter(function (x) { return batch.indexOf(x) < 0; }); expSaveQ(); }
       back(); expWait.splice(0).forEach(function (f) { f(); });
     }).expLog(token, { date: batch[0].date, slot: batch[0].slot, rows: batch.map(function (x) { return x.row; }) });
   }
@@ -5899,12 +5981,12 @@
   // 다시 보낼 오류(연결·잠금 시간 초과 등)는 2·5·15초 뒤 조용히, 그래도 안 되면 토스트 한 번. 거절(검사 오류)은 줄에서 빼고 알린다.
   // 12시간 넘게 못 보낸 것은 서버가 처음 누른 시각을 안 믿으므로(RID_AT_MS) 버리고 알린다.
   var REC_Q_KEY = 'ttwhat.recQ', REC_WAIT_MS = [2000, 5000, 15000], REC_KEEP_MS = 12 * 3600 * 1000 - 60000, LV_XP_LOG = 10;   // LV_XP_LOG = 서버 XP_LOG(Pocket.gs)
-  var recQ = recLoad(), recBusy = false, recTry = 0, recT = 0, recStop = false, recCb = {};
+  var recQ = recLoad(), recBusy = false, recTry = 0, recT = 0, recStop = false, recCb = {}, recBusyAt = 0, recGen = 0;
   function recLoad() {
     try { var q = JSON.parse(localStorage.getItem(REC_Q_KEY) || '[]'); return Array.isArray(q) ? q.filter(function (x) { return x && x.rid && x.tk && x.p && /^(acc|bf|duo|crowd)$/.test(x.kind); }) : []; } catch (er) { return []; }
   }
   function recSave() { try { if (recQ.length) localStorage.setItem(REC_Q_KEY, JSON.stringify(recQ)); else localStorage.removeItem(REC_Q_KEY); } catch (er) {} }
-  function recRetryable(er) { return !!er && (er.code === 'NETWORK' || /鎖定|lock|timed? ?out|逾時|too many|maximum execution|Service/i.test(String(er.message || ''))); }
+  function recRetryable(er) { return !!er && (er.code === 'NETWORK' || er.code === 'TIMEOUT' || /鎖定|lock|timed? ?out|逾時|too many|maximum execution|Service/i.test(String(er.message || ''))); }
   /** 줄에 넣고 보냄. cb(이번 실행에서만) = {ok(res), fail(er) 거절, late(it) 다시 보내기를 다 씀(그 뒤 cb는 지워져 다음 보내기는 retry로)} */
   function recPut(kind, p, cb) {
     var it = { rid: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), kind: kind, p: p, at: Date.now(), tk: token };
@@ -5923,15 +6005,23 @@
     var cb = recCb[it.rid] || null, p = JSON.parse(JSON.stringify(it.p));
     p.rid = it.rid; p.at = it.at;
     if (!cb) p.retry = true;   // 지난 실행에서 남은 것
-    recBusy = true;
+    recBusy = true; recBusyAt = Date.now();
+    var g = recGen;
     function next() { recBusy = false; recPump(); }
+    // 지킴이가 풀어 같은 rid가 두 번 나가 있을 수 있음: 먼저 온 성공이 처리(서버는 한 번만 씀), 줄에 없으면 이미 처리된 것. next()는 지금 세대 요청만
+    function live() { return recQ.some(function (x) { return x.rid === it.rid; }); }
     var call = api.withSuccessHandler(function (res) {
       res = res || {};
+      if (!live()) { if (g === recGen) next(); return; }
+      var c = recCb[it.rid] || null;   // late로 이미 화면을 풀었으면 지워져 있음 → 지난 것처럼 알림만
       recTry = 0; recDrop(it.rid);
-      if (cb) cb.ok(res);
-      else if (it.tk === token) { if (res.lv) applyLevel(res.lv, false); toast(fmt(TXT.recq.sent, { menu: it.p.menu })); refreshBoot(true); }   // 다른 계정으로 만든 것은 그 계정 값이라 화면에 안 씀
-      next();
+      try {
+        if (c) c.ok(res);
+        else if (it.tk === token) { if (res.lv) applyLevel(res.lv, false); toast(fmt(TXT.recq.sent, { menu: it.p.menu })); refreshBoot(true); }   // 다른 계정으로 만든 것은 그 계정 값이라 화면에 안 씀
+      } finally { if (g === recGen) next(); }
     }).withFailureHandler(function (er) {
+      if (!live()) { if (g === recGen) next(); return; }
+      if (g !== recGen) return;
       if (recRetryable(er)) {
         recBusy = false;
         if (recTry < REC_WAIT_MS.length) { recT = setTimeout(function () { recT = 0; recPump(); }, REC_WAIT_MS[recTry++]); return; }
@@ -5941,9 +6031,9 @@
         if (recQ.length) toast(TXT.recq.later);   // late가 復原으로 다 뺐으면 알릴 것 없음
         return;
       }
+      var c = recCb[it.rid] || null;
       recDrop(it.rid);
-      if (cb) cb.fail(er); else toast(fmt(TXT.recq.rejected, { menu: it.p.menu, msg: (er && er.message) || '' }), true);
-      next();
+      try { if (c) c.fail(er); else toast(fmt(TXT.recq.rejected, { menu: it.p.menu, msg: (er && er.message) || '' }), true); } finally { next(); }
     });
     if (it.kind === 'acc') call.expAccept(it.tk, p);
     else if (it.kind === 'duo') call.duoPick(it.tk, p.id, { stage: p.stage, menu: p.menu });
@@ -5995,9 +6085,10 @@
    * 서버가 지우기 전에 그 끼니 행이 먼저 가면 「這一餐已經記錄了」로 버려지므로, 답이 올 때까지 expLog·기록·這餐不用 보내기와 getBootstrap 답 적용을 미룬다(expUndoing).
    * 실패하면 원래 화면(已決定 줄)으로 되돌리고 더미는 다시 기기에 둔다.
    */
-  var expUndoing = false;
+  var expUndoing = false, expUndoAt = 0, expUndoGen = 0;   // expUndoAt = 復原·改一下 답을 기다리는 동안(빠른 길·느린 길 둘 다)
   function expUndoGo(date, slot, ev) {
     if (expBusy || expUndoing) return;
+    var ug = ++expUndoGen; expUndoAt = Date.now();
     if (ev === '復原') dexDrop(dexLast);   // 改一下(지난 결정)는 서버 값이 바로잡는다
     dexLast = [];
     var old = state.exp, sn = expSnapPeek(date, slot, Date.now()), fast = null;
@@ -6012,10 +6103,11 @@
       renderExp(); toast(TXT.exp.undone);
     } else expBusy = true;
     function end() {
-      expBusy = false; expUndoing = false;
+      expBusy = false; expUndoing = false; expUndoAt = 0;
       expFlush(); expUndoRun();
     }
     api.withSuccessHandler(function (res) {
+      if (ug !== expUndoGen) { refreshBoot(true); return; }   // 지킴이가 이미 풂: 서버 값으로만 맞춤
       end();
       if (res && res.lv) applyLevel(res.lv, false);
       if (!fast) {
@@ -6026,6 +6118,7 @@
       }
       refreshBoot(true);
     }).withFailureHandler(function (er) {
+      if (ug !== expUndoGen) { refreshBoot(true); return; }
       if (fast) {
         if (state.exp === fast.e) { expSnapPut(fast.e, expDeck); state.exp = old; expDeck = oldDeck; renderExp(); }
         expQ = expQ.filter(function (x) { return !(x.date === date && x.slot === slot); }); expSaveQ();
@@ -6921,7 +7014,7 @@
       var pop = prev[m.k] && prev[m.k] !== m.st, nudge = !pop && anyDone && TT_WAITING[m.st];   // 톡이 흔들림에 덮이지 않게 이번 그림은 톡만
       return '<div class="ttm' + (m.x.me ? ' me' : '') + (pop ? ' pop' : '') + (nudge ? ' nudge' : '') + '" data-st="' + esc(m.st) + '">' +
         '<span class="ttm-say">' + esc(L[m.st] || '') + '</span>' + ttHtml(m.x.me ? ttMine() || m.x.tt : m.x.tt, 44) +
-        '<span class="ttm-name">' + esc(m.x.nickname + (m.x.me ? TXT.crowd.meTag : '')) + (m.x.guest ? gstTag() : '') + '</span></div>';
+        '<span class="ttm-name">' + esc(m.x.nickname) + (m.x.guest ? gstTag() : '') + '</span></div>';
     });
     if (!duoCrowd(d) && v.partner && !v.partner.joined) cells.push('<div class="ttm ghost" data-st="door"><span class="ttm-say">' + esc(L.door) + '</span>' + ttHtml('', 44, 'off') + '<span class="ttm-name">' + esc(T.partner) + '</span></div>');
     d.ttSt = now;
@@ -7961,6 +8054,7 @@
           } else {
             identityRetryCb = cb;
             toast(TXT.toast.netFail, true);
+            fxStaleFail();
           }
         })
         .getBootstrap(saved, document.body.dataset.day || '', document.body.dataset.slot || '');
@@ -8013,7 +8107,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.21-a';
+  var APP_VERSION = '2026.12.21-b';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -9095,10 +9189,13 @@
     var c = saved ? cacheRead(saved) : null;
     if (!c) return;
     applyIdentity(saved, { nickname: c.me.nickname, oldWho: c.me.oldWho }); state.myTt = c.me.tt || ''; state.meId = state.meId || c.me.id || '';
-    if (c.app && c.app.ctx && c.app.ctx.date === mealOf(twNow()).date) {   // 끼니 날짜(00:00~02:59는 전날)가 같을 때만
+    var mn = mealOf(twNow());
+    if (c.app && c.app.ctx && c.app.ctx.date === mn.date && !(mn.current && c.app.ctx.slot !== mn.current)) {   // 끼니 날짜(00:00~02:59는 전날)·지금 끼니가 같을 때만(점심 저장본을 저녁에 열면 저장본 길)
       state.ctx = c.app.ctx; state.fixed = c.app.fixed || []; state.fixedCategories = c.app.fixedCategories || [];
       state.promotionCandidates = c.app.promotionCandidates || [];
       state.appSig = '';   // 서버 응답과 비교해서 달라지면 다시 그린다
+    } else if (c.app && Array.isArray(c.app.fixed) && c.app.fixed.length) {   // 지난 끼니 저장본: 常備 목록만 먼저(꼬리표·누르기 막음), 끼니 정보(ctx)는 서버 답을 기다림
+      state.fixed = c.app.fixed; state.fixedCategories = c.app.fixedCategories || []; state.fixedStale = true;
     }
     if (recCacheOk(c.recKey, c.recAt, recKeyNow(), Date.now())) { state.recommended = recFilter(c.rec); state.recKey = c.recKey; state.recAt = c.recAt; }   // 모드(午·晚·宵夜)가 같을 때만, 宵夜는 15분 안
     if (c.area) state.area = c.area;
@@ -9110,7 +9207,7 @@
     });
     $('tabbar').classList.add('on');
     renderTop();
-    if (state.ctx) renderHome();
+    if (state.ctx) renderHome(); else if (state.fixedStale) renderMain();
     renderGroupsUI();
     var se = expSaveRead(saved);
     if (se) { state.exp = se; renderExp(); }
@@ -9286,6 +9383,39 @@
     ovClose(m);
   }, true);
   // @overlay-guard-end
+
+  // @veil-begin 끼인 잠금 지킴이: 잠금이 정한 시간 넘게 남으면 풀고 다시 그림(1초마다 + 앱 복귀 때).
+  // 화면 잠금만 푼다. 보낼 것 줄(recQ·expQ)은 그대로라 다시 보내고, 서버가 rid·cid로 한 번만 쓴다. 늦게 온 답은 세대(recGen·expSendGen)로 버린다.
+  var VEIL_MS = { slot: SLOT_SW_MS, loader: 3000, busy: 45000, undo: 90000, send: 45000, rec: 45000, sbusy: 45000, anim: 6000 };
+  var veilSeen = {};
+  window.__veilFix = {};
+  function veilOn(k, on, now) {   // 켜진 채 VEIL_MS[k] 넘었으면 true(처음 본 시각부터 잼)
+    if (!on) { veilSeen[k] = 0; return false; }
+    if (!veilSeen[k]) { veilSeen[k] = now; return false; }
+    return now - veilSeen[k] > VEIL_MS[k];
+  }
+  function veilTick(now) {
+    now = now || Date.now();
+    var fixed = [];
+    function fix(k) { fixed.push(k); veilSeen[k] = 0; window.__veilFix[k] = (window.__veilFix[k] || 0) + 1; }
+    if (slotSw && (now - slotSw.at > VEIL_MS.slot || (slotSw.seq && slotSw.seq !== bootSeq))) { slotSwEnd(false, 'auto'); window.__veilFix.slot = (window.__veilFix.slot || 0) + 1; setDiag_('veil auto: slot'); }
+    if (veilOn('loader', !slotSw && !!state.ctx && !!$('main').querySelector('.ld'), now)) { fix('loader'); renderHome(); }
+    // 復原은 서버에 rid가 없어 답을 기다리는 게 원칙. 90초 넘으면(사실상 끊김) 세대를 올려 늦은 답을 버리고 서버 값으로 다시 맞춤
+    if (expUndoAt && now - expUndoAt > VEIL_MS.undo) { fix('undo'); expUndoGen++; expUndoAt = 0; expUndoing = false; expBusy = false; expFlush(); expUndoRun(); renderExp(); refreshBoot(true); }
+    if (expSending && now - expSendAt > VEIL_MS.send) { fix('send'); expSendGen++; expSending = false; expWait.splice(0).forEach(function (f) { f(); }); expFlush(); }
+    if (recBusy && now - recBusyAt > VEIL_MS.rec) { fix('rec'); recGen++; recBusy = false; recPump(); }
+    // 就這個 기록이 줄에 남아 있는 동안은 정상 대기(답·late가 풂). 줄에 없는데 남은 잠금만 끼인 것(먼저 풀면 기록 전에 改一下가 나갈 수 있음). 復原 답 대기·expWait에 就這個가 있으면 정상 대기
+    if (veilOn('busy', expBusy && !expUndoAt && !expWait.length && !recQ.some(function (x) { return x.kind === 'acc'; }), now)) { fix('busy'); expBusy = false; renderExp(); }
+    if (veilOn('sbusy', state.busy, now)) { fix('sbusy'); state.busy = false; }
+    if (veilOn('anim', expAnim || rdAnim, now)) { fix('anim'); expAnim = false; rdAnim = false; renderExp(); rdRedraw(); }
+    var shown = fixed.filter(function (k) { return k !== 'loader'; });
+    if (fixed.length) setDiag_('veil auto: ' + fixed.join(','));
+    if (shown.length) toast(TXT.toast.unstuck);
+    return fixed;
+  }
+  setInterval(function () { veilTick(); }, 1000);
+  ['visibilitychange', 'pageshow', 'focus'].forEach(function (n) { (n === 'visibilitychange' ? document : window).addEventListener(n, function () { if (document.visibilityState !== 'hidden') veilTick(); }); });
+  // @veil-end
 
   bootstrapIdentity(onIdentityReady);
 </script>
