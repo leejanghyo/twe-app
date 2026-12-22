@@ -259,8 +259,8 @@
     .tt-b { inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
     /* 그림의 보이는 김 자리는 투명 구멍, 뒤의 이 색 네모가 김. 자리·아래 둥글기는 tools/worn_proc.py 출력(NORI %·RADIUS_Y)과 같아야 외곽선 밖으로 안 나온다 */
     .tt-n { left: 32.19%; top: 72.06%; width: 35.78%; height: 19.77%; border-radius: 0 0 50% 50% / 0 0 9% 9%; background: #34443a; }
-    .tt.sil { filter: brightness(0) opacity(.2); }
-    :root[data-theme="dark"] .tt.sil { filter: brightness(0) invert(1) opacity(.22); }
+    .tt.sil { opacity: .2; }
+    :root[data-theme="dark"] .tt.sil { filter: invert(1); opacity: .22; }
     .tt.off { opacity: .35; filter: grayscale(1); }
     .ttr { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; max-width: 360px; margin: 2px auto 10px; }
     .ttm { position: relative; display: flex; flex-direction: column; align-items: center; width: 74px; padding-top: 22px; }
@@ -1322,13 +1322,36 @@
     .exp-deck .exp-card.top { box-shadow: 0 6px 20px rgba(0,0,0,.10), 0 0 24px -4px var(--pk, transparent); }
     .exp-deck .exp-card.top:not(.rare) { border-color: color-mix(in srgb, var(--pk, var(--line)) 55%, var(--line)); }
     :root[data-theme="dark"] .exp-deck .exp-card.top { box-shadow: 0 6px 20px rgba(0,0,0,.3), 0 0 26px -6px var(--pk, transparent); }
-    .exp-card.top .exp-ph img.fimg.on, .champ-pic .exp-ph img.fimg.on, .cel-pic .exp-ph img.fimg.on { animation: picBob 3s ease-in-out infinite; }
+    /* 음식 효과(v2 블록 16): JS ffxPick이 live를 붙인 한 장만 돈다. 움직임은 transform·opacity만 */
+    .exp-ph.live img.fimg.on { animation: picBob 3s ease-in-out infinite; }
     @keyframes picBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
-    .exp-ph .steam { display: none; position: absolute; left: 28%; right: 28%; top: 0; height: 52%; z-index: 1; pointer-events: none; }
-    .exp-card.top .exp-ph.pic-on .steam, .champ-pic .exp-ph.pic-on .steam, .cel-pic .exp-ph.pic-on .steam { display: block; }
+    .exp-ph.live.fx-sweet img.fimg.on { animation: picPuff 2.6s ease-in-out infinite; transform-origin: 50% 88%; }
+    @keyframes picPuff { 0%, 36%, 100% { transform: none; } 9% { transform: scale(1.025, .97); } 18% { transform: translateY(-3px) scale(.985, 1.02); } 27% { transform: scale(1.01, .99); } }
+    .ffx { display: none; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+    .exp-ph.live .ffx { display: block; }
+    .ffx b { position: absolute; opacity: 0; }
+    .exp-card.mv .exp-ph.live img.fimg.on, .exp-card.mv .ffx b { animation-play-state: paused; }
+    .ffx.steam { left: 28%; right: 28%; bottom: auto; height: 52%; }
     .steam b { position: absolute; bottom: 0; width: 30%; height: 64%; border-radius: 50%; opacity: 0;
       background: radial-gradient(ellipse at 50% 60%, rgba(255,255,255,.62) 0%, rgba(255,255,255,0) 66%); animation: steamUp 2.4s ease-out infinite; }
     .steam b:nth-child(1) { left: 2%; } .steam b:nth-child(2) { left: 35%; animation-delay: .8s; } .steam b:nth-child(3) { left: 68%; animation-delay: 1.6s; }
+    .sizzle b, .sweet b, .cool b { width: 11%; aspect-ratio: 1; background: center / contain no-repeat var(--glint); animation: ffxGlint 2.6s ease-in-out infinite; }
+    .ffx { --glint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0c1 7.6 4.4 11 12 12-7.6 1-11 4.4-12 12-1-7.6-4.4-11-12-12 7.6-1 11-4.4 12-12z' fill='%23fff6d2'/%3E%3C/svg%3E"); }
+    .ffx.sweet { --glint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1c1 6.6 4 10 11 11-7 1-10 4.4-11 11-1-6.6-4-10-11-11 7-1 10-4.4 11-11z' fill='%23fff' stroke='%23ff9dbb' stroke-width='1.2'/%3E%3C/svg%3E"); }
+    .ffx.cool { --glint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1c1 6.6 4 10 11 11-7 1-10 4.4-11 11-1-6.6-4-10-11-11 7-1 10-4.4 11-11z' fill='%23fff' stroke='%2378c4ee' stroke-width='1.2'/%3E%3C/svg%3E"); }
+    .sizzle b:nth-child(1), .sweet b:nth-child(1), .cool b:nth-child(1) { left: 28%; top: 30%; }
+    .sizzle b:nth-child(2), .sweet b:nth-child(2), .cool b:nth-child(2) { left: 61%; top: 24%; animation-delay: .9s; }
+    .sizzle b:nth-child(3), .sweet b:nth-child(3) { left: 50%; top: 52%; width: 8%; animation-delay: 1.7s; }
+    .sizzle b:nth-child(n+4) { left: 40%; top: 34%; width: 6px; height: 6px; border-radius: 50%; background: #ffd77a; animation: ffxPop 1.7s linear infinite; }
+    .sizzle b:nth-child(5) { left: 57%; top: 38%; width: 5px; height: 5px; animation-delay: .7s; }
+    .cool b:nth-child(n+3) { left: 34%; top: 46%; width: 7px; height: 10px; aspect-ratio: auto; border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%; background: linear-gradient(#fff, #8fd0f2); animation: ffxDrip 3.4s ease-in infinite; }
+    .cool b:nth-child(4) { left: 64%; top: 42%; animation-delay: 1.6s; }
+    .ffx.glow { z-index: 0; }
+    .glow b { left: 10%; right: 10%; top: -6%; bottom: -6%; background: radial-gradient(closest-side, rgba(255,251,226,.95) 45%, rgba(255,244,196,0)); animation: ffxGlow 3.4s ease-in-out infinite; }
+    @keyframes ffxGlint { 0%, 34%, 100% { transform: scale(.2) rotate(-20deg); opacity: 0; } 14% { transform: scale(1) rotate(0); opacity: 1; } 22% { transform: scale(.85) rotate(8deg); opacity: .9; } }
+    @keyframes ffxPop { 0%, 40%, 100% { transform: none; opacity: 0; } 4% { opacity: 1; } 18% { transform: translate(5px, -20px); opacity: 1; } 36% { transform: translate(9px, -4px); opacity: 0; } }
+    @keyframes ffxDrip { 0%, 72%, 100% { transform: translateY(0) scale(.5); opacity: 0; } 16% { transform: translateY(0) scale(1); opacity: .95; } 50% { transform: translateY(14px) scale(1); opacity: .9; } 70% { transform: translateY(30px) scale(.9); opacity: 0; } }
+    @keyframes ffxGlow { 0%, 100% { transform: scale(.9); opacity: .3; } 50% { transform: scale(1.06); opacity: .9; } }
     @keyframes steamUp { 0% { transform: translateY(30%) scaleX(.7); opacity: 0; } 30% { opacity: .9; } 100% { transform: translateY(-70%) scaleX(1.35); opacity: 0; } }
     .exp-cback { position: absolute; inset: 0; z-index: 8; border-radius: inherit; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none;
       background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.2) 0 7px, transparent 8px) 0 0 / 36px 36px, radial-gradient(circle at 50% 50%, rgba(255,255,255,.12) 0 4px, transparent 5px) 18px 18px / 36px 36px, var(--accent); }
@@ -1338,7 +1361,7 @@
     .fx-layer .fx-zoom { margin: 0; overflow: hidden; border-radius: 18px; aspect-ratio: auto; box-shadow: 0 14px 34px rgba(0,0,0,.28); }
     .fx-hint { width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; font-size: 42px; line-height: 1; filter: drop-shadow(0 3px 6px rgba(0,0,0,.3)); }
     .fx-hint i { display: none; }
-    @media (prefers-reduced-motion: reduce) { .exp-ph img.fimg.on { animation: none !important; } .exp-ph .steam { display: none !important; } .ib, .ib-fold .ic { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .exp-ph img.fimg.on { animation: none !important; } .exp-ph .ffx { display: none !important; } .ib, .ib-fold .ic { transition: none; } }
     @media (prefers-reduced-motion: reduce) { .exp-deck .exp-card.top.fx-pop, .exp-card.rare.fx-shine .exp-shine { animation: none; } .cup-picking .exp-vsc.picked, .cup-picking .exp-vsc:not(.picked) { transition: none; } }
     .lvup { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; background: rgba(43,36,32,.35); }
     .lvup.on { display: flex; }
@@ -2390,7 +2413,7 @@
       "undo": "復原",
       "ok": "確定",
       "none": "不打扮",
-      "parts": ["", "草帽", "毛帽", "蝴蝶結", "貓耳", "廚師帽", "墨鏡", "小花", "耳機", "領結", "棒球帽", "聖誕帽", "青蛙帽", "花圈", "皇冠", "星星髮夾", "圍巾", "圍裙", "筷子"],
+      "parts": ["", "草帽", "毛帽", "蝴蝶結", "貓耳", "廚師帽", "墨鏡", "小花", "耳機", "領結", "棒球帽", "聖誕帽", "青蛙帽", "花冠", "皇冠", "星星髮夾", "圍巾", "圍裙", "筷子"],
       "colors": ["海苔", "紅色海苔", "粉紅海苔", "黃色海苔", "藍色海苔", "紫色海苔"],
       "lockAt": "Lv {n} 解鎖",
       "next": "下一個：{name}",
@@ -3182,9 +3205,48 @@
     var t = ev.target;
     if (!t || !t.classList || !t.classList.contains('fimg')) return;
     PIC_OK[t.getAttribute('data-pic')] = 1; t.classList.add('on');
-    if (t.parentNode && t.parentNode.classList) t.parentNode.classList.add('pic-on');
+    if (t.parentNode && t.parentNode.classList) { t.parentNode.classList.add('pic-on'); ffxSee(t.parentNode); }
   }, true);
   document.addEventListener('error', function (ev) { var t = ev.target; if (t && t.classList && t.classList.contains('fimg') && t.parentNode) t.parentNode.removeChild(t); }, true);
+  // @ffx-begin 음식 효과 켜고 끄기(v2 블록 16): 반 이상 보이고 맨 앞에 있는 그림 한 장에만 live. 덮개·창은 여닫는 곳이 많아 FFX_TICK마다 그림 가운데를 찍어 본다
+  var FFX_AT = '.exp-card.top, .champ-pic, .cel-pic', FFX_WAIT = 300, FFX_TICK = 2000;   // FFX_WAIT: 등장 뒤집기(FX.flip 250ms)·연달아 넘기기와 안 겹치게
+  var ffxEls = [], ffxCur = null, ffxT = null, ffxPic = '', ffxAt = 0;
+  var ffxIO = typeof IntersectionObserver === 'function' ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { e.target._ffx = e.intersectionRatio >= 0.5; if (!e.target._ffx) ffxOff(e.target); });
+    ffxSoon();
+  }, { threshold: [0, 0.5] }) : null;
+  function ffxId(ph) { var im = ph.querySelector('.fimg'); return im ? im.getAttribute('data-pic') : ''; }
+  function ffxSee(ph) {
+    if (fxReduce() || !ph.closest(FFX_AT) || ffxEls.indexOf(ph) >= 0) return;
+    ffxEls.push(ph);
+    if (ffxIO) ffxIO.observe(ph); else { ph._ffx = true; ffxSoon(); }
+  }
+  function ffxOff(ph) { ph.classList.remove('live'); if (ffxCur === ph) { ffxCur = null; ffxAt = Date.now(); } }
+  /** 방 화면은 몇 초마다 통째로 다시 그린다: 방금 돌던 그림이면 기다리지 않고 이어서 켠다 */
+  function ffxSoon() {
+    if (ffxCur && !ffxCur.isConnected) { ffxCur = null; ffxAt = Date.now(); }
+    var again = ffxPic && Date.now() - ffxAt < 1000 && ffxEls.some(function (p) { return p.isConnected && p._ffx && ffxId(p) === ffxPic; });
+    clearTimeout(ffxT); ffxT = setTimeout(ffxPick, again ? 0 : FFX_WAIT);
+  }
+  function ffxFront(ph) {
+    var r = ph.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), host = ph.closest(FFX_AT);
+    return !!(hit && host && host.contains(hit));
+  }
+  function ffxPick() {
+    clearTimeout(ffxT); ffxT = null;
+    if (ffxCur && !ffxCur.isConnected) { ffxCur = null; ffxAt = Date.now(); }
+    ffxEls = ffxEls.filter(function (p) { if (p.isConnected && p.closest(FFX_AT)) return true; ffxOff(p); if (ffxIO) ffxIO.unobserve(p); return false; });
+    var on = document.visibilityState === 'hidden' ? [] : ffxEls.filter(function (p) { return p._ffx; });
+    var best = on.filter(ffxFront).sort(function (a, b) { return (b.closest('.cel-pic') ? 1 : 0) - (a.closest('.cel-pic') ? 1 : 0); })[0] || null;
+    if (ffxCur && ffxCur !== best) ffxOff(ffxCur);
+    if (best && best !== ffxCur) {
+      ffxCur = best; ffxPic = ffxId(best); best.classList.add('live');
+      if (best.getAnimations) best.getAnimations({ subtree: true }).forEach(function (a) { if (a.animationName && /^(steamUp|ffx|pic)/.test(a.animationName)) a.startTime = 0; });   // 다시 그려도 움직임이 이어짐
+    }
+    if (on.length) ffxT = setTimeout(ffxPick, FFX_TICK);
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && ffxCur) ffxOff(ffxCur); ffxPick(); });
+  // @ffx-end
   $('lvClose').addEventListener('click', function () { $('lvModal').style.display = 'none'; });
 
   // 새 勳章 첫 해금 한마디: 서버가 준 「아직 안 본 勳章」을 한 번 보여 주고 바로 본 것으로 기록한다(다시 안 뜸).
@@ -4899,6 +4961,7 @@
     expStamp(card, dir === 'right' ? EXP_THR + 1 : dir === 'left' ? -EXP_THR - 1 : 0, 0);
     act();
     if (dir !== 'go') { fxSfx(dir === 'right' ? 'like' : 'pass'); fxBuzz(10); }
+    if (ph) ph.classList.remove('live');
     card.classList.remove('top', 'fx-shine'); card.removeAttribute('role'); card.setAttribute('aria-hidden', 'true');
     card.style.left = r.left + 'px'; card.style.top = r.top + 'px'; card.style.width = r.width + 'px'; card.style.height = r.height + 'px';
     var L = fxLayer();
@@ -4992,7 +5055,7 @@
     var c = r && r.width >= 4 && r.bottom > 0 && r.top < innerHeight && !fxReduce() ? fromEl.cloneNode(true) : null;
     if (act) act();
     if (!c) return null;
-    c.classList.add('fx-zoom');
+    c.classList.remove('live'); c.classList.add('fx-zoom');
     c.style.left = r.left + 'px'; c.style.top = r.top + 'px'; c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
     fxLayer().appendChild(c);
     var to = toFn ? toFn() : null, T = to && to.isConnected ? to.getBoundingClientRect() : null;
@@ -5477,8 +5540,17 @@
   'sushi', 'korean', 'thai', 'dumplings', 'dim_sum', 'hot_pot', 'bbq', 'izakaya', 'stir_fry',
   'xiaochi', 'breakfast', 'brunch', 'seafood', 'vegetarian', 'dessert', 'cafe', 'home_food', 'frozen', 'mystery', 'store'];
   var PIC_HOME = ['home_food', 'frozen'];
-  // 김이 오르는 뜨거운 음식(그림 id). 차가운 것·빵·디저트는 빼고 국물·밥·찐 것 위주
-  var PIC_HOT = ['ramen', 'beef_noodle', 'udon', 'pho', 'dry_noodle', 'hot_pot', 'bento', 'curry_rice', 'braised_pork_rice', 'donburi', 'teishoku', 'goose', 'fried_rice', 'dumplings', 'dim_sum', 'stir_fry'];
+  // 음식 효과 표(v2 블록 16): 그림 하나에 효과 하나. 표에 없는 id는 glow
+  var PIC_FX = {
+    steam: ['ramen', 'beef_noodle', 'udon', 'pho', 'dry_noodle', 'pasta', 'hot_pot', 'bento', 'curry_rice', 'braised_pork_rice', 'donburi', 'teishoku', 'fried_rice', 'dumplings', 'dim_sum', 'stir_fry', 'korean', 'thai', 'vegetarian', 'home_food'],
+    sizzle: ['bbq', 'steak', 'fried_chicken', 'izakaya', 'burger', 'pizza', 'goose', 'xiaochi', 'seafood'],
+    sweet: ['dessert', 'cafe'],
+    cool: ['sushi', 'frozen'],
+    glow: ['sandwich', 'breakfast', 'brunch', 'mystery', 'store']
+  };
+  var PIC_FX_N = { steam: 3, sizzle: 5, sweet: 3, cool: 4, glow: 1 };
+  function picFx(id) { for (var k in PIC_FX) if (PIC_FX[k].indexOf(id) >= 0) return k; return 'glow'; }
+  function picFxHtml(k) { return '<i class="ffx ' + k + '" aria-hidden="true">' + new Array(PIC_FX_N[k] + 1).join('<b></b>') + '</i>'; }
   // 카드 아래 둥근 아이콘 버튼(v2 블록 11 D21): 글자는 버튼 안 .ib-l(평소 숨김, 화면 읽기용) → 길게 누르면 말풍선. data-* 값은 옛 글자 버튼과 같다
   var IB_HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21.2l7.7-7.7 1.1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
   // 推薦 더미는 ♡가 口袋 표시라 想吃에 웃는 얼굴
@@ -5636,9 +5708,8 @@
   }
   function expPhoto(it, bd) {
     if (it.img) return '<div class="exp-ph"><img src="' + esc(it.img) + '" alt=""></div>';
-    var ch = (Array.from ? Array.from(it.menu) : [it.menu.charAt(0)])[0] || '', id = picOfItem(it), on = PIC_OK[id] ? ' on' : '';
-    return '<div class="exp-ph pk-' + picKind(id) + (on ? ' pic-on' : '') + (PIC_HOT.indexOf(id) >= 0 ? ' hot' : '') + '"><span aria-hidden="true">' + esc(ch.toUpperCase()) + '</span><img class="fimg' + on + '" src="' + picSrc(id) + '" alt="" decoding="async" data-pic="' + id + '">' +
-      (PIC_HOT.indexOf(id) >= 0 ? '<i class="steam" aria-hidden="true"><b></b><b></b><b></b></i>' : '') + (bd || '') + '</div>';
+    var ch = (Array.from ? Array.from(it.menu) : [it.menu.charAt(0)])[0] || '', id = picOfItem(it), on = PIC_OK[id] ? ' on' : '', fx = picFx(id);
+    return '<div class="exp-ph pk-' + picKind(id) + (on ? ' pic-on' : '') + ' fx-' + fx + '"><span aria-hidden="true">' + esc(ch.toUpperCase()) + '</span>' + picFxHtml(fx) + '<img class="fimg' + on + '" src="' + picSrc(id) + '" alt="" decoding="async" data-pic="' + id + '">' + (bd || '') + '</div>';
   }
   // 출처는 그림 위 배지, 글자 줄(.exp-src)은 화면 읽기용으로만 남김(시험·aria가 같은 글자를 씀)
   function expCardBody(it) {
@@ -6214,6 +6285,7 @@
     var s = expStampLv(dx, dy), q = function (k) { return card.querySelector(k) || { style: {} }; };
     q('.exp-stamp.yes').style.opacity = s.yes; q('.exp-glow.yes').style.opacity = s.yes;
     q('.exp-stamp.no').style.opacity = s.no; q('.exp-glow.no').style.opacity = s.no;
+    card.classList.toggle('mv', !!(dx || dy));   // 끄는 동안 음식 효과 멈춤
     return s.dir;
   }
   /** 축하 카드 그림(도착 자리). 그림이 날아와 앉으므로 상자 튀어나오기(lvPop)는 끈다 — 재는 자리가 움직이지 않게 */
@@ -7020,6 +7092,7 @@
   function ttSrc(p, px) { return 'tt/w/' + (px > 60 ? '' : 's/') + TT_ITEMS[p][0] + '.webp'; }
   function ttHtml(code, px, cls) {
     var t = ttParse(code);
+    if (cls === 'sil') return '<span class="tt sil" style="--s:' + px + 'px" aria-hidden="true"><img class="tt-b" src="tt/w/k/' + TT_ITEMS[t.p][0] + '.webp" alt=""></span>';   // 김 구멍 없는 전용 그림: 색 네모와 겹치면 가장자리에 흰 줄이 샌다
     return '<span class="tt' + (cls ? ' ' + cls : '') + '" style="--s:' + px + 'px" aria-hidden="true"><i class="tt-n"' + (t.c ? ' style="background:' + TT_COLORS[t.c] + '"' : '') + '></i><img class="tt-b" src="' + ttSrc(t.p, px) + '" alt=""></span>';
   }
   function ttMine() { return state.myTt || ''; }
@@ -8199,7 +8272,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.22-a';
+  var APP_VERSION = '2026.12.22-b';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
