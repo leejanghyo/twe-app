@@ -7468,7 +7468,7 @@
   /** 꾸미기를 보내는 중이거나 막 보냈으면(15초) 그 전에 읽힌 부팅 답이 화면 값을 옛 것으로 덮지 않게 */
   function ttFresh() { return ttSv.busy || Date.now() - ttSv.at < 15000; }
   /** 로그아웃: 다음에 로그인하는 사람에게 앞 사람 糰糰·이름이 안 남게 */
-  function ttForget() { state.myTt = ''; state.myTtn = ''; ttSv = { busy: false, next: null, ok: null, err: null, at: 0 }; if (ttDr) ttClose(); }
+  function ttForget() { state.myTt = ''; state.myTtn = ''; ttSv = { busy: false, next: null, ok: null, err: null, at: 0 }; if (ttDr) ttClose(); renderProf(); renderDexPage(true); }
   /** ch = {code, name} 중 바뀐 것만. 안 바꾼 칸은 null로 보내 다른 기기에서 바꾼 값을 덮지 않는다 */
   function ttSend(ch) {
     if (ttSv.busy) { ttSv.next = Object.assign(ttSv.next || {}, ch); return; }
@@ -7481,10 +7481,10 @@
       var bad = state.myTt, badN = state.myTtn || '';
       state.myTt = ttSv.ok.tt; state.myTtn = ttSv.ok.n;
       if (bad !== state.myTt || badN !== state.myTtn) renderProf();
-      if (ttDr) {   // 저장 답을 모르고 다시 열어 둔 창: 復原 기준만 실제 값으로
-        var b = ttParse(state.myTt);
-        if (ttDr.base === bad) ttDr.base = ttCode(b.p, b.c);
-        if (ttDr.baseN === badN) ttDr.baseN = state.myTtn;
+      if (ttDr) {   // 저장 답을 모르고 다시 열어 둔 창: 復原 기준을 실제 값으로. 성공했고 아직 안 만진 초안도 같이 옮겨야 다음 確定이 다른 기기의 값을 옛 것으로 덮지 않는다
+        var b = ttParse(state.myTt), c = ttCode(b.p, b.c);
+        if (ttDr.base === ttCode(ttParse(bad).p, ttParse(bad).c)) { if (!er && ttDr.code === ttDr.base) ttDr.code = c; ttDr.base = c; }
+        if (ttDr.baseN === badN) { if (!er && ttDr.name === badN) { ttDr.name = state.myTtn; if ($('ttName').value !== ttDr.name) $('ttName').value = ttDr.name; } ttDr.baseN = state.myTtn; }
         ttDraw();
       }
       if (ttSv.err) toast((ttSv.err && ttSv.err.message) || TXT.tt.saveFail, true);
@@ -8315,7 +8315,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.22-c';
+  var APP_VERSION = '2026.12.22-d';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -9583,7 +9583,7 @@
     if (ovLocked(m)) ovRescue(m); else ovClose(m);
   }, true);
   window.addEventListener('keydown', function (ev) {
-    if (ev.key !== 'Escape' || ev.isComposing) return;
+    if (ev.key !== 'Escape' || ev.isComposing || ev.keyCode === 229) return;
     var l = ovList(), m = l[l.length - 1];
     if (!m) { if ($('intro').classList.contains('on')) introClose(); return; }
     if (ovLocked(m)) return;
