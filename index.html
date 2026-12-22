@@ -255,13 +255,15 @@
     .crowd-m.me { border-color: var(--accent); } .crowd-m small { font-weight: 500; color: var(--muted); font-size: 12px; }
     /* 糰糰 꾸미기·방 참여자 줄·수집 연출(v2 블록 13) */
     .tt { position: relative; display: inline-block; width: var(--s); height: var(--s); flex: none; }
-    .tt > img { position: absolute; pointer-events: none; user-select: none; -webkit-user-drag: none; }
-    .tt-b { inset: 0; width: 100%; height: 100%; }
-    .tt-n { position: absolute; inset: 0; -webkit-mask: url(tt/nori.png) center / 100% 100% no-repeat; mask: url(tt/nori.png) center / 100% 100% no-repeat; }
-    .tt-p { height: auto; }
+    .tt > * { position: absolute; pointer-events: none; }
+    .tt-b { inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+    /* 그림의 보이는 김 자리는 투명 구멍, 뒤의 이 색 네모가 김. 자리·아래 둥글기는 tools/worn_proc.py 출력(NORI %·RADIUS_Y)과 같아야 외곽선 밖으로 안 나온다 */
+    .tt-n { left: 32.19%; top: 72.06%; width: 35.78%; height: 19.77%; border-radius: 0 0 50% 50% / 0 0 9% 9%; background: #34443a; }
+    .tt.sil { filter: brightness(0) opacity(.2); }
+    :root[data-theme="dark"] .tt.sil { filter: brightness(0) invert(1) opacity(.22); }
     .tt.off { opacity: .35; filter: grayscale(1); }
     .ttr { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; max-width: 360px; margin: 2px auto 10px; }
-    .ttm { position: relative; display: flex; flex-direction: column; align-items: center; width: 74px; padding-top: 24px; }
+    .ttm { position: relative; display: flex; flex-direction: column; align-items: center; width: 74px; padding-top: 22px; }
     .ttm-say { position: absolute; top: 0; left: 50%; transform: translateX(-50%); max-width: 82px; padding: 2px 7px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); z-index: 1; }
     .ttm-say::after { content: ''; position: absolute; left: 50%; bottom: -4px; width: 6px; height: 6px; background: inherit; border: inherit; border-width: 0 1px 1px 0; transform: translateX(-50%) rotate(45deg); }
     .ttm[data-st="done"] .ttm-say, .ttm[data-st="picked"] .ttm-say, .ttm[data-st="in"] .ttm-say { background: rgba(47,158,68,.16); border-color: rgba(47,158,68,.55); color: #2f9e44; }
@@ -272,22 +274,43 @@
     .ttm.nudge .tt { animation: ttNudge 2.4s ease-in-out .4s infinite; transform-origin: 50% 90%; }
     @keyframes ttPop { 0% { transform: scale(1); } 45% { transform: translateY(-6px) scale(1.14); } 100% { transform: none; } }
     @keyframes ttNudge { 0%, 78%, 100% { transform: none; } 84% { transform: rotate(-7deg); } 90% { transform: rotate(6deg); } 95% { transform: rotate(-3deg); } }
+    /* 我的糰糰 화면 */
+    .me-top { display: flex; flex-direction: column; align-items: center; padding: 2px 4px 14px; text-align: center; }
+    .me-tt { position: relative; border: 0; background: none; padding: 0 0 6px; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .me-tt:active .tt { transform: scale(.96); }
+    .me-tt .tt { transition: transform .15s; }
+    .me-go { position: absolute; right: -14px; bottom: 14px; display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 0 12px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 800; }
+    .me-go .ic { width: 14px; height: 14px; }
+    .me-lv { font-size: 22px; font-weight: 800; line-height: 1.2; } .me-lv b { color: var(--accent); margin-right: 6px; }
+    .me-bar { width: min(280px, 100%); height: 10px; margin: 8px 0 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+    .me-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+    .me-need { font-size: 13px; color: var(--muted); }
+    .me-next { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 6px 16px 6px 10px; border: 1.5px dashed var(--line); border-radius: 14px; font-size: 14px; font-weight: 700; text-align: left; }
+    .me-next small { display: block; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .me-next .ttd-dot { width: 30px; height: 30px; margin: 7px; border-radius: 50%; flex: none; }
+    .me-lvgo { margin-top: 12px; }
+    #dexPage h3 { margin: 6px 0 2px; text-align: center; font-size: 18px; }
+    /* 꾸미기 창: 미리보기·버튼은 늘 보이고 아이템만 스크롤 */
+    .ttd-box { width: min(400px, 100%); display: flex; flex-direction: column; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); padding: 16px 14px 14px; }
+    .ttd-box h2 { margin: 2px 34px 0; font-size: 18px; }
+    .ttd-pv { flex: none; display: flex; justify-content: center; }
+    .ttd-scr { flex: 1 1 auto; min-height: 90px; overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
+    .ttd-ps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
     /* .who-box button(큰 버튼 공통)을 이기려고 .who-box를 붙인다 */
-    .ttd { margin: 4px 0 14px; padding: 10px 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
-    .ttd-pv { display: flex; justify-content: center; }
-    .ttd-t { font-weight: 800; font-size: 14px; margin: 2px 0 8px; text-align: center; }
-    .ttd-ps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-    .who-box .ttd-c { position: relative; display: flex; width: auto; margin: 0; aspect-ratio: 1; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); padding: 5px 5px 12px; align-items: center; justify-content: center; cursor: pointer; font-size: 11px; }
-    .ttd-c img { max-width: 100%; max-height: 100%; }
-    .who-box .ttd-c.on { border-color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent) inset; }
-    .ttd-c.lock img { opacity: .25; filter: grayscale(1); }
-    .ttd-c small { position: absolute; left: 0; right: 0; bottom: 2px; font-size: 9px; font-weight: 800; color: var(--muted); text-align: center; white-space: nowrap; }
-    .ttd-x { font-size: 12px; color: var(--muted); font-weight: 700; }
-    .ttd-ks { display: flex; gap: 10px; margin-top: 10px; justify-content: center; flex-wrap: wrap; }
-    .who-box .ttd-k { position: relative; display: block; flex: none; width: 30px; height: 30px; margin: 0; border-radius: 50%; border: 2px solid var(--card); box-shadow: 0 0 0 1.5px var(--line); background: var(--k); cursor: pointer; padding: 0; }
-    .who-box .ttd-k.on { box-shadow: 0 0 0 2.5px var(--accent); }
-    .ttd-k.lock { opacity: .35; }
-    .ttd-k small { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; color: #fff; }
+    .who-box .ttd-c { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: auto; margin: 0; padding: 4px 2px 5px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); cursor: pointer; font-size: 11px; font-weight: 700; line-height: 1.2; }
+    .who-box .ttd-c.on { border-color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent) inset; background: var(--accent-soft); }
+    .who-box .ttd-c.lock { color: var(--muted); }
+    .ttd-ks { flex: none; display: flex; gap: 12px; margin: 10px 0 0; justify-content: center; }
+    .who-box .ttd-k { position: relative; display: block; flex: none; width: 34px; height: 34px; margin: 0; border-radius: 50%; border: 2px solid var(--card); box-shadow: 0 0 0 1.5px var(--line); background: var(--k); cursor: pointer; padding: 0; }
+    .who-box .ttd-k::after { content: ''; position: absolute; inset: -7px -6px; }
+    .who-box .ttd-k.on { box-shadow: 0 0 0 3px var(--accent); }
+    .who-box .ttd-k.lock { background: color-mix(in srgb, var(--k) 35%, var(--card)); }
+    .ttd-k small { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: var(--ink); }
+    .ttd-act { flex: none; display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 14px; }
+    .who-box .ttd-act button { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; min-height: 48px; padding: 0 10px; border: 0; border-radius: 14px; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+    .who-box .ttd-act .ttd-undo { background: var(--line); color: var(--ink); }
+    .who-box .ttd-act .ttd-undo:disabled { opacity: .45; cursor: default; }
+    .who-box .ttd-act .ttd-ok { background: var(--accent); color: #fff; }
     .fx-rw { position: fixed; width: 28px; height: 28px; pointer-events: none; z-index: 9999; will-change: transform, opacity; }
     @media (prefers-reduced-motion: reduce) { .ttm.pop .tt, .ttm.nudge .tt { animation: none; } }
     .gst-tag { flex: none; padding: 1px 6px; border-radius: 6px; background: var(--line); color: var(--muted); font-size: 11px; font-weight: 700; }
@@ -575,13 +598,13 @@
     .champ-pic .exp-ph { border-radius: 22px; }
     .exp-end.champ > svg { margin-top: -30px; position: relative; }
     .cel-dex { margin-top: 6px; font-weight: 800; color: var(--accent); }
-    .prof-dex { font-size: 13px; font-weight: 700; color: var(--muted); text-align: right; white-space: nowrap; }
     .dex-n { font-size: 22px; font-weight: 800; color: var(--accent); text-align: center; margin: 4px 0 2px; }
     .dex-hint { text-align: center; color: var(--muted); margin: 0 0 12px; font-size: 14px; }
     .dex-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .dex-c { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 14px; background: var(--line); }
     .dex-c img { width: 100%; aspect-ratio: 1; object-fit: contain; filter: brightness(0) opacity(.16); }
     :root[data-theme="dark"] .dex-c img { filter: brightness(0) invert(1) opacity(.18); }
+    .dex-c:not(.got) { cursor: pointer; }
     .dex-c.got { background: var(--accent-soft); }
     .dex-c.got img { filter: none; }
     .dex-c b { font-size: 12px; font-weight: 700; color: var(--muted); text-align: center; line-height: 1.2; }
@@ -1060,22 +1083,22 @@
     .empty .night-area { margin-top: 10px; text-align: left; }
     .hours-note { margin: 8px 0 4px; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.5; }
     .gacha .hours-note { color: rgba(255,255,255,.62); margin-top: 14px; }
-    /* 위 한 줄(블록 10): [糰糰 얼굴·Lv·막대·圖鑑 N/38 → 圖鑑] [끼니 칩] [⚙] */
+    /* 위 한 줄(블록 10): [꾸민 糰糰·Lv·이름·막대 → 我的糰糰] [끼니 칩] [⚙] */
     .top1 { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 8px var(--gx) 2px; min-height: 52px; }
     .prof { flex: 1 1 auto; min-width: 0; display: flex; }
     .prof[hidden] { display: none !important; }
-    .prof-b, .dex-lv { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
+    .prof-b { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
     .prof-mid { flex: 1 1 auto; min-width: 36px; display: flex; flex-direction: column; gap: 4px; }
-    .prof-ico, .lv-ico { position: relative; border-radius: 50%; background: var(--accent-soft); border: 1.5px solid var(--accent); color: var(--accent);
+    .lv-ico { position: relative; border-radius: 50%; background: var(--accent-soft); border: 1.5px solid var(--accent); color: var(--accent);
       display: flex; align-items: center; justify-content: center; font-weight: 800; overflow: hidden; flex: 0 0 auto; }
-    .prof-ico { width: 40px; height: 40px; font-size: 18px; border-width: 2px; }
     .lv-ico { width: 84px; height: 84px; font-size: 34px; border-width: 3px; margin: 0 auto; }
-    .prof-ico img, .lv-ico img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; }
-    .prof-ico.has .n, .lv-ico.has .n { display: none; }
-    .prof-lv { font-size: 16px; font-weight: 800; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--accent); }
+    .lv-ico img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; }
+    .lv-ico.has .n { display: none; }
+    .prof-ln { display: flex; align-items: baseline; gap: 5px; min-width: 0; }
+    .prof-lv { flex: none; font-size: 16px; font-weight: 800; line-height: 1.1; white-space: nowrap; color: var(--accent); }
+    .prof-nm { flex: 0 1 auto; min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
     .prof-bar { flex: none; width: 100%; height: 7px; border-radius: 999px; background: var(--line); overflow: hidden; }
     .prof-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
-    .prof-dex { flex: 0 0 auto; font-size: 13px; font-weight: 800; color: var(--muted); white-space: nowrap; }
     .meal-wrap { position: relative; flex: 0 0 auto; margin-left: auto; }
     .meal-chip { display: inline-flex; align-items: center; gap: 3px; min-height: 40px; padding: 0 10px 0 14px; border-radius: 999px; border: 1.5px solid var(--accent); background: var(--accent-soft); color: var(--accent); font: inherit; font-size: 15px; font-weight: 800; white-space: nowrap; cursor: pointer; }
     .meal-chip small { font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: var(--card); }
@@ -1103,10 +1126,6 @@
     .pg-back { border: 0; background: var(--line); color: var(--ink); font: inherit; font-size: 26px; font-weight: 700; line-height: 1; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; padding: 0 0 3px; }
     #menuSeg { display: none; }
     body[data-tab="fixed"] #menuSeg, body[data-tab="rec"] #menuSeg { display: flex; }
-    .dex-lv { padding: 6px 4px 12px; }
-    .dex-lv .prof-lv { font-size: 17px; }
-    .dex-lv-go { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 800; color: var(--muted); }
-    .dex-lv-go .ic { width: 15px; height: 15px; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     /* 吃貨等級 화면 */
     .lv-box { width: min(380px, 100%); max-height: calc(100vh - 150px); overflow-y: auto; text-align: center; padding-bottom: 18px; }
@@ -1437,7 +1456,7 @@
     <div class="pg" id="pgFixed"><div id="fixedHost"></div></div>
 
     <div class="pg" id="pgDex">
-      <div class="pg-head"><h2>吃貨圖鑑</h2></div>
+      <div class="pg-head"><h2>我的糰糰</h2></div>
       <div id="dexPage"></div>
     </div>
 
@@ -1466,7 +1485,7 @@
     <div class="tabbar-in">
       <button class="tb on" type="button" data-tab="home"><span class="ti ti-svg" id="tabHomeIcon"></span><span class="tl">首頁</span></button>
       <button class="tb" type="button" data-tab="menu"><span class="ti ti-svg" id="tabMenuIcon"></span><span class="tl">我的菜單</span></button>
-      <button class="tb" type="button" data-tab="dex"><span class="ti ti-svg" id="tabDexIcon"></span><span class="tl">圖鑑</span></button>
+      <button class="tb" type="button" data-tab="dex"><span class="ti ti-svg" id="tabDexIcon"></span><span class="tl">我的糰糰</span></button>
     </div>
   </nav>
 
@@ -1678,11 +1697,14 @@
       <div id="lvBody"></div>
     </div>
   </div>
-  <div class="who-modal" id="dexModal">
-    <div class="who-box lv-box dex-box">
-      <button class="x-btn" id="dexClose" type="button" aria-label="關閉">✕</button>
-      <h2 id="dexTitle">吃貨圖鑑</h2>
-      <div id="dexBody"></div>
+  <div class="who-modal" id="ttModal">
+    <div class="who-box ttd-box">
+      <button class="x-btn" id="ttClose" type="button" aria-label="關閉">✕</button>
+      <h2 id="ttTitle"></h2>
+      <div class="ttd-pv" id="ttPv"></div>
+      <div class="ttd-scr"><div class="ttd-ps" id="ttItems"></div></div>
+      <div class="ttd-ks" id="ttColors"></div>
+      <div class="ttd-act"><button class="ttd-undo" id="ttUndo" type="button"></button><button class="ttd-ok" id="ttOk" type="button"></button></div>
     </div>
   </div>
 
@@ -1902,7 +1924,7 @@
       rec: function () { return tabSq('<path d="M10.5 4.5Q11.2 10 16.5 10.8Q11.2 11.6 10.5 17.1Q9.8 11.6 4.5 10.8Q9.8 10 10.5 4.5Z"/><path d="M18.5 3.5v4M16.5 5.5h4"/><path d="M18 15.5v4M16 17.5h4"/>'); },
       // 扭蛋: 동그란 유리통 + 몸통 + 손잡이(뽑기 기계)
       menu: function () { return tabSq('<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5"/>'); },
-      dex: function () { return tabSq('<rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><path d="M16.5 13.5v6M13.5 16.5h6"/>'); },
+      dex: function () { return tabSq('<path d="M12 3.6c1.3 0 2.2.8 2.9 2l5.2 9.4c1.5 2.8.2 5-2.9 5H6.8c-3.1 0-4.4-2.2-2.9-5L9.1 5.6c.7-1.2 1.6-2 2.9-2z"/><path d="M9 20v-5.2h6V20"/>'); },
       gacha: function () { return tabSq('<circle cx="12" cy="9.2" r="6.2"/><path d="M5.8 9.2h12.4"/><rect x="5.5" y="15.4" width="13" height="5.6" rx="2"/><circle cx="12" cy="18.2" r="1.1"/><path d="M9.3 6.2q1-1.2 2.4-1.4"/>'); }
     };
     // 버튼용 작은 아이콘
@@ -2172,10 +2194,10 @@
     "dex": {
       "title": "吃貨圖鑑",
       "got": "已收集 {n} / {all}",
-      "short": "圖鑑 {n}/{all}",
       "plus": "圖鑑 +1　{name}",
-      "hint": "記下吃過的料理，圖鑑就會亮起來",
-      "login": "登入後，吃過的料理會收進圖鑑",
+      "hint": "和朋友一起選出來的才會收集",
+      "off": "找朋友一起抽卡，選出來就點亮",
+      "login": "登入後，就能養自己的糰糰、收集圖鑑",
       "names": {"ramen": "拉麵", "beef_noodle": "牛肉麵", "udon": "烏龍麵", "pasta": "義大利麵", "dry_noodle": "乾麵", "pho": "越南河粉", "bento": "便當", "fried_rice": "炒飯", "curry_rice": "咖哩飯", "braised_pork_rice": "滷肉飯", "donburi": "丼飯", "teishoku": "定食", "goose": "鵝肉飯", "burger": "漢堡", "pizza": "披薩", "steak": "牛排", "sandwich": "三明治", "fried_chicken": "炸雞", "sushi": "壽司", "korean": "韓式", "thai": "泰式", "dumplings": "水餃", "dim_sum": "港式點心", "hot_pot": "火鍋", "bbq": "燒肉", "izakaya": "居酒屋", "stir_fry": "熱炒", "xiaochi": "小吃", "breakfast": "早餐", "brunch": "早午餐", "seafood": "海鮮", "vegetarian": "素食", "dessert": "甜點", "cafe": "咖啡", "home_food": "家常便當", "frozen": "冷凍庫", "mystery": "神秘料理", "store": "街角小店"}
     },
     "recap": {
@@ -2361,13 +2383,19 @@
     },
     "tt": {
       "rowLabel": "房間裡的糰糰",
+      "mine": "我的糰糰",
       "st": { "door": "門外等", "entered": "進來了", "swiping": "挑選中", "picking": "投票中", "done": "投好了✓", "picked": "投好了✓", "in": "決定了", "out": "下一場再投", "none": "沒有結果" },
       "title": "打扮我的糰糰",
-      "none": "不戴",
-      "parts": ["", "草帽", "毛帽", "蝴蝶結", "貓耳", "廚師帽", "墨鏡", "小花", "耳機", "領結"],
+      "open": "打扮",
+      "undo": "復原",
+      "ok": "確定",
+      "none": "不打扮",
+      "parts": ["", "草帽", "毛帽", "蝴蝶結", "貓耳", "廚師帽", "墨鏡", "小花", "耳機", "領結", "棒球帽", "聖誕帽", "青蛙帽", "花圈", "皇冠", "星星髮夾", "圍巾", "圍裙", "筷子"],
       "colors": ["海苔", "紅色海苔", "粉紅海苔", "黃色海苔", "藍色海苔", "紫色海苔"],
       "lockAt": "Lv {n} 解鎖",
-      "newPart": "新配件：{name}（等級裡可以打扮）",
+      "next": "下一個：{name}",
+      "allOpen": "全部都解鎖了！",
+      "newPart": "新配件：{name}（點糰糰就能打扮）",
       "saveFail": "打扮沒有存到，再試一次"
     },
     "crowd": {
@@ -2600,7 +2628,7 @@
     if (!token || !state.ctx) return;
     try {
       localStorage.setItem(CACHE_KEY, JSON.stringify({ v: 2, h: hash_(token), at: Date.now(),
-        me: { nickname: myNick() || '', oldWho: who, tt: state.myTt || '', id: state.meId || '' },
+        me: { nickname: myNick() || '', oldWho: who, tt: (ttSv.ok != null ? ttSv.ok : state.myTt) || '', id: state.meId || '' },
         app: { ctx: state.ctx, fixed: state.fixed, fixedCategories: state.fixedCategories, promotionCandidates: state.promotionCandidates },
         groups: state.groups, rec: state.recommended, recKey: state.recKey || '', recAt: state.recAt || 0, area: state.area, lv: state.level ? Object.assign({}, state.level, { pending: [] }) : null, pics: state.pics }));
     } catch (e) {}
@@ -2643,7 +2671,7 @@
     }
     if (!(rvQ && rvQ.length) && !rvBusy) { state.resv = boot.resv || null; renderResv(); }   // 考慮中 카드(서버 응답일 때만, 보관분에는 없음. 담기·빼기 보내는 중이면 그 결과를 기다림)
     state.pm = boot.prevMeal || null; renderPm();   // 「上一餐吃了什麼？」(서버 응답일 때만, 보관분에는 없음)
-    state.meId = (boot.me && boot.me.id) || ''; state.recap = boot.recap || null; renderRecap(); if (!ttFresh()) state.myTt = (boot.me && boot.me.tt) || '';
+    state.meId = (boot.me && boot.me.id) || ''; state.recap = boot.recap || null; renderRecap(); if (!ttFresh()) { state.myTt = (boot.me && boot.me.tt) || ''; renderProf(); }
     if (Object.prototype.hasOwnProperty.call(boot, 'pics') && boot.pics) { state.pics = boot.pics; renderProf(); }   // 실패(null)면 저장본 값 그대로
     if (boot.ann) { state.ann = boot.ann; annDot(); }   // 更新通知 빨간 점
     cacheWrite();
@@ -3092,9 +3120,8 @@
     var L = state.level, el = $('prof');
     if (!L || !token || isClinic()) { el.hidden = true; return; }
     el.hidden = false;
-    var D = state.pics && state.pics.dex, dx = D ? fmt(TXT.dex.short, { n: D.length, all: PIC_IDS.length }) : TXT.dex.title;
-    el.innerHTML = '<button type="button" class="prof-b" data-pf="dex" aria-label="' + esc(fmt(TXT.lv.lvLabel, { n: L.lv }) + ' ' + L.name + ' · ' + TXT.dex.title + ' ' + dx) + '">' + lvIco(L, 'prof-ico') +
-      '<span class="prof-mid"><span class="prof-lv">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</span><span class="prof-bar"><i style="width:' + L.pct + '%"></i></span></span><span class="prof-dex">' + esc(dx) + '</span></button>';
+    el.innerHTML = '<button type="button" class="prof-b" data-pf="dex" aria-label="' + esc(TXT.tt.mine + ' · ' + fmt(TXT.lv.lvLabel, { n: L.lv }) + ' ' + L.name) + '">' + ttHtml(ttMine(), 48) +
+      '<span class="prof-mid"><span class="prof-ln"><span class="prof-lv">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</span><span class="prof-nm">' + esc(L.name) + '</span></span><span class="prof-bar"><i style="width:' + L.pct + '%"></i></span></span></button>';
     if (tab === 'dex') renderDexPage(false);
   }
   function lvTopHtml(L) {
@@ -3108,11 +3135,11 @@
     var lo = typeof L.curMin === 'number' ? L.curMin : 0;
     return fmt(TXT.lv.exp, { a: Math.max(0, L.xp - lo), b: Math.max(1, L.nextMin - lo) });
   }
-  function renderLvTop() { var t = $('lvTop'); if (t && state.level) t.innerHTML = lvTopHtml(state.level); ttDressDraw(); }
+  function renderLvTop() { var t = $('lvTop'); if (t && state.level) t.innerHTML = lvTopHtml(state.level); }
   function openLevel() {
     if (!state.level || !token) return;
     $('lvTitle').textContent = TXT.lv.title;
-    $('lvBody').innerHTML = '<div id="lvTop">' + lvTopHtml(state.level) + '</div><div id="ttDress">' + ttDressHtml() + '</div><div class="lv-share-row">' + shareBtnHtml('level') + '<button class="btn" type="button" data-dexopen="1">' + esc(TXT.dex.title) + '</button></div><div id="lvQuest"></div>' +
+    $('lvBody').innerHTML = '<div id="lvTop">' + lvTopHtml(state.level) + '</div><div class="lv-share-row">' + shareBtnHtml('level') + '</div><div id="lvQuest"></div>' +
       '<h3>' + esc(TXT.week.title) + '</h3><div id="wkBox"></div><h3>' + esc(TXT.lv.badges) + '</h3>' + tierLegendHtml() + '<div id="lvBadges" class="lv-sub">' + esc(TXT.lv.loading) + '</div>';
     $('lvModal').style.display = 'flex';
     wk.data = {}; wkLoad(0);
@@ -3148,13 +3175,8 @@
     }
   }
   $('lvBody').addEventListener('click', lvExplainTap);
-  $('lvBody').addEventListener('click', ttDressTap);
   $('lvBody').addEventListener('keydown', lvExplainTap);
   $('prof').addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('[data-pf]')) showTab('dex'); });
-  // 圖鑑 창은 等級 창 위에 열리고, 닫으면 연 자리(첫 화면 또는 等級 창)로 돌아간다
-  document.addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('[data-dexopen]')) openDex(); });
-  $('dexClose').addEventListener('click', closeDex);
-  $('dexModal').addEventListener('click', function (ev) { if (ev.target === $('dexModal')) closeDex(); });
   // 카드 그림: 받으면 글자 카드 위로 0.2초 들어옴, 못 받으면 글자 카드 그대로(load·error는 버블이 없어 잡기 단계에서)
   document.addEventListener('load', function (ev) {
     var t = ev.target;
@@ -3242,11 +3264,12 @@
   var cel = null, CEL_WAIT_MS = 12000, CEL_SHARE_MS = 7000;   // 分享結果 버튼이 있으면 누를 틈을 준다   // expAccept 답이 10초 넘게 걸릴 때가 있어(12-03) 경험치가 올 때까지 기다린다. 채우면 2.4초 뒤 닫힘
   function celReduce() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
   function celPct(p) { return Math.max(0, Math.min(100, Number(p) || 0)) / 100; }
+  /** 돌려주는 값 = 이번에 화면 도감에 더한 id들(서버가 거절하면 dexDrop) */
   function celebrate(menu, ps) {
     var o = $('celOv');
-    if (!o || !token || isClinic()) return;
+    if (!o || !token || isClinic()) return [];
     closeCel();
-    var L = state.level, cf = '', cols = ['#e4572e', '#f7b538', '#2f9e6b', '#5aa9e6', '#e87aa6'], say = TXT.cel.say, nw = dexLast = dexAdd(dexIdsOf(ps));
+    var L = state.level, cf = '', cols = ['#e4572e', '#f7b538', '#2f9e6b', '#5aa9e6', '#e87aa6'], say = TXT.cel.say, nw = dexTogether(ps) ? dexAdd(dexIdsOf(ps)) : [];
     if (!celReduce()) for (var i = 0; i < 16; i++) cf += '<i style="left:' + (4 + i * 6) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + ((i % 5) * 0.05) + 's;--dx:' + ((i % 2 ? 1 : -1) * (10 + (i % 4) * 6)) + 'px"></i>';
     var pid = (ps && dexIdsOf(ps)[0]) || picOf(menu);   // 가게를 정했으면 그 메뉴 그림
     o.innerHTML = '<div class="cel-cf" aria-hidden="true">' + cf + '</div><div class="cel-box" role="status" aria-live="polite"><div class="cel-pic">' + expPhoto({ menu: menu, pic: pid }) + MASCOT.svg('happy', { size: 56 }) + '</div>' +
@@ -3260,6 +3283,7 @@
     fxSfx('champ'); fxBuzz(30);
     cel = { menu: menu, ps: ps || null, t: setTimeout(closeCel, L ? CEL_WAIT_MS : ps ? CEL_SHARE_MS : 3000), filled: false };
     pmVis();
+    return nw;
   }
   function closeCel() {
     if (cel) clearTimeout(cel.t);
@@ -5509,7 +5533,7 @@
   var PIC_KIND = { noodle: ['ramen', 'beef_noodle', 'udon', 'dry_noodle', 'pho'], rice: ['bento', 'fried_rice', 'curry_rice', 'braised_pork_rice', 'donburi', 'teishoku', 'goose'],
     west: ['pasta', 'burger', 'pizza', 'steak', 'sandwich', 'fried_chicken', 'brunch'], jp: ['sushi', 'izakaya'], asia: ['korean', 'thai', 'dumplings', 'dim_sum', 'hot_pot', 'bbq'],
     tw: ['stir_fry', 'xiaochi', 'breakfast', 'seafood', 'vegetarian'], sweet: ['dessert', 'cafe'], home: ['home_food', 'frozen', 'mystery', 'store'] };
-  var PIC_OK = {}, PIC_WARM = {}, dexLast = [];
+  var PIC_OK = {}, PIC_WARM = {};
   function picNorm(s) { return String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase(); }
   function picMatch(name, type, rows) {
     var n = picNorm(name), t = picNorm(type);
@@ -5550,6 +5574,13 @@
     if (ps.shop) { var m = picOf(ps.menu, ps.type); return m === 'mystery' ? ['store'] : [m, 'store']; }
     return [ps.pic || picOf(ps.menu, ps.type, ps.isShop)];
   }
+  /** 도감에 세는 결정인가: 兩個人·一群人에서 2명 이상이 함께 정한 것만(서버 dexGain_과 같은 규칙) */
+  function dexTogether(ps) { return !!ps && (ps.who === 'duo' || ps.who === 'crowd') && ps.n >= 2; }
+  /** 就吃這個 답의 dex(서버 칸)로 맞춤 */
+  function dexSet(ids) {
+    if (!Array.isArray(ids) || !state.pics) return;
+    state.pics.dex = ids; renderProf();
+  }
   /** 화면 도감에 더하고 새로 모은 id만 돌려준다. 서버 도감(state.pics.dex)을 모르면(손님·실패) 아무것도 안 함 */
   function dexAdd(ids) {
     var P = state.pics; if (!P || !Array.isArray(P.dex)) return [];
@@ -5557,7 +5588,7 @@
     if (nw.length) { P.dex = PIC_IDS.filter(function (id) { return P.dex.indexOf(id) >= 0 || nw.indexOf(id) >= 0; }); renderProf(); }
     return nw;
   }
-  /** 復原: 방금 결정으로 새로 모은 것만 뺀다(다음 bootstrap이 서버 값으로 다시 맞춤) */
+  /** 서버가 거절한 결정으로 더한 것만 뺀다(다음 bootstrap이 서버 값으로 다시 맞춤) */
   function dexDrop(ids) {
     var P = state.pics; if (!P || !Array.isArray(P.dex) || !ids || !ids.length) return;
     P.dex = P.dex.filter(function (id) { return ids.indexOf(id) < 0; }); renderProf();
@@ -5568,28 +5599,35 @@
     return '<div class="dex-n">' + esc(fmt(T.got, { n: D.length, all: PIC_IDS.length })) + '</div><p class="dex-hint">' + esc(T.hint) + '</p><div class="dex-grid">' +
       PIC_IDS.map(function (id) {
         var got = D.indexOf(id) >= 0;
-        return '<div class="dex-c' + (got ? ' got' : '') + '" data-pic="' + id + '"><img src="' + picSrc(id, true) + '" alt="" loading="lazy" decoding="async"><b>' + esc(dexName(id)) + '</b></div>';
+        return '<div class="dex-c' + (got ? ' got"' : '" role="button" tabindex="0"') + ' data-pic="' + id + '"><img src="' + picSrc(id, true) + '" alt="" loading="lazy" decoding="async"><b>' + esc(dexName(id)) + '</b></div>';
       }).join('') + '</div>';
   }
-  function openDex() {
-    if (!token || isClinic()) return;
-    $('dexTitle').textContent = TXT.dex.title;
-    $('dexBody').innerHTML = dexHtml();
-    $('dexModal').style.display = 'flex'; $('dexModal').scrollTop = 0;
-  }
-  function closeDex() { $('dexModal').style.display = 'none'; }
   // @b6-end
   var dexPageKey = '';
-  /** 圖鑑 탭: 위에 Lv 줄(→ 等級 창) + 38칸. 모은 수·Lv가 그대로면 다시 그리지 않음(그림 깜빡임 없게) */
+  /** 我的糰糰 탭: 큰 糰糰(→ 꾸미기)·Lv·다음 열림 + 圖鑑 38칸. 보이는 값이 그대로면 다시 그리지 않음(그림 깜빡임 없게) */
   function renderDexPage(force) {
     var L = state.level, D = (state.pics && state.pics.dex) || [], box = $('dexPage');
     if (!token || isClinic()) { dexPageKey = ''; box.innerHTML = '<div class="empty">' + esc(TXT.dex.login) + '</div>'; return; }
-    var k = D.join(',') + '|' + (L ? L.lv + ':' + L.pct : '');
+    var k = D.join(',') + '|' + (L ? L.lv + ':' + L.xp : '') + '|' + ttMine();
     if (!force && k === dexPageKey) return;
     dexPageKey = k;
-    box.innerHTML = (L ? '<button type="button" class="dex-lv" data-lvopen="1">' + lvIco(L, 'prof-ico') + '<span class="prof-mid"><span class="prof-lv">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '　' + esc(L.name) + '</span><span class="prof-bar"><i style="width:' + L.pct + '%"></i></span></span><span class="dex-lv-go">' + esc(TXT.lv.title) + chipIc('next') + '</span></button>' : '') + dexHtml();
+    box.innerHTML = (L ? meTopHtml(L) : '') + '<h3>' + esc(TXT.dex.title) + '</h3>' + dexHtml();
   }
-  $('dexPage').addEventListener('click', function (ev) { if (ev.target.closest('[data-lvopen]')) openLevel(); });
+  function meTopHtml(L) {
+    return '<div class="me-top"><button type="button" class="me-tt" data-ttopen="1" aria-label="' + esc(TXT.tt.title) + '">' + ttHtml(ttMine(), 200) + '<span class="me-go">' + chipIc('edit') + esc(TXT.tt.open) + '</span></button>' +
+      '<div class="me-lv"><b>' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</b>' + esc(L.name) + '</div><div class="me-bar"><i style="width:' + L.pct + '%"></i></div>' +
+      '<div class="me-need">' + (L.nextMin != null ? esc(lvExpText(L)) + '　' + esc(fmt(TXT.lv.need, { n: L.nextMin - L.xp, lv: L.nextLv || (L.lv + 1) })) : esc(TXT.lv.max)) + '</div>' + ttNextHtml(L.lv) +
+      '<button type="button" class="ichip me-lvgo" data-lvopen="1">' + chipIc('cup') + esc(TXT.lv.title) + chipIc('next') + '</button></div>';
+  }
+  function dexPageTap(ev) {
+    if (ev.type === 'keydown') { if (ev.key !== 'Enter' && ev.key !== ' ') return; if (!ev.target.closest('.dex-c')) return; ev.preventDefault(); }
+    if (ev.target.closest('[data-lvopen]')) return openLevel();
+    if (ev.target.closest('[data-ttopen]')) return ttOpen();
+    var c = ev.target.closest('.dex-c:not(.got)');
+    if (c) { tipAt(c, TXT.dex.off); clearTimeout(ibTipT); ibTipT = setTimeout(ibTipHide, 2200); }
+  }
+  $('dexPage').addEventListener('click', dexPageTap);
+  $('dexPage').addEventListener('keydown', dexPageTap);
   function expPhColor(type) {
     if (!type) return 'var(--phx)';
     var h = 0;
@@ -5623,11 +5661,14 @@
   // ibEat = 말풍선을 띄운 버튼: 그 누름 뒤 그 버튼의 클릭 1번만 버린다(시간 창 없음 — 오래 눌렀다 떼도 기록 안 남음). 새로 누르면 잊는다
   var IB_HOLD = 450, IB_SLOP = 10, ibHold = null, ibEat = null, ibTipT = 0;
   function ibTip(b) {
+    var l = b.querySelector('.ib-l');
+    if (l) tipAt(b, l.textContent); else ibTipHide();
+  }
+  /** 요소 위에 말풍선 하나(다음에 누르면 사라짐) */
+  function tipAt(b, text) {
     ibTipHide();
-    var l = b.querySelector('.ib-l'), r = b.getBoundingClientRect();
-    if (!l) return;
-    var t = document.createElement('div');
-    t.className = 'ib-tip'; t.id = 'ibTip'; t.setAttribute('role', 'tooltip'); t.textContent = l.textContent;
+    var t = document.createElement('div'), r = b.getBoundingClientRect();
+    t.className = 'ib-tip'; t.id = 'ibTip'; t.setAttribute('role', 'tooltip'); t.textContent = text;
     document.body.appendChild(t);
     var w = t.offsetWidth;
     t.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
@@ -5953,15 +5994,15 @@
           if (mine()) { expUbarReady(); if (expUbar.want) { expUndoGo(e.date, e.slot, '復原'); return; } expUbarDraw(); }
           refreshBoot(true);
         },
-        fail: function (er) {   // 서버가 거절: 화면을 서버 값으로 되돌림(예상 경험치·도감 포함)
-          expBusy = false; e.done = false; expUbarHide(); closeCel(); dexDrop(dexLast); dexLast = [];
+        fail: function (er) {   // 서버가 거절: 화면을 서버 값으로 되돌림(예상 경험치 포함)
+          expBusy = false; e.done = false; expUbarHide(); closeCel();
           renderExp(); toast((er && er.message) || TXT.toast.recordFail, true);
           refreshBoot(true);
         },
         late: function (it) {   // 다시 보내기를 다 써도 못 보냄: 줄에 남겨 다음에 열 때. 그 전에 復原을 눌렀으면 아예 안 보냄
           expBusy = false;
           if (mine() && expUbar.want) {
-            recDrop(it.rid); dexDrop(dexLast); dexLast = [];
+            recDrop(it.rid);
             expUbar.want = false; expUbarHide(); e.done = false; renderExp(); toast(TXT.exp.undone); refreshBoot(true);
             return;
           }
@@ -6089,8 +6130,6 @@
   function expUndoGo(date, slot, ev) {
     if (expBusy || expUndoing) return;
     var ug = ++expUndoGen; expUndoAt = Date.now();
-    if (ev === '復原') dexDrop(dexLast);   // 改一下(지난 결정)는 서버 값이 바로잡는다
-    dexLast = [];
     var old = state.exp, sn = expSnapPeek(date, slot, Date.now()), fast = null;
     if (sn) {
       var oldDeck = expDeck;
@@ -6896,18 +6935,18 @@
     if (d.gtok || d.v.step !== 'champ' || !d.v.champ) return duoPickWait();
     var v = d.v, menu = duoName(v.champ), kind = duoCrowd(d) ? 'crowd' : 'duo';
     d.pickSent = duoPickKey(v);
-    celebrate(menu, psDuo(d, v));
-    var shown = lvGuessFill();
+    var got = celebrate(menu, psDuo(d, v)), shown = lvGuessFill();
     duoTake(v);
     recPut(kind, { id: v.id, menu: menu, stage: v.stage }, {
       ok: function (res) {
         if (res.lv) applyLevel(res.lv, false, shown);
+        dexSet(res.dex);
         if (duo === d) { d.pickSent = null; duoTake(res); if (res.already && res.rec && !res.rec.byMe) toast(fmt(duoTx(d).already, { by: res.rec.by || '' })); }
         refreshBoot(true);
       },
       fail: function (er) {
         if (duo === d) { d.pickSent = null; duoPoll(d); }
-        closeCel(); toast(fmt(TXT.recq.rejected, { menu: menu, msg: (er && er.message) || '' }), true);
+        dexDrop(got); closeCel(); toast(fmt(TXT.recq.rejected, { menu: menu, msg: (er && er.message) || '' }), true);
         refreshBoot(true);
       },
       late: function () { if (duo === d) { d.pickSent = null; duoPoll(d); } }   // 줄에 남겨 나중에 보냄: 방 화면은 서버 값으로 다시 조회(완료에 묶이지 않게)
@@ -6971,23 +7010,17 @@
     return u ? '<a class="ichip nr-map" href="' + esc(u) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(TXT.nr.map) + '</a>' : '';
   }
   // @tt-begin 糰糰 그림·방 참여자 줄(v2 블록 13)
-  // 코드 p<부품 0-9>c<김 띠 색 0-5>(서버 Users.gs ttSave와 같은 표). 그림 tt/base.png(기본 糰糰) + tt/nori.png(김 띠 모양, mask) + tt/p/<부품>.png
-  var TT_PARTS = ['', 'hat', 'beanie', 'ribbon', 'cat', 'chef', 'glasses', 'flower', 'phones', 'bowtie'];
-  var TT_PART_LV = [1, 2, 4, 6, 8, 10, 13, 16, 20, 25], TT_COLOR_LV = [1, 3, 7, 12, 18, 24];
-  var TT_COLORS = ['', '#e5534b', '#f29bb0', '#f2c14e', '#5b8def', '#9b7be0'];
-  // 부품 자리(糰糰 상자 % 기준, x·y = 부품 가운데, w = 너비, r = 각도). 숫자는 여기만 — 캡처(tools/v2block13_capture.js 꾸미기 장면)로 맞춘다
-  var TT_FIT = {
-    hat: { x: 50, y: 9, w: 60, r: -6 }, beanie: { x: 50, y: 12, w: 38, r: 0 }, ribbon: { x: 63, y: 17, w: 32, r: 18 },
-    cat: { x: 50, y: 19, w: 50, r: 0 }, chef: { x: 50, y: 8, w: 44, r: 0 }, glasses: { x: 50, y: 37, w: 50, r: 0 },
-    flower: { x: 33, y: 22, w: 24, r: -14 }, phones: { x: 50, y: 33, w: 72, r: 0 }, bowtie: { x: 50, y: 65, w: 28, r: 0 }
-  };
-  function ttParse(code) { var m = /^p([0-9])c([0-5])$/.exec(String(code || '')); return m ? { p: +m[1], c: +m[2] } : { p: 0, c: 0 }; }
+  // 코드 p<아이템 0-18>c<김 띠 색 0-5>(서버 Users.gs ttSave와 같은 표). 번호는 저장 값이라 바꾸지 않는다. 그림 = 입은 모습 통째 tt/w/<이름>.webp(작은 것 tt/w/s/)
+  // 아이템·열림 Lv 표: [이름, Lv]
+  var TT_ITEMS = [['base', 1], ['hat', 2], ['beanie', 4], ['ribbon', 6], ['cat', 8], ['chef', 10], ['glasses', 13], ['flower', 16], ['phones', 17], ['bowtie', 18],
+    ['cap', 5], ['santa', 3], ['frog', 12], ['wreath', 7], ['crown', 19], ['star', 15], ['scarf', 9], ['apron', 14], ['chop', 11]];
+  var TT_COLOR_LV = [1, 3, 7, 12, 18, 24], TT_COLORS = ['', '#e5534b', '#f29bb0', '#f2c14e', '#5b8def', '#9b7be0'];
+  function ttParse(code) { var m = /^p(1[0-8]|[0-9])c([0-5])$/.exec(String(code || '')); return m ? { p: +m[1], c: +m[2] } : { p: 0, c: 0 }; }
   function ttCode(p, c) { return 'p' + p + 'c' + c; }
+  function ttSrc(p, px) { return 'tt/w/' + (px > 60 ? '' : 's/') + TT_ITEMS[p][0] + '.webp'; }
   function ttHtml(code, px, cls) {
-    var t = ttParse(code), nm = TT_PARTS[t.p], f = nm && TT_FIT[nm];
-    return '<span class="tt' + (cls ? ' ' + cls : '') + '" style="--s:' + px + 'px" aria-hidden="true"><img class="tt-b" src="tt/base.png" alt="">' +
-      (TT_COLORS[t.c] ? '<i class="tt-n" style="background:' + TT_COLORS[t.c] + '"></i>' : '') +
-      (f ? '<img class="tt-p" src="tt/p/' + nm + '.png" alt="" style="left:' + f.x + '%;top:' + f.y + '%;width:' + f.w + '%;transform:translate(-50%,-50%) rotate(' + f.r + 'deg)">' : '') + '</span>';
+    var t = ttParse(code);
+    return '<span class="tt' + (cls ? ' ' + cls : '') + '" style="--s:' + px + 'px" aria-hidden="true"><i class="tt-n"' + (t.c ? ' style="background:' + TT_COLORS[t.c] + '"' : '') + '></i><img class="tt-b" src="' + ttSrc(t.p, px) + '" alt=""></span>';
   }
   function ttMine() { return state.myTt || ''; }
 
@@ -7013,10 +7046,10 @@
       now[m.k] = m.st;
       var pop = prev[m.k] && prev[m.k] !== m.st, nudge = !pop && anyDone && TT_WAITING[m.st];   // 톡이 흔들림에 덮이지 않게 이번 그림은 톡만
       return '<div class="ttm' + (m.x.me ? ' me' : '') + (pop ? ' pop' : '') + (nudge ? ' nudge' : '') + '" data-st="' + esc(m.st) + '">' +
-        '<span class="ttm-say">' + esc(L[m.st] || '') + '</span>' + ttHtml(m.x.me ? ttMine() || m.x.tt : m.x.tt, 44) +
+        '<span class="ttm-say">' + esc(L[m.st] || '') + '</span>' + ttHtml(m.x.me ? ttMine() || m.x.tt : m.x.tt, 54) +
         '<span class="ttm-name">' + esc(m.x.nickname) + (m.x.guest ? gstTag() : '') + '</span></div>';
     });
-    if (!duoCrowd(d) && v.partner && !v.partner.joined) cells.push('<div class="ttm ghost" data-st="door"><span class="ttm-say">' + esc(L.door) + '</span>' + ttHtml('', 44, 'off') + '<span class="ttm-name">' + esc(T.partner) + '</span></div>');
+    if (!duoCrowd(d) && v.partner && !v.partner.joined) cells.push('<div class="ttm ghost" data-st="door"><span class="ttm-say">' + esc(L.door) + '</span>' + ttHtml('', 54, 'off') + '<span class="ttm-name">' + esc(T.partner) + '</span></div>');
     d.ttSt = now;
     return '<div class="ttr" role="list" aria-label="' + esc(TXT.tt.rowLabel) + '">' + cells.join('') + '</div>';
   }
@@ -7246,32 +7279,88 @@
   $('duoIn').addEventListener('pointercancel', duoDragEnd);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && duo && duo.v && duoLive(duo.v)) { duoStopPoll(duo); duoPoll(duo); } });
   // @duo-end
-  // @ttx-begin 糰糰 꾸미기(Lv 화면)·새 부품 알림·수집 연출(v2 블록 13, 기기 저장소를 써서 @duo 블록 밖)
-  // ---- 꾸미기(Lv 화면 안) ----
-  function ttDressHtml() {
-    var L = state.level, lv = (L && L.lv) || 1, t = ttParse(ttMine()), D = TXT.tt;
-    var parts = TT_PARTS.map(function (nm, i) {
-      var lock = lv < TT_PART_LV[i];
-      return '<button type="button" class="ttd-c' + (t.p === i ? ' on' : '') + (lock ? ' lock' : '') + '" data-ttp="' + i + '"' + (lock ? ' aria-disabled="true"' : '') + ' aria-label="' + esc((i ? D.parts[i] : D.none) + (lock ? ' ' + fmt(D.lockAt, { n: TT_PART_LV[i] }) : '')) + '">' +
-        (i ? '<img src="tt/p/' + nm + '.png" alt="">' : '<span class="ttd-x">' + esc(D.none) + '</span>') + (lock ? '<small>' + esc(fmt(D.lockAt, { n: TT_PART_LV[i] })) + '</small>' : '') + '</button>';
+  // @ttx-begin 糰糰 꾸미기 창·새 아이템 알림·수집 연출(v2 블록 13, 기기 저장소를 써서 @duo 블록 밖)
+  // ---- 꾸미기 창(我的糰糰의 큰 糰糰을 누르면) ----
+  // 고르는 동안은 초안(ttDr.code)만 바뀐다. state.myTt·저장본·방 화면·서버는 確定 때만. base = 들어오기 전 모습(復原)
+  var ttDr = null;
+  function ttLv() { return (state.level && state.level.lv) || 1; }
+  /** 지금 입고 있는 것은 Lv가 내려갔어도(紀錄 지우기) 잠그지 않는다 — 서버 ttSave와 같은 규칙 */
+  function ttLockP(i) { return ttLv() < TT_ITEMS[i][1] && ttParse(ttDr && ttDr.base).p !== i; }
+  function ttLockC(i) { return ttLv() < TT_COLOR_LV[i] && ttParse(ttDr && ttDr.base).c !== i; }
+  function ttItemsHtml() {
+    var D = TXT.tt, t = ttParse(ttDr.code);
+    return TT_ITEMS.map(function (x, i) { return i; }).sort(function (a, b) { return TT_ITEMS[a][1] - TT_ITEMS[b][1]; }).map(function (i) {
+      var lock = ttLockP(i), at = fmt(D.lockAt, { n: TT_ITEMS[i][1] }), nm = i ? D.parts[i] : D.none;
+      return '<button type="button" class="ttd-c' + (t.p === i ? ' on' : '') + (lock ? ' lock' : '') + '" data-ttp="' + i + '" aria-pressed="' + (t.p === i) + '"' + (lock ? ' aria-disabled="true"' : '') + ' aria-label="' + esc(nm + (lock ? ' ' + at : '')) + '">' +
+        ttHtml(ttCode(i, 0), 60, lock ? 'sil' : '') + '<span>' + esc(lock ? fmt(TXT.lv.lvLabel, { n: TT_ITEMS[i][1] }) : nm) + '</span></button>';
     }).join('');
-    var cols = TT_COLORS.map(function (c, i) {
-      var lock = lv < TT_COLOR_LV[i];
-      return '<button type="button" class="ttd-k' + (t.c === i ? ' on' : '') + (lock ? ' lock' : '') + '" data-ttc="' + i + '" style="--k:' + (c || '#34443a') + '"' + (lock ? ' aria-disabled="true"' : '') + ' aria-label="' + esc(D.colors[i] + (lock ? ' ' + fmt(D.lockAt, { n: TT_COLOR_LV[i] }) : '')) + '">' + (lock ? '<small>' + esc(TT_COLOR_LV[i]) + '</small>' : '') + '</button>';
-    }).join('');
-    return '<div class="ttd"><div class="ttd-t">' + esc(D.title) + '</div><div class="ttd-pv">' + ttHtml(ttMine(), 96) + '</div><div class="ttd-ps">' + parts + '</div><div class="ttd-ks">' + cols + '</div></div>';
   }
-  function ttDressDraw() { var b = $('ttDress'); if (b) b.innerHTML = ttDressHtml(); }
-  function ttDressTap(ev) {
-    var el = ev.target.closest && ev.target.closest('[data-ttp],[data-ttc]'); if (!el || !token) return;
-    var L = state.level, lv = (L && L.lv) || 1, t = ttParse(ttMine());
-    if (el.dataset.ttp != null) { var p = +el.dataset.ttp; if (lv < TT_PART_LV[p]) return toast(fmt(TXT.tt.lockAt, { n: TT_PART_LV[p] })); t.p = t.p === p ? 0 : p; }
-    else { var c = +el.dataset.ttc; if (lv < TT_COLOR_LV[c]) return toast(fmt(TXT.tt.lockAt, { n: TT_COLOR_LV[c] })); t.c = c; }
-    var code = ttCode(t.p, t.c);
-    if (code === ttMine()) return;
+  function ttColorsHtml() {
+    var D = TXT.tt, t = ttParse(ttDr.code);
+    return TT_COLORS.map(function (c, i) {
+      var lock = ttLockC(i);
+      return '<button type="button" class="ttd-k' + (t.c === i ? ' on' : '') + (lock ? ' lock' : '') + '" data-ttc="' + i + '" aria-pressed="' + (t.c === i) + '" style="--k:' + (c || '#34443a') + '"' + (lock ? ' aria-disabled="true"' : '') + ' aria-label="' + esc(D.colors[i] + (lock ? ' ' + fmt(D.lockAt, { n: TT_COLOR_LV[i] }) : '')) + '">' + (lock ? '<small>' + esc(TT_COLOR_LV[i]) + '</small>' : '') + '</button>';
+    }).join('');
+  }
+  function ttOpen() {
+    if (!token || !state.level) return;
+    var now = ttParse(ttMine()); now = ttCode(now.p, now.c);
+    ttDr = { base: now, code: now };
+    $('ttTitle').textContent = TXT.tt.title;
+    $('ttUndo').innerHTML = chipIc('back') + esc(TXT.tt.undo); $('ttOk').textContent = TXT.tt.ok;
+    $('ttItems').innerHTML = ttItemsHtml(); $('ttColors').innerHTML = ttColorsHtml();
+    $('ttPv').innerHTML = ttHtml(now, 168);
+    ttDraw();
+    $('ttModal').style.display = 'flex';
+    $('ttItems').parentNode.scrollTop = 0;
+  }
+  function ttClose() { ttDr = null; $('ttModal').style.display = 'none'; }
+  /** 초안대로 미리보기·고른 표시만 바꿈(칸 그림은 다시 안 만들어 깜빡임 없음) */
+  function ttDraw() {
+    var t = ttParse(ttDr.code), pv = $('ttPv');
+    pv.querySelector('.tt-b').src = ttSrc(t.p, 168); pv.querySelector('.tt-n').style.background = TT_COLORS[t.c];
+    Array.prototype.forEach.call($('ttModal').querySelectorAll('[data-ttp],[data-ttc]'), function (b) {
+      var on = b.dataset.ttp != null ? +b.dataset.ttp === t.p : +b.dataset.ttc === t.c;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    });
+    $('ttUndo').disabled = ttDr.code === ttDr.base;
+  }
+  function ttTap(ev) {
+    var el = ev.target.closest && ev.target.closest('[data-ttp],[data-ttc]'); if (!el || !ttDr) return;
+    var t = ttParse(ttDr.code), p = el.dataset.ttp, c = el.dataset.ttc;
+    if (p != null) { p = +p; if (ttLockP(p)) return toast(fmt(TXT.tt.lockAt, { n: TT_ITEMS[p][1] })); t.p = p; }
+    else { c = +c; if (ttLockC(c)) return toast(fmt(TXT.tt.lockAt, { n: TT_COLOR_LV[c] })); t.c = c; }
+    ttDr.code = ttCode(t.p, t.c); ttDraw();
+  }
+  function ttConfirm() {
+    if (!ttDr || !token) return;
+    var code = ttDr.code, same = code === ttDr.base;
+    ttClose();
+    if (same) return;
     if (ttSv.ok == null) ttSv.ok = ttMine();
-    state.myTt = code; ttDressDraw(); cacheWrite();
+    state.myTt = code; renderProf();
+    fxCollect(document.querySelector('#pgDex.on .me-tt'), 8);
     ttSend(code);
+  }
+  $('ttModal').addEventListener('click', ttTap);
+  $('ttClose').addEventListener('click', ttClose);
+  $('ttUndo').addEventListener('click', function () { if (ttDr) { ttDr.code = ttDr.base; ttDraw(); } });
+  $('ttOk').addEventListener('click', ttConfirm);
+  /** 다음에 열리는 Lv의 아이템·색(없으면 다 열림) */
+  function ttNextHtml(lv) {
+    var next = 0;
+    TT_ITEMS.map(function (x) { return x[1]; }).concat(TT_COLOR_LV).forEach(function (n) { if (n > lv && (!next || n < next)) next = n; });
+    if (!next) return '<div class="me-next">' + esc(TXT.tt.allOpen) + '</div>';
+    var p = -1, c = TT_COLOR_LV.indexOf(next);
+    TT_ITEMS.forEach(function (x, i) { if (x[1] === next) p = i; });
+    return '<div class="me-next">' + (p > 0 ? ttHtml(ttCode(p, 0), 44, 'sil') : '<i class="ttd-dot" style="background:' + TT_COLORS[c] + '"></i>') + '<span>' + esc(fmt(TXT.tt.next, { name: ttNames(next).join('・') })) + '<small>' + esc(fmt(TXT.tt.lockAt, { n: next })) + '</small></span></div>';
+  }
+  /** 그 Lv에 열리는 것 이름들 */
+  function ttNames(n) {
+    var out = [];
+    TT_ITEMS.forEach(function (x, i) { if (i && x[1] === n) out.push(TXT.tt.parts[i]); });
+    TT_COLOR_LV.forEach(function (x, i) { if (i && x === n) out.push(TXT.tt.colors[i]); });
+    return out;
   }
   // 저장은 하나씩(연타하면 마지막 것만 이어서): 서버 잠금 순서가 뒤바뀌어 화면·서버가 어긋나지 않게. 실패로 끝나면 서버가 마지막으로 받은 값(ok)으로 되돌림
   var ttSv = { busy: false, next: null, ok: null, err: null, at: 0 };
@@ -7283,19 +7372,22 @@
     function done(er) {
       ttSv.busy = false; ttSv.err = er || null; ttSv.at = Date.now();
       if (ttSv.next) { var n = ttSv.next; ttSv.next = null; ttSend(n); return; }
-      if (ttSv.err) { state.myTt = ttSv.ok || ''; ttDressDraw(); cacheWrite(); toast((ttSv.err && ttSv.err.message) || TXT.tt.saveFail, true); }
-      ttSv.ok = null;
+      if (ttSv.err) {
+        var bad = state.myTt; state.myTt = ttSv.ok || ''; renderProf();
+        if (ttDr && ttDr.base === bad) { var b = ttParse(state.myTt); ttDr.base = ttCode(b.p, b.c); ttDraw(); }   // 저장 실패를 모르고 다시 열어 둔 창: 復原 기준만 실제 값으로
+        toast((ttSv.err && ttSv.err.message) || TXT.tt.saveFail, true);
+      }
+      ttSv.ok = null; cacheWrite();
     }
     api.withSuccessHandler(function (r) { ttSv.ok = (r && r.tt) || code; done(null); }).withFailureHandler(function (er) { done(er || {}); }).ttSave(token, code);
   }
-  /** Lv가 올라 새 부품·색이 열렸으면 한 번만(계정별 기억) 수집 연출 + 토스트 */
+  /** Lv가 올라 새 아이템·색이 열렸으면 한 번만(계정별 기억) 수집 연출 + 토스트 */
   function ttUnlockCheck(prev, lv) {
     if (!prev || !lv || !(lv.lv > prev.lv) || !token) return;
     var k = 'ttwhat.ttSeen.' + (state.meId || hash_(token)), seen = 0;
     try { seen = Number(localStorage.getItem(k)) || prev.lv; } catch (e) { seen = prev.lv; }
     var got = [];
-    TT_PART_LV.forEach(function (n, i) { if (i && n > seen && n <= lv.lv) got.push(TXT.tt.parts[i]); });
-    TT_COLOR_LV.forEach(function (n, i) { if (i && n > seen && n <= lv.lv) got.push(TXT.tt.colors[i]); });
+    for (var n = seen + 1; n <= lv.lv; n++) got = got.concat(ttNames(n));
     try { localStorage.setItem(k, String(lv.lv)); } catch (e) {}
     if (!got.length) return;
     setTimeout(function () { fxCollect(null, 8); toast(fmt(TXT.tt.newPart, { name: got.join('・') })); }, 900);
@@ -8107,7 +8199,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.21-b';
+  var APP_VERSION = '2026.12.22-a';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
