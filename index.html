@@ -281,6 +281,7 @@
     .me-tt .tt { transition: transform .15s; }
     .me-go { position: absolute; right: -14px; bottom: 14px; display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 0 12px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 800; }
     .me-go .ic { width: 14px; height: 14px; }
+    .me-nm { max-width: 100%; margin-bottom: 2px; font-size: 20px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
     .me-lv { font-size: 22px; font-weight: 800; line-height: 1.2; } .me-lv b { color: var(--accent); margin-right: 6px; }
     .me-bar { width: min(280px, 100%); height: 10px; margin: 8px 0 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
     .me-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
@@ -294,6 +295,11 @@
     .ttd-box { width: min(400px, 100%); display: flex; flex-direction: column; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); padding: 16px 14px 14px; }
     .ttd-box h2 { margin: 2px 34px 0; font-size: 18px; }
     .ttd-pv { flex: none; display: flex; justify-content: center; }
+    .ttd-nm { flex: none; display: flex; align-items: center; gap: 6px; width: min(230px, 100%); min-height: 44px; margin: 0 auto 10px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--muted); }
+    .ttd-nm:focus-within { border-color: var(--accent); }
+    .ttd-nm .ic { flex: none; width: 16px; height: 16px; }
+    .ttd-nm input { flex: 1 1 auto; min-width: 0; height: 42px; padding: 0 22px 0 0; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-size: 17px; font-weight: 800; text-align: center; }
+    .ttd-nm input::placeholder { color: var(--muted); font-weight: 700; }
     .ttd-scr { flex: 1 1 auto; min-height: 90px; overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
     .ttd-ps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
     /* .who-box button(큰 버튼 공통)을 이기려고 .who-box를 붙인다 */
@@ -1725,6 +1731,7 @@
       <button class="x-btn" id="ttClose" type="button" aria-label="關閉">✕</button>
       <h2 id="ttTitle"></h2>
       <div class="ttd-pv" id="ttPv"></div>
+      <label class="ttd-nm"><span id="ttNmIc" aria-hidden="true"></span><input id="ttName" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>
       <div class="ttd-scr"><div class="ttd-ps" id="ttItems"></div></div>
       <div class="ttd-ks" id="ttColors"></div>
       <div class="ttd-act"><button class="ttd-undo" id="ttUndo" type="button"></button><button class="ttd-ok" id="ttOk" type="button"></button></div>
@@ -2412,6 +2419,9 @@
       "open": "打扮",
       "undo": "復原",
       "ok": "確定",
+      "name": "糰糰",
+      "nameLabel": "幫糰糰取名字",
+      "nameLong": "名字最多 {n} 個字",
       "none": "不打扮",
       "parts": ["", "草帽", "毛帽", "蝴蝶結", "貓耳", "廚師帽", "墨鏡", "小花", "耳機", "領結", "棒球帽", "聖誕帽", "青蛙帽", "花冠", "皇冠", "星星髮夾", "圍巾", "圍裙", "筷子"],
       "colors": ["海苔", "紅色海苔", "粉紅海苔", "黃色海苔", "藍色海苔", "紫色海苔"],
@@ -2651,7 +2661,7 @@
     if (!token || !state.ctx) return;
     try {
       localStorage.setItem(CACHE_KEY, JSON.stringify({ v: 2, h: hash_(token), at: Date.now(),
-        me: { nickname: myNick() || '', oldWho: who, tt: (ttSv.ok != null ? ttSv.ok : state.myTt) || '', id: state.meId || '' },
+        me: { nickname: myNick() || '', oldWho: who, tt: (ttSv.ok ? ttSv.ok.tt : state.myTt) || '', ttn: (ttSv.ok ? ttSv.ok.n : state.myTtn) || '', id: state.meId || '' },
         app: { ctx: state.ctx, fixed: state.fixed, fixedCategories: state.fixedCategories, promotionCandidates: state.promotionCandidates },
         groups: state.groups, rec: state.recommended, recKey: state.recKey || '', recAt: state.recAt || 0, area: state.area, lv: state.level ? Object.assign({}, state.level, { pending: [] }) : null, pics: state.pics }));
     } catch (e) {}
@@ -2694,7 +2704,7 @@
     }
     if (!(rvQ && rvQ.length) && !rvBusy) { state.resv = boot.resv || null; renderResv(); }   // 考慮中 카드(서버 응답일 때만, 보관분에는 없음. 담기·빼기 보내는 중이면 그 결과를 기다림)
     state.pm = boot.prevMeal || null; renderPm();   // 「上一餐吃了什麼？」(서버 응답일 때만, 보관분에는 없음)
-    state.meId = (boot.me && boot.me.id) || ''; state.recap = boot.recap || null; renderRecap(); if (!ttFresh()) { state.myTt = (boot.me && boot.me.tt) || ''; renderProf(); }
+    state.meId = (boot.me && boot.me.id) || ''; state.recap = boot.recap || null; renderRecap(); if (!ttFresh()) { state.myTt = (boot.me && boot.me.tt) || ''; state.myTtn = (boot.me && boot.me.ttn) || ''; renderProf(); }
     if (Object.prototype.hasOwnProperty.call(boot, 'pics') && boot.pics) { state.pics = boot.pics; renderProf(); }   // 실패(null)면 저장본 값 그대로
     if (boot.ann) { state.ann = boot.ann; annDot(); }   // 更新通知 빨간 점
     cacheWrite();
@@ -2741,7 +2751,7 @@
   function relogin_() {   // 서버가 「그 토큰의 사용자 없음」이라고 한 경우만(기존 규칙)
     setDiag_('NO_USER — 서버가 토큰의 사용자 없음이라고 응답, 토큰 삭제');
     lsSet(TOKEN_KEY, ''); try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
-    cacheClear(); token = ''; state.ctx = null; state.appSig = ''; state.groups = null;
+    cacheClear(); token = ''; ttForget(); state.ctx = null; state.appSig = ''; state.groups = null;
     $('tabbar').classList.remove('on');
     $('main').innerHTML = LOADER_HTML;
     bootstrapIdentity(onIdentityReady);
@@ -3143,8 +3153,8 @@
     var L = state.level, el = $('prof');
     if (!L || !token || isClinic()) { el.hidden = true; return; }
     el.hidden = false;
-    el.innerHTML = '<button type="button" class="prof-b" data-pf="dex" aria-label="' + esc(TXT.tt.mine + ' · ' + fmt(TXT.lv.lvLabel, { n: L.lv }) + ' ' + L.name) + '">' + ttHtml(ttMine(), 48) +
-      '<span class="prof-mid"><span class="prof-ln"><span class="prof-lv">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</span><span class="prof-nm">' + esc(L.name) + '</span></span><span class="prof-bar"><i style="width:' + L.pct + '%"></i></span></span></button>';
+    el.innerHTML = '<button type="button" class="prof-b" data-pf="dex" aria-label="' + esc(TXT.tt.mine + ' · ' + fmt(TXT.lv.lvLabel, { n: L.lv }) + ' ' + ttMyName()) + '">' + ttHtml(ttMine(), 48) +
+      '<span class="prof-mid"><span class="prof-ln"><span class="prof-lv">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</span><span class="prof-nm">' + esc(ttMyName()) + '</span></span><span class="prof-bar"><i style="width:' + L.pct + '%"></i></span></span></button>';
     if (tab === 'dex') renderDexPage(false);
   }
   function lvTopHtml(L) {
@@ -5680,14 +5690,14 @@
   function renderDexPage(force) {
     var L = state.level, D = (state.pics && state.pics.dex) || [], box = $('dexPage');
     if (!token || isClinic()) { dexPageKey = ''; box.innerHTML = '<div class="empty">' + esc(TXT.dex.login) + '</div>'; return; }
-    var k = D.join(',') + '|' + (L ? L.lv + ':' + L.xp : '') + '|' + ttMine();
+    var k = D.join(',') + '|' + (L ? L.lv + ':' + L.xp : '') + '|' + ttMine() + '|' + ttMyName();
     if (!force && k === dexPageKey) return;
     dexPageKey = k;
     box.innerHTML = (L ? meTopHtml(L) : '') + '<h3>' + esc(TXT.dex.title) + '</h3>' + dexHtml();
   }
   function meTopHtml(L) {
     return '<div class="me-top"><button type="button" class="me-tt" data-ttopen="1" aria-label="' + esc(TXT.tt.title) + '">' + ttHtml(ttMine(), 200) + '<span class="me-go">' + chipIc('edit') + esc(TXT.tt.open) + '</span></button>' +
-      '<div class="me-lv"><b>' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</b>' + esc(L.name) + '</div><div class="me-bar"><i style="width:' + L.pct + '%"></i></div>' +
+      '<div class="me-nm">' + esc(ttMyName()) + '</div><div class="me-lv"><b>' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</b>' + esc(L.name) + '</div><div class="me-bar"><i style="width:' + L.pct + '%"></i></div>' +
       '<div class="me-need">' + (L.nextMin != null ? esc(lvExpText(L)) + '　' + esc(fmt(TXT.lv.need, { n: L.nextMin - L.xp, lv: L.nextLv || (L.lv + 1) })) : esc(TXT.lv.max)) + '</div>' + ttNextHtml(L.lv) +
       '<button type="button" class="ichip me-lvgo" data-lvopen="1">' + chipIc('cup') + esc(TXT.lv.title) + chipIc('next') + '</button></div>';
   }
@@ -7096,6 +7106,14 @@
     return '<span class="tt' + (cls ? ' ' + cls : '') + '" style="--s:' + px + 'px" aria-hidden="true"><i class="tt-n"' + (t.c ? ' style="background:' + TT_COLORS[t.c] + '"' : '') + '></i><img class="tt-b" src="' + ttSrc(t.p, px) + '" alt=""></span>';
   }
   function ttMine() { return state.myTt || ''; }
+  /** 내 糰糰 이름(본인 화면에만). 안 지었으면 「糰糰」 */
+  function ttMyName() { return state.myTtn || TXT.tt.name; }
+  var TT_NAME_MAX = 8;
+  /** 서버 Users.gs ttNameClean_과 같은 규칙. 보이는 글자가 없으면 '' */
+  function ttNameClean(v) {
+    var s = String(v).replace(/\s+/g, ' ').replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u115f\u1160\u200b\u200c\u200e\u200f\u2028-\u202e\u2060-\u206f\u3164\ufeff\uffa0]/g, '').replace(/ +/g, ' ').trim();
+    return s.replace(/[\u200d\ufe00-\ufe0f\s]/g, '') ? s : '';
+  }
 
   // ---- 방 참여자 줄 ----
   // 상태(서버 값 → 말풍선): 문 밖 대기(duo 빈 자리) · entered 입장 · swiping 고르는 중 · picking 투표 중 · done/picked 투표 끝 · in(冠軍·끝) 결정 완료 · out 다음 판 · none 결과 없음
@@ -7354,7 +7372,7 @@
   // @duo-end
   // @ttx-begin 糰糰 꾸미기 창·새 아이템 알림·수집 연출(v2 블록 13, 기기 저장소를 써서 @duo 블록 밖)
   // ---- 꾸미기 창(我的糰糰의 큰 糰糰을 누르면) ----
-  // 고르는 동안은 초안(ttDr.code)만 바뀐다. state.myTt·저장본·방 화면·서버는 確定 때만. base = 들어오기 전 모습(復原)
+  // 고르는 동안은 초안(ttDr.code·name)만 바뀐다. state.myTt·myTtn·저장본·방 화면·서버는 確定 때만. base·baseN = 들어오기 전 모습·이름(復原)
   var ttDr = null;
   function ttLv() { return (state.level && state.level.lv) || 1; }
   /** 지금 입고 있는 것은 Lv가 내려갔어도(紀錄 지우기) 잠그지 않는다 — 서버 ttSave와 같은 규칙 */
@@ -7378,11 +7396,12 @@
   function ttOpen() {
     if (!token || !state.level) return;
     var now = ttParse(ttMine()); now = ttCode(now.p, now.c);
-    ttDr = { base: now, code: now };
+    ttDr = { base: now, code: now, baseN: state.myTtn || '', name: state.myTtn || '' };
     $('ttTitle').textContent = TXT.tt.title;
     $('ttUndo').innerHTML = chipIc('back') + esc(TXT.tt.undo); $('ttOk').textContent = TXT.tt.ok;
     $('ttItems').innerHTML = ttItemsHtml(); $('ttColors').innerHTML = ttColorsHtml();
     $('ttPv').innerHTML = ttHtml(now, 168);
+    $('ttNmIc').innerHTML = chipIc('edit'); $('ttName').placeholder = TXT.tt.name; $('ttName').setAttribute('aria-label', TXT.tt.nameLabel); $('ttName').value = ttDr.name;
     ttDraw();
     $('ttModal').style.display = 'flex';
     $('ttItems').parentNode.scrollTop = 0;
@@ -7396,8 +7415,9 @@
       var on = b.dataset.ttp != null ? +b.dataset.ttp === t.p : +b.dataset.ttc === t.c;
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
     });
-    $('ttUndo').disabled = ttDr.code === ttDr.base;
+    ttUndoSync();
   }
+  function ttUndoSync() { $('ttUndo').disabled = ttDr.code === ttDr.base && ttDr.name === ttDr.baseN; }
   function ttTap(ev) {
     var el = ev.target.closest && ev.target.closest('[data-ttp],[data-ttc]'); if (!el || !ttDr) return;
     var t = ttParse(ttDr.code), p = el.dataset.ttp, c = el.dataset.ttc;
@@ -7407,18 +7427,26 @@
   }
   function ttConfirm() {
     if (!ttDr || !token) return;
-    var code = ttDr.code, same = code === ttDr.base;
+    var ch = {}, n = ttNameClean($('ttName').value);
+    if (Array.from(n).length > TT_NAME_MAX) return toast(fmt(TXT.tt.nameLong, { n: TT_NAME_MAX }), true);
+    if (ttDr.code !== ttDr.base) ch.code = ttDr.code;
+    if (n !== ttDr.baseN) ch.name = n;
+    $('ttName').blur();
     ttClose();
-    if (same) return;
-    if (ttSv.ok == null) ttSv.ok = ttMine();
-    state.myTt = code; renderProf();
+    if (ch.code == null && ch.name == null) return;
+    if (!ttSv.ok) ttSv.ok = { tt: ttMine(), n: state.myTtn || '' };
+    if (ch.code != null) state.myTt = ch.code;
+    if (ch.name != null) state.myTtn = ch.name;
+    renderProf();
     fxCollect(document.querySelector('#pgDex.on .me-tt'), 8);
-    ttSend(code);
+    ttSend(ch);
   }
   $('ttModal').addEventListener('click', ttTap);
   $('ttClose').addEventListener('click', ttClose);
-  $('ttUndo').addEventListener('click', function () { if (ttDr) { ttDr.code = ttDr.base; ttDraw(); } });
+  $('ttUndo').addEventListener('click', function () { if (ttDr) { ttDr.code = ttDr.base; ttDr.name = ttDr.baseN; $('ttName').value = ttDr.baseN; ttDraw(); } });
   $('ttOk').addEventListener('click', ttConfirm);
+  $('ttName').addEventListener('input', function () { if (ttDr) { ttDr.name = $('ttName').value; ttUndoSync(); } });
+  $('ttName').addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229) { ev.preventDefault(); $('ttName').blur(); } });
   /** 다음에 열리는 Lv의 아이템·색(없으면 다 열림) */
   function ttNextHtml(lv) {
     var next = 0;
@@ -7439,20 +7467,35 @@
   var ttSv = { busy: false, next: null, ok: null, err: null, at: 0 };
   /** 꾸미기를 보내는 중이거나 막 보냈으면(15초) 그 전에 읽힌 부팅 답이 화면 값을 옛 것으로 덮지 않게 */
   function ttFresh() { return ttSv.busy || Date.now() - ttSv.at < 15000; }
-  function ttSend(code) {
-    if (ttSv.busy) { ttSv.next = code; return; }
+  /** 로그아웃: 다음에 로그인하는 사람에게 앞 사람 糰糰·이름이 안 남게 */
+  function ttForget() { state.myTt = ''; state.myTtn = ''; ttSv = { busy: false, next: null, ok: null, err: null, at: 0 }; if (ttDr) ttClose(); }
+  /** ch = {code, name} 중 바뀐 것만. 안 바꾼 칸은 null로 보내 다른 기기에서 바꾼 값을 덮지 않는다 */
+  function ttSend(ch) {
+    if (ttSv.busy) { ttSv.next = Object.assign(ttSv.next || {}, ch); return; }
     ttSv.busy = true;
+    var sv = ttSv;
     function done(er) {
+      if (sv !== ttSv) return;   // 보내는 사이 로그아웃함
       ttSv.busy = false; ttSv.err = er || null; ttSv.at = Date.now();
-      if (ttSv.next) { var n = ttSv.next; ttSv.next = null; ttSend(n); return; }
-      if (ttSv.err) {
-        var bad = state.myTt; state.myTt = ttSv.ok || ''; renderProf();
-        if (ttDr && ttDr.base === bad) { var b = ttParse(state.myTt); ttDr.base = ttCode(b.p, b.c); ttDraw(); }   // 저장 실패를 모르고 다시 열어 둔 창: 復原 기준만 실제 값으로
-        toast((ttSv.err && ttSv.err.message) || TXT.tt.saveFail, true);
+      if (ttSv.next) { var n = er ? Object.assign({}, ch, ttSv.next) : ttSv.next; ttSv.next = null; ttSend(n); return; }   // 앞 것이 실패했으면 그 변경도 함께 다시
+      var bad = state.myTt, badN = state.myTtn || '';
+      state.myTt = ttSv.ok.tt; state.myTtn = ttSv.ok.n;
+      if (bad !== state.myTt || badN !== state.myTtn) renderProf();
+      if (ttDr) {   // 저장 답을 모르고 다시 열어 둔 창: 復原 기준만 실제 값으로
+        var b = ttParse(state.myTt);
+        if (ttDr.base === bad) ttDr.base = ttCode(b.p, b.c);
+        if (ttDr.baseN === badN) ttDr.baseN = state.myTtn;
+        ttDraw();
       }
+      if (ttSv.err) toast((ttSv.err && ttSv.err.message) || TXT.tt.saveFail, true);
       ttSv.ok = null; cacheWrite();
     }
-    api.withSuccessHandler(function (r) { ttSv.ok = (r && r.tt) || code; done(null); }).withFailureHandler(function (er) { done(er || {}); }).ttSave(token, code);
+    api.withSuccessHandler(function (r) {
+      r = r || {};
+      if (sv !== ttSv) return;
+      ttSv.ok = { tt: r.tt != null ? r.tt : ch.code != null ? ch.code : ttSv.ok.tt, n: r.name != null ? r.name : ch.name != null ? ch.name : ttSv.ok.n };
+      done(null);
+    }).withFailureHandler(function (er) { done(er || {}); }).ttSave(token, ch.code != null ? ch.code : null, ch.name != null ? ch.name : null);
   }
   /** Lv가 올라 새 아이템·색이 열렸으면 한 번만(계정별 기억) 수집 연출 + 토스트 */
   function ttUnlockCheck(prev, lv) {
@@ -8207,7 +8250,7 @@
           if (seq !== bootSeq) return;
           if (isNoUser_(e)) {   // 서버가 확실히 "없는 토큰"이라고 한 경우에만 지운다
             setDiag_('NO_USER — 서버가 토큰의 사용자 없음이라고 응답, 토큰 삭제');
-            lsSet(TOKEN_KEY, ''); cacheClear(); token = ''; state.ctx = null; state.appSig = ''; state.groups = null;
+            lsSet(TOKEN_KEY, ''); cacheClear(); token = ''; ttForget(); state.ctx = null; state.appSig = ''; state.groups = null;
             $('tabbar').classList.remove('on');
             bootstrapIdentity(cb); return;
           }
@@ -8272,7 +8315,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.22-b';
+  var APP_VERSION = '2026.12.22-c';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -9353,7 +9396,7 @@
     var saved = lsGet(TOKEN_KEY);
     var c = saved ? cacheRead(saved) : null;
     if (!c) return;
-    applyIdentity(saved, { nickname: c.me.nickname, oldWho: c.me.oldWho }); state.myTt = c.me.tt || ''; state.meId = state.meId || c.me.id || '';
+    applyIdentity(saved, { nickname: c.me.nickname, oldWho: c.me.oldWho }); state.myTt = c.me.tt || ''; state.myTtn = c.me.ttn || ''; state.meId = state.meId || c.me.id || '';
     var mn = mealOf(twNow());
     if (c.app && c.app.ctx && c.app.ctx.date === mn.date && !(mn.current && c.app.ctx.slot !== mn.current)) {   // 끼니 날짜(00:00~02:59는 전날)·지금 끼니가 같을 때만(점심 저장본을 저녁에 열면 저장본 길)
       state.ctx = c.app.ctx; state.fixed = c.app.fixed || []; state.fixedCategories = c.app.fixedCategories || [];
