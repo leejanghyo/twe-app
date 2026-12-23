@@ -8374,7 +8374,7 @@
 
   var signupPre = null, signupWait = false;
   function signupPreload(me) {
-    var p = signupPre = { tok: me.token, boot: null, at: 0, done: false, cb: null, area: null, areaDone: false, areaCb: null };
+    var p = signupPre = { tok: me.token, gen: expGen, boot: null, at: 0, done: false, cb: null, area: null, areaDone: false, areaCb: null };
     function end(b) { p.boot = b; p.at = Date.now(); p.done = true; if (p.cb) p.cb(); }
     api.withSuccessHandler(end).withFailureHandler(function () { end(null); }).getBootstrap(me.token, document.body.dataset.day || '', '');
     function areaEnd(d) { p.area = d; p.areaDone = true; if (p.areaCb) p.areaCb(); }
@@ -8397,7 +8397,7 @@
       if (token !== me.token || !signupWait) return;
       // 그 사이 카드로 기록했으면 미리 받은 답은 기록 전 상태라 다시 받는다
       if (!p || !p.boot || expBusy || (state.exp && state.exp.done)) { signupBoot(); return; }
-      state.bootAt = p.at; expBootGen = expGen;
+      state.bootAt = p.at; expBootGen = p.gen;
       applyIdentity(me.token, p.boot.me); signupApply(p.boot);
       if (Date.now() - p.at > 60000) refreshBoot(true);
     }
@@ -8428,7 +8428,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.23-b';
+  var APP_VERSION = '2026.12.23-c';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
