@@ -1841,7 +1841,7 @@
   // @apito-begin 화면 잠금 뒤에 있는 요청만 시간 제한(아이폰은 앱을 내렸다 올리면 답이 영영 안 올 때가 있음). 넘으면 TIMEOUT 실패, 늦은 답은 버림.
   // 기록은 rid(서버 잠금 안 6시간 캐시·시트 지문)로 한 번만 쓰인다. expLog의 cid 거르기는 잠금 밖이라, 첫 요청이 서버에서 아직 도는 중에 다시 보낸 것이 겹치면
   // 實驗紀錄 看過·對決 행이 두 번 들어갈 수 있다(식사 紀錄은 아님). expUndo는 rid가 없어 넣지 않는다. 쓰기 요청을 여기 더할 땐 서버 중복 막기부터 확인.
-  var API_TO = { getBootstrap: 20000, expAccept: 30000, duoPick: 30000, crowdPick: 30000, backfillRecord: 30000, expLog: 30000, ttSave: 25000 };
+  var API_TO = { getBootstrap: 20000, expAccept: 30000, duoPick: 30000, crowdPick: 30000, backfillRecord: 30000, expLog: 30000, ttSave: 25000, claimAccount: 30000, setUserNickname: 30000 };
   var api = (function () {
     function make(onOk, onFail) {
       return new Proxy({}, {
@@ -2696,6 +2696,7 @@
     if (boot.area) { state.area = boot.area; renderAreaLabel(); }
     $('tabbar').classList.add('on');
     recKick();   // 지난번에 못 보낸 기록(v2 블록 9)
+    nickSend();
     if (boot.level) applyLevel(boot.level, true);   // 서버가 준 요약 1칸(프로필 줄). 새 勳章 한마디는 서버 응답일 때만
     if (Object.prototype.hasOwnProperty.call(boot, 'exp') && !expBusy && !expUndoing) {   // 실험 모드 카드 더미(플래그 계정만). 저장본을 먼저 그렸으면 여기서 서버 답으로 바꾼다
       var eg = expBootGen; expBootGen = -1;
@@ -2747,6 +2748,7 @@
   }
   // 탭 전환·앱 복귀 때 조용히 갱신(15초 안에 이미 받았으면 생략)
   function refreshBoot(force) {
+    if (token && !state.ctx && signupWait && force) { signupBoot(); return; }   // 入門 카드로 첫 답보다 먼저 기록한 때
     if (!token || !state.ctx) return;
     if (slotSw) { slotSw.refresh = true; return; }   // 끼니 바꾸는 중엔 옛 끼니로 끼어들지 않고(그 답을 버리게 됨) 끝난 뒤 한 번
     if (!force && Date.now() - state.bootAt < 15000) return;
@@ -3973,14 +3975,22 @@
     body.innerHTML = html;
   }
   function areaName(id) { var a = (areaUI.data.areas || []).filter(function (x) { return x.id === id; })[0]; return a ? a.name : id; }
-  function openAreaModal(first) {
+  function openAreaModal(first, pre) {
     if (!token) return;
     areaUI = { data: null, sel: [], first: !!first, busy: false };
     $('areaModal').style.display = 'flex'; areaRender();
-    api.withSuccessHandler(function (d) {
+    var ui = areaUI;
+    function got(d) {
+      if (ui !== areaUI) return;
       areaUI.data = d; areaUI.sel = d.mode === 'all' ? [] : d.mine.slice();
       areaRender();
-    }).withFailureHandler(function (e) {
+    }
+    if (pre) {
+      var use = function () { if (ui !== areaUI || $('areaModal').style.display === 'none') return; if (pre.area) got(pre.area); else openAreaModal(first); };
+      if (pre.areaDone) use(); else pre.areaCb = use;
+      return;
+    }
+    api.withSuccessHandler(got).withFailureHandler(function (e) {
       $('areaBody').innerHTML = '<div class="nick-err">' + esc((e && e.message) || TXT.toast.loadFail) + '</div><div class="nick-actions"><button class="btn n-cancel" id="areaCancel" type="button">關閉</button></div>';
     }).getMyAreas(token);
   }
@@ -3990,7 +4000,7 @@
     areaUI.busy = true; areaRender();
     api.withSuccessHandler(function (r) {
       areaUI.busy = false;
-      state.area = { ids: r.mine, names: r.names, mode: r.mode };
+      state.area = { ids: r.mine, names: r.names, mode: r.mode }; if (signupWait) state.areaMine = state.area;
       state.recFetched = false; state.recommended = []; state.recPage = 0; state.recLoadErr = '';   // 지역이 바뀌었으니 추천 목록을 새로 받는다
       cacheWrite(); renderAreaLabel(); areaClose();
       if (tab === 'rec') { renderRec(); ensureRec(); } 
@@ -8315,9 +8325,92 @@
   function applyIdentity(tok, me) {
     token = tok; lsSet(TOKEN_KEY, tok);
     who = me.oldWho || '';
+    var nk = nickOver(tok); if (nk) me.nickname = nk;
     if (isLegacy()) WHO_NAME[who] = me.nickname || '';
     else if (!isClinic()) myIdentityNick = me.nickname || '';
   }
+
+  // @signup-begin 가입 직후: 暱稱을 쓰는 동안 첫 답을 미리 받고, 늦으면 入門 카드부터 보인다
+  // 暱稱은 보내기 전에 기기에 남기고 서버가 받은 뒤에만 지운다(보내는 중 앱을 닫아도 다음에 열 때 다시). h = 그 계정 토큰 해시
+  var NICK_PEND_KEY = 'ttwhat.nickPend', NICK_WAIT_MS = [2000, 5000, 15000], nickBusy = false, nickTry = 0, nickT = 0, nickSaved = null;
+  function nickPend(tok) { try { var x = JSON.parse(localStorage.getItem(NICK_PEND_KEY) || 'null'); return x && x.n && x.h === hash_(tok) ? x : null; } catch (e) { return null; } }
+  /** 저장 전에 출발한 부팅 답(최대 20초)이 늦게 와서 옛 暱稱으로 덮지 않게, 저장 뒤 30초까지 */
+  function nickOver(tok) {
+    var x = nickPend(tok) || nickSaved;
+    return x && x.h === hash_(tok) && (!x.at || Date.now() - x.at < 30000) ? x.n : '';
+  }
+  function nickPut(tok, n) { nickSaved = { h: hash_(tok), n: n }; try { localStorage.setItem(NICK_PEND_KEY, JSON.stringify({ h: hash_(tok), n: n })); } catch (e) {} }
+  function nickDrop() { try { localStorage.removeItem(NICK_PEND_KEY); } catch (e) {} }
+  function nickSend() {
+    var tok = token, x = tok && (nickPend(tok) || (nickSaved && !nickSaved.at && nickSaved.h === hash_(tok) ? nickSaved : null));
+    if (!x || nickBusy || nickT) return;
+    nickBusy = true;
+    api.withSuccessHandler(function (r) {
+      nickBusy = false; nickTry = 0;
+      nickSaved = { h: x.h, n: (r && r.nickname) || x.n, at: Date.now() }; nickDrop();
+      if (token === tok) cacheWrite();
+    }).withFailureHandler(function (e) {
+      nickBusy = false;
+      if (recRetryable(e)) { if (nickTry < NICK_WAIT_MS.length) nickT = setTimeout(function () { nickT = 0; nickSend(); }, NICK_WAIT_MS[nickTry++]); else nickTry = 0; return; }
+      nickSaved = null; nickDrop();
+      if (token === tok) { toast((e && e.message) || TXT.toast.err, true); refreshBoot(true); }
+    }).setUserNickname(tok, x.n);
+  }
+  window.addEventListener('online', nickSend);
+
+  // 가입 답을 못 받아 다시 누를 때 서버가 같은 가입인지 알아보는 번호(PIN은 안 남김, 서버가 PIN도 맞는지 본다)
+  var CLAIM_RID_KEY = 'ttwhat.claimRid', claimRidMem = null;
+  function claimRid(acc) {
+    var x = claimRidMem; try { x = JSON.parse(localStorage.getItem(CLAIM_RID_KEY) || 'null') || x; } catch (e) {}
+    if (!x || x.a !== acc || !(Date.now() - x.at < 5 * 3600 * 1000)) {
+      x = { a: acc, at: Date.now(), r: '' };
+      while (x.r.length < 24) x.r += Math.random().toString(36).slice(2, 10);
+      x.r = x.r.slice(0, 24);
+    }
+    claimRidMem = x; try { localStorage.setItem(CLAIM_RID_KEY, JSON.stringify(x)); } catch (e) {}
+    return x.r;
+  }
+  function claimRidDrop() { claimRidMem = null; try { localStorage.removeItem(CLAIM_RID_KEY); } catch (e) {} }
+
+  var signupPre = null, signupWait = false;
+  function signupPreload(me) {
+    var p = signupPre = { tok: me.token, boot: null, at: 0, done: false, cb: null, area: null, areaDone: false, areaCb: null };
+    function end(b) { p.boot = b; p.at = Date.now(); p.done = true; if (p.cb) p.cb(); }
+    api.withSuccessHandler(end).withFailureHandler(function () { end(null); }).getBootstrap(me.token, document.body.dataset.day || '', '');
+    function areaEnd(d) { p.area = d; p.areaDone = true; if (p.areaCb) p.areaCb(); }
+    api.withSuccessHandler(areaEnd).withFailureHandler(function () { areaEnd(null); }).getMyAreas(me.token);
+  }
+  /** 처음부터 다시 받기(다시 시도·연결되면 이어 받기는 bootstrapIdentity가 함) */
+  function signupBoot() { if (lsGet(TOKEN_KEY)) bootstrapIdentity(signupApply); else fetchBoot(''); }
+  function signupApply(b) {
+    signupWait = false;
+    if (state.areaMine) b.area = state.areaMine;   // 미리 받은 답보다 나중에 고른 地區
+    applyBoot(b);
+  }
+  function signupEnter(me) {
+    var p = signupPre && signupPre.tok === me.token ? signupPre : null, cb = pendingBootstrapCb;
+    signupPre = null; pendingBootstrapCb = null;
+    gstSave(null); $('guestModal').style.display = 'none';
+    applyIdentity(me.token, me);
+    signupWait = true; state.areaMine = null;
+    function take() {
+      if (token !== me.token || !signupWait) return;
+      // 그 사이 카드로 기록했으면 미리 받은 답은 기록 전 상태라 다시 받는다
+      if (!p || !p.boot || expBusy || (state.exp && state.exp.done)) { signupBoot(); return; }
+      state.bootAt = p.at; expBootGen = expGen;
+      applyIdentity(me.token, p.boot.me); signupApply(p.boot);
+      if (Date.now() - p.at > 60000) refreshBoot(true);
+    }
+    if (p && p.boot) take();
+    else {
+      if (me.exp && me.exp.list && me.exp.list.length) { state.groups = []; state.exp = me.exp; $('tabbar').classList.add('on'); renderTop(); renderExp(); }
+      if (p && !p.done) p.cb = take; else take();   // 미리 받기가 이미 실패했으면 cb는 다시 안 불린다
+    }
+    if (cb) cb(null, true);
+    nickSend();
+    openAreaModal(true, p);
+  }
+  // @signup-end
 
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && identityRetryCb) { var c = identityRetryCb; identityRetryCb = null; bootstrapIdentity(c); }
@@ -8335,7 +8428,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.23-a';
+  var APP_VERSION = '2026.12.23-b';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -8452,11 +8545,11 @@
       .withSuccessHandler(function (me) {
         $('claimSave').disabled = false;
         $('claimModal').style.display = 'none';
-        claimedMe = me;
+        claimedMe = me; claimRidDrop(); signupPreload(me);
         openNickEditor(true);   // 가입 직후 한 번만: 暱稱(기본값=帳號) 확인
       })
-      .withFailureHandler(function (e) { $('claimSave').disabled = false; $('claimErr').textContent = e.message || '註冊失敗'; })
-      .claimAccount(acc, pin, '');
+      .withFailureHandler(function (e) { $('claimSave').disabled = false; $('claimErr').textContent = e.code === 'NETWORK' || e.code === 'TIMEOUT' ? '網路不穩，請再按一次（不會重複註冊）' : e.message || '註冊失敗'; })
+      .claimAccount(acc, pin, '', claimRid(acc));
   }
   $('claimSave').addEventListener('click', claimIdentity);
   $('claimAccount').addEventListener('keydown', function (e) {
@@ -8546,15 +8639,10 @@
     }
     if (claimedMe) {   // 가입 직후 최초 설정
       var me0 = claimedMe;
-      $('nickSave').disabled = true;
-      api
-        .withSuccessHandler(function (res) {
-          claimedMe = null; closeNickEditor();
-          $('nickSave').textContent = '儲存'; $('nickCancel').style.display = '';
-          me0.nickname = res.nickname; finishIdentity(me0); openAreaModal(true);   // 새 가입 직후에만(기존 계정 로그인은 안 띄움): 지역을 한 번 묻고, 닫으면 소개 화면(introOpen)으로 이어진다
-        })
-        .withFailureHandler(function (e) { $('nickSave').disabled = false; $('nickErr').textContent = e.message || '儲存失敗'; })
-        .setUserNickname(me0.token, v);
+      claimedMe = null; closeNickEditor();
+      $('nickSave').textContent = '儲存'; $('nickCancel').style.display = '';
+      if (v !== me0.nickname) { nickPut(me0.token, v); me0.nickname = v; }
+      signupEnter(me0);   // 새 가입 직후에만: 지역을 한 번 묻고, 닫으면 소개 화면(introOpen)으로 이어진다
       return;
     }
     $('nickSave').disabled = true;
@@ -9399,10 +9487,10 @@
   });
 
   // 첫 화면: 저장해 둔 데이터가 있으면 먼저 보여 주고(즉시), 서버 응답(getBootstrap 1회)이 오면 조용히 갱신한다
-  function onIdentityReady(boot) {
+  function onIdentityReady(boot, noFetch) {
     // 진료실 PC 첫 접속: 이름이 없으면 한 번 입력받는다 (취소해도 상단 배너 버튼으로 언제든 입력 가능)
     if (isClinic() && !clinicName) openNickEditor();
-    if (boot) applyBoot(boot); else fetchBoot(document.body.dataset.slot || '');
+    if (boot) applyBoot(boot); else if (!noFetch) fetchBoot(document.body.dataset.slot || '');
     if (pendingDuo) duoJoinLink('duo');   // ?duo=코드(兩個人 링크)로 열었으면 로그인/가입 직후 그 세션으로
     else if (pendingCrowd) duoJoinLink('crowd');   // ?crowd=코드(一群人 링크)
     else if (pendingJoin) openInvite();   // ?join=초대코드 로 열었으면 로그인/가입 직후 초대 화면
