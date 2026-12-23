@@ -745,9 +745,10 @@
     .rc .rc-x .ic { width: 18px; height: 18px; }
     .rc .rc-big { display: block; width: min(190px, 60%); aspect-ratio: 1; object-fit: contain; margin: 2px auto 6px; pointer-events: none; }
     .rc .rc-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-    .rc .rc-t { min-width: 0; min-height: 88px; padding: 4px 2px 6px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; line-height: 1.25; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .rc .rc-t { min-width: 0; min-height: 88px; padding: 4px 2px 6px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; line-height: 1.25; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
     .rc .rc-t img { width: 52px; height: 52px; object-fit: contain; pointer-events: none; }
     .rc .rc-t span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+    @media (max-height: 620px) { .rc .rc-g { gap: 6px; margin-top: 8px; } .rc .rc-t { min-height: 70px; padding: 2px 2px 4px; } .rc .rc-t img { width: 42px; height: 42px; } .rc .rc-r { margin-top: 8px; } }
     .rc .rc-t:active, .rc .rc-b:active { transform: scale(.96); }
     .rc .rc-t:disabled { opacity: .4; cursor: default; }
     .rc .rc-r { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
@@ -2524,10 +2525,8 @@
       "other": "吃別的",
       "ask": "{when}吃了什麼？",
       "more": "{when}還吃了什麼？",
-      "cook": "自己煮",
-      "bring": "家裡帶的",
       "none": "沒吃",
-      "self": "自己寫",
+      "self": "自己填",
       "skip": "這餐不記",
       "close": "關閉",
       "done": "記下了",
@@ -7943,8 +7942,9 @@
   });
   // @rc-begin 먹은 것 기록 카드(v2 블록 22 D30): 첫 화면 카드 상자 맨 앞 1장. 묻는 것은 서버가 준 바로 앞 끼니 하나뿐
   // rc.items = 이번에 이 카드로 남긴 것(그 끼니 줄 「✓ … 復原」), rc.on = 카드가 나와 있음, rc.sw = 카드를 막 넘긴 순간(넘기는 중엔 이때만 끼어듦)
-  var RC_DONE_KEY = 'ttwhat.rcDone', RC_IN_MS = 600, RC_TAP_MS = 400, RC_TILES = 8, RC_NONE = '不吃';   // 不吃 = 설정 「不算菜單」 이름(추천·회고에서 빠짐)
-  var RC_CATS = [['麵', 'dry_noodle'], ['飯', 'braised_pork_rice'], ['便當', 'bento'], ['火鍋', 'hot_pot'], ['速食', 'burger'], ['小吃', 'xiaochi']];
+  var RC_DONE_KEY = 'ttwhat.rcDone', RC_IN_MS = 600, RC_TAP_MS = 400, RC_NONE = '不吃';   // 不吃 = 설정 「不算菜單」 이름(추천·회고에서 빠짐)
+  // 서버가 칸(prevMeal.tiles)을 안 준 때만 쓰는 기본 칸
+  var RC_KINDS = [['自己煮', 'stir_fry'], ['家裡帶的', 'home_food'], ['麵', 'dry_noodle'], ['飯', 'braised_pork_rice'], ['便當', 'bento'], ['漢堡', 'burger'], ['披薩', 'pizza'], ['咖哩', 'curry_rice'], ['火鍋', 'hot_pot'], ['水餃', 'dumplings'], ['炸雞', 'fried_chicken'], ['零食', 'dessert']];
   var rc = rcNew(''), rcTill = 0, rcEat = false, rcDown = false, rcWait = false;
   function rcNew(k) { return { k: k, tk: token, pm: null, on: false, grid: false, add: false, sw: false, items: [], back: '', t: 0 }; }
   function rcK(pm) { return hash_(token || '') + '|' + pm.date + '|' + pm.slot; }
@@ -7989,15 +7989,11 @@
   function rcUp() { if (!rcDown) return; rcDown = false; if (rcWait) { rcWait = false; setTimeout(rcSync, 60); } }   // 60ms: 그 누름의 click이 먼저 끝나게
   document.addEventListener('pointerup', rcUp, true);
   document.addEventListener('pointercancel', rcUp, true);
-  /** 그림 칸: 自己煮·家裡帶的 + 그 끼니에 자주 먹은 것 + 남는 칸은 큰 종류 */
+  /** 요리 종류 칸. 그림이 없는 종류는 글자만 */
   function rcTiles(pm) {
-    var T = TXT.rc, f = (pm.freq || []).map(String), out = [], have = {};
-    function add(n, id) { if (n && !have[n] && out.length < RC_TILES) { have[n] = 1; out.push({ menu: n, pic: id || picOf(n, '') }); } }
-    add(T.cook, 'stir_fry');
-    add(f.filter(function (n) { return n.indexOf('家裡帶') >= 0; })[0] || T.bring, 'home_food');
-    f.forEach(function (n) { add(n); });
-    RC_CATS.forEach(function (c) { add(c[0], c[1]); });
-    return out;
+    return (Array.isArray(pm.tiles) && pm.tiles.length ? pm.tiles : RC_KINDS).map(function (t) {
+      return { menu: String(t[0]), pic: PIC_IDS.indexOf(t[1]) >= 0 ? t[1] : '' };
+    });
   }
   function rcHtml(e) {
     var T = TXT.rc, pm = rc.pm, w = pmLabel(pm), c = pm.champ, q, h;
@@ -8008,7 +8004,7 @@
     } else {
       q = fmt(rc.add ? T.more : T.ask, { when: w });
       h = '<div class="rc-g">' + rcTiles(pm).map(function (t) {
-        return '<button type="button" class="rc-t" data-rc="t" data-m="' + esc(t.menu) + '"' + (rcHas(t.menu) ? ' disabled' : '') + '><img src="' + picSrc(t.pic, true) + '" alt="" decoding="async"><span>' + esc(t.menu) + '</span></button>';
+        return '<button type="button" class="rc-t" data-rc="t" data-m="' + esc(t.menu) + '"' + (rcHas(t.menu) ? ' disabled' : '') + '>' + (t.pic ? '<img src="' + picSrc(t.pic, true) + '" alt="" decoding="async">' : '') + '<span>' + esc(t.menu) + '</span></button>';
       }).join('') + '</div><div class="rc-r">' + (rc.add ? '' : '<button type="button" class="rc-b" data-rc="none">' + esc(T.none) + '</button>') + '<button type="button" class="rc-b" data-rc="self">' + esc(T.self) + '</button></div>';
     }
     var no = rc.add ? T.close : T.skip;
@@ -8128,7 +8124,7 @@
   /** 補記 표시를 뺀 備註(고치기 칸에 보여 줄 값 — 서버가 「補記」 표시를 다시 붙인다) */
   function stripBf(n) { return String(n || '').replace(/^補記(\s*\/\s*)?/, ''); }
 
-  // 補記·改菜單 입력 창: mode 'bf'(＋補記) · 'pm'(기록 카드의 自己寫) · 'name'(방금 기록한 것의 寫名字) · 'edit'(紀錄 고치기)
+  // 補記·改菜單 입력 창: mode 'bf'(＋補記) · 'pm'(기록 카드의 自己填) · 'name'(방금 기록한 것의 寫名字) · 'edit'(紀錄 고치기)
   var rf = { mode: '', rec: null, busy: false };
   function rfOpen(mode, o) {
     o = o || {}; rf.mode = mode; rf.rec = o.rec || null; rf.item = o.item || null; rf.once = mode === 'pm' && !rc.add ? o.date + '|' + o.slot : ''; rf.busy = false;
@@ -8163,7 +8159,7 @@
     if (p.date === t.date && p.slot === '晚' && t.ext < 15 * 60) { fail({ message: TXT.rcd.notYet }); return; }   // 서버도 같은 규칙(아직 안 온 끼니) — 창을 닫기 전에 막는다
     var here = rc.pm && rc.pm.date === p.date && rc.pm.slot === p.slot;
     if (mode === 'pm' && here) { rf.busy = false; rfClose(); rcSend(menu, '補記', note); return; }
-    if (rf.once === p.date + '|' + p.slot) p.once = true;   // 自己寫 창을 연 사이 다른 기기가 기록했을 수 있음
+    if (rf.once === p.date + '|' + p.slot) p.once = true;   // 自己填 창을 연 사이 다른 기기가 기록했을 수 있음
     backfillSend(p, function () {
       rf.busy = false; rfClose();
       if (here) { rcDone(rc.k, true); rcSync(); }
@@ -8556,7 +8552,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.23-e';
+  var APP_VERSION = '2026.12.23-f';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
