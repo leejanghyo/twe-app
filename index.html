@@ -2693,7 +2693,7 @@
     state.ctx = app.ctx; state.fixed = (app.fixed || []).filter(function (m) { return !delGone[m.id]; }); state.fixedCategories = app.fixedCategories || [];
     state.promotionCandidates = app.promotionCandidates || [];
     state.groups = boot.groups || [];
-    if (boot.area) { state.area = boot.area; renderAreaLabel(); }
+    if (boot.area && !(areaKept && areaKept.tok === token && Date.now() - areaKept.at < 25000)) { state.area = boot.area; renderAreaLabel(); }
     $('tabbar').classList.add('on');
     recKick();   // 지난번에 못 보낸 기록(v2 블록 9)
     nickSend();
@@ -3994,13 +3994,14 @@
       $('areaBody').innerHTML = '<div class="nick-err">' + esc((e && e.message) || TXT.toast.loadFail) + '</div><div class="nick-actions"><button class="btn n-cancel" id="areaCancel" type="button">關閉</button></div>';
     }).getMyAreas(token);
   }
+  var areaKept = null;   // 방금 저장한 地區: 저장 전에 출발한 부팅 답(최대 20초)이 옛 地區로 덮지 않게
   function areaSave() {
     if (areaUI.busy || !areaUI.data) return;
     if (areaUI.sel.length > areaUI.data.max) { areaRender(AREA_TXT.max); return; }
     areaUI.busy = true; areaRender();
     api.withSuccessHandler(function (r) {
       areaUI.busy = false;
-      state.area = { ids: r.mine, names: r.names, mode: r.mode }; if (signupWait) state.areaMine = state.area;
+      state.area = { ids: r.mine, names: r.names, mode: r.mode }; areaKept = { tok: token, at: Date.now() }; if (signupWait) state.areaMine = state.area;
       state.recFetched = false; state.recommended = []; state.recPage = 0; state.recLoadErr = '';   // 지역이 바뀌었으니 추천 목록을 새로 받는다
       cacheWrite(); renderAreaLabel(); areaClose();
       if (tab === 'rec') { renderRec(); ensureRec(); } 
@@ -7491,8 +7492,8 @@
   var ttSeq = { s: Math.random().toString(36).slice(2, 10), n: 0 };
   /** 답을 못 받은 실패(시간 제한·끊김·서버 잠금)만: 고른 것을 남겨 다시 열면 그대로 確定할 수 있게 */
   function ttRetryable(er) { return !!er && (er.code === 'TIMEOUT' || er.code === 'NETWORK' || /逾時/.test(er.message || '')); }
-  /** 꾸미기를 보내는 중이거나 막 보냈으면(15초) 그 전에 읽힌 부팅 답이 화면 값을 옛 것으로 덮지 않게 */
-  function ttFresh() { return ttSv.busy || Date.now() - ttSv.at < 15000; }
+  /** 꾸미기를 보내는 중이거나 막 보냈으면(부팅 답 제한 20초보다 길게) 그 전에 읽힌 부팅 답이 화면 값을 옛 것으로 덮지 않게 */
+  function ttFresh() { return ttSv.busy || Date.now() - ttSv.at < 25000; }
   /** 로그아웃: 다음에 로그인하는 사람에게 앞 사람 糰糰·이름이 안 남게 */
   function ttForget() { state.myTt = ''; state.myTtn = ''; ttSv = { busy: false, next: null, ok: null, err: null, at: 0 }; if (ttDr) ttClose(); renderProf(); renderDexPage(true); }
   /** ch = {code, name} 중 바뀐 것만. 안 바꾼 칸은 null로 보내 다른 기기에서 바꾼 값을 덮지 않는다 */
@@ -8428,7 +8429,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.23-c';
+  var APP_VERSION = '2026.12.23-d';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -8646,15 +8647,25 @@
       return;
     }
     $('nickSave').disabled = true;
+    nickChange(token, v);
+  }
+  /** 못 보낸 가입 暱稱이 있으면 그 보내기를 멈추고 새 것을 보낸다(늦게 가면 옛 暱稱으로 덮음). 새 것이 실패하면 기다리던 것을 다시 보낸다 */
+  function nickChange(tok, v) {
+    if (token !== tok) return;
+    if (nickBusy) { setTimeout(function () { nickChange(tok, v); }, 200); return; }
+    clearTimeout(nickT); nickT = 0; nickBusy = true;
     api
       .withSuccessHandler(function (res) {
+        nickBusy = false; nickTry = 0;
+        nickSaved = { h: hash_(tok), n: res.nickname, at: Date.now() }; if (nickPend(tok)) nickDrop();
+        if (token !== tok) return;
         closeNickEditor();
         if (isLegacy()) WHO_NAME[who] = res.nickname; else myIdentityNick = res.nickname;
         renderTop(); cacheWrite();
         toast(TXT.toast.nickDone);
       })
-      .withFailureHandler(function (e) { $('nickSave').disabled = false; $('nickErr').textContent = e.message || '儲存失敗'; })
-      .setUserNickname(token, v);
+      .withFailureHandler(function (e) { nickBusy = false; nickSend(); $('nickSave').disabled = false; $('nickErr').textContent = e.message || '儲存失敗'; })
+      .setUserNickname(tok, v);
   }
 
   $('nickBannerBtn').addEventListener('click', openNickEditor);
