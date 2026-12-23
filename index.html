@@ -7979,7 +7979,7 @@
   function rcLock(ms) { rcTill = Math.max(rcTill, performance.now() + ms); }
   $('expBox').addEventListener('pointerdown', function (ev) {
     rcEat = performance.now() < rcTill;
-    if (rcEat) { ev.stopPropagation(); return; }
+    if (rcEat) { if (rc.on) rcLock(RC_TAP_MS); ev.stopPropagation(); return; }   // 계속 연타하는 동안은 칸이 안 눌리게 이어서 막음
     rcDown = true;
   }, true);
   $('expBox').addEventListener('click', function (ev) {
@@ -8552,7 +8552,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.23-f';
+  var APP_VERSION = '2026.12.23-g';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
