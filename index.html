@@ -748,11 +748,13 @@
     .rc .rc-t { min-width: 0; min-height: 88px; padding: 4px 2px 6px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; line-height: 1.25; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
     .rc .rc-t img { width: 52px; height: 52px; object-fit: contain; pointer-events: none; }
     .rc .rc-t span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-    @media (max-height: 620px) { .rc .rc-g { gap: 6px; margin-top: 8px; } .rc .rc-t { min-height: 70px; padding: 2px 2px 4px; } .rc .rc-t img { width: 42px; height: 42px; } .rc .rc-r { margin-top: 8px; } }
+    @media (max-height: 620px) { .rc .rc-g { gap: 6px; margin-top: 8px; } .rc .rc-t { min-height: 62px; padding: 2px 2px 3px; gap: 0; } .rc .rc-t img { width: 38px; height: 38px; } .rc .rc-r { margin-top: 8px; } }
     .rc .rc-t:active, .rc .rc-b:active { transform: scale(.96); }
     .rc .rc-t:disabled { opacity: .4; cursor: default; }
     .rc .rc-r { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     .rc .rc-b { min-height: 48px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+    .rc .rc-g .rc-b { min-width: 0; padding: 2px; font-size: 14px; }
+    .rc .rc-g .rc-t + .rc-b:last-child { grid-column: span 2; }
     .rc .rc-b.go { background: var(--accent); border-color: var(--accent); color: #fff; }
     .rc-bar { max-width: 340px; margin: 8px auto 4px; }
     .rc-bar .mcard { max-width: none; margin: 0; padding: 6px 10px; }
@@ -2530,7 +2532,7 @@
       "skip": "這餐不記",
       "close": "關閉",
       "done": "記下了",
-      "back": "記下了，{menu}先往後排",
+      "back": "記下了，{menu}先排後面",
       "undo": "復原",
       "add": "再加一樣",
       "name": "改名稱",
@@ -6150,6 +6152,7 @@
       if (!live()) { if (g === recGen) next(); return; }
       var c = recCb[it.rid] || null;   // late로 이미 화면을 풀었으면 지워져 있음 → 지난 것처럼 알림만
       recTry = 0; recDrop(it.rid);
+      if (res.exists) rcNextOnce(it);
       try {
         if (c) c.ok(res);
         else if (it.tk === token) { if (res.lv) applyLevel(res.lv, false); var lm = rcLateMsg(it, res); if (lm) toast(lm); refreshBoot(true); }   // 다른 계정으로 만든 것은 그 계정 값이라 화면에 안 씀
@@ -6167,13 +6170,13 @@
         return;
       }
       var c = recCb[it.rid] || null;
-      recDrop(it.rid);
+      recDrop(it.rid); rcNextOnce(it); rcNameFail(it);
       try { if (c) c.fail(er); else toast(fmt(TXT.recq.rejected, { menu: it.p.menu, msg: (er && er.message) || '' }), true); } finally { next(); }
     });
     if (it.kind === 'acc') call.expAccept(it.tk, p);
     else if (it.kind === 'duo') call.duoPick(it.tk, p.id, { stage: p.stage, menu: p.menu });
     else if (it.kind === 'crowd') call.crowdPick(it.tk, p.id, { stage: p.stage, menu: p.menu });
-    else if (it.kind === 'bfx') { p.token = it.tk; p.rid = p.of; call.backfillFix(p); }
+    else if (it.kind === 'bfx') { p.token = it.tk; p.rid = p.of; p.op = it.rid; call.backfillFix(p); }
     else { p.token = it.tk; call.backfillRecord(p); }
   }
   /** 다시 보내기를 다 쓰면 recStop으로 쉰다 → 온라인·부팅 때 다시 */
@@ -7944,7 +7947,7 @@
   // rc.items = 이번에 이 카드로 남긴 것(그 끼니 줄 「✓ … 復原」), rc.on = 카드가 나와 있음, rc.sw = 카드를 막 넘긴 순간(넘기는 중엔 이때만 끼어듦)
   var RC_DONE_KEY = 'ttwhat.rcDone', RC_IN_MS = 600, RC_TAP_MS = 400, RC_NONE = '不吃';   // 不吃 = 설정 「不算菜單」 이름(추천·회고에서 빠짐)
   // 서버가 칸(prevMeal.tiles)을 안 준 때만 쓰는 기본 칸
-  var RC_KINDS = [['自己煮', 'stir_fry'], ['家裡帶的', 'home_food'], ['麵', 'dry_noodle'], ['飯', 'braised_pork_rice'], ['便當', 'bento'], ['漢堡', 'burger'], ['披薩', 'pizza'], ['咖哩', 'curry_rice'], ['火鍋', 'hot_pot'], ['水餃', 'dumplings'], ['炸雞', 'fried_chicken'], ['零食', 'dessert']];
+  var RC_KINDS = [['自己煮', 'stir_fry'], ['家裡帶的', 'home_food'], ['麵', 'dry_noodle'], ['飯', 'braised_pork_rice'], ['便當', 'bento'], ['漢堡', 'burger'], ['披薩', 'pizza'], ['咖哩', 'curry_rice'], ['火鍋', 'hot_pot'], ['水餃', 'dumplings'], ['炸雞', 'fried_chicken'], ['輕食', 'sandwich'], ['壽司', 'sushi'], ['點心', 'dessert']];
   var rc = rcNew(''), rcTill = 0, rcEat = false, rcDown = false, rcWait = false;
   function rcNew(k) { return { k: k, tk: token, pm: null, on: false, grid: false, add: false, sw: false, items: [], back: '', t: 0 }; }
   function rcK(pm) { return hash_(token || '') + '|' + pm.date + '|' + pm.slot; }
@@ -8003,9 +8006,11 @@
         '<button type="button" class="rc-b" data-rc="other">' + esc(T.other) + '</button><button type="button" class="rc-b go" data-rc="yes">' + esc(T.yes) + '</button></div>';
     } else {
       q = fmt(rc.add ? T.more : T.ask, { when: w });
-      h = '<div class="rc-g">' + rcTiles(pm).map(function (t) {
+      var L = rcTiles(pm), fit = L.length % 4 === 2;   // 마지막 줄에 두 칸이 남으면(14개) 沒吃·自己填을 그 자리에
+      var last = (rc.add ? '' : '<button type="button" class="rc-b" data-rc="none">' + esc(T.none) + '</button>') + '<button type="button" class="rc-b" data-rc="self">' + esc(T.self) + '</button>';
+      h = '<div class="rc-g">' + L.map(function (t) {
         return '<button type="button" class="rc-t" data-rc="t" data-m="' + esc(t.menu) + '"' + (rcHas(t.menu) ? ' disabled' : '') + '>' + (t.pic ? '<img src="' + picSrc(t.pic, true) + '" alt="" decoding="async">' : '') + '<span>' + esc(t.menu) + '</span></button>';
-      }).join('') + '</div><div class="rc-r">' + (rc.add ? '' : '<button type="button" class="rc-b" data-rc="none">' + esc(T.none) + '</button>') + '<button type="button" class="rc-b" data-rc="self">' + esc(T.self) + '</button></div>';
+      }).join('') + (fit ? last + '</div>' : '</div><div class="rc-r">' + last + '</div>');
     }
     var no = rc.add ? T.close : T.skip;
     return '<div class="exp-wrap"><div class="exp-deck">' + (expShow(e) ? '<div class="exp-card back" aria-hidden="true"></div>' : '') +
@@ -8056,6 +8061,19 @@
     // 넘길 카드가 없는 화면은 줄을 치울 일이 없어 스스로 사라지게
     clearTimeout(rc.t); if (!expShow(state.exp)) rc.t = setTimeout(rcBarLater, 20000);
     renderExp();
+  }
+  /** 첫 기록(once)이 안 써졌으면(이미 있음·거절) 기다리던 같은 끼니의 再加一樣 하나가 첫 기록이 된다 → 다른 기기가 기록한 끼니면 서버가 이것도 막음 */
+  function rcNextOnce(it) {
+    if (it.kind !== 'bf' || !it.p.once) return;
+    var q = recQ.filter(function (x) { return x.kind === 'bf' && x.tk === it.tk && x.p.add && x.p.date === it.p.date && x.p.slot === it.p.slot; })[0];
+    if (q) { q.p.once = true; q.p.add = false; recSave(); }
+  }
+  /** 서버가 거절한 改名稱: 시트는 옛 이름 그대로 → 화면과, 그 뒤에 또 바꾼 요청의 「지금 이름」을 되돌림 */
+  function rcNameFail(it) {
+    if (it.kind !== 'bfx' || it.p.act !== 'name') return;
+    var n = recQ.filter(function (q) { return q.kind === 'bfx' && q.p.of === it.p.of && q.p.act === 'name'; })[0];
+    if (n && n.p.menu === it.p.to) { n.p.menu = it.p.menu; recSave(); }
+    rc.items.forEach(function (x) { if (x.it.rid === it.p.of && x.menu === it.p.to) { x.menu = it.p.menu; renderExp(); } });
   }
   /** 안 써졌거나 復原한 기록의 改名稱은 보내지 않는다 */
   function rcNoName(rid) { recQ.filter(function (q) { return q.kind === 'bfx' && q.p.of === rid; }).forEach(function (q) { recDrop(q.rid); }); }
@@ -8552,7 +8570,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.23-g';
+  var APP_VERSION = '2026.12.24-a';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
