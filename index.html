@@ -25,7 +25,7 @@
       --t1a: #e0915a; --t1b: #8f4a1f; --t1tint: #fbefe6; --t1ink: #fff;
       --t2a: #c6d3e0; --t2b: #5f7389; --t2tint: #eef2f6; --t2ink: #fff;
       --t3a: #ffe066; --t3b: #d9a400; --t3tint: #fff8d9; --t3ink: #4a3500;
-      --tabh: calc(58px + env(safe-area-inset-bottom, 0px));
+      --tabh: env(safe-area-inset-bottom, 0px);
       --pic-halo: transparent;   /* 勳章 그림 속 짙은 선(第一次換一批 화살표)을 다크 바탕에서 띄우는 테두리색 */
     }
     :root[data-theme="dark"] {
@@ -53,7 +53,8 @@
     }
     .wrap { position: fixed; inset: 0; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; padding: 0; --gx: 16px; }
     .scroller { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-      padding: 14px var(--gx) calc(var(--tabh) + 110px); }
+      padding: 4px var(--gx) calc(var(--tabh) + 110px); }
+    body.has-foot { --tabh: calc(46px + env(safe-area-inset-bottom, 0px)); }
     header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     h1 { margin: 0; font-size: 28px; }
     section { margin-top: 26px; }
@@ -95,20 +96,14 @@
     .cat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 12px; align-items: start; }
     .cat-grid .card { width: 100%; }
     .cat-grid .card-wrap.off { display: none; }
-    .rec-more { display: flex; justify-content: center; margin: 14px 0 4px; }
-    .rec-more .pk-sm { font-size: 15px; padding: 11px 22px 11px 18px; min-height: 44px; }
-    .rec-more .pk-sm.on, .rec-more .pk-sm:disabled { background: var(--accent-soft); color: var(--accent); cursor: default; }
-    /* 今天想吃什麼？ (땡겨): 推薦 탭 위 버튼 + 질문 3장 + 결과 */
-    .crv-entry { display: block; width: 100%; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font: inherit; font-size: 17px; font-weight: 700; min-height: 48px; padding: 12px 16px; margin: 2px 0 12px; cursor: pointer; }
-    .crv-entry:active { opacity: .85; }
-    .crv-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 16px 14px; margin: 2px 0 12px; text-align: center; }
+    .crv-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 16px 14px; margin: 8px 0 12px; text-align: center; }
     .crv-card > svg { display: block; margin: 0 auto; }
     .crv-card .crv-step { color: var(--muted); font-size: 13px; margin-top: 4px; }
     .crv-card h3 { margin: 6px 0 14px; font-size: 20px; }
     .crv-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .crv-opts button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; font-weight: 700; min-height: 52px; border-radius: 12px; cursor: pointer; padding: 8px 6px; }
     .crv-opts button:active { background: var(--accent-soft); color: var(--accent); }
-    .crv-back, .crv-acts button { border: 0; background: var(--line); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; min-height: 40px; border-radius: 999px; padding: 8px 18px; cursor: pointer; }
+    .crv-back, .crv-acts button { border: 0; background: var(--line); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; min-height: 44px; border-radius: 999px; padding: 8px 18px; cursor: pointer; }
     .crv-back { margin-top: 14px; }
     .crv-acts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 14px 0 4px; }
     .crv-head { font-size: 15px; font-weight: 700; margin: 2px 0 10px; }
@@ -225,7 +220,7 @@
     .grp-owner { display: flex; gap: 8px; } .grp-owner .btn { flex: 1; min-height: 44px; font-size: 14px !important; padding: 10px 6px !important; }
     .grp-soon { margin-top: 12px; color: var(--muted); font-size: 13px; }
     /* 飯團 화면 (목록 → 방 → 미니게임) */
-    /* 혼자 ② 주변 가게(v2 블록 2): 탭 막대까지 덮는 화면 — 冠軍 화면은 뒤에 그대로 있어 [回冠軍]으로 돌아간다 */
+    /* 혼자 ② 주변 가게(v2 블록 2): 화면을 다 덮는다 — 冠軍 화면은 뒤에 그대로 있어 [回冠軍]으로 돌아간다 */
     .nr { position: fixed; inset: 0; z-index: 30; background: var(--bg); }
     .nr[hidden] { display: none; }
     .nr-in { max-width: 760px; height: 100%; margin: 0 auto; display: flex; flex-direction: column; }
@@ -344,7 +339,7 @@
     .duo-waitp svg { flex: none; }
     .duo-last { text-align: center; font-size: 13.5px; font-weight: 700; color: var(--ink); margin: 0 auto 6px; max-width: 340px; }
     .duo-cup .exp-vsc[disabled] { cursor: default; } .duo-cup .exp-vsc[disabled]:not(.picked) { opacity: .75; }
-    body.nr-on .tabbar { visibility: hidden; }
+    body.nr-on .foot { visibility: hidden; }
     .gs { position: fixed; inset: 0 0 var(--tabh) 0; z-index: 25; background: var(--bg); display: none; flex-direction: column; }
     .gs-head { display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 8px) 8px 8px; border-bottom: 1px solid var(--line); background: var(--card); }
     .gs-title { flex: 1; text-align: center; font-size: 18px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -551,13 +546,16 @@
     :root { --ph0: #ef8a5c; --ph1: #e8a93a; --ph2: #5fae84; --ph3: #4f97d0; --ph4: #a97cc4; --ph5: #de6f8a; --ph6: #879a52; --ph7: #c9805a; --phx: #c4b3a2; --stamp-bg: rgba(255,255,255,.88); --stamp-no: #7d7570; }
     :root[data-theme="dark"] { --ph0: #b8603b; --ph1: #b07f22; --ph2: #3f805f; --ph3: #366d99; --ph4: #7b5793; --ph5: #a84c63; --ph6: #5f6f37; --ph7: #92583b; --phx: #6b5f55; --stamp-bg: rgba(23,19,15,.82); --stamp-no: #b9afa8; }
     .exp-wrap { margin: 13px 0 16px; }
-    #expBox .exp-wrap { margin: 8px 0 12px; }
-    .mode-pick { display: grid; grid-template-columns: 1.25fr 1fr 1fr 44px; gap: 6px; margin: 2px 0 0; }
-    .mode-btn { position: relative; font: inherit; font-size: 15px; font-weight: 800; white-space: nowrap; cursor: pointer; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); min-height: 44px; padding: 0 4px; display: flex; align-items: center; justify-content: center; }
+    #expBox .exp-wrap, #recList .exp-wrap { margin: 6px 0 10px; }
+    .mode-pick { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 6px; margin: 2px 0 6px; }
+    /* 보이는 높이는 36~38이지만 누르는 자리는 위아래로 넓혀 44(카드 자리를 뺏지 않게). 넓힌 자리끼리 겹치지 않는 간격이라 줄이지 말 것 */
+    .mode-btn::before, .kind-seg button::before, .rd-tools > button::before, .rd-area::before { content: ""; position: absolute; left: -2px; right: -2px; top: -4px; bottom: -4px; }
+    .seg.kind-seg { padding: 2px; margin: 0; }
+    .seg.kind-seg[hidden] { display: none; }
+    .seg.kind-seg button { position: relative; min-height: 36px; border-radius: 999px; }
+    .mode-btn { position: relative; font: inherit; font-size: 15px; font-weight: 800; white-space: nowrap; cursor: pointer; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); min-height: 38px; padding: 0 4px; display: flex; align-items: center; justify-content: center; }
     .mode-btn.solo { background: var(--accent); border-color: var(--accent); color: #fff; }
     .mode-btn.solo.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
-    .mode-btn.dice { font-size: 20px; padding: 0; }
-    .mode-btn.dice.on { border-color: var(--accent); background: var(--accent-soft); }
     .mode-btn:active { transform: scale(.97); }
     .mode-dot { position: absolute; top: -6px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #e0372f; color: #fff; font-size: 11px; font-weight: 800; font-style: normal; line-height: 18px; box-sizing: border-box; }
     @media (max-width: 359px) { .mode-btn { font-size: 13.5px; } }
@@ -615,16 +613,20 @@
     .dex-c b { font-size: 12px; font-weight: 700; color: var(--muted); text-align: center; line-height: 1.2; }
     .dex-c.got b { color: inherit; }
     @media (prefers-reduced-motion: reduce) { .exp-ph img.fimg, .exp-ph span { transition: none; } }
-    /* 홈 화면 앱은 아래 safe-area만큼 탭 막대가 높아 16:9로는 버튼 줄이 가려진다(12-03 아이폰) → expFit이 남은 높이로 줄인다 */
+    /* 홈 화면 앱은 아래 safe-area만큼 바닥 줄이 높아 16:9로는 버튼 줄이 가려진다(12-03 아이폰) → expFit이 남은 높이로 줄인다 */
     .exp-deck .exp-ph { height: var(--exp-ph-h, auto); }
     .exp-deck .exp-ph span { font-size: min(76px, calc(var(--exp-ph-h, 200px) * .6)); }
     .exp-txt { padding: 12px 14px 14px; text-align: center; }
-    #expBox .exp-deck { width: 340px; padding-bottom: 16px; }
-    #expBox .exp-deck .exp-card.back { bottom: 16px; }
-    #expBox .exp-deck .exp-card { height: var(--exp-card-h, auto); }
-    #expBox .exp-deck .exp-txt { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+    #expBox .exp-deck, #recList .exp-deck { width: 340px; padding-bottom: 12px; }
+    #expBox .exp-deck .exp-card.back, #recList .exp-deck .exp-card.back { bottom: 12px; }
+    #expBox .exp-deck .exp-card, #recList .exp-deck .exp-card { height: var(--exp-card-h, auto); }
+    #expBox .exp-deck .exp-txt, #recList .exp-deck .exp-txt { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+    /* 가게 이름은 메뉴보다 길다: 두 줄까지, 아래 ♡ 자리를 비움 */
+    #recList .exp-deck .exp-txt { padding: 8px 56px 8px; }
+    #recList .exp-deck .exp-menu { font-size: 23px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; flex: none; }
+    #recList .exp-deck .exp-src { flex: none; }
     #expBox .exp-deck .exp-menu { font-size: 26px; }
-    #expBox .exp-btns { max-width: 340px; }
+    #expBox .exp-btns, #recList .exp-btns { max-width: 340px; }
     #expBox .exp-sub { margin-top: 8px; }
     #expBox .exp-sub .ichip { min-height: 36px; }
     .exp-badges { position: absolute; left: 10px; right: 10px; top: 10px; z-index: 6; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
@@ -692,18 +694,40 @@
     .exp-mini .exp-txt { flex: 1 1 0; min-width: 0; padding: 0; text-align: left; }
     .exp-mini .exp-menu { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
     @media (max-width: 420px) { .exp-mini { gap: 10px; } .exp-mini .exp-ph { width: 84px; height: 84px; } .exp-mini .exp-ph span { font-size: 40px; } .exp-mini .exp-menu { font-size: 20px; } }
-    .rd-wrap .exp-card.top .heart.rd-heart { top: 8px; right: 8px; width: 44px; height: 44px; z-index: 5; }
+    .rd-wrap .exp-card.top .heart.rd-heart { top: auto; bottom: 8px; right: 8px; width: 44px; height: 44px; z-index: 5; }
     .rd-wrap .exp-card.top .heart.rd-heart svg { width: 22px; height: 22px; }
-    .rd-wrap .exp-head .rd-map { text-decoration: none; }
+    .rd-popw { position: relative; display: inline-flex; min-width: 0; }
+    .exp-badges .rd-popw { pointer-events: auto; }
+    .rd-area { position: relative; min-width: 0; min-height: 36px; max-width: 168px; gap: 4px; border: 0; font: inherit; font-size: 13px; font-weight: 800; color: var(--ink); cursor: pointer; }
+    .rd-area span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rd-area .ic { width: 14px; height: 14px; flex: none; }
+    .rd-areaL { display: flex; justify-content: center; margin: 6px 0; }
+    .rd-areaL .rd-area { border: 1.5px solid var(--line); box-shadow: none; }
+    .exp-pop.rd-pop { z-index: 8; text-align: left; }
+    .exp-pop.rd-pop a { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; font-size: 15px; font-weight: 800; color: var(--ink); white-space: nowrap; text-decoration: none; }
+    .exp-pop.rd-pop button { width: 100%; }
+    .exp-pop.rd-pop button.on { color: var(--accent); }
+    .exp-pop.areas { left: 0; right: auto; top: 40px; min-width: 150px; max-height: 236px; overflow-y: auto; overscroll-behavior: contain; }
+    .rd-areaL .exp-pop.areas { left: 50%; transform: translateX(-50%); }
+    .exp-pop.areas p { margin: 0; padding: 12px 14px; font-size: 14px; color: var(--muted); }
+    .exp-pop.up { top: auto; bottom: 42px; right: auto; left: 0; }
+    /* 추천 카드의 나머지 기능(換一批·價位·今天想吃什麼): 테두리 없는 작은 글자로, 둥근 버튼보다 눈에 덜 띄게 */
+    .rd-tools { display: flex; justify-content: center; align-items: center; gap: 4px; max-width: 340px; margin: 4px auto 0; min-height: 36px; }
+    .rd-tools .rd-t { position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 8px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .rd-tools .rd-t::before { content: ""; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
+    .rd-tools .rd-t .ic { width: 15px; height: 15px; }
+    .rd-tools .rd-t.on { color: var(--accent); }
+    .rd-tools .rd-t.cup { background: var(--accent); color: #fff; padding: 0 12px; }
+    .rd-tools .rd-t:disabled { opacity: .5; }
+    .rd-old { margin: 10px auto 0; max-width: 340px; text-align: center; font-size: 13px; color: var(--muted); }
+    .rd-old button { min-height: 44px; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 800; cursor: pointer; }
+    .rd-wait { text-align: center; }
+    #recBox[hidden] { display: none; }
     .rd-wrap .exp-src { overflow-wrap: anywhere; }
     .rd-wrap .exp-txt .meta-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .rd-wrap .exp-mini .heart.inline { margin-left: auto; }
     .rd-wrap .exp-big:disabled { opacity: .6; }
-    .rd-pad { height: 160px; }
-    .rd-noph .exp-deck .exp-txt { padding: 14px 58px 12px 16px; min-height: 60px; text-align: left; }
-    .rd-noph .exp-deck .exp-txt .meta-sub { display: none; }
-    .rd-noph .exp-deck .exp-menu { font-size: 20px; }
-    .rd-noph .exp-deck .exp-src { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #recList .exp-deck .meta-sub { display: none; }   /* 동네는 카드 위 📍에 이미 있음 */
     .exp-vs { text-align: center; font-size: 26px; font-weight: 900; font-style: italic; color: var(--accent); letter-spacing: 3px; margin: 6px 0; }
     .resv-card { background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 18px; padding: 12px 12px 6px; margin: 6px 0 14px; }
     .resv-card .rv-top { display: flex; align-items: center; gap: 10px; }
@@ -812,7 +836,7 @@
     .who-box .w-onni { background: #2b2420; color: #fff; }
 
 
-    /* ===== 모바일 전용 구조 (배달앱 패턴): 세그먼트 탭 + 分類 칩 + 큰 카드 ===== */
+    /* ===== 모바일 전용 구조: 分類 칩 + 큰 카드 ===== */
     .m-only { display: none; }
     .card { -webkit-tap-highlight-color: transparent; }
     .card:active { transform: scale(.99); }
@@ -849,7 +873,6 @@
       .card .name { font-size: 18px; }
       .card .place, .card .meta { font-size: 14px; margin-top: 5px; }
       .tag { font-size: 13px; padding: 2px 10px; }
-      /* 扭蛋 탭 */
       .gacha-card { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 28px 20px; text-align: center; margin-top: 6px; }
       .gc-emoji { font-size: 56px; line-height: 1; }
       .gacha-card h2 { margin: 12px 0 6px; font-size: 22px; text-wrap: balance; }
@@ -874,21 +897,15 @@
       .gacha .g-actions .btn-confirm { min-height: 56px; font-size: 19px; }
     }
 
-    /* ===== 아래 탭바 (4칸) + 페이지 ===== */
-    .tabbar { position: fixed; left: 0; right: 0; bottom: 0; height: var(--tabh); z-index: 26; background: var(--card);
+    /* ===== 첫 화면 맨 아래 줄(附近的店·幫我選) + 페이지 ===== */
+    .foot { position: fixed; left: 0; right: 0; bottom: 0; height: var(--tabh); box-sizing: border-box; z-index: 21; background: var(--card);
       border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); display: none; }
-    .tabbar.on { display: block; }
-    .tabbar-in { max-width: 760px; margin: 0 auto; height: 58px; display: flex; }
-    .tb { position: relative; flex: 1; border: 0; background: transparent; font: inherit; color: var(--muted); cursor: pointer; padding: 6px 0 4px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; -webkit-tap-highlight-color: transparent; }
-    .tb .ti { font-size: 22px; line-height: 1.1; filter: grayscale(.85); opacity: .75; transition: transform .12s; }
-    .tb .tl { font-size: 12px; font-weight: 700; letter-spacing: .02em; }
-    .tb.on { color: var(--accent); }
-    .tb.on .ti { filter: none; opacity: 1; transform: scale(1.1); }
-    .tb:active .ti { transform: scale(.92); }
-    .tb-badge { position: absolute; top: 3px; left: calc(50% + 8px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #e0372f; color: #fff;
-      font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; border: 2px solid var(--card); box-sizing: content-box; display: none; }
-    .tb-badge.on { display: block; }
+    .foot.on { display: block; }
+    .foot-in { max-width: 760px; margin: 0 auto; height: 45px; display: flex; }
+    .foot-in button { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 800; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .foot-in button + button { border-left: 1px solid var(--line); }
+    .foot-in button:active, .foot-in button.on { color: var(--accent); }
+    .foot-in .ic { width: 18px; height: 18px; color: var(--accent); }
     body:not([data-tab="home"]) .home-only { display: none !important; }
     body[data-tab="groups"] .slot-only { display: none !important; }
     .pg { display: none; }
@@ -905,9 +922,7 @@
     .pg-act { border: 0; background: var(--accent); color: #fff; font: inherit; font-weight: 800; font-size: 20px; line-height: 1; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; }
     .pg-act.txt { width: auto; padding: 0 16px; font-size: 15px; border-radius: 999px; height: 38px; }
     .pg-act:disabled { opacity: .4; }
-    .rec-area { display: block; width: auto; margin: 0 0 8px; padding: 2px 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
-    .rec-area b { font-weight: 700; color: var(--ink); }
-    .rec-near { margin: 0 0 10px; padding: 8px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--ink); font-size: 13px; line-height: 1.5; }
+    .rec-near { margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--ink); font-size: 13px; line-height: 1.5; }
     .area-box { max-height: 88vh; overflow-x: hidden; overflow-y: auto; }
     .area-box .nick-guide { margin: 0 0 4px; }
     .area-box .area-cur { margin: 2px 0 6px; }
@@ -1037,9 +1052,6 @@
     /* ===== 糰糰(마스코트) · 말풍선 · 처음 안내 · 설정 스위치 ===== */
     .tm { display: block; height: auto; overflow: visible; }
     .tm-wrap { display: flex; justify-content: center; }
-    .tb .ti.ti-svg { filter: none; display: flex; align-items: center; justify-content: center; height: 25px; }
-    .tb .ti.ti-svg svg { display: block; }
-    .tb:not(.on) .ti.ti-svg { opacity: .7; }
     .gl-go svg { display: block; }
     .gl-go { display: inline-flex; align-items: center; gap: 4px; }
     .state-msg .tm, .gs-empty .tm, .rnd-result .tm { margin: 0 auto 10px; }
@@ -1108,7 +1120,7 @@
     .hours-note { margin: 8px 0 4px; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.5; }
     .gacha .hours-note { color: rgba(255,255,255,.62); margin-top: 14px; }
     /* 위 한 줄(블록 10): [꾸민 糰糰·Lv·이름·막대 → 我的糰糰] [끼니 칩] [⚙] */
-    .top1 { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 8px var(--gx) 2px; min-height: 52px; }
+    .top1 { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 6px var(--gx) 0; min-height: 48px; }
     .prof { flex: 1 1 auto; min-width: 0; display: flex; }
     .prof[hidden] { display: none !important; }
     .prof-b { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
@@ -1125,15 +1137,17 @@
     .prof-bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
     .meal-wrap { position: relative; flex: 0 0 auto; margin-left: auto; }
     .meal-chip { display: inline-flex; align-items: center; gap: 3px; min-height: 40px; padding: 0 10px 0 14px; border-radius: 999px; border: 1.5px solid var(--accent); background: var(--accent-soft); color: var(--accent); font: inherit; font-size: 15px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+    .top1 .meal-chip, .top1 .ico-btn { position: relative; }
+    .top1 .meal-chip::after, .top1 .ico-btn::after { content: ""; position: absolute; inset: -4px; }
     .meal-chip small { font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: var(--card); }
     .meal-chip small.tf { color: var(--danger); }
     .meal-chip .ic { width: 15px; height: 15px; }
     .meal-chip.off { border-color: var(--line); background: var(--line); color: var(--muted); }
     .meal-chip.busy { opacity: .55; }
     .meal-chip:empty { display: none; }
-    #expBox.slot-busy { position: relative; cursor: pointer; }
-    #expBox.slot-busy > * { opacity: .45; pointer-events: none; transition: opacity .15s; }
-    #expBox.slot-busy::after { content: attr(data-why); position: absolute; left: 50%; top: 88px; transform: translateX(-50%); max-width: calc(100% - 32px); box-sizing: border-box;
+    .slot-busy { position: relative; cursor: pointer; }
+    .slot-busy > * { opacity: .45; pointer-events: none; transition: opacity .15s; }
+    .slot-busy:not(:empty)::after { content: attr(data-why); position: absolute; left: 50%; top: 88px; transform: translateX(-50%); max-width: calc(100% - 32px); box-sizing: border-box;
       padding: 10px 16px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 800; text-align: center; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
     .ld .ld-why { display: block; margin-top: 10px; font-size: 13px; color: var(--muted); }
     .meal-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 120px; background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.16); padding: 4px; }
@@ -1147,9 +1161,13 @@
     .set-icons .set-ib { position: relative; display: flex; width: auto; margin: 0; padding: 0 4px; white-space: nowrap; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; border: 0; border-radius: 14px; background: var(--line); color: var(--ink); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
     .set-icons .set-ib svg { width: 22px; height: 22px; flex: none; }
     .set-icons .set-ib .ico-dot { top: 8px; right: calc(50% - 18px); }
-    .pg-back { border: 0; background: var(--line); color: var(--ink); font: inherit; font-size: 26px; font-weight: 700; line-height: 1; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; padding: 0 0 3px; }
-    #menuSeg { display: none; }
-    body[data-tab="fixed"] #menuSeg, body[data-tab="rec"] #menuSeg { display: flex; }
+    .pg-back { border: 0; background: var(--line); color: var(--ink); font: inherit; font-size: 26px; font-weight: 700; line-height: 1; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; padding: 0 0 3px; }
+    .pg-back.txt { display: inline-flex; align-items: center; gap: 2px; width: auto; min-height: 44px; padding: 0 16px 0 12px; border-radius: 999px; font-size: 15px; font-weight: 800; }
+    .pg-back.txt.home { padding: 0 16px; }
+    .prof-ln .ic { width: 13px; height: 13px; flex: none; align-self: center; color: var(--muted); }
+    .me-links { display: grid; gap: 8px; margin: 12px 0 6px; width: 100%; }
+    .me-links button { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px 0 18px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+    .me-links .ic { width: 18px; height: 18px; color: var(--muted); }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     /* 吃貨等級 화면 */
     .lv-box { width: min(380px, 100%); max-height: calc(100vh - 150px); overflow-x: hidden; overflow-y: auto; text-align: center; padding-bottom: 18px; }
@@ -1308,7 +1326,7 @@
     .exp-big:disabled:active, .ichip:disabled:active { transform: none; }
     .exp-end.champ .exp-big.go { min-height: 60px; font-size: 20px; }
     /* v2 블록 11(D21): 카드 아래 둥근 아이콘 버튼 · 출처 배지 · 종류별 그라데이션 · 그림 둥실·김 · 등장 뒷면 · 冠軍 ⟳ */
-    .exp-btns.ib-row { display: flex; justify-content: center; align-items: center; gap: 18px; position: relative; max-width: 340px; margin: 6px auto 0; min-height: 68px; }
+    .exp-btns.ib-row { display: flex; justify-content: center; align-items: center; gap: 18px; position: relative; max-width: 340px; margin: 4px auto 0; min-height: 62px; }
     .ib { position: relative; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; min-height: 0; padding: 0; border-radius: 50%; border: 1.5px solid var(--line); background: var(--card); color: var(--ink);
       font: inherit; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,.12); touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform .08s ease-out; flex: none; }
     .exp-btns .ib { min-height: 0; border-radius: 50%; }
@@ -1317,7 +1335,7 @@
     .ib:disabled { opacity: .35; cursor: default; box-shadow: none; }
     .ib:disabled:active { transform: none; }
     .exp-btns .ib-pass { color: var(--muted); }
-    .exp-btns .ib-like { width: 68px; height: 68px; background: var(--ok); border-color: var(--ok); color: #fff; box-shadow: 0 5px 16px rgba(47,158,107,.38); }
+    .exp-btns .ib-like { width: 62px; height: 62px; background: var(--ok); border-color: var(--ok); color: #fff; box-shadow: 0 5px 16px rgba(47,158,107,.38); }
     .ib-like svg { width: 32px; height: 32px; fill: currentColor; margin-top: 2px; }
     .exp-btns .ib-go { background: var(--accent); border-color: var(--accent); color: #fff; }
     .exp-btns .ib-undo { position: absolute; left: 0; top: 50%; margin-top: -20px; width: 40px; height: 40px; color: var(--muted); box-shadow: none; }
@@ -1433,14 +1451,9 @@
     .capsule .heart { position: static; order: 3; margin-top: 12px; width: 44px; height: 44px; box-shadow: none; background: var(--line); }
     .ul-box .tm, .pkt-empty .tm { display: block; margin: 0 auto 8px; }
     .capsule.spinning .heart { visibility: hidden; }
-    /* 推薦 탭 全部 / 我的口袋 */
     .seg { display: flex; background: var(--line); border-radius: 999px; padding: 4px; margin: 2px 0 12px; }
     .seg button { flex: 1; border: 0; background: transparent; font: inherit; font-weight: 700; font-size: 15px; min-height: 36px; border-radius: 999px; color: var(--muted); cursor: pointer; }
     .seg button.active { background: var(--card); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-    /* 價格帶 칩(推薦 목록 위): 한 줄 4칸, 한 번에 하나 */
-    .price-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 12px; }
-    .price-chips .pc { min-height: 38px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700; padding: 4px 6px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .price-chips .pc.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 800; }
     .pkt-top { background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
     .pkt-top h3 { margin: 0 0 6px; font-size: 16px; }
     .pkt-top ol { margin: 0; padding: 0; list-style: none; }
@@ -1493,47 +1506,49 @@
     <div class="pg on" id="pgHome">
       <div id="recapBox"></div>
       <div id="modeBox"></div>
+      <div class="seg kind-seg" id="kindBox" role="group" aria-label="卡片種類" hidden><button type="button" data-kind="rec">推薦店家</button><button type="button" data-kind="mine">我的菜單</button></div>
       <div id="expBox"></div>
+      <div id="recBox" hidden>
+        <div id="cravBox"></div>
+        <div id="recList"></div>
+        <div id="varietyBanner"></div>
+      </div>
       <div id="resvBox"></div>
       <div id="main"></div>
     </div>
 
-    <div class="seg menu-seg" id="menuSeg"><button type="button" data-tab="fixed">常備菜單</button><button type="button" data-tab="rec">推薦菜單</button></div>
-    <div class="pg" id="pgFixed"><div id="fixedHost"></div></div>
+    <div class="pg" id="pgFixed">
+      <div class="pg-head"><button class="pg-back txt" type="button" data-back="dex">‹ 我的糰糰</button><button class="pg-back txt home" type="button" data-back="home">首頁</button></div>
+      <div id="fixedHost"></div>
+    </div>
+
+    <div class="pg" id="pgPocket">
+      <div class="pg-head"><button class="pg-back txt" type="button" data-back="dex">‹ 我的糰糰</button><button class="pg-back txt home" type="button" data-back="home">首頁</button></div>
+      <h2 class="fx-head">我的口袋</h2>
+      <div id="pocketList"></div>
+    </div>
 
     <div class="pg" id="pgDex">
-      <div class="pg-head"><h2>我的糰糰</h2></div>
+      <div class="pg-head"><button class="pg-back txt" type="button" data-back="home">‹ 首頁</button><h2>我的糰糰</h2></div>
       <div id="dexPage"></div>
     </div>
 
     <div class="pg" id="pgGroups">
-      <div class="pg-head"><button class="pg-back" type="button" data-back="1" aria-label="回首頁">‹</button><h2>飯團</h2><button class="pg-act" type="button" data-act="create" aria-label="建立飯團">＋</button></div>
+      <div class="pg-head"><button class="pg-back txt" type="button" data-back="home">‹ 首頁</button><h2>飯團</h2><button class="pg-act" type="button" data-act="create" aria-label="建立飯團">＋</button></div>
       <div id="grpList"></div>
     </div>
 
-    <div class="pg" id="pgRec">
-      <div class="pg-head"><h2 class="sr-only">推薦菜單</h2><span></span><button class="pg-act txt" id="gachaBtn" type="button" style="background:var(--btn-dark)" disabled>扭蛋試試</button></div>
-      <button class="rec-area" id="recArea" type="button" style="display:none"></button>
-      <div id="cravBox"></div>
-      <div class="seg" id="recSeg"><button type="button" data-v="all" class="active">全部</button><button type="button" data-v="mine">我的口袋</button></div>
-      <div id="varietyBanner"></div>
-      <div id="recList"></div>
-    </div>
-
     <div class="pg" id="pgGacha">
-      <div class="pg-head"><button class="pg-back" type="button" data-back="1" aria-label="回首頁">‹</button><h2>扭蛋</h2><span></span></div>
+      <div class="pg-head"><button class="pg-back txt" type="button" data-back="home">‹ 首頁</button><h2>扭蛋</h2><span></span></div>
       <div id="gachaPage"></div>
     </div>
     </div>
   </div>
 
-  <nav class="tabbar" id="tabbar" aria-label="功能">
-    <div class="tabbar-in">
-      <button class="tb on" type="button" data-tab="home"><span class="ti ti-svg" id="tabHomeIcon"></span><span class="tl">首頁</span></button>
-      <button class="tb" type="button" data-tab="menu"><span class="ti ti-svg" id="tabMenuIcon"></span><span class="tl">我的菜單</span></button>
-      <button class="tb" type="button" data-tab="dex"><span class="ti ti-svg" id="tabDexIcon"></span><span class="tl">我的糰糰</span></button>
-    </div>
-  </nav>
+  <div class="foot" id="foot"><div class="foot-in">
+    <button type="button" data-foot="near"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>附近的店</button>
+    <button type="button" data-foot="td"><span aria-hidden="true">🎲</span>幫我選</button>
+  </div></div>
 
   <div class="bar" id="bar">
     <div class="bar-inner">
@@ -1950,43 +1965,18 @@
     return { svg: svg };
   })();
 
-  // ===== 선형 아이콘 시리즈 — 아래 탭 4개와 버튼 아이콘은 전부 여기서 만든다 =====
-  // 기준은 飯團 탭 아이콘(삼각김밥 세 개 어깨동무): 선 굵기 1.7, 둥근 끝·둥근 모서리, 색은 currentColor(탭 상태·테마를 따라감).
-  // 정식 일러스트가 나오면 이 한 곳만 바꾼다.
+  // 버튼용 작은 선 아이콘(선 굵기 1.7, 색은 currentColor)
   var ICON = (function () {
-    function wrap(vb, w, h, body) {
-      return '<svg viewBox="' + vb + '" width="' + w + '" height="' + h + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+    function sq(body, size) {
+      return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
     }
-    function sq(body, size) { return wrap('0 0 24 24', size || 24, size || 24, body); }
-    // 탭용 24칸 아이콘: 여백을 줄여(2~22칸만 보이게) 飯團 아이콘과 비슷한 크기로 보이게 하고, 그만큼 커진 선 굵기를 1.42로 낮춰 같은 1.7처럼 보이게 한다
-    function tabSq(body) { return '<svg viewBox="2 2 20 20" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.42" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>'; }
-    // 飯團: 삼각김밥 세 개가 어깨동무 — 주먹밥(飯糰) + 밥 먹는 무리(飯+團)
-    function onigiri(cx) {
-      return '<path d="M' + cx + ' 4.5Q' + (cx + 2.2) + ' 4.5 ' + (cx + 4.6) + ' 12L' + (cx + 6.1) + ' 19Q' + (cx + 6.4) + ' 21 ' + (cx + 4.2) + ' 21H' + (cx - 4.2) + 'Q' + (cx - 6.4) + ' 21 ' + (cx - 6.1) + ' 19L' + (cx - 4.6) + ' 12Q' + (cx - 2.2) + ' 4.5 ' + cx + ' 4.5Z"/>' +
-        '<path d="M' + (cx - 2.4) + ' 21V16.8H' + (cx + 2.4) + 'V21" stroke-width="1.4"/>';
-    }
-    var tab = {
-      // 常備: 김이 나는 밥그릇(늘 먹던 그 한 그릇)
-      home: function () { return tabSq('<path d="M4 12.5h16Q20 19.5 12 19.5T4 12.5Z"/><path d="M8.5 21h7"/><path d="M6.6 12.5Q7 7 12 7t5.4 5.5"/><path d="M10 3.2q-.9 1 0 2M14 3.2q-.9 1 0 2"/>'); },
-      groups: function () { return wrap('0 0 40 24', 40, 24, onigiri(7) + onigiri(20) + onigiri(33) + '<path d="M11.6 11.2Q13.5 9.4 15.4 11.2M24.6 11.2Q26.5 9.4 28.4 11.2"/>'); },
-      // 推薦: 반짝이
-      rec: function () { return tabSq('<path d="M10.5 4.5Q11.2 10 16.5 10.8Q11.2 11.6 10.5 17.1Q9.8 11.6 4.5 10.8Q9.8 10 10.5 4.5Z"/><path d="M18.5 3.5v4M16.5 5.5h4"/><path d="M18 15.5v4M16 17.5h4"/>'); },
-      // 扭蛋: 동그란 유리통 + 몸통 + 손잡이(뽑기 기계)
-      menu: function () { return tabSq('<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5"/>'); },
-      dex: function () { return tabSq('<path d="M12 3.6c1.3 0 2.2.8 2.9 2l5.2 9.4c1.5 2.8.2 5-2.9 5H6.8c-3.1 0-4.4-2.2-2.9-5L9.1 5.6c.7-1.2 1.6-2 2.9-2z"/><path d="M9 20v-5.2h6V20"/>'); },
-      gacha: function () { return tabSq('<circle cx="12" cy="9.2" r="6.2"/><path d="M5.8 9.2h12.4"/><rect x="5.5" y="15.4" width="13" height="5.6" rx="2"/><circle cx="12" cy="18.2" r="1.1"/><path d="M9.3 6.2q1-1.2 2.4-1.4"/>'); }
-    };
-    // 버튼용 작은 아이콘
     var btn = {
       refresh: function (n) { return sq('<path d="M20.5 11.5A8.5 8.5 0 0 0 6 6L3.8 8.2"/><path d="M3.8 3.8v4.4h4.4"/><path d="M3.5 12.5A8.5 8.5 0 0 0 18 18l2.2-2.2"/><path d="M15.8 15.8h4.4v4.4"/>', n || 18); },
       any: function (n) { return sq('<circle cx="12" cy="12" r="9"/><path d="M9 10v.4M15 10v.4" stroke-width="2.4"/><path d="M8.4 14.4Q12 18 15.6 14.4"/>', n || 20); },
       pass: function (n) { return sq('<path d="M5.5 5.5 14.5 12l-9 6.5Z"/><path d="M18.5 5v14"/>', n || 20); }
     };
-    return { tab: tab, btn: btn };
+    return { btn: btn };
   })();
-  $('tabHomeIcon').innerHTML = ICON.tab.home();
-  $('tabMenuIcon').innerHTML = ICON.tab.menu();
-  $('tabDexIcon').innerHTML = ICON.tab.dex();
 
 
   // ===== 糰糰 말투 문구 모음 — 앱 안의 안내·로딩·오류·결과·가챠 문구는 전부 여기서 고친다 =====
@@ -2060,15 +2050,11 @@
       "duoP": "一起決定",
       "group": "一群人",
       "groupP": "三到八人一起決定",
-      "home": "首頁",
-      "td": "🎲 糰糰幫我選",
-      "dice": "🎲",
-      "tdAria": "糰糰幫我選（沒有卡片時開扭蛋）",
       "live": "{n} 個飯團進行中",
       "gacha": "扭蛋機",
       "more": "更多",
       "fold": "換個方式",
-      "foldAria": "換個方式：自己決定・兩個人・一群人・糰糰幫我選"
+      "foldAria": "換個方式：自己決定・兩個人・一群人"
     },
     "rec": {
       "moreBusy": "糰糰翻找中…",
@@ -2082,6 +2068,15 @@
       "hoursNote": "營業時間可能變動，僅供參考，出發前請確認",
       "price": ["全部", "$ 平價", "$$ 中價", "$$$ 高價"],
       "priceAria": "價格帶",
+      "priceBtn": "價位",
+      "loadFail": "店家沒有載入成功",
+      "retry": "再試一次",
+      "toMine": "看我的菜單",
+      "toMineWait": "先看我的菜單",
+      "areaAria": "換地區，目前{a}",
+      "areaMany": "選兩三個地區…",
+      "areaBusy": "載入中…",
+      "waitGo": "還在更新，等一下再選",
       "priceEmpty": "這個價位糰糰找不到店，換個價位試試",
       "night": "宵夜"
     },
@@ -2317,7 +2312,9 @@
     },
     "nr": {
       "title": "附近的「{menu}」",
+      "titleAny": "附近的店",
       "back": "回冠軍",
+      "backAny": "返回",
       "home": "首頁",
       "locating": "糰糰在找你附近的店…",
       "locP": "位置只用在這一次搜尋，不會存起來",
@@ -2484,8 +2481,6 @@
       "st": { "in": "在這裡" }
     },
     "recDeck": {
-      "title": "今日推薦",
-      "prog": "想吃 {k}　{i}／{n}",
       "deckAria": "推薦第 {i} 張，共 {n} 張。往右滑想吃，往左滑略過",
       "map": "地圖",
       "rsv": "考慮",
@@ -2496,9 +2491,7 @@
       "pauseT": "想吃 {n} 個",
       "again": "再看略過的 {n} 間",
       "more": "換一批",
-      "pickT": "就吃這個？",
-      "pickP": "按下面的「確定」就記下來",
-      "back": "回去挑",
+      "rest": "繼續看沒看過的",
       "cupExit": "回推薦"
     },
     "resv": {
@@ -2569,9 +2562,8 @@
       "needMenu": "請輸入吃了什麼",
       "fail": "沒有存到，再試一次"
     },
+    "me": { "fixed": "我的常備菜單", "pocket": "我的口袋" },
     "pocket": {
-      "all": "全部",
-      "mine": "我的口袋",
       "top5": "我的 Top5",
       "times": "去過 {n} 次",
       "last": "最近 {d}",
@@ -2619,7 +2611,7 @@
   var LOADER_SVG = MASCOT.svg('base', { anim: true, cls: 'ld-svg' });   // 로딩 캐릭터(탭 전환 때 재사용)
   var LOADER_HTML = loaderHtml(TXT.loading.boot);
   $('main').innerHTML = LOADER_HTML;
-  // 推薦 탭을 눌렀을 때(美食資料庫 기반 추천) — 오늘은 뭐가 맛있을지 앞을 내다보는 느낌
+  // 推薦店家 목록을 처음 받을 때(美食資料庫 기반 추천) — 오늘은 뭐가 맛있을지 앞을 내다보는 느낌
   var recommendLoadingPhrases = TXT.loading.rec;
   // 캘린더 아이콘(食物紀錄) 모달을 눌렀을 때 — 지난 기록을 돌아보는 느낌
   var historyLoadingPhrases = TXT.loading.history;
@@ -2705,8 +2697,8 @@
 
   var state = { pics: null, ctx: null, fixed: [], fixedCategories: [], recommended: [], promotionCandidates: [], groups: null,
                 selection: null, gachaResult: null, busy: false, varietyNudgeText: null,
-                crv: null, recFetched: false, recPage: 0, recKey: '', recAt: 0, recMoreBusy: false, catFilter: null, bootAt: 0, appSig: '', skew: 0,
-                level: null, firstSent: {}, unlockOpen: false, area: null, recView: 'all', pockets: { items: [] }, pkSet: {}, pkBusy: {}, pkFetched: false, pkFetching: false, pkAt: 0, pkErr: '' };
+                crv: null, recFetched: false, recWait: false, recOld: false, recPage: 0, recKey: '', recAt: 0, recMoreBusy: false, catFilter: null, bootAt: 0, appSig: '', skew: 0,
+                level: null, firstSent: {}, unlockOpen: false, area: null, pockets: { items: [] }, pkSet: {}, pkBusy: {}, pkFetched: false, pkFetching: false, pkAt: 0, pkErr: '' };
   var tab = 'home';
   var bootSeq = 0;
 
@@ -2727,8 +2719,8 @@
     state.ctx = app.ctx; state.fixed = (app.fixed || []).filter(function (m) { return !delGone[m.id]; }); state.fixedCategories = app.fixedCategories || [];
     state.promotionCandidates = app.promotionCandidates || [];
     state.groups = boot.groups || [];
-    if (boot.area && !(areaKept && areaKept.tok === token && Date.now() - areaKept.at < 25000)) { state.area = boot.area; renderAreaLabel(); }
-    $('tabbar').classList.add('on');
+    if (boot.area && !(areaKept && areaKept.tok === token && Date.now() - areaKept.at < 25000)) state.area = boot.area;
+    homeSync();
     recKick();   // 지난번에 못 보낸 기록(v2 블록 9)
     nickSend();
     if (boot.level) applyLevel(boot.level, true);   // 서버가 준 요약 1칸(프로필 줄). 새 勳章 한마디는 서버 응답일 때만
@@ -2751,8 +2743,9 @@
     if (boot.ann) { state.ann = boot.ann; annDot(); }   // 更新通知 빨간 점
     cacheWrite();
     renderTop();
-    if (changed || !$('mealChip').dataset.s) renderHome();
+    if (changed || !$('mealChip').dataset.s) renderHome(); else renderRec();
     renderGroupsUI();
+    if (tab === 'home') recHome();
   }
 
   // slot: '午'|'晚'|'' / opts.quiet: 로딩 화면 없이 조용히
@@ -2784,7 +2777,7 @@
       .getBootstrap(token, document.body.dataset.day || '', slot || '');
     return seq;
   }
-  // 탭 전환·앱 복귀 때 조용히 갱신(15초 안에 이미 받았으면 생략)
+  // 화면 이동·앱 복귀 때 조용히 갱신(15초 안에 이미 받았으면 생략)
   function refreshBoot(force) {
     if (token && !state.ctx && signupWait && force) { signupBoot(); return; }   // 入門 카드로 첫 답보다 먼저 기록한 때
     if (identSeq) { if (force) identAgain = true; return; }   // 여는 중: 지금 새로 받으면 첫 답이 버려져 초대 링크·알림 열기가 빠진다 → 첫 답 뒤에 한 번
@@ -2807,8 +2800,7 @@
   function relogin_() {   // 서버가 「그 토큰의 사용자 없음」이라고 한 경우만(기존 규칙)
     setDiag_('NO_USER — 서버가 토큰의 사용자 없음이라고 응답, 토큰 삭제');
     lsSet(TOKEN_KEY, ''); try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
-    cacheClear(); token = ''; ttForget(); state.ctx = null; state.appSig = ''; state.groups = null; expOld = bootNow = false; rcSync();
-    $('tabbar').classList.remove('on');
+    cacheClear(); token = ''; ttForget(); state.ctx = null; state.appSig = ''; state.groups = null; expOld = bootNow = false; recReset(); rcSync(); homeSync();
     $('main').innerHTML = LOADER_HTML;
     bootstrapIdentity(onIdentityReady);
   }
@@ -2817,8 +2809,10 @@
   var slotSw = null, SLOT_SW_MS = 25000;   // getBootstrap 시간 제한(20초) 실패가 먼저 풀고, 이건 그 뒤 받침
   function setTabsBusy(b, why) {
     $('mealChip').disabled = b; $('mealChip').classList.toggle('busy', b);
-    var x = $('expBox'); x.classList.toggle('slot-busy', b);
-    if (b) x.setAttribute('data-why', why || ''); else x.removeAttribute('data-why');
+    [$('expBox'), $('recBox')].forEach(function (x) {
+      x.classList.toggle('slot-busy', b);
+      if (b) x.setAttribute('data-why', why || ''); else x.removeAttribute('data-why');
+    });
   }
   function slotLabel(sl) { return sl === '午' ? '午餐' : '晚餐'; }
   function slotSwStart(sl) {
@@ -2841,10 +2835,12 @@
     }
     if (s.refresh) refreshBoot(true);
   }
-  $('expBox').addEventListener('click', function (ev) {
-    if (!slotSw) return;
-    ev.stopPropagation(); ev.preventDefault(); slotSwEnd(false, 'tap');
-  }, true);
+  [$('expBox'), $('recBox')].forEach(function (x) {
+    x.addEventListener('click', function (ev) {
+      if (!slotSw) return;
+      ev.stopPropagation(); ev.preventDefault(); slotSwEnd(false, 'tap');
+    }, true);
+  });
   $('main').addEventListener('click', function (ev) {
     if (slotSw && ev.target.closest && ev.target.closest('.ld')) slotSwEnd(false, 'tap');
   });
@@ -2861,7 +2857,8 @@
   });
   document.addEventListener('click', function (ev) {
     if (!$('mealMenu').hidden && !(ev.target.closest && ev.target.closest('.meal-wrap'))) mealMenu(false);
-    if (!(ev.target.closest && ev.target.closest('.exp-badges'))) Array.prototype.forEach.call(document.querySelectorAll('.exp-pop:not([hidden])'), function (m) { m.hidden = true; });
+    if (!(ev.target.closest && ev.target.closest('.exp-badges, .rd-popw'))) Array.prototype.forEach.call(document.querySelectorAll('.exp-pop:not([hidden])'), function (m) { m.hidden = true; });
+    if (rdPop && !(ev.target.closest && ev.target.closest('.rd-popw'))) { rdPop = ''; rdRedraw(); }
   });
   function renderMealChip() {
     var c = state.ctx, b = $('mealChip'); if (!c) return;
@@ -2873,13 +2870,11 @@
   }
 
   function clearSelection() {
-    var had = !!state.selection;
     state.selection = null;
     Array.prototype.forEach.call(document.querySelectorAll('.card.selected'), function (c) { c.classList.remove('selected'); });
     $('note').value = '';
     $('bar').classList.remove('note-open');
     $('bar').style.display = 'none';
-    if (had && rd && rd.phase === 'go') rdRedraw();
   }
   /** 카드 누르기: 이미 고른 카드를 다시 누르면 선택 해제 */
   function selectCard(sel, el) {
@@ -2894,75 +2889,81 @@
     clearSelection();
   });
 
-  // ===== 아래 탭바 =====
-  // 아래 탭 3개(首頁·我的菜單·圖鑑). 我的菜單 = 'fixed'(常備)·'rec'(推薦) 두 쪽, 飯團·扭蛋은 탭 막대 밖 페이지(一群人 설정 [去飯團]·🎲·알림 링크로 감)
-  var TABS = ['home', 'fixed', 'rec', 'dex'], PAGES = ['home', 'fixed', 'rec', 'dex', 'groups', 'gacha'], menuLast = 'fixed';
-  function isMenuTab(t) { return t === 'fixed' || t === 'rec'; }
+  // ===== 화면 이동(v2 블록 28 D31): 탭 없이 첫 화면 하나 + 안쪽 화면. 안쪽 화면마다 돌아가는 버튼(data-back)이 있다 =====
+  var PAGES = ['home', 'fixed', 'pocket', 'dex', 'groups', 'gacha'];
   function showTab(t) {
-    if (t === 'menu') t = menuLast;
     if (grp.depth > 0) closeRoom();
     var same = tab === t;
     tab = t; document.body.dataset.tab = t;
-    if (isMenuTab(t)) menuLast = t;
-    PAGES.forEach(function (k) {
-      var pg = $('pg' + k.charAt(0).toUpperCase() + k.slice(1)); if (pg) pg.classList.toggle('on', k === t);
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('.tb'), function (b) { b.classList.toggle('on', b.dataset.tab === t || (b.dataset.tab === 'menu' && isMenuTab(t))); });
-    Array.prototype.forEach.call($('menuSeg').querySelectorAll('[data-tab]'), function (b) { b.classList.toggle('active', b.dataset.tab === t); });
-    placeMain();
+    PAGES.forEach(function (k) { $('pg' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('on', k === t); });
+    placeMain(); homeSync();
     if (!same) clearSelection();
     $('scroller').scrollTop = 0;
     if (t === 'groups') renderGroupsPage();
-    if (t === 'rec' || t === 'gacha') ensureRec();
+    if (t === 'gacha') ensureRec();
     if (t === 'dex') renderDexPage(true);
-    if (t === 'home') homeRefit();
+    if (t === 'pocket') openPocket();
     if (!same && rc && rc.sub) { rcOff(); renderExp(); }
     if (!same) { if (t === 'home') bootBack(true); else refreshBoot(false); }
+    if (t === 'home') { recHome(); homeRefit(); }
   }
-  Array.prototype.forEach.call(document.querySelectorAll('.tb, #menuSeg [data-tab]'), function (b) {
-    b.addEventListener('click', function () { showTab(b.dataset.tab); });
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-back]');
+    if (b) showTab(b.getAttribute('data-back'));
   });
-  document.addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('[data-back]')) showTab('home'); });
-  /** 常備 목록(#main)은 한 벌: 我的菜單·常備면 그 칸, 아니면 첫 화면(카드 더미가 보이는 동안은 첫 화면에서 숨김 — 더미 없는 계정·진료실은 그대로 보임) */
-  /** 첫 화면이 숨어 있던 동안(다른 탭에서 끼니 바꿈 등) 잰 크기는 틀리므로 돌아오면 카드·冠軍 맞춤을 다시 */
-  function homeRefit() { requestAnimationFrame(function () { expFit(); fxChampFit($('expBox')); }); }
+  /** 첫 화면이 숨어 있던 동안(안쪽 화면에서 끼니 바꿈 등) 잰 크기는 틀리므로 돌아오면 카드·冠軍 맞춤을 다시 */
+  function homeRefit() { requestAnimationFrame(function () { expFit(); fxChampFit($('expBox')); fxChampFit($('recList')); }); }
   function homeCards() { return !!token && !isClinic() && (expShow(state.exp) || !!expOld); }
+  /** 常備 목록(#main)은 한 벌: 我的常備菜單 화면이면 그 칸, 아니면 첫 화면. 첫 화면에서는 카드를 못 보이는 我的菜單(카드 꺼진 계정·정한 끼니)과 진료실에서만 보인다 */
   function placeMain() {
     var m = $('main'), home = tab !== 'fixed', host = home ? $('pgHome') : $('fixedHost');
     if (m.parentNode !== host) { host.appendChild(m); }
-    m.hidden = home && homeCards();
+    m.hidden = home && (kindNow() === 'rec' || homeCards());
   }
 
-  // 탭 화면에서 좌우로 밀면 옆 탭으로(구조만 참고한 일반적인 스와이프). 방 안·팝업/시트·가로로 스크롤되는 영역·입력칸에서는 작동하지 않는다.
-  var SWIPE_MIN_X = 70, SWIPE_RATIO = 2, SWIPE_MAX_MS = 700, swipe = null;
-  function swipeBlocked(target) {
-    if (grp.depth > 0 || !$('tabbar').classList.contains('on') || cupLocked()) return true;
-    var layers = document.querySelectorAll('.who-modal, .gs-sheet, .gacha, .gs, .nr');
-    for (var i = 0; i < layers.length; i++) if (getComputedStyle(layers[i]).display !== 'none') return true;
-    for (var el = target; el && el !== document.body; el = el.parentElement) {
-      if (el.nodeType !== 1) continue;
-      var tg = el.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return true;
-      if (el.classList.contains('exp-deck')) return true;   // 실험 카드 좌우 밀기 = 想吃·略過(탭 넘기기와 겹침, 12-03 아이폰)
-      if (el.scrollWidth > el.clientWidth + 1) { var ox = getComputedStyle(el).overflowX; if (ox === 'auto' || ox === 'scroll') return true; }
+  // @kind-begin 첫 화면 카드 종류: rec = 推薦店家(추천 더미 #recBox), mine = 我的菜單(#expBox 더미 또는 常備 목록). 카드 자리는 하나, 마지막에 쓴 종류로 연다
+  var KIND_KEY = 'ttwhat.homeKind', kindMem = { tk: null, k: 'rec' };
+  function kindNow() {
+    if (!token || isClinic()) return 'mine';
+    if (kindMem.tk !== token) {
+      var s = ''; try { s = localStorage.getItem(KIND_KEY) || ''; } catch (e) {}
+      kindMem = { tk: token, k: s === hash_(token) + '|mine' ? 'mine' : 'rec' };   // 같은 기기의 다른 계정 것은 안 씀
     }
-    return false;
+    return kindMem.k;
   }
-  document.addEventListener('touchstart', function (ev) {
-    swipe = null;
-    if (ev.touches.length !== 1 || swipeBlocked(ev.target)) return;
-    var t = ev.touches[0]; swipe = { x: t.clientX, y: t.clientY, t: Date.now() };
-  }, { passive: true });
-  document.addEventListener('touchend', function (ev) {
-    var s0 = swipe; swipe = null;
-    if (!s0 || !ev.changedTouches.length) return;
-    var t = ev.changedTouches[0], dx = t.clientX - s0.x, dy = t.clientY - s0.y;
-    if (Date.now() - s0.t > SWIPE_MAX_MS || Math.abs(dx) < SWIPE_MIN_X || Math.abs(dx) < Math.abs(dy) * SWIPE_RATIO) return;
-    if (swipeBlocked(document.body)) return;   // 밀던 사이에 팝업이 열렸으면 무시
-    if (TABS.indexOf(tab) < 0) return;   // 飯團·扭蛋 페이지는 밀어서 안 넘김(‹로 돌아감)
-    var i = TABS.indexOf(tab) + (dx < 0 ? 1 : -1);
-    if (i >= 0 && i < TABS.length) showTab(TABS[i]);
-  }, { passive: true });
-  document.addEventListener('touchcancel', function () { swipe = null; }, { passive: true });
+  function kindSet(k) {
+    if (!token || isClinic() || (kindNow() === k && !td)) return;
+    kindMem = { tk: token, k: k };
+    try { localStorage.setItem(KIND_KEY, hash_(token) + '|' + k); } catch (e) {}
+    td = null; rdPop = ''; clearSelection();
+    if (k === 'mine' && expDeck) { expDeck.t0 = Date.now(); if (expDeck.sub) expDeck.sub.d.t0 = expDeck.t0; }   // 추천을 보던 시간이 그 카드를 본 시간(停留)으로 남지 않게
+    boxChain = true; rcLock(RC_IN_MS);
+    $('scroller').scrollTop = 0;
+    renderExp(); homeSync(); renderRec(); recHome(); homeRefit();
+  }
+  function goRec() { showTab('home'); kindSet('rec'); recHome(); }
+  /** 추천 더미가 첫 화면 카드 자리에 보이는가. 기록 카드·糰糰幫我選이 떠 있으면 그것이 먼저 */
+  function recOn() { return kindNow() === 'rec' && !td && !$('expBox').querySelector('.rc'); }
+  /** 종류 줄·추천 상자·맨 아래 줄을 지금 상태에 맞춘다 */
+  function homeSync() {
+    var u = !!token && !isClinic(), k = kindNow(), foot = u && tab === 'home', on = recOn(), box = $('recBox');
+    $('kindBox').hidden = !u;
+    Array.prototype.forEach.call($('kindBox').children, function (b) { var a = b.getAttribute('data-kind') === k; b.classList.toggle('active', a); b.setAttribute('aria-pressed', a); });
+    $('foot').classList.toggle('on', foot); document.body.classList.toggle('has-foot', foot);
+    $('foot').querySelector('[data-foot="td"]').classList.toggle('on', !!td);
+    if (box.hidden === on) {
+      box.hidden = !on;
+      if (on) { rcLock(RC_IN_MS); renderRec(); homeRefit(); }
+    } else if (on && rdShown !== rdMode()) renderRec();
+  }
+  $('kindBox').addEventListener('click', function (ev) { var b = ev.target.closest('[data-kind]'); if (b) kindSet(b.getAttribute('data-kind')); });
+  $('foot').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-foot]'); if (!b || slotSw) return;
+    if (b.getAttribute('data-foot') === 'near') { nrOpen('', '', 'home'); return; }
+    clearSelection();
+    if (expShow(state.exp)) tdOpen(); else showTab('gacha');
+  });
+  // @kind-end
 
   // ===== 常備(홈) =====
   function renderHome() {
@@ -3005,7 +3006,7 @@
     $('main').innerHTML = html;
     if (firstEmpty) {
       $('feAdd').addEventListener('click', function () { openFixedAdd(); });
-      $('feRec').addEventListener('click', function () { showTab('rec'); });
+      $('feRec').addEventListener('click', goRec);
       return;
     }
     setupChips();
@@ -3191,8 +3192,8 @@
   function questGo(id) {
     var g = QUEST_GO[id]; if (!g) return;
     $('lvModal').style.display = 'none';
-    showTab(g.tab);
-    if (g.crv && crvOn()) { clearSelection(); state.crv = { phase: 'ask', step: 0, a: [], picks: [], relaxed: [] }; crvSync(); scrollToContentTop(); }
+    if (g.tab === 'rec') goRec(); else showTab(g.tab);
+    if (g.crv && crvOn()) crvStart();
     toast(g.msg);
   }
   function tierLegendHtml() {
@@ -3208,10 +3209,15 @@
   }
   function renderProf() {
     var L = state.level, el = $('prof');
-    if (!L || !token || isClinic()) { el.hidden = true; return; }
+    if (!token || isClinic()) { el.hidden = true; return; }
     el.hidden = false;
+    if (!L) {   // 등급을 못 받아도 我的糰糰으로 가는 길은 이것뿐이라 남긴다
+      el.innerHTML = '<button type="button" class="prof-b" data-pf="dex" aria-label="' + esc(TXT.tt.mine + ' · ' + ttMyName()) + '">' + ttHtml(ttMine(), 48) + '<span class="prof-mid"><span class="prof-ln"><span class="prof-nm">' + esc(ttMyName()) + '</span>' + chipIc('next') + '</span></span></button>';
+      if (tab === 'dex') renderDexPage(false);
+      return;
+    }
     el.innerHTML = '<button type="button" class="prof-b" data-pf="dex" aria-label="' + esc(TXT.tt.mine + ' · ' + fmt(TXT.lv.lvLabel, { n: L.lv }) + ' ' + ttMyName()) + '">' + ttHtml(ttMine(), 48) +
-      '<span class="prof-mid"><span class="prof-ln"><span class="prof-lv">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</span><span class="prof-nm">' + esc(ttMyName()) + '</span></span><span class="prof-bar"><i style="width:' + L.pct + '%"></i></span></span></button>';
+      '<span class="prof-mid"><span class="prof-ln"><span class="prof-lv">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</span><span class="prof-nm">' + esc(ttMyName()) + '</span>' + chipIc('next') + '</span><span class="prof-bar"><i style="width:' + L.pct + '%"></i></span></span></button>';
     if (tab === 'dex') renderDexPage(false);
   }
   function lvTopHtml(L) {
@@ -3826,10 +3832,10 @@
       if (pkAnyBusy()) return;   // 누른 직후의 낙관적 표시를 낡은 응답으로 덮어쓰지 않는다
       state.pockets = { items: (p && p.items) || [] }; state.pkFetched = true; state.pkAt = Date.now(); state.pkErr = '';
       pkRebuildSet(); pkSyncHearts();
-      if (tab === 'rec' && state.recView === 'mine' && !state.selection) renderRec();
+      renderPocket();
     }).withFailureHandler(function (e) {
       state.pkFetching = false; state.pkErr = (e && e.message) || TXT.pocket.loadFail;
-      if (tab === 'rec' && state.recView === 'mine' && !state.pkFetched) renderRec();
+      if (!state.pkFetched) renderPocket();
     }).getPockets(token);
   }
   function ensurePockets() { if (!state.pkFetched || Date.now() - state.pkAt > 60000) fetchPockets(); }
@@ -3844,13 +3850,11 @@
       if (it) it._gone = false;
       else { it = { name: r.name, type: r.type || '', link: r.link || '', added: todayLocal_(), count: 0, last: '' }; state.pockets.items.unshift(it); created = true; }
     } else if (it) it._gone = true;
-    pkRebuildSet(); pkSyncHearts();
-    if (tab === 'rec' && state.recView === 'mine') renderRec();
+    pkRebuildSet(); pkSyncHearts(); renderPocket();
     function revert() {
       if (on) { if (created) state.pockets.items.splice(state.pockets.items.indexOf(it), 1); else if (it) it._gone = true; }
       else if (it) it._gone = false;
-      pkRebuildSet(); pkSyncHearts();
-      if (tab === 'rec' && state.recView === 'mine') renderRec();
+      pkRebuildSet(); pkSyncHearts(); renderPocket();
     }
     var h = api.withSuccessHandler(function (res) {
       state.pkBusy[key] = false;
@@ -3896,7 +3900,8 @@
     }).join('');
     return topHtml + '<div class="grid">' + cards + '</div>';
   }
-  function pkRerenderMine() { if (tab === 'rec' && state.recView === 'mine' && !state.selection) renderRec(); }
+  function renderPocket() { if (tab === 'pocket') $('pocketList').innerHTML = pocketViewHtml(); }
+  function openPocket() { state.pockets.items.forEach(function (i) { i._undo = 0; }); renderPocket(); fetchPockets(); }
   // 「又去了」: 즉시 +1(같은 가게 하루 1번). 서버가 확인하면 5초 동안 「取消」가 나온다.
   function pocketVisit(name) {
     var it = pkFind(name), key = pkKey(name);
@@ -3904,23 +3909,23 @@
     if (it.last === todayLocal_()) { toast(TXT.pocket.today); return; }
     var prev = { count: it.count, last: it.last };
     state.pkBusy[key] = true; it.count += 1; it.last = todayLocal_(); it._undo = Date.now() + 60000; it._prev = prev;
-    pkRerenderMine();
+    renderPocket();
     api.withSuccessHandler(function (res) {
       state.pkBusy[key] = false;
       if (res && res.ok) {
         it.count = res.count; it.last = res.last || it.last; it._undo = Date.now() + 5000;
         if (res.lv) applyLevel(res.lv, false);
         toast(TXT.pocket.visited);
-        setTimeout(function () { if (it._undo && Date.now() >= it._undo - 50) { it._undo = 0; pkRerenderMine(); } }, 5100);
+        setTimeout(function () { if (it._undo && Date.now() >= it._undo - 50) { it._undo = 0; renderPocket(); } }, 5100);
       } else {   // 다른 기기에서 이미 오늘 기록한 경우
         it._undo = 0; it.count = res && res.count != null ? res.count : prev.count; it.last = todayLocal_();
         if (res && res.lv) applyLevel(res.lv, false);
         toast(TXT.pocket.today);
       }
-      pkRerenderMine();
+      renderPocket();
     }).withFailureHandler(function (e) {
       state.pkBusy[key] = false; it.count = prev.count; it.last = prev.last; it._undo = 0;
-      pkRerenderMine(); toast((e && e.message) || TXT.pocket.fail, true);
+      renderPocket(); toast((e && e.message) || TXT.pocket.fail, true);
     }).pocketVisit(token, name);
   }
   function pocketUndo(name) {
@@ -3928,31 +3933,27 @@
     if (!it || !it._undo || it._undo <= Date.now() || state.pkBusy[key]) return;
     var cur = { count: it.count, last: it.last }, prev = it._prev || { count: Math.max(0, it.count - 1), last: '' };
     state.pkBusy[key] = true; it._undo = 0; it.count = prev.count; it.last = prev.last;
-    pkRerenderMine();
+    renderPocket();
     api.withSuccessHandler(function (res) {
       state.pkBusy[key] = false;
       if (res && res.ok) { it.count = res.count; it.last = res.last || ''; toast(TXT.pocket.undone); }
       else { it.count = cur.count; it.last = cur.last; toast(TXT.pocket.undoLate); }
       if (res && res.lv) applyLevel(res.lv, false);
-      pkRerenderMine();
+      renderPocket();
     }).withFailureHandler(function (e) {
       state.pkBusy[key] = false; it.count = cur.count; it.last = cur.last;
-      pkRerenderMine(); toast((e && e.message) || TXT.pocket.fail, true);
+      renderPocket(); toast((e && e.message) || TXT.pocket.fail, true);
     }).pocketUndo(token, name);
   }
-  function setRecView(v) {
-    if (state.recView === v) return;
-    state.recView = v;
-    Array.prototype.forEach.call(document.querySelectorAll('#recSeg button'), function (b) { b.classList.toggle('active', b.getAttribute('data-v') === v); });
-    if (v === 'mine') { state.pockets.items.forEach(function (i) { i._undo = 0; }); fetchPockets(); }
-    clearSelection(); renderRec(); scrollToContentTop();
-  }
-  Array.prototype.forEach.call(document.querySelectorAll('#recSeg button'), function (b) {
-    b.textContent = b.getAttribute('data-v') === 'mine' ? TXT.pocket.mine : TXT.pocket.all;
-    b.addEventListener('click', function () { setRecView(b.getAttribute('data-v')); });
+  $('pocketList').addEventListener('click', function (ev) {
+    var hb = ev.target.closest('.heart[data-pn]');
+    if (hb) { var pn = hb.getAttribute('data-pn'); togglePocket(pkFind(pn) || { name: pn }); return; }
+    var vb = ev.target.closest('[data-pvisit]'); if (vb) { pocketVisit(vb.getAttribute('data-pvisit')); return; }
+    var ub = ev.target.closest('[data-pundo]'); if (ub) { pocketUndo(ub.getAttribute('data-pundo')); return; }
+    if (ev.target.closest('#pkGoRec')) goRec();
   });
 
-  // ===== 推薦 · 扭蛋 탭 (그 탭을 열 때만 서버에서 받는다) =====
+  // ===== 推薦店家 · 扭蛋 목록 =====
   // 끼니는 지금 시각으로 자동(午 10:00~14:59, 晚 15:00~21:59, 그 밖이면 다음 끼니). 早午餐 類型은 午에만.
   // 서버도 같은 규칙으로 거르지만, 저녁에 낮에 저장해 둔 목록이 보이지 않도록 화면에서도 한 번 더 거른다.
   // 21:30~02:59는 宵夜 모드: 서버가 「지금 열려 있고 30분 넘게 남은」 가게만 주고, 화면도 그리기 전에 지금 닫았거나 곧 닫는 가게를 한 번 더 뺀다.
@@ -3966,40 +3967,128 @@
     });
   }
   function recNightNow() { return mealOf(twNow()).night; }
-  /** 보관한 推薦이 지금 모드(午·晚·宵夜)와 다르거나 宵夜 15분이 지났으면 버리고 다시 받게 한다 */
+  // @recgo-begin
+  var REC_CARRY_MS = 7 * 24 * 3600 * 1000, REC_WIN = { '午': [660, 840], '晚': [1050, 1230] }, REC_WIN_MIN = 60;   // 창은 서버 MEAL_WINDOWS·MEAL_MIN_OVERLAP(Code.gs)과 같은 값
+  /** 지난 목록의 가게를 지금 끼니에 먼저 보여도 되는가. 서버 openForSlot_과 같은 창이지만, 시간을 모르면(빈칸·그 요일 없음) 서버와 달리 뺀다. 宵夜는 지금 열린 곳만, 끼니가 이미 시작됐으면 지금 닫은 곳도 뺀다 */
+  function recOpenFor(hours, m, now) {
+    var st = openStatus(hours, now);
+    if (!st) return false;
+    if (m.night) return st === 'open';
+    var w = REC_WIN[m.slot], day = '日一二三四五六'.charAt(now.dow), ok = false;
+    if (m.current && m.ext >= w[0] && st !== 'open') return false;
+    String(hours).split('/').forEach(function (p) {
+      p = p.trim(); if (p.charAt(0) !== day) return;
+      p.slice(1).split(/[,，]/).forEach(function (s) {
+        var x = /(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/.exec(s); if (!x) return;
+        var a = +x[1] * 60 + +x[2], b = +x[3] * 60 + +x[4]; if (b <= a) b += 1440;
+        if (Math.min(b, w[1]) - Math.max(a, w[0]) >= REC_WIN_MIN) ok = true;
+      });
+    });
+    return ok;
+  }
+  function recCarry(list, at) {
+    if (!(Date.now() - (at || 0) < REC_CARRY_MS)) return [];
+    var now = twNow(), m = mealOf(now);
+    return recFilter(list).filter(function (x) { return recOpenFor(x.hours, m, now); });
+  }
+  var recSeq = 0, recPend = null, recNudgeK = '', recErrAt = 0, REC_ERR_MS = 15000;
+  /** 목록을 비운다(地區·價位·계정이 바뀜). 가던 요청의 답은 버린다 */
+  function recReset() {
+    recSeq++; recPend = null; rd = null; rdBack = null;
+    state.recommended = []; state.recPage = 0; state.recFetched = state.recWait = state.recOld = state.recMoreBusy = false; state.recKey = ''; state.recAt = 0; state.recLoadErr = '';
+  }
+  /** 보관한 목록이 지금 모드(午·晚·宵夜)와 다르거나 宵夜 15분이 지났으면, 지금 끼니에 열린 가게만 남겨 먼저 보이고 다시 받게 한다 */
   function recStaleCheck() {
     if (!state.recKey || recCacheOk(state.recKey, state.recAt, recKeyNow(), Date.now())) return false;
-    state.recommended = []; state.recPage = 0; state.recFetched = false; state.recKey = ''; state.recAt = 0;
+    recSwap(function () { state.recommended = recCarry(state.recommended, state.recAt); }, state.recKey === recKeyNow());
+    recSeq++; recPend = null; state.recFetched = state.recWait = state.recMoreBusy = false; state.recKey = ''; state.recOld = state.recommended.length > 0;
     return true;
   }
-  function ensureRec() {
-    if (token) ensurePockets();
-    recStaleCheck();
-    if (state.recFetched || !token) return;
-    state.recFetched = true;
-    var key = recKeyNow();
-    api.withSuccessHandler(function (list) {
-      state.recKey = key; state.recAt = Date.now();
-      state.recommended = recFilter(list); state.recPage = 0; state.recLoadErr = '';
-      if (!state.selection) renderRec();
-      cacheWrite();
-    }).withFailureHandler(function (e) {
-      state.recFetched = false;
-      if (!state.recommended.length) { state.recLoadErr = (e && e.message) || ''; renderRec(); }
-    }).getRecommendedMenus(token, [], null, recPriceGet());
-    if (tab === 'rec') fetchVarietyNudge();
+  /** 목록을 바꾼다. keep이면 보던 자리·담은 것을 이름으로 옮기고, 아니면 새 더미 */
+  function recSwap(change, keep) {
+    var A = rdList(), d = keep && rd && rd.key === rdKey(A) && (rd.order > 0 || rd.liked.length || rd.phase !== 'deck') ? rd : null;
+    if (d) state.recommended = state.recommended.slice(rdPage() * REC_DECK);
+    state.recPage = 0;
+    change();
+    rd = d;
+    if (d) rdRemap(d, A, rdList());
   }
+  /** 카드를 누르고 있는 동안은 목록을 바꾸지 않고 뗀 뒤에: 보고 누른 가게가 아닌 가게가 기록되지 않게 */
+  function recFree(f) { if (rcDown || rdDrag || rdAnim) recPend = f; else { recPend = null; f(); } }
+  function recPendRun() { if (recPend) recFree(recPend); }
+  function recTake(list, key) {
+    var L = recFilter(list), old = state.recOld, top0 = rdTopName();
+    recSwap(function () {
+      if (rd && old && (rd.order > 0 || rd.liked.length || rd.phase !== 'deck')) {   // 이미 만진 지난 목록: 보던 묶음 뒤에 새 가게를 붙인다
+        var cur = state.recommended.slice(0, REC_DECK), had = {};
+        cur.forEach(function (x) { had[x.name] = 1; });
+        L = cur.concat(L.filter(function (x) { return !had[x.name]; }));
+      }
+      state.recommended = L;
+    }, old);
+    state.recKey = key; state.recAt = Date.now(); state.recWait = state.recOld = false; state.recLoadErr = '';
+    renderRec();
+    if (recOn() && rdTopName() !== top0) rcLock(RC_IN_MS);
+    cacheWrite();
+  }
+  function ensureRec() {
+    recStaleCheck();
+    if (state.recFetched || !token || isClinic()) return;
+    state.recFetched = state.recWait = true; state.recLoadErr = '';
+    var key = recKeyNow(), seq = ++recSeq;
+    api.withSuccessHandler(function (list) {
+      if (seq === recSeq) recFree(function () { if (seq === recSeq) recTake(list, key); });
+    }).withFailureHandler(function (e) {
+      if (seq !== recSeq) return;
+      state.recFetched = state.recWait = false; recErrAt = Date.now(); state.recLoadErr = (e && e.message) || TXT.rec.loadFail;
+      renderRec();
+    }).getRecommendedMenus(token, [], null, recPriceGet());
+  }
+  /** 첫 화면에 추천 더미가 보일 때: 목록(이 끼니 것이 있으면 안 부름), 서버 첫 답 뒤에는 ♡ 표시와 다양성 한마디도 */
+  function recHome() {
+    if (kindNow() !== 'rec' || tab !== 'home') return;
+    if (!state.recLoadErr || Date.now() - recErrAt > REC_ERR_MS) ensureRec();
+    renderRec();
+    if (!state.bootAt) return;
+    ensurePockets();
+    if (recNudgeK !== varietyNudgeKey()) { recNudgeK = varietyNudgeKey(); fetchVarietyNudge(); }
+  }
+  // @recgo-end
 
   // ===== 我的地區 (⚙ 안, 가입 직후 1번) =====
-  var AREA_TXT = { near: '這附近的店還不多，糰糰先幫你加上鄰近地區', all: '全部地區', cur: '目前：', max: '最多選 3 個地區', fail: '儲存失敗',
+  var AREA_TXT = { near: '這附近的店還不多，糰糰先幫你加上鄰近地區', all: '全部地區', max: '最多選 3 個地區', fail: '儲存失敗',
                    guide: '選 1～3 個你常吃飯的地區，推薦和扭蛋只會出現這些地方的店。', guideFirst: '你常在哪一帶吃飯？選 1～3 個地區（也可以先跳過，會看到全部地區）。' };
   var areaUI = { data: null, sel: [], first: false, busy: false };
-  function renderAreaLabel() {
-    var el = $('recArea'); if (!el) return;
+  function areaNow() { var a = state.area; return !a || !a.names || a.mode === 'all' ? AREA_TXT.all : a.names.join('・'); }
+  /** 地區를 바꾼 답을 화면에: 목록은 새 地區 것으로 다시 받는다 */
+  function areaTake(r) {
+    state.area = { ids: r.mine, names: r.names, mode: r.mode }; areaKept = { tok: token, at: Date.now() }; if (signupWait) state.areaMine = state.area;
+    clearSelection(); recReset(); cacheWrite(); renderRec();
+    if (tab === 'gacha') ensureRec(); else recHome();
+  }
+  var areaAll = null, areaBusy = false;   // areaAll = {tk, areas} 카드 위 地區 목록(처음 열 때 한 번 받음)
+  function areaPopHtml() {
+    var A = areaAll && areaAll.tk === token ? areaAll.areas : null, ids = (state.area && state.area.mode !== 'all' && state.area.ids) || [];
+    return '<span class="exp-pop rd-pop areas">' + (A ? A.map(function (a) {
+      var on = ids.indexOf(a.id) >= 0;
+      return '<button type="button" class="' + (on ? 'on' : '') + '" data-rd="areaSet" data-id="' + esc(a.id) + '" aria-pressed="' + on + '"' + (areaBusy ? ' disabled' : '') + '>' + (on ? chipIc('ok') : '') + esc(a.name) + '</button>';
+    }).join('') : '<p>' + esc(TXT.rec.areaBusy) + '</p>') + '<button type="button" data-rd="areaMany">' + esc(TXT.rec.areaMany) + '</button></span>';
+  }
+  function areaPopLoad() {
+    if (areaAll && areaAll.tk === token) return;
+    var tk = token;
+    api.withSuccessHandler(function (d) { if (tk !== token) return; areaAll = { tk: tk, areas: d.areas }; if (rdPop === 'area') rdRedraw(); })
+      .withFailureHandler(function (e) { if (rdPop === 'area') { rdPop = ''; rdRedraw(); } toast((e && e.message) || TXT.toast.loadFail, true); }).getMyAreas(token);
+  }
+  /** 카드 위 목록에서 한 곳을 누름 = 그 地區 하나로 바로 바꾼다(여러 곳은 我的地區 창에서) */
+  function areaPick(id) {
+    if (areaBusy) return;
     var a = state.area;
-    if (!a || !a.names) { el.style.display = 'none'; return; }
-    el.innerHTML = esc(AREA_TXT.cur) + '<b>' + esc(a.mode === 'all' ? AREA_TXT.all : a.names.join('・')) + '</b> ▸';
-    el.style.display = '';
+    if (a && a.mode !== 'all' && a.ids && a.ids.length === 1 && a.ids[0] === id) { rdPop = ''; rdRedraw(); return; }
+    areaBusy = true; rdRedraw();
+    var tk = token;
+    api.withSuccessHandler(function (r) { areaBusy = false; if (tk !== token) return; rdPop = ''; areaTake(r); })
+      .withFailureHandler(function (e) { areaBusy = false; rdRedraw(); toast((e && e.message) || AREA_TXT.fail, true); }).setMyAreas(token, [id]);
   }
   function areaClose() {
     $('areaModal').style.display = 'none';
@@ -4052,10 +4141,7 @@
     areaUI.busy = true; areaRender();
     api.withSuccessHandler(function (r) {
       areaUI.busy = false;
-      state.area = { ids: r.mine, names: r.names, mode: r.mode }; areaKept = { tok: token, at: Date.now() }; if (signupWait) state.areaMine = state.area;
-      state.recFetched = false; state.recommended = []; state.recPage = 0; state.recLoadErr = '';   // 지역이 바뀌었으니 추천 목록을 새로 받는다
-      cacheWrite(); renderAreaLabel(); areaClose();
-      if (tab === 'rec') { renderRec(); ensureRec(); } 
+      areaTake(r); areaClose();
       toast('已更新地區');
     }).withFailureHandler(function (e) { areaUI.busy = false; areaRender((e && e.message) || AREA_TXT.fail); }).setMyAreas(token, areaUI.sel);
   }
@@ -4070,14 +4156,13 @@
     }
     if (ev.target.closest('#areaSave')) { areaSave(); return; }
     if (ev.target.closest('#areaCancel')) {
-      if (areaUI.first && areaUI.data) { areaUI.busy = true; api.withSuccessHandler(function (r) { state.area = { ids: r.mine, names: r.names, mode: r.mode }; cacheWrite(); renderAreaLabel(); }).withFailureHandler(function () {}).setMyAreas(token, []); }   // 건너뛰기 = 전체 地區(서버 기본과 같음)
+      if (areaUI.first && areaUI.data) { areaUI.busy = true; api.withSuccessHandler(function (r) { state.area = { ids: r.mine, names: r.names, mode: r.mode }; cacheWrite(); renderRec(); }).withFailureHandler(function () {}).setMyAreas(token, []); }   // 건너뛰기 = 전체 地區(서버 기본과 같음)
       areaClose();
     }
   });
   $('areaClose').addEventListener('click', function () { $('areaBody').querySelector('#areaCancel') ? $('areaBody').querySelector('#areaCancel').click() : areaClose(); });
   $('areaModal').addEventListener('click', function (ev) { if (ev.target === $('areaModal') && !areaUI.first) areaClose(); });
   $('setArea').addEventListener('click', function () { $('setModal').style.display = 'none'; openAreaModal(false); });
-  $('recArea').addEventListener('click', function () { openAreaModal(false); });
 
   // ===== ⚙「通知」(휴대폰 푸시, FCM) =====
   // 알림 허락은 사용자가 여기서 스위치를 켤 때만 묻는다(앱을 열 때 묻지 않음). FCM 토큰은 서버에만 저장(화면 저장소엔 「켰음」 표시와 갱신 날짜만).
@@ -4279,14 +4364,14 @@
     u.searchParams.set('v', String(Date.now()));
     location.replace(u.toString());
   });
-  // 알림을 눌러 열었을 때: ?open=rec → 推薦 탭, ?open=group&g=飯團ID → 그 飯團 방
+  // 알림을 눌러 열었을 때: ?open=rec → 첫 화면 推薦店家, ?open=group&g=飯團ID → 그 飯團 방
   // @nt-open-begin
   // 시험 알림처럼 open= 이 없는 링크는 첫 화면(常備). 이 앱 주소(/twe-app/)가 아닌 링크는 무시.
   function ntHandleOpen(href) {
     var u; try { u = new URL(href, location.href); } catch (e) { return false; }
     if (u.origin !== location.origin || u.pathname.replace(/index\.html$/, '') !== location.pathname.replace(/index\.html$/, '')) return false;
     var p = u.searchParams, o = p.get('open');
-    if (o === 'rec') { showTab('rec'); return true; }
+    if (o === 'rec') { goRec(); return true; }
     if (o === 'home') { if (p.get('exp') === '1') expOpenLog('通知'); if (tab !== 'home') showTab('home'); return true; }   // 考慮中 用餐提醒: 첫 화면(考慮中 카드)
     if (o === 'group') {
       var g = (p.get('g') || '').replace(/[^0-9a-zA-Z\-]/g, '').slice(0, 64);
@@ -4322,7 +4407,7 @@
   }
   // @nt-fg-begin
   /** 앱이 화면에 떠 있을 때 온 알림(service worker가 알림센터 대신 보낸 {title, body, link}): 초록 토스트(기존 대기열)로 제목+본문,
-   *  누르면 링크의 ?open= 처리(用餐提醒=推薦 탭, 飯團結果=그 방, 시험 알림=첫 화면). 로그인 전이면 무시 */
+   *  누르면 링크의 ?open= 처리(用餐提醒=推薦店家, 飯團結果=그 방, 시험 알림=첫 화면). 로그인 전이면 무시 */
   function ntForeground(d) {
     if (!d || !token) return false;
     var title = String(d.title || '今天又吃什麼').slice(0, 80), body = String(d.body || '').slice(0, 160), link = String(d.link || './');
@@ -4363,49 +4448,50 @@
   }, true);
 
   function renderRec() {
-    var c = state.ctx, rec = state.recommended;
-    if (!c) return;
-    if ((rdDrag || rdAnim) && state.recView === 'all') { rdDirty = true; return; }
-    $('gachaBtn').disabled = !rec.length;
-    $('recSeg').style.display = '';
-    if (state.recView === 'mine') {
-      $('recList').innerHTML = pocketViewHtml();
-    } else if (!rec.length && !state.recFetched && !state.recLoadErr) {
-      $('recList').innerHTML = priceChipsHtml(recPriceGet()) + loaderHtml(recommendLoadingPhrases);
+    var rec = state.recommended, box = $('recList'), h, T = TXT.rec, wait = !rec.length && !state.recLoadErr && (state.recWait || !state.recFetched);
+    if (!token || isClinic()) { box.innerHTML = box._h = ''; crvSync(); return; }
+    if (rdDrag || rdAnim) { rdDirty = true; return; }
+    rdShown = rdMode();
+    var mineBtn = function (t) { return '<button type="button" class="exp-big" data-rd="mine">' + esc(t) + '</button>'; };
+    if (rec.length) {
+      h = rdRender() + (state.recOld && state.recLoadErr ? '<div class="rd-old" role="status">' + esc(TXT.home.staleFail) + ' <button type="button" data-rd="reload">' + esc(T.retry) + '</button></div>' : '') +
+        (rec.some(function (x) { return x.near; }) ? '<div class="rec-near">' + esc(AREA_TXT.near) + '</div>' : '') +
+        (recNightNow() && !state.recOld && rec.length < REC_DECK ? nightAreaHtml(T.nightFew) : '') + hoursNoteHtml();
+    } else if (wait) {
+      h = '<div class="rd-areaL">' + rdAreaBtn() + '</div><div class="rd-wait">' + loaderHtml(recommendLoadingPhrases) + mineBtn(T.toMineWait) + '</div>' + rdTools(null);
     } else {
-      var nearNote = rec.some(function (x) { return x.near; }) ? '<div class="rec-near">' + esc(AREA_TXT.near) + '</div>' : '';
-      if (recNightNow() && rec.length && rec.length < REC_DECK) nearNote += nightAreaHtml(TXT.rec.nightFew);
-      $('recList').innerHTML = priceChipsHtml(recPriceGet()) + (rec.length ? nearNote + rdRender() + hoursNoteHtml() : '<div class="empty">' + (state.recLoadErr ? '載入失敗：' + esc(state.recLoadErr) : esc(recNightNow() ? TXT.rec.nightEmpty : recPriceGet() ? TXT.rec.priceEmpty : TXT.rec.empty) + (recNightNow() ? nightAreaHtml(TXT.rec.nightArea, true) : '')) + '</div>');
+      h = '<div class="rd-areaL">' + rdAreaBtn() + '</div><div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(state.recLoadErr ? T.loadFail : recNightNow() ? T.nightEmpty : recPriceGet() ? T.priceEmpty : T.empty) + '</h3>' +
+        (state.recLoadErr ? '<p>' + esc(state.recLoadErr) + '</p>' : recNightNow() ? nightAreaHtml(T.nightArea, true) : '') +
+        '<button type="button" class="exp-big go" data-rd="reload">' + esc(T.retry) + '</button>' + mineBtn(T.toMine) + '</div>' + rdTools(null);
     }
+    if (box._h !== h) { box._h = h; box.innerHTML = h; }
     var types = [];
     rec.forEach(function (x) { if (types.indexOf(x.type) < 0) types.push(x.type); });
     $('gachaPage').innerHTML = '<div class="gacha-card"><div class="gc-emoji">' + MASCOT.svg('happy', { size: 120 }) + '</div>' +
-      '<h2>' + nbLines(TXT.gacha.title) + '</h2><p>' + (rec.length ? TXT.gacha.sub : (state.recFetched || state.recLoadErr ? (recNightNow() ? TXT.rec.nightEmpty : TXT.rec.empty) : TXT.rec.preparing)) + '</p>' +
-      (!rec.length && state.recFetched && !state.recLoadErr && recNightNow() ? nightAreaHtml(TXT.rec.nightArea, true) : '') +
+      '<h2>' + nbLines(TXT.gacha.title) + '</h2><p>' + (rec.length ? TXT.gacha.sub : (!wait ? (recNightNow() ? TXT.rec.nightEmpty : TXT.rec.empty) : TXT.rec.preparing)) + '</p>' +
+      (!rec.length && !wait && !state.recLoadErr && recNightNow() ? nightAreaHtml(TXT.rec.nightArea, true) : '') +
       '<div class="gc-types">' + types.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
       '<button class="btn btn-gacha" id="gachaBtn2"' + (rec.length ? '' : ' disabled') + '>扭蛋試試</button></div>';
     if ($('gachaBtn2')) $('gachaBtn2').addEventListener('click', openGacha);
     renderVarietyBanner();
-    renderAreaLabel();
-    if (state.recView === 'mine') $('varietyBanner').innerHTML = '';
     crvSync();
     pkSyncHearts();
-    if (state.recView === 'all' && tab === 'rec') rdFit();
-    var rc = state.recView === 'all' && rd && rd.phase === 'cup' && rd.cup;
-    fxCup($('recList'), rc ? rd.key + '|' + rc.round + '|' + rc.game + '|' + (rc.champ ? 'C' : '') : '', !!rc && rc.round === '決賽', !!(rc && rc.champ));
+    renderMode();
+    expFit();
+    var c = rec.length && rd && rd.phase === 'cup' && rd.cup;
+    fxCup(box, c ? rd.key + '|' + c.round + '|' + c.game + '|' + (c.champ ? 'C' : '') : '', !!c && c.round === '決賽', !!(c && c.champ));
+    if (c && c.champ) fxChampFit(box);
   }
   // ===== 今天想吃什麼？ (땡겨): 질문 3장(뒤로 가기 가능) → 서버에 물어 3~5곳. 문구는 TXT.crv 한 곳 =====
   var crvSeq = 0;
   function crvOn() { return !!token && !isClinic(); }
   function crvSync() {
     var box = $('cravBox'), c = state.crv;
-    if (!crvOn()) { box.innerHTML = ''; return; }
-    var inCrv = !!c;
-    $('recSeg').style.display = inCrv ? 'none' : '';
-    $('recList').style.display = inCrv ? 'none' : '';
-    $('varietyBanner').style.display = inCrv ? 'none' : '';
-    box.innerHTML = inCrv ? crvHtml(c) : '<button class="crv-entry" id="crvStart" type="button">' + esc(TXT.crv.entry) + '</button>';
+    if (!crvOn()) c = state.crv = null;
+    $('recList').style.display = $('varietyBanner').style.display = c ? 'none' : '';
+    box.innerHTML = c ? crvHtml(c) : '';
   }
+  function crvStart() { clearSelection(); crvSeq++; state.crv = { phase: 'ask', step: 0, a: [], picks: [], relaxed: [] }; crvSync(); scrollToContentTop(); }
   function crvHtml(c) {
     var T = TXT.crv;
     if (c.phase === 'ask') {
@@ -4439,9 +4525,8 @@
       c.phase = 'fail'; crvSync();
     }).askCraving(token, a[0], a[1], a[2]);
   }
-  function crvExit() { crvSeq++; state.crv = null; clearSelection(); crvSync(); scrollToContentTop(); }
+  function crvExit() { crvSeq++; state.crv = null; clearSelection(); boxChain = true; rcLock(RC_TAP_MS); crvSync(); scrollToContentTop(); expFitSoon(); rcSync(); }
   $('cravBox').addEventListener('click', function (ev) {
-    if (ev.target.closest('#crvStart')) { state.crv = { phase: 'ask', step: 0, a: [], picks: [], relaxed: [] }; crvSync(); scrollToContentTop(); return; }
     var c = state.crv; if (!c) return;
     var ans = ev.target.closest('[data-crv-a]');
     if (ans && c.phase === 'ask') {
@@ -4453,7 +4538,7 @@
     if (act) {
       var k = act.getAttribute('data-crv');
       if (k === 'back') { if (c.step > 0) { c.step--; crvSync(); } else crvExit(); }
-      else if (k === 'again') { clearSelection(); crvSeq++; state.crv = { phase: 'ask', step: 0, a: [], picks: [], relaxed: [] }; crvSync(); scrollToContentTop(); }
+      else if (k === 'again') crvStart();
       else if (k === 'retry') crvAsk();
       else if (k === 'exit') crvExit();
       return;
@@ -4475,48 +4560,46 @@
   function setRecPrice(v) {
     if (v === recPriceGet()) return;
     recPriceSet(v);
-    state.recommended = []; state.recPage = 0; state.recFetched = false; state.recKey = ''; state.recAt = 0; state.recLoadErr = '';
-    clearSelection(); renderRec(); ensureRec(); scrollToContentTop();
+    clearSelection(); recReset(); ensureRec(); renderRec(); scrollToContentTop();
   }
   // 換一批: 서버를 부르지 않고 다음 16장 카드(+맨 위로). 받아 둔 목록을 다 봤을 때만 서버에서 새 목록(본 것은 되도록 제외).
   function recMore() {
     if (state.recMoreBusy) return;
     var rec = state.recommended, next = state.recPage + 1;
     firstOnce('refresh');
-    if (next * REC_DECK < rec.length) { state.recPage = next; renderRec(); scrollToContentTop(); return; }
+    clearSelection();
+    if (next * REC_DECK < rec.length) { state.recPage = next; rcLock(RC_TAP_MS); renderRec(); scrollToContentTop(); return; }
     state.recMoreBusy = true; renderRec();   // 눌린 모양을 즉시 보여 주고 중복 눌림 막기(전체 화면 載入中 없음)
-    var seen = rec.map(function (x) { return x.name; });
+    var seen = rec.map(function (x) { return x.name; }), seq = ++recSeq, key = recKeyNow();
+    state.recFetched = true; state.recWait = false;
     api.withSuccessHandler(function (list) {
-      state.recMoreBusy = false;
-      var f = recFilter(list);
-      if (f.length) { state.recommended = f; state.recPage = 0; state.recKey = recKeyNow(); state.recAt = Date.now(); cacheWrite(); }
-      renderRec(); scrollToContentTop();
+      if (seq !== recSeq) return;
+      recFree(function () {
+        if (seq !== recSeq) return;
+        state.recMoreBusy = false;
+        var f = recFilter(list);
+        if (f.length) { clearSelection(); rd = null; state.recommended = f; state.recPage = 0; state.recKey = key; state.recAt = Date.now(); state.recOld = false; state.recLoadErr = ''; rcLock(RC_IN_MS); cacheWrite(); }
+        else if (state.recOld) { state.recFetched = false; ensureRec(); }
+        renderRec(); scrollToContentTop();
+      });
     }).withFailureHandler(function (e) {
-      state.recMoreBusy = false; renderRec(); toast((e && e.message) || TXT.rec.moreFail, true);
+      if (seq !== recSeq) return;
+      state.recMoreBusy = false; if (state.recOld) { state.recFetched = false; ensureRec(); }
+      renderRec(); toast((e && e.message) || TXT.rec.moreFail, true);
     }).getRecommendedMenus(token, seen, null, recPriceGet());
   }
   $('recList').addEventListener('click', function (ev) {
     var rdb = ev.target.closest('[data-rd],[data-rdc]');
-    if (rdb) { rdClick(rdb); return; }
+    if (rdb) { if (!rdb.disabled) rdClick(rdb); return; }
     var pb = ev.target.closest('[data-price]');
-    if (pb) { setRecPrice(recPriceNext(recPriceGet(), pb.getAttribute('data-price'))); return; }
-    var rb = ev.target.closest('.rsv-btn[data-rsv-k="rec"]');
-    if (rb) { var rr = state.recommended[Number(rb.getAttribute('data-rsv-i'))]; if (rr) { resvToggle({ menu: rr.name, source: '推薦', sid: rr.sid }); } return; }
+    if (pb) { rdPop = ''; if (pb.getAttribute('data-price') === recPriceGet()) rdRedraw(); else setRecPrice(pb.getAttribute('data-price')); return; }
     var hb = ev.target.closest('.heart[data-pn]');
     if (hb) {
       ev.stopPropagation();
       var pn = hb.getAttribute('data-pn'), it = pkFind(pn), src = it || state.recommended.filter(function (x) { return x.name === pn; })[0] || { name: pn };
-      togglePocket(src); return;
+      togglePocket(src);
     }
-    var vb = ev.target.closest('[data-pvisit]'); if (vb) { pocketVisit(vb.getAttribute('data-pvisit')); return; }
-    var ub = ev.target.closest('[data-pundo]'); if (ub) { pocketUndo(ub.getAttribute('data-pundo')); return; }
-    if (ev.target.closest('#pkGoRec')) { setRecView('all'); return; }
-    if (ev.target.tagName === 'A') return;
-    var el = ev.target.closest('.card[data-kind="rec"]'); if (!el) return;
-    var r = state.recommended[Number(el.dataset.i)]; if (!r) return;
-    selectCard({ method: '推薦', menu: r.name, note: recNote(r) }, el);
   });
-  $('gachaBtn').addEventListener('click', openGacha);
 
   // 「앞줄|뒷줄」: 줄이 바뀔 때 한 글자만 홀로 떨어지지 않게 덩어리(inline-block)로 묶는다(덩어리 사이에서만 줄바꿈)
   function nbLines(t) { return String(t).split('|').map(function (x) { return '<span class="nb">' + esc(x) + '</span>'; }).join(''); }
@@ -4814,14 +4897,13 @@
       .addToFixedMenu(name, token);
   });
 
-  // ===== 推薦 탭 다양성 넛지 (최근 연속으로 같은 分類/類型을 먹었으면 살짝 알려줌) =====
+  // ===== 推薦店家 다양성 넛지(최근 연속으로 같은 分類/類型을 먹었으면 살짝 알려줌) =====
   var VARIETY_NUDGE_PHRASES = TXT.nudge;
   var varietyNudgeDismissed = {};   // key: date|slot — 닫으면 그 끼니 동안 다시 안 뜸
   function varietyNudgeKey() { return state.ctx ? (state.ctx.date + '|' + state.ctx.slot) : ''; }
 
   function renderVarietyBanner() {
     var box = $('varietyBanner');
-    if (!box) return;   // 一起決定 결과 화면 등 推薦 그리드가 없을 때
     if (!state.varietyNudgeText || varietyNudgeDismissed[varietyNudgeKey()]) { box.innerHTML = ''; return; }
     box.innerHTML = '<div class="variety-banner">' +
       '<span>' + esc(state.varietyNudgeText) + '</span>' +
@@ -4894,16 +4976,14 @@
   var PRICE_KEY = 'ttwhat.recPrice', PRICE_OPTS = ['', '$', '$$', '$$$'];
   function recPriceGet() { var v = ''; try { v = localStorage.getItem(PRICE_KEY) || ''; } catch (e) {} return PRICE_OPTS.indexOf(v) >= 0 ? v : ''; }
   function recPriceSet(v) { try { if (v) localStorage.setItem(PRICE_KEY, v); else localStorage.removeItem(PRICE_KEY); } catch (e) {} }
-  /** 칩을 누르면: 같은 칩을 다시 누르면 全部, 아니면 그 값 */
-  function recPriceNext(cur, v) { return v && v === cur ? '' : v; }
   function priceOk(x, price) { return !price || String(x && x.price || '') === price; }
   /** 推薦 보관 키 = 끼니 날짜|모드(+|價位). 價位가 바뀌면 다른 목록 */
   function recKeyNow() { var p = recPriceGet(); return recModeKey(mealOf(twNow())) + (p ? '|' + p : ''); }
-  function priceChipsHtml(cur) {
-    return '<div class="price-chips" id="recPrice" role="group" aria-label="' + esc(TXT.rec.priceAria) + '">' + PRICE_OPTS.map(function (v, i) {
+  function pricePopHtml(cur) {
+    return '<span class="exp-pop rd-pop up" role="group" aria-label="' + esc(TXT.rec.priceAria) + '">' + PRICE_OPTS.map(function (v, i) {
       var on = v === cur;
-      return '<button type="button" class="pc' + (on ? ' on' : '') + '" data-price="' + esc(v) + '" aria-pressed="' + on + '">' + esc(TXT.rec.price[i]) + '</button>';
-    }).join('') + '</div>';
+      return '<button type="button" class="' + (on ? 'on' : '') + '" data-price="' + esc(v) + '" aria-pressed="' + on + '">' + esc(TXT.rec.price[i]) + '</button>';
+    }).join('') + '</span>';
   }
   // @price-end
   var NIGHT_REC_TTL = 15 * 60 * 1000;   // 宵夜 후보는 15분만 보관(그 사이 닫는 가게가 빠지게)
@@ -5201,16 +5281,13 @@
     stk('win', box, FX.cupIn);
     fxSfx('champ'); fxBuzz(30);
   }
-  /** 冠軍 화면 큰 버튼을 손가락 자리로: 冠軍 상자가 탭 막대(없으면 화면 끝) 12px 위까지 오도록 就這個 위 여백을 늘린다 */
-  // 冠軍 상자가 탭 막대 위에 딱 맞게 그림(.champ-pic, 15:11) 폭을 늘이거나 줄인다. 버튼은 글자 바로 아래(남는 높이는 버림)
+  // 冠軍 상자가 맨 아래 줄 위에 딱 맞게 그림(.champ-pic, 15:11) 폭을 늘이거나 줄인다. 버튼은 글자 바로 아래(남는 높이는 버림)
   var CHAMP_PIC_MIN = 120;
   function fxChampFit(box) {
     var ch = box && box.querySelector('.exp-end.champ'), go = ch && ch.querySelector('.exp-big.go'), pic = ch && ch.querySelector('.champ-pic');
-    if (!go || !pic || !ch.offsetParent) return;   // 첫 화면이 숨어 있으면(다른 탭) 재지 않음 — 돌아올 때 homeRefit
+    if (!go || !pic || !ch.offsetParent) return;   // 첫 화면이 숨어 있으면(안쪽 화면) 재지 않음 — 돌아올 때 homeRefit
     // 冠軍은 상자 위끝까지 스크롤된 채 보이므로 지금 보이는 자리(스크롤 그대로)로 맞춘다. 상자가 화면 밖이면 맞춘 크기를 그대로 둠
-    var tb = $('tabbar'), tr = tb && tb.classList.contains('on') ? tb.getBoundingClientRect() : null;
-    var lim = tr && tr.top > 0 && tr.top < window.innerHeight ? tr.top : window.innerHeight;
-    var cr0 = ch.getBoundingClientRect();
+    var lim = footTop(), cr0 = ch.getBoundingClientRect();
     if (cr0.top < 0 || cr0.top > lim / 2) return;
     pic.style.width = '';
     var cr = ch.getBoundingClientRect();
@@ -5525,7 +5602,7 @@
     function chip(k, ic, t, cls) { return '<button type="button" class="ichip' + (cls || '') + '" ' + A + '="' + k + '">' + chipIc(ic) + esc(t) + '</button>'; }
     if (c.champ) {
       return '<div class="exp-end champ"><div class="champ-pic">' + (o.photo || expPhoto)(c.champ) + '</div>' + MASCOT.svg('happy', { size: 64 }) + '<h3>' + esc(fmt(E.champ, { menu: c.champ.menu })) + '</h3><p>' + esc(E.champP) + '</p>' +
-        '<button type="button" class="exp-big go" ' + A + '="champ">' + esc(E.go) + '</button>' +
+        '<button type="button" class="exp-big go" ' + A + '="champ"' + (o.goDis ? ' disabled' : '') + '>' + esc(E.go) + '</button>' +
         (o.near === false ? '' : '<button type="button" class="exp-big" ' + A + '="near">' + chipIc('pin') + esc(E.near) + '</button>') +
         '<button type="button" class="ib ib-fold" data-cfold="1" aria-expanded="false" aria-label="' + esc(E.moreAria) + '">' + chipIc('redo') + '<span class="ib-l">' + esc(E.moreAria) + '</span></button>' +
         '<div class="exp-sub champ-more" hidden>' + chip('rematch', 'redo', E.rematch) + chip('restart', 'reset', E.restart) + chip('cupexit', 'x', o.exit, ' mut') + '</div></div>';
@@ -5538,7 +5615,7 @@
       '<div class="exp-vs" aria-hidden="true">' + esc(E.vs) + '</div>' +
       '<button type="button" class="exp-vsc" ' + o.pick + '="1" aria-label="' + esc(fmt(E.pickAria, { menu: p[1].menu })) + '">' + o.body(p[1]) + '</button></div>';
   }
-  /** 대결·冠軍 화면 위끝을 스크롤 영역 맨 위로: 推薦 탭은 카드 위 줄이 많아 375×667에서 冠軍 버튼이 탭 막대 밑에서 시작했다 */
+  /** 대결·冠軍 화면 위끝을 스크롤 영역 맨 위로: 375×667에서 카드 위 줄이 남으면 冠軍 버튼이 맨 아래 줄 밑에서 시작한다 */
   function cupToTop(box) {
     var w = box && box.querySelector('.cup-lock, .exp-end.champ'), sc = $('scroller');
     if (w && sc) sc.scrollTop += w.getBoundingClientRect().top - sc.getBoundingClientRect().top - 8;
@@ -5550,20 +5627,14 @@
     var m = f.parentNode.querySelector('.champ-more'), on = !!(m && m.hidden);
     if (!m) return;
     m.hidden = !on; f.setAttribute('aria-expanded', String(on)); f.classList.toggle('on', on);
-    // 375×667에서는 펼친 줄이 탭 막대(덮개면 화면 끝) 밑에 생긴다 → 12px 위로 오게 올린다
-    var ov = f.closest('.nr-body'), tb = $('tabbar'), sc = ov || $('scroller'), lim = !ov && tb && tb.classList.contains('on') ? tb.getBoundingClientRect().top : innerHeight;   // 덮개(주변 가게) 안이면 그 상자를 화면 끝 기준으로
+    // 375×667에서는 펼친 줄이 맨 아래 줄(덮개면 화면 끝) 밑에 생긴다 → 12px 위로 오게 올린다
+    var ov = f.closest('.nr-body'), sc = ov || $('scroller'), lim = ov ? innerHeight : footTop();  // 덮개(주변 가게) 안이면 그 상자를 화면 끝 기준으로
     if (on && sc) { var over = m.getBoundingClientRect().bottom + 12 - lim; if (over > 0) sc.scrollTop += over; }
     if (on && !fxReduce()) fxGo(m, [{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], FX.pop, { fill: 'none' });
   });
   /** 마지막 경기에서 고른 카드 그림이 冠軍 화면 그림 자리로 커지며 이어진다(그리기·스크롤은 바로, 효과는 위에서) */
   function cupChampZoom(b, box, draw) {
     fxZoom(b.querySelector('.exp-ph'), function () { draw(); cupToTop(box); }, function () { return box.querySelector('.exp-end.champ .champ-pic .exp-ph'); }, FX.land);
-  }
-  /** 대결 중이면 탭 좌우 밀기를 막는다(보이는 탭에 대결 화면이 있을 때) */
-  function cupLocked() {
-    var l = document.querySelectorAll('.cup-lock');
-    for (var i = 0; i < l.length; i++) if (l[i].offsetParent) return true;
-    return false;
   }
   /** 고른 카드를 CUP_PICK_MS 동안 강조한 뒤 다음 대결로(위 칩 줄이 늘 같은 자리에 오게). 그동안 busy(true)라 두 번 누름은 무시된다 */
   function cupPickShow(b, busy, done) {
@@ -5736,25 +5807,28 @@
   }
   // @b6-end
   var dexPageKey = '';
-  /** 我的糰糰 탭: 큰 糰糰(→ 꾸미기)·Lv·다음 열림 + 圖鑑 38칸. 보이는 값이 그대로면 다시 그리지 않음(그림 깜빡임 없게) */
+  /** 我的糰糰 화면: 큰 糰糰(→ 꾸미기)·Lv·다음 열림 + 圖鑑 38칸. 보이는 값이 그대로면 다시 그리지 않음(그림 깜빡임 없게) */
   function renderDexPage(force) {
     var L = state.level, D = (state.pics && state.pics.dex) || [], box = $('dexPage');
     if (!token || isClinic()) { dexPageKey = ''; box.innerHTML = '<div class="empty">' + esc(TXT.dex.login) + '</div>'; return; }
     var k = D.join(',') + '|' + (L ? L.lv + ':' + L.xp : '') + '|' + ttMine() + '|' + ttMyName();
     if (!force && k === dexPageKey) return;
     dexPageKey = k;
-    box.innerHTML = (L ? meTopHtml(L) : '') + '<h3>' + esc(TXT.dex.title) + '</h3>' + dexHtml();
+    box.innerHTML = (L ? meTopHtml(L) : meLinksHtml()) + '<h3>' + esc(TXT.dex.title) + '</h3>' + dexHtml();
   }
   function meTopHtml(L) {
     return '<div class="me-top"><button type="button" class="me-tt" data-ttopen="1" aria-label="' + esc(TXT.tt.title) + '">' + ttHtml(ttMine(), 200) + '<span class="me-go">' + chipIc('edit') + esc(TXT.tt.open) + '</span></button>' +
       '<div class="me-nm">' + esc(ttMyName()) + '</div><div class="me-lv"><b>' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</b>' + esc(L.name) + '</div><div class="me-bar"><i style="width:' + L.pct + '%"></i></div>' +
-      '<div class="me-need">' + (L.nextMin != null ? esc(lvExpText(L)) + '　' + esc(fmt(TXT.lv.need, { n: L.nextMin - L.xp, lv: L.nextLv || (L.lv + 1) })) : esc(TXT.lv.max)) + '</div>' + ttNextHtml(L.lv) +
+      '<div class="me-need">' + (L.nextMin != null ? esc(lvExpText(L)) + '　' + esc(fmt(TXT.lv.need, { n: L.nextMin - L.xp, lv: L.nextLv || (L.lv + 1) })) : esc(TXT.lv.max)) + '</div>' + meLinksHtml() + ttNextHtml(L.lv) +
       '<button type="button" class="ichip me-lvgo" data-lvopen="1">' + chipIc('cup') + esc(TXT.lv.title) + chipIc('next') + '</button></div>';
   }
+  function meLinksHtml() { return '<div class="me-links">' + ['fixed', 'pocket'].map(function (p) { return '<button type="button" data-go="' + p + '">' + esc(TXT.me[p]) + chipIc('next') + '</button>'; }).join('') + '</div>'; }
   function dexPageTap(ev) {
     if (ev.type === 'keydown') { if (ev.key !== 'Enter' && ev.key !== ' ') return; if (!ev.target.closest('.dex-c')) return; ev.preventDefault(); }
     if (ev.target.closest('[data-lvopen]')) return openLevel();
     if (ev.target.closest('[data-ttopen]')) return ttOpen();
+    var go = ev.target.closest('[data-go]');
+    if (go) return showTab(go.getAttribute('data-go'));
     var c = ev.target.closest('.dex-c:not(.got)');
     if (c) { tipAt(c, TXT.dex.off); clearTimeout(ibTipT); ibTipT = setTimeout(ibTipHide, 2200); }
   }
@@ -5891,9 +5965,10 @@
     return '<div class="mcard" role="group"><span class="mc-i">' + chipIc('no') + '</span><span class="mc-t"><span class="mc-l">' + esc((e && e.label) || '') + '</span><span class="mc-m">' + esc(TXT.exp.offLine) + '</span></span>' +
       '<button type="button" class="ichip acc" data-exp="reopen">' + chipIc('back') + esc(TXT.exp.reopen) + '</button></div>';
   }
-  // ===== 첫 화면 모드 줄(v2 D1 → 블록 10 D20): [自己決定][兩個人][一群人][주사위] 한 줄. homeMode solo(카드 넘기는 중·토너먼트)는 自己決定 눌린 표시만, 줄은 접지 않음 =====
+  // ===== 첫 화면 모드 줄(v2 D1 → 블록 10 D20): [自己決定][兩個人][一群人] 한 줄. homeMode solo(카드 넘기는 중·토너먼트)는 自己決定 눌린 표시만, 줄은 접지 않음 =====
   var homeMode = 'pick', modePhase = null, modeOpenK = '';
-  function modeFolded() { var k = expShow(state.exp) && !td ? modeFoldKey(expDeck) : ''; return k && k !== modeOpenK ? k : ''; }
+  function modeKey() { return td || !token ? '' : kindNow() === 'rec' ? (state.crv ? '' : modeFoldKey(rd)) : expShow(state.exp) ? modeFoldKey(expDeck) : ''; }
+  function modeFolded() { var k = modeKey(); return k && k !== modeOpenK ? k : ''; }
   function renderMode() {
     var box = $('modeBox'), M = TXT.mode;
     if (!box) return;
@@ -5907,8 +5982,7 @@
       '<button type="button" class="mode-btn solo' + (homeMode === 'solo' && !td ? ' on' : '') + '" data-mode="solo" aria-label="' + esc(M.solo + '，' + M.soloP) + '">' + esc(M.solo) + '</button>' +
       '<button type="button" class="mode-btn" data-mode="duo" aria-label="' + esc(M.duo + M.duoP) + '">' + esc(M.duo) + '</button>' +
       '<button type="button" class="mode-btn" data-mode="group" aria-label="' + esc(M.group + M.groupP + (live ? '，' + fmt(M.live, { n: live }) : '')) + '">' + esc(M.group) +
-      (live ? '<i class="mode-dot">' + (live > 9 ? '9+' : live) + '</i>' : '') + '</button>' +
-      '<button type="button" class="mode-btn dice' + (td ? ' on' : '') + '" data-mode="td" aria-label="' + esc(M.tdAria) + '">' + esc(M.dice) + '</button></div>';
+      (live ? '<i class="mode-dot">' + (live > 9 ? '9+' : live) + '</i>' : '') + '</button></div>';
   }
   function modeSet(m, quiet) {
     if (homeMode === m) return;
@@ -5920,11 +5994,9 @@
     if (!b) return;
     var k = b.getAttribute('data-mode');
     if (k === 'solo') { if (td) { td = null; homeMode = 'solo'; renderExp(); $('scroller').scrollTop = 0; return; } return modeSet('solo'); }
-    if (k === 'home') { if (td) { td = null; renderExp(); } return modeSet('pick'); }
-    if (k === 'unfold') { modeOpenK = modeFoldKey(expDeck); renderMode(); expFitSoon(); var f = $('modeBox').querySelector('[data-mode="duo"]'); if (f) f.focus(); return; }
-    if (k === 'td') return expShow(state.exp) ? tdOpen() : showTab('gacha');
+    if (k === 'unfold') { modeOpenK = modeKey(); renderMode(); expFitSoon(); var f = $('modeBox').querySelector('[data-mode="duo"]'); if (f) f.focus(); return; }
     if (k === 'duo') return duoOpenSetup('duo');
-    if (k === 'group') return duoOpenSetup('crowd');   // 飯團은 아래 탭에서 그대로
+    if (k === 'group') return duoOpenSetup('crowd');
   });
   function renderExp() {
     var box = $('expBox'), e = state.exp;
@@ -5932,12 +6004,16 @@
     if (expDrag || expAnim) { expDirty = true; return; }
     if (rcDown && box.querySelector('.rc')) { rcWait = 'draw'; return; }   // 기록 카드를 누르고 있는 동안은 카드를 안 바꾼다(rcUp이 이어서 그림)
     expDirty = false;
+    expDraw(box, e);
+    homeSync();
+  }
+  function expDraw(box, e) {
     if (homeMode === 'solo' && e && (e.done || e.skip)) { homeMode = 'pick'; modePhase = null; }   // 就這個·這餐不用으로 카드가 끝나면 3버튼 첫 화면으로(復原하면 넘기던 더미라 다시 접힘)
     renderMode();
-    var dec = token && !isClinic() ? expDecidedHtml(e, expUbar) : '';
+    var dec = token && !isClinic() ? expDecidedHtml(e, expUbar) : '', rec = kindNow() === 'rec';
     placeMain();
-    if (rcShow(e)) { renderMode(); box._stk = ''; box.innerHTML = dec + rcHtml(e) + (expOffShow(e) ? expOffHtml(e) : ''); rcSubFit(); return; }
-    if (!expShow(e)) { td = null; renderMode(); box.innerHTML = dec + rcBarHtml() + (expOffShow(e) ? expOffHtml(e) : '') + (expOld ? '<p class="rc-wait" role="status">' + esc(TXT.home.stale) + '</p>' : ''); return; }
+    if (rcShow(e)) { renderMode(); box._stk = ''; box.innerHTML = dec + rcHtml(e) + (expOffShow(e) && !rec ? expOffHtml(e) : ''); rcSubFit(); return; }
+    if (!expShow(e)) { td = null; renderMode(); box.innerHTML = dec + rcBarHtml() + (rec ? '' : (expOffShow(e) ? expOffHtml(e) : '')) + (expOld && !rec ? '<p class="rc-wait" role="status">' + esc(TXT.home.stale) + '</p>' : ''); return; }
     if (!expDeck || expDeck.key !== expKey(e)) expDeck = expSnapTake(e) || expNewDeck(e, Date.now(), expDeck);
     if (td && td.key !== expKey(e)) { td = null; renderMode(); }
     if (td) {
@@ -5948,8 +6024,8 @@
       if (box._stk !== tk && box.offsetParent && stk('wow', box.querySelector('.td-box .exp-mini'))) box._stk = tk;
       return;
     }
+    if (rec) { box._stk = ''; box.innerHTML = dec + rcBarHtml(); return; }
     // 묶음 끝·토너먼트 화면으로 넘어갈 때(또는 넘기던 더미로 앱을 열 때) 3버튼을 접는다: 위에 3버튼이 남으면 冠軍 버튼이 첫 화면 밖으로 밀린다.
-    // 같은 단계에서 「首頁」를 눌렀으면 다시 그려도 접지 않는다.
     var ph = expDeck.key + '|' + expDeck.phase;
     if (homeMode === 'pick' && (modePhase === null ? (expDeck.phase !== 'deck' || expDeck.bi > 0 || expDeck.liked.length > 0) : (ph !== modePhase && expDeck.phase !== 'deck'))) modeSet('solo', true);
     modePhase = ph;
@@ -6016,24 +6092,24 @@
       expGoZoom($('expBox').querySelector('.td-box .exp-mini .exp-ph'), function () { td = null; tdLast = null; expAccept(it.menu, '糰糰選', sn, t.swaps); });
     }
   }
-  // 첫 화면(스크롤 0)에서 카드가 남은 높이를 차지: 버튼 줄과 아래 작은 줄(上一張·開始比)이 탭 막대(없으면 화면 끝) 위 EXP_FIT_GAP 안에 들도록 카드 높이를 정하고,
+  // 첫 화면(스크롤 0)에서 카드가 남은 높이를 차지: 버튼 줄과 아래 작은 줄(上一張·開始比·換一批)이 맨 아래 줄(없으면 화면 끝) 위 EXP_FIT_GAP 안에 들도록 카드 높이를 정하고,
   // 사진 칸 = 카드 높이 × EXP_PH_RATIO(글자 칸은 EXP_TXT_MIN 이상 남김). 카드 높이 상한 = 폭 × EXP_CARD_MAX(키 큰 화면에서 길쭉해지지 않게).
-  var EXP_FIT_GAP = 10, EXP_PH_MIN = 56, EXP_PH_RATIO = 0.7, EXP_TXT_MIN = 76, EXP_CARD_MAX = 1.45, expFitRaf = 0;
-  function expFitH(cardH, over, w) {
+  var EXP_FIT_GAP = 10, EXP_PH_MIN = 56, EXP_PH_RATIO = 0.7, EXP_TXT_MIN = 76, REC_TXT_MIN = 92, EXP_CARD_MAX = 1.45, expFitRaf = 0;   // REC_TXT_MIN: 가게 카드는 이름 2줄 + 별점 줄
+  function expFitH(cardH, over, w, txt) {
     var H = Math.min(Math.floor(cardH - over), Math.round(w * EXP_CARD_MAX));
-    var ph = Math.max(EXP_PH_MIN, Math.min(Math.round(H * EXP_PH_RATIO), H - EXP_TXT_MIN));
-    return { card: Math.max(ph + EXP_TXT_MIN, H), ph: ph };
+    var ph = Math.max(EXP_PH_MIN, Math.min(Math.round(H * EXP_PH_RATIO), H - txt));
+    return { card: Math.max(ph + txt, H), ph: ph };
   }
-  function expFit() {
-    var box = $('expBox'), card = box && box.querySelector('.exp-deck .exp-card.top'), ph = card && card.querySelector('.exp-ph'), btns = box && box.querySelector('.exp-btns');
-    if (!box) return;
+  /** 맨 아래 줄 위끝(없으면 화면 끝) */
+  function footTop() { var f = $('foot'), r = f.classList.contains('on') ? f.getBoundingClientRect() : null; return r && r.top > 0 && r.top < innerHeight ? r.top : innerHeight; }
+  function expFit() { expFitBox($('expBox'), EXP_TXT_MIN); expFitBox($('recList'), REC_TXT_MIN); }
+  function expFitBox(box, txt) {
+    var card = box.querySelector('.exp-deck .exp-card.top'), ph = card && card.querySelector('.exp-ph'), btns = box.querySelector('.exp-btns');
     if (!ph || !btns || !btns.offsetParent) { box.style.removeProperty('--exp-ph-h'); box.style.removeProperty('--exp-card-h'); return; }
-    var sc = $('scroller'), tb = $('tabbar'), tr = tb && tb.classList.contains('on') ? tb.getBoundingClientRect() : null;
-    var lim = tr && tr.top > 0 && tr.top < innerHeight ? tr.top : innerHeight;
+    var sc = $('scroller'), lim = footTop();
     var sub = btns.nextElementSibling, last = sub && sub.classList.contains('exp-sub') && sub.offsetHeight ? sub : btns;
-    var r = card.getBoundingClientRect();
     var over = last.getBoundingClientRect().bottom + (sc ? sc.scrollTop : 0) - (lim - EXP_FIT_GAP);
-    var f = expFitH(r.height, over, r.width);
+    var f = expFitH(card.offsetHeight, over, card.offsetWidth, txt);   // offset*: 뒤집기·들어오는 효과 중의 줄어든 크기를 재지 않게
     box.style.setProperty('--exp-card-h', f.card + 'px'); box.style.setProperty('--exp-ph-h', f.ph + 'px');
   }
   function expFitSoon() { if (expFitRaf) return; expFitRaf = requestAnimationFrame(function () { expFitRaf = 0; expFit(); }); }
@@ -6041,7 +6117,7 @@
     addEventListener('resize', expFitSoon);
     if (typeof ResizeObserver !== 'function') return;
     var ro = new ResizeObserver(expFitSoon);
-    ['promo', 'nickBanner', 'slotTop', 'expBox', 'tabbar'].forEach(function (id) { var el = document.getElementById(id); if (el) ro.observe(el); });
+    ['promo', 'nickBanner', 'slotTop', 'kindBox', 'expBox', 'recList', 'foot'].forEach(function (id) { var el = document.getElementById(id); if (el) ro.observe(el); });
   })();
   // 결정 직전 카드 더미(復原·改一下 때 그대로 돌려놓기). 끼니(계정·날짜·時段)마다 1개, 기기에도 남겨 다시 열어도 改一下로 돌아온다.
   function expSnapAll() { try { var m = JSON.parse(localStorage.getItem(EXP_SNAP_KEY) || '{}'); return m && typeof m === 'object' ? m : {}; } catch (er) { return {}; } }
@@ -6108,17 +6184,17 @@
     }).expLog(token, { date: batch[0].date, slot: batch[0].slot, rows: batch.map(function (x) { return x.row; }) });
   }
   /** 기록: 보내던 묶음이 끝난 뒤, 그 끼니의 남은 행(방금 넘긴 카드 포함)과 함께 보낸다 → 實驗紀錄에서 「紀錄」이 마지막 */
-  function expAccept(menu, via, snap, swaps, pk) {
+  function expAccept(menu, via, snap, swaps, pk, shop) {   // shop = 推薦店家에서 고른 가게(그 끼니 목록에 없는 이름이라 서버가 美食資料庫에서 확인)
     var e = state.exp;
     if (snap) expSnapPut(e, snap);
-    expBusy = true; e.done = true; expUbarShow(menu, e.date, e.slot); renderExp(); celebrate(menu, expPs(menu));
+    expBusy = true; e.done = true; expUbarShow(menu, e.date, e.slot); renderExp(); celebrate(menu, expPs(menu, shop));
     var shown = lvGuessFill();
     function mine() { return expUbar && expUbar.date === e.date && expUbar.slot === e.slot; }
     function go() {
       var t = expTake(e.date, e.slot, 30);
       expQ = t.keep; expSaveQ();
       var rows = t.batch.map(function (x) { return x.row; });
-      recPut('acc', { date: e.date, slot: e.slot, menu: menu, via: via, rows: rows, swaps: via === '糰糰選' ? swaps || 0 : undefined, pk: pk || undefined, source: pk ? '卡包' : expSrc(menu) }, {
+      recPut('acc', { date: e.date, slot: e.slot, menu: menu, via: via, rows: rows, swaps: via === '糰糰選' ? swaps || 0 : undefined, pk: pk || undefined, shop: shop ? true : undefined, source: shop ? '推薦' : pk ? '卡包' : expSrc(menu) }, {
         ok: function (res) {
           expBusy = false;
           if (res.lv) applyLevel(res.lv, false, shown);
@@ -6127,17 +6203,17 @@
         },
         fail: function (er) {   // 서버가 거절: 화면을 서버 값으로 되돌림(예상 경험치 포함)
           expBusy = false; e.done = false; expUbarHide(); closeCel();
-          renderExp(); toast((er && er.message) || TXT.toast.recordFail, true);
+          renderExp(); rdUndo(e.date, e.slot); toast((er && er.message) || TXT.toast.recordFail, true);
           refreshBoot(true);
         },
         late: function (it) {   // 다시 보내기를 다 써도 못 보냄: 줄에 남겨 다음에 열 때. 그 전에 復原을 눌렀으면 아예 안 보냄
           expBusy = false;
           if (mine() && expUbar.want) {
             recDrop(it.rid);
-            expUbar.want = false; expUbarHide(); e.done = false; renderExp(); toast(TXT.exp.undone); refreshBoot(true);
+            expUbar.want = false; expUbarHide(); e.done = false; renderExp(); rdUndo(e.date, e.slot); toast(TXT.exp.undone); refreshBoot(true);
             return;
           }
-          if (mine()) expUbarHide();
+          if (mine()) expUbarHide(); else homeSync();
         }
       });
     }
@@ -6228,8 +6304,9 @@
   }
   /** 「✓ ○○ [復原]」 막대. 6초는 서버가 기록을 받은 뒤부터 센다(받기까지 10초 넘게 걸릴 때가 있음 — 12-03 캡처). 받기 전에 누르면 받은 뒤 바로 復原 */
   /** 결과 카드 데이터 + 그 카드의 類型·推薦 가게 여부(도감 그림 맞추기용, 공유 카드에는 안 그림) */
-  function expPs(menu) {
+  function expPs(menu, shop) {
     var p = psSolo(menu), L = (state.exp && state.exp.list) || [];
+    if (shop) { p.type = shop.type || ''; p.isShop = true; return p; }
     for (var i = 0; i < L.length; i++) if (L[i].menu === menu) { p.type = L[i].type || ''; p.isShop = L[i].source === '推薦'; break; }
     return p;
   }
@@ -6273,11 +6350,11 @@
       expUndoing = true;
       if (expUbar) { expUbar.want = false; expUbarHide(); }
       state.exp = fast.e; expDeck = sn.d; expDeck.t0 = Date.now();
-      renderExp(); toast(TXT.exp.undone);
-    } else expBusy = true;
+      renderExp(); rdUndo(date, slot); toast(TXT.exp.undone);
+    } else { expBusy = true; homeSync(); }
     function end() {
       expBusy = false; expUndoing = false; expUndoAt = 0;
-      expFlush(); expUndoRun();
+      expFlush(); expUndoRun(); homeSync();
     }
     api.withSuccessHandler(function (res) {
       if (ug !== expUndoGen) { refreshBoot(true); return; }   // 지킴이가 이미 풂: 서버 값으로만 맞춤
@@ -6288,6 +6365,7 @@
         var e = state.exp;
         expDeck = null; toast(TXT.exp.undone);
         if (e && e.date === date && e.slot === slot) { e.done = false; renderExp(); }
+        rdUndo(date, slot);
       }
       refreshBoot(true);
     }).withFailureHandler(function (er) {
@@ -6526,16 +6604,15 @@
   var nr = null, nrDrag = null, nrAnim = false, nrDirty = false;
   function nrOpen(menu, type, from) {
     if (!token) return;
-    if (from === 'exp' && expQ.length) expFlush();   // 이 끼니 넘기기·對決 행을 끼니가 바뀌기 전에 보낸다
-    nr = { menu: String(menu || ''), type: String(type || ''), from: from, stage: 'locating', why: '', gen: 0, areasErr: false, pos: null, areaId: '', res: null, L: [], upto: -1, d: null, more: false, busy: false, msg: '', areas: null };
+    if (from !== 'rd' && expQ.length) expFlush();   // 이 끼니 넘기기·對決 행을 끼니가 바뀌기 전에 보낸다
+    nr = { menu: String(menu || ''), type: String(type || ''), any: from === 'home', from: from, stage: 'locating', why: '', gen: 0, areasErr: false, pos: null, areaId: '', res: null, L: [], upto: -1, d: null, more: false, busy: false, msg: '', areas: null };
     $('nrOv').hidden = false; document.body.classList.add('nr-on');
     nrRender(); nrLocate();
   }
   function nrClose(home) {
-    var from = nr && nr.from;
     nr = null; nrDrag = null; nrAnim = false;
     $('nrOv').hidden = true; document.body.classList.remove('nr-on'); $('nrIn').innerHTML = '';
-    if (home) { if (from === 'rd') showTab('home'); modeSet('pick'); }
+    if (home) modeSet('pick');
   }
   function nrLocate() {
     var me = nr;
@@ -6563,9 +6640,9 @@
     me.stage = 'loading'; me.busy = false; nrRender();
     api.withSuccessHandler(function (r) { if (nr === me && me.gen === g) nrGot(r); })
       .withFailureHandler(function (er) { if (nr !== me || me.gen !== g) return; me.stage = 'err'; me.msg = (er && er.message) || TXT.nr.fail; nrRender(); })
-      .nearSearch(token, nrWhere({ menu: me.menu, type: me.type }));
+      .nearSearch(token, nrWhere({ menu: me.menu, type: me.type, any: me.any || undefined }));
   }
-  function nrItem(s) { return { menu: s.name, type: '', source: '附近', s: s, pic: picOf(nr && nr.menu, nr && nr.type, true) }; }
+  function nrItem(s) { return { menu: s.name, type: '', source: '附近', s: s, pic: nr && nr.any ? picOf(s.name, '', true) : picOf(nr && nr.menu, nr && nr.type, true) }; }
   function nrGot(r) {
     var me = nr;
     me.res = r; me.areas = r.areas || me.areas; me.more = !!r.more; me.msg = r.msg || '';
@@ -6620,8 +6697,9 @@
     me.busy = true; nrRender();
     function go() {
       api.withSuccessHandler(function (r) {
-        celebrate(it.menu, psSolo(me.menu, it.s));
-        if (me.from === 'exp') { td = null; tdLast = null; }   // 糰糰幫我選·冠軍에서 연 가게를 기록했으면 그 화면을 다시 누르지 않게
+        var ps = psSolo(me.any ? it.menu : me.menu, it.s); if (me.any) ps.isShop = true;
+        celebrate(it.menu, ps);
+        if (me.from !== 'rd') { td = null; tdLast = null; }   // 糰糰幫我選·冠軍에서 연 가게를 기록했으면 그 화면을 다시 누르지 않게
         if (r && r.lv) applyLevel(r.lv, false);
         if (nr === me) nrClose(true);
         refreshBoot(true);
@@ -6630,7 +6708,7 @@
         me.busy = false; nrRender(); toast((er && er.message) || TXT.toast.recordFail, true);
       }).nearPick(token, { sid: me.res.sid, id: it.s.id });
     }
-    if (me.from === 'exp' && (expQ.length || expSending)) { expWait.push(go); expFlush(); } else go();
+    if (me.from !== 'rd' && (expQ.length || expSending)) { expWait.push(go); expFlush(); } else go();
   }
   function nrDist(m) { return m < 1000 ? m + 'm' : (Math.round(m / 100) / 10) + 'km'; }
   /** 걷는 시간: 분당 80m, 최소 1분 */
@@ -6703,14 +6781,14 @@
     if (nrDrag || nrAnim) { nrDirty = true; return; }
     nrDirty = false;
     var T = TXT.nr;
-    $('nrIn').innerHTML = '<div class="nr-head"><button type="button" class="ichip" data-nr="close">' + chipIc('back') + esc(T.back) + '</button>' +
-      '<div class="nr-title">' + esc(fmt(T.title, { menu: nr.menu })) + '</div><button type="button" class="ichip mut" data-nr="home">' + esc(T.home) + '</button></div>' +
+    $('nrIn').innerHTML = '<div class="nr-head"><button type="button" class="ichip" data-nr="close">' + chipIc('back') + esc(nr.any ? T.backAny : T.back) + '</button>' +
+      '<div class="nr-title">' + esc(nr.any ? T.titleAny : fmt(T.title, { menu: nr.menu })) + '</div><button type="button" class="ichip mut" data-nr="home">' + esc(T.home) + '</button></div>' +
       '<div class="nr-body" id="nrBody"><div class="exp-wrap nr-wrap">' + nrBodyHtml() + '</div></div>';
     var c = nr.d && nr.d.phase === 'cup' && nr.d.cup;
     fxCup($('nrIn'), c ? 'nr|' + nr.d.key + '|' + c.round + '|' + c.game + '|' + (c.champ ? 'C' : '') : '', !!c && c.round === '決賽', !!(c && c.champ));
     stkPre();
-    var w = $('nrIn').querySelector('.nr-wait');
-    if (w && $('nrIn')._stk !== nr.menu) { if (stk('peek', w)) $('nrIn')._stk = nr.menu; } else if (!w) $('nrIn')._stk = '';
+    var w = $('nrIn').querySelector('.nr-wait'), wk = nr.any ? 'any' : nr.menu;
+    if (w && $('nrIn')._stk !== wk) { if (stk('peek', w)) $('nrIn')._stk = wk; } else if (!w) $('nrIn')._stk = '';
   }
   function nrTop() { var b = $('nrBody'); if (b) b.scrollTop = 0; }
   function nrAct(dir) {
@@ -7609,21 +7687,82 @@
     }
   }
   // @ttx-end
-  // @rec-begin 推薦 탭 카드 더미: 추천 목록을 16장씩(換一批마다 다음 16장) 메인 실험 카드와 같은 손동작으로 넘기고(→想吃 ←略過) 想吃끼리 토너먼트.
+  // @rec-begin 첫 화면 推薦店家 카드 더미: 추천 목록을 16장씩(換一批마다 다음 16장) 我的菜單 카드와 같은 손동작으로 넘기고(→想吃 ←略過) 想吃끼리 토너먼트.
   // 실험 부품(expSwipe·expCupRound·expLock…)은 계산만 빌린다. expQueue·expLog를 부르지 않으므로 넘기기·對決은 實驗紀錄에 남지 않는다.
-  // 고르면(就這個·冠軍) 예전 推薦 카드를 누른 것과 같이 確定 바(選擇方式 推薦)를 연다.
-  var REC_DECK = 16;
+  // 고르면(就這個·確認·冠軍) rdMode()에 따라 我的菜單 카드처럼 바로 기록하거나 確定 바를 연다. 세 버튼 모두 rdTake 하나를 거친다.
+  var REC_DECK = 16, BAR_LOCK_MS = 500;
   var rd = null, rdDrag = null, rdAnim = false, rdDirty = false;
+  var rdPop = '', rdShown = '', rdBack = null, barTill = 0;   // rdPop = 열린 작은 목록(area·menu·price), rdShown = 마지막으로 그린 rdMode, rdBack = 復原하면 돌려놓을 더미
   function rdPage() { return state.recPage * REC_DECK < state.recommended.length ? state.recPage : 0; }
   function rdList() {
     var pg = rdPage();
-    return state.recommended.slice(pg * REC_DECK, pg * REC_DECK + REC_DECK).map(function (r, k) { return { menu: r.name, type: r.type || '', source: '推薦', i: pg * REC_DECK + k }; });
+    return state.recommended.slice(pg * REC_DECK, pg * REC_DECK + REC_DECK).map(function (r) { return { menu: r.name, type: r.type || '', source: '推薦', r: r }; });
   }
-  function rdKey(list) { return state.recKey + '|' + rdPage() + '|' + list.map(function (x) { return x.menu; }).join('\u0001'); }
+  function rdKey(list) { return rdPage() + '|' + list.map(function (x) { return x.menu; }).join('\u0001'); }
   function rdNew(list) {
     var seen = {};
     list.forEach(function (x, i) { seen[i] = true; });
-    return { key: rdKey(list), n: 1, batch: list.map(function (x, i) { return i; }), bi: 0, order: 0, seen: seen, passed: [], liked: [], last: null, phase: list.length ? 'deck' : 'pause', cup: null, pick: null, from: '', t0: 0 };
+    return { key: rdKey(list), n: 1, batch: list.map(function (x, i) { return i; }), bi: 0, order: 0, seen: seen, passed: [], liked: [], last: null, phase: list.length ? 'deck' : 'pause', cup: null, pick: null, t0: 0 };
+  }
+  /** 목록이 A → B로 바뀜: 보던 자리·담은 것·略過를 이름으로 옮긴다. 빠진 가게는 빠지고 새 가게는 묶음 뒤에 붙는다 */
+  function rdRemap(d, A, B) {
+    var at = Object.create(null), had = Object.create(null), add = [], n = d.batch.length;
+    B.forEach(function (x, i) { at[x.menu] = i; });
+    A.forEach(function (x) { had[x.menu] = 1; });
+    B.forEach(function (x, i) { if (!had[x.menu]) add.push(i); });
+    function ni(i) { return A[i] && A[i].menu in at ? at[A[i].menu] : -1; }
+    function ok(j) { return j >= 0; }
+    var before = d.batch.slice(0, d.bi).map(ni).filter(ok), after = d.batch.slice(d.bi).map(ni).filter(ok), liked = d.liked.filter(function (x) { return x.menu in at; });
+    d.seen = {}; B.forEach(function (x, i) { d.seen[i] = true; });
+    d.key = rdKey(B); d.batch = before.concat(after, add); d.bi = before.length; d.passed = d.passed.map(ni).filter(ok); d.last = null;
+    if (d.phase === 'cup' && liked.length !== d.liked.length) { d.cup = null; d.phase = 'deck'; }
+    d.liked = liked;
+    if (d.phase === 'pause' && add.length && !liked.length && !d.passed.length) d.phase = 'deck';
+    if (d.phase === 'deck' && d.bi >= d.batch.length) d.phase = 'pause';
+  }
+  /** 지금 맨 앞 카드의 가게(카드가 없으면 '') */
+  function rdTopName() { var L = rdList(), it = rd && rd.phase === 'deck' && rd.key === rdKey(L) ? L[rd.batch[rd.bi]] : L[0]; return it ? it.menu : ''; }
+  /**
+   * 고르기를 누르면: 'go' = 바로 기록(我的菜單 카드로 바로 기록할 수 있는 때, 지금 끼니만) · 'bar' = 確定 바(이미 정한 끼니·這餐不用·손으로 바꾼 끼니·카드 꺼진 계정) ·
+   * '' = 아직 못 고름(서버 첫 답 전·보내는 중 — 이미 정한 끼니인지 모름)
+   */
+  function rdMode() {
+    var e = state.exp, m;
+    if (expOld || slotSw || expBusy) return '';
+    if (expShow(e)) { m = mealOf(twNow()); if (e.date === m.date && e.slot === m.slot) return 'go'; }
+    return state.ctx && state.bootAt && !expUndoing ? 'bar' : '';
+  }
+  function rdTake(it, ph) {
+    var m = rdMode();
+    if (!it) return;
+    if (!m) { toast(TXT.rec.waitGo); return; }
+    if (m === 'bar') {
+      if (state.selection && state.selection.menu === it.menu) { if (performance.now() >= barTill) clearSelection(); return; }
+      select({ method: '推薦', menu: it.menu, note: recNote(it.r) }, null);
+      barTill = performance.now() + BAR_LOCK_MS;   // 就這個 두 번 누르기가 그 자리에 막 뜬 確定을 누르지 않게
+      return;
+    }
+    var e = state.exp, sn = expDeck && expDeck.key === expKey(e) ? JSON.parse(JSON.stringify(expDeck)) : null;
+    expGoZoom(ph, function () {
+      rdBack = { tk: token, date: e.date, slot: e.slot, rd: JSON.parse(JSON.stringify(rd)), list: state.recommended, page: state.recPage, key: state.recKey };
+      rdDrop(it.menu); rdBack.mark = rdMark();
+      expAccept(it.menu, '推薦店家', sn, 0, '', it);
+    });
+  }
+  /** 기록한 가게를 목록에서 뺀다. 넘기던 중이면 다음 카드로, 冠軍·確認이면 남은 가게로 새 더미 */
+  function rdDrop(name) {
+    var A = rdList(), pg = rdPage(), d = rd && rd.phase === 'deck' && rd.key === rdKey(A) ? rd : null;
+    state.recommended = state.recommended.filter(function (x) { return x.name !== name; }); state.recPage = pg;
+    rd = d; if (d) rdRemap(d, A, rdList());
+    cacheWrite(); rcLock(RC_IN_MS); rdRedraw();
+  }
+  function rdMark() { return rd ? [rd.key, rd.order, rd.phase].join('|') : ''; }
+  /** 復原·改一下: 그 끼니를 추천에서 골랐으면 고르기 직전 더미로. 그 사이 더 넘겼거나 목록이 바뀌었으면 지금 더미를 그대로 둔다 */
+  function rdUndo(date, slot) {
+    var b = rdBack; rdBack = null;
+    if (!b || b.tk !== token || b.date !== date || b.slot !== slot || b.key !== state.recKey || b.mark !== rdMark()) return;
+    state.recommended = b.list; state.recPage = b.page; rd = b.rd;
+    cacheWrite(); rcLock(RC_IN_MS); rdRedraw();
   }
   /** 略過한 카드만 다시 한 번(想吃은 그대로 둠) */
   function rdAgain(d) {
@@ -7631,23 +7770,30 @@
     d.batch = d.passed.splice(0); d.bi = 0; d.n++; d.phase = 'deck'; d.last = null; d.cup = null;
     return true;
   }
-  function rdPick(d, it, from) { d.from = from; d.pick = it; d.phase = 'go'; d.last = null; }
-  function rdBackFromPick(d) { if (d.phase !== 'go') return; d.phase = d.from || 'deck'; d.pick = null; d.from = ''; }
-  function rdRec(it) { return state.recommended[it.i] || { name: it.menu, type: it.type }; }
   function rdCardBody(it) {
-    var r = rdRec(it), info = metaLine(r, '');
+    var r = it.r, info = metaLine(r, '');
     return expPhoto(Object.assign({ shop: true }, it)) + '<div class="exp-txt"><div class="exp-menu">' + esc(it.menu) + '</div><div class="exp-src">' + [it.type ? esc(it.type) : '', info].filter(Boolean).join(' · ') + '</div>' + metaSub(r) + '</div>';
   }
-  function rdIc(k) {
-    var P = { pin: '<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>', plus: '<path d="M12 5v14M5 12h14"/>',
-      more: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/>', again: '<path d="M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4"/><path d="M20 12a8 8 0 0 1-14 5.3"/><path d="M6 21v-4h4"/>' };
-    if (P[k]) return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[k] + '</svg>';
-    return chipIc(k);
+  /** 지금 地區(圓山 ▾): 누르면 그 자리에서 고르는 작은 목록. 위치 권한은 묻지 않는다 */
+  function rdAreaBtn() {
+    var a = areaNow();
+    return '<span class="rd-popw"><button type="button" class="exp-bd rd-area" data-rd="area" aria-haspopup="true" aria-expanded="' + (rdPop === 'area') + '" aria-label="' + esc(fmt(TXT.rec.areaAria, { a: a })) + '">' + chipIc('pin') + '<span>' + esc(a) + '</span>' +
+      (state.recOld && !state.recLoadErr ? '<small>' + esc(TXT.home.stale) + '</small>' : '') + chipIc('down') + '</button>' + (rdPop === 'area' ? areaPopHtml() : '') + '</span>';
   }
-  function rdRsvChip(it) {
-    if (!resvOn()) return '';
-    var on = rvHas(it.menu), T = TXT.resv;
-    return '<button type="button" class="ichip rd-rsv' + (on ? ' acc' : '') + '" data-rd="rsv" data-rd-n="' + esc(it.menu) + '" aria-pressed="' + on + '" aria-label="' + esc(on ? T.ariaOn : T.aria) + '">' + rdIc(on ? 'ok' : 'plus') + esc(on ? TXT.recDeck.rsvOn : TXT.recDeck.rsv) + '</button>';
+  /** 카드 오른쪽 위: 몇 번째 + ⋯(地圖·考慮) */
+  function rdMoreBtn(it, d) {
+    var T = TXT.recDeck, on = resvOn() && rvHas(it.menu), N = d.liked.length;
+    return '<span class="exp-bd-r"><span class="exp-bd exp-heartbd">' + (N ? '♡ ' + N + ' · ' : '') + (d.bi + 1) + '/' + d.batch.length + '</span><span class="rd-popw"><button type="button" class="exp-bd exp-more" data-rd="menu" aria-haspopup="true" aria-expanded="' + (rdPop === 'menu') + '" aria-label="' + esc(TXT.mode.more) + '">⋯</button>' +
+      (rdPop === 'menu' ? '<span class="exp-pop rd-pop">' + (safeUrl(it.r.link) ? '<a href="' + esc(it.r.link) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(T.map) + '</a>' : '') +
+        (resvOn() ? '<button type="button" class="' + (on ? 'on' : '') + '" data-rd="rsv" data-rd-n="' + esc(it.menu) + '" aria-pressed="' + on + '">' + chipIc(on ? 'ok' : 'clock') + esc(on ? T.rsvOn : T.rsv) + '</button>' : '') + '</span>' : '') + '</span></span>';
+  }
+  /** 둥근 버튼 아래 한 줄: 換一批·價位·今天想吃什麼？(想吃이 2개 이상이면 그 자리에 開始比). d = null이면 카드가 없는 화면 */
+  function rdTools(d) {
+    var T = TXT.recDeck, p = recPriceGet(), N = d ? d.liked.length : 0;
+    function t(k, ic, s, cls, dis) { return '<button type="button" class="rd-t' + (cls || '') + '" data-rd="' + k + '"' + (dis ? ' disabled' : '') + '>' + (ic ? chipIc(ic) : '') + esc(s) + '</button>'; }
+    return '<div class="exp-sub rd-tools">' + (d && d.phase === 'deck' ? t('more', 'redo', state.recMoreBusy ? TXT.rec.moreBusy : T.more, '', state.recMoreBusy) : '') +
+      '<span class="rd-popw"><button type="button" class="rd-t' + (p ? ' on' : '') + '" data-rd="price" aria-haspopup="true" aria-expanded="' + (rdPop === 'price') + '" aria-label="' + esc(TXT.rec.priceAria) + '">' + esc(p ? TXT.rec.price[PRICE_OPTS.indexOf(p)] : TXT.rec.priceBtn) + chipIc('down') + '</button>' + (rdPop === 'price' ? pricePopHtml(p) : '') + '</span>' +
+      (d && d.phase === 'deck' && N >= 2 ? t('cup', 'cup', fmt(T.cupNow, { n: N }), ' cup') : t('crv', '', TXT.crv.entry)) + '</div>';
   }
   function rdHtml(d, L) {
     var T = TXT.recDeck, E = TXT.exp, N = d.liked.length, h = '<div class="exp-wrap rd-wrap">';
@@ -7655,35 +7801,31 @@
     var moreBusy = state.recMoreBusy;
     var moreBig = function (go) { return '<button type="button" class="exp-big' + (go ? ' go' : '') + '" data-rd="more"' + (moreBusy ? ' disabled' : '') + '>' + esc(moreBusy ? TXT.rec.moreBusy : T.more) + '</button>'; };
     var againBig = function (go) { return '<button type="button" class="exp-big' + (go ? ' go' : '') + '" data-rd="again">' + esc(fmt(T.again, { n: d.passed.length })) + '</button>'; };
-    var moreChip = '<button type="button" class="ichip" data-rd="more"' + (moreBusy ? ' disabled' : '') + '>' + rdIc('more') + esc(moreBusy ? TXT.rec.moreBusy : T.more) + '</button>';
-    var second = function (go) { return d.passed.length ? againBig(go) : moreBig(go); };
-    var third = d.passed.length ? moreChip : '';
+    var moreChip = '<button type="button" class="ichip" data-rd="more"' + (moreBusy ? ' disabled' : '') + '>' + chipIc('redo') + esc(moreBusy ? TXT.rec.moreBusy : T.more) + '</button>';
+    var rest = d.bi < d.batch.length;   // 다 넘긴 뒤 새로 붙은 가게가 있음(rdRemap)
+    var second = function (go) { return rest ? '<button type="button" class="exp-big' + (go ? ' go' : '') + '" data-rd="rest">' + esc(T.rest) + '</button>' : d.passed.length ? againBig(go) : moreBig(go); };
+    var third = d.passed.length || rest ? moreChip : '', dis = rdShown ? '' : ' disabled';
+    if (d.phase === 'pause') h += '<div class="rd-areaL">' + rdAreaBtn() + '</div>';
     if (d.phase === 'deck') {
-      var B = d.batch, cur = L[B[d.bi]], r = rdRec(cur), map = safeUrl(r.link) ? '<a class="exp-hskip rd-map" href="' + esc(r.link) + '" target="_blank" rel="noopener">' + rdIc('pin') + esc(T.map) + '</a>' : '';
-      h += '<div class="exp-head"><span class="exp-lbl">' + esc(T.title) + '</span><span class="exp-hr"><span class="exp-prog">' + esc(fmt(T.prog, { k: N, i: d.bi + 1, n: B.length })) + '</span>' + map + '</span></div><div class="exp-deck">';
+      var B = d.batch, cur = L[B[d.bi]];
+      h += '<div class="exp-deck"><div class="exp-badges">' + rdAreaBtn() + rdMoreBtn(cur, d) + '</div>';
       for (var b = Math.min(B.length - 1, d.bi + 2); b > d.bi; b--) h += '<div class="exp-card back' + (b === d.bi + 2 ? ' back2' : '') + '" aria-hidden="true">' + rdCardBody(L[B[b]]) + '</div>';
       h += '<div class="exp-card top" role="group" aria-label="' + esc(fmt(T.deckAria, { i: d.bi + 1, n: B.length })) + '">' + rdCardBody(cur) + heartBtn(cur.menu, ' rd-heart') +
         '<i class="exp-glow yes"></i><i class="exp-glow no"></i><span class="exp-stamp yes">' + esc(E.like) + '</span><span class="exp-stamp no">' + esc(E.pass) + '</span></div></div>' +
-        ibtns('data-rd', ['pass', 'like', 'go'], { undo: !!d.last, yum: true }) +
-        '<div class="exp-sub">' + rdRsvChip(cur) + (N >= 2 ? '<button type="button" class="ichip acc" data-rd="cup">' + chipIc('cup') + esc(fmt(T.cupNow, { n: N })) + '</button>' : '') + '</div>';
+        ibtns('data-rd', ['pass', 'like', 'go'], { undo: !!d.last, yum: true, dis: { go: !rdShown } });
     } else if (d.phase === 'pause' && N === 0) {
       h += '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(L.length ? fmt(T.noneT, { n: L.length }) : TXT.rec.empty) + '</h3><p>' + esc(T.noneP) + '</p>' +
         second(true) + '<div class="exp-sub">' + undo + third + '</div></div>';
     } else if (d.phase === 'pause' && N === 1) {
       h += '<div class="exp-end"><h3>' + esc(E.oneT) + '</h3><p>' + esc(E.oneP) + '</p><div class="exp-mini">' + rdCardBody(d.liked[0]) + '</div>' +
-        '<button type="button" class="exp-big go" data-rd="one">' + esc(E.go) + '</button>' + second(false) + '<div class="exp-sub">' + undo + third + '</div></div>';
+        '<button type="button" class="exp-big go" data-rd="one"' + dis + '>' + esc(E.go) + '</button>' + second(false) + '<div class="exp-sub">' + undo + third + '</div></div>';
     } else if (d.phase === 'pause') {
       h += '<div class="exp-end"><h3>' + esc(fmt(T.pauseT, { n: N })) + '</h3>' + (N > EXP_CUP_MAX ? '<p>' + esc(fmt(E.pauseP8, { n: EXP_CUP_MAX })) + '</p>' : '') +
         '<button type="button" class="exp-big go" data-rd="cup">' + esc(E.cup) + '</button>' + second(false) + '<div class="exp-sub">' + undo + third + '</div></div>';
     } else if (d.phase === 'cup') {
-      h += cupHtml(d, { attr: 'data-rd', pick: 'data-rdc', body: rdCardBody, exit: T.cupExit, photo: function (it) { return expPhoto(Object.assign({ shop: true }, it)); } });
-    } else if (d.phase === 'go' && d.pick) {
-      // 確定 바(화면 아래 고정)가 덮지 않게 回去挑를 위에 두고, 바가 닫혀 있을 때만 就這個를 다시 보인다
-      h += '<div class="exp-end champ"><h3>' + esc(T.pickT) + '</h3><p>' + esc(T.pickP) + '</p><div class="exp-sub"><button type="button" class="ichip" data-rd="back">' + chipIc('back') + esc(T.back) + '</button></div>' +
-        '<div class="exp-mini">' + rdCardBody(d.pick) + heartBtn(d.pick.menu, ' inline') + '</div>' +
-        (state.selection ? '' : '<button type="button" class="exp-big go" data-rd="pickbar">' + esc(E.go) + '</button>') + '</div><div class="rd-pad"></div>';
+      h += cupHtml(d, { attr: 'data-rd', pick: 'data-rdc', body: rdCardBody, exit: T.cupExit, goDis: !rdShown, photo: function (it) { return expPhoto(Object.assign({ shop: true }, it)); } });
     }
-    return h + '</div>';
+    return h + (d.phase === 'cup' ? '' : rdTools(d)) + '</div>';
   }
   /** renderRec 안에서 부른다. 밀고 있는 중이면 손을 뗀 뒤 다시 그린다 */
   function rdRender() {
@@ -7694,24 +7836,17 @@
   function rdRedraw() {
     if (rdDrag || rdAnim) { rdDirty = true; return; }
     rdDirty = false;
-    if (state.recView === 'all') renderRec();
+    renderRec();
+    recPendRun();
   }
-  function rdSelect(it) {
-    var r = rdRec(it);
-    select({ method: '推薦', menu: it.menu, note: recNote(r) }, null);
-    setTimeout(function () {
-      var w = $('recList').querySelector('.rd-wrap'), sc = $('scroller');
-      if (w && rd && rd.phase === 'go') sc.scrollTop += w.getBoundingClientRect().top - sc.getBoundingClientRect().top - 8;
-    }, 0);
-  }
-  /** 카드 반응 1번: dir = right|left|go */
+  /** 카드 넘기기 1번: dir = right|left */
   function rdAct(dir) {
     var d = rd, L = rdList();
     if (!d || d.phase !== 'deck') return;
-    var cur = L[d.batch[d.bi]];
-    if (dir === 'go') { rdPick(d, cur, 'deck'); rdSelect(cur); rdRedraw(); return; }
+    rdPop = ''; clearSelection(); if (!rc.on) rcBarOff();
     expSwipe(d, L, dir === 'right' ? '想吃' : '略過', '', Date.now());
     rdRedraw();
+    rc.sw = true; rcSync(); rc.sw = false;
   }
   function rdFly(card, dir) {
     if (!card || rdAnim) { rdAct(dir); return; }
@@ -7719,7 +7854,15 @@
   }
   function rdClick(b) {
     var d = rd, L = rdList(), k = b.getAttribute('data-rd');
-    if (!d || rdAnim) return;
+    if (rdAnim) return;
+    if (k === 'area' || k === 'price' || k === 'menu') { rdPop = rdPop === k ? '' : k; if (rdPop === 'area') areaPopLoad(); rdRedraw(); return; }
+    if (k === 'areaSet') { areaPick(b.getAttribute('data-id')); return; }
+    if (k !== 'rsv') rdPop = '';
+    if (k === 'areaMany') { rdRedraw(); openAreaModal(false); return; }
+    if (k === 'mine') { kindSet('mine'); return; }
+    if (k === 'reload') { state.recLoadErr = ''; state.recFetched = false; ensureRec(); renderRec(); return; }
+    if (k === 'crv') { crvStart(); return; }
+    if (!d) return;
     if (b.hasAttribute('data-rdc')) {
       if (d.phase !== 'cup' || d.cup.champ) return;
       expCupPick(d.cup, Number(b.getAttribute('data-rdc')));
@@ -7729,42 +7872,27 @@
     var card = $('recList').querySelector('.exp-deck .exp-card.top');
     if (k === 'pass') return rdFly(card, 'left');
     if (k === 'like') return rdFly(card, 'right');
-    if (k === 'go') return rdFly(card, 'go');
-    if (k === 'undo') { expUndo(d, L, Date.now()); rdRedraw(); return; }
-    if (k === 'cup') { expStartCup(d); rdRedraw(); cupToTop($('recList')); return; }
+    if (k === 'go') { if (d.phase === 'deck') rdTake(L[d.batch[d.bi]], card && card.querySelector('.exp-ph')); return; }
+    if (k === 'undo') { expUndo(d, L, Date.now()); clearSelection(); rdRedraw(); return; }
+    if (k === 'rest') { if (d.phase === 'pause' && d.bi < d.batch.length) d.phase = 'deck'; clearSelection(); rdRedraw(); return; }
+    if (k === 'cup') { clearSelection(); expStartCup(d); rdRedraw(); cupToTop($('recList')); return; }
     if (k === 'near') { nrOpen(d.cup.champ.menu, d.cup.champ.type, 'rd'); return; }
-    if (k === 'rematch') { d.cup = expCupRound(expCupItems(d)); rdRedraw(); cupToTop($('recList')); return; }
     if (k === 'cupback') { if (expCupBack(d.cup)) rdRedraw(); return; }
+    if (k === 'rematch' || k === 'cupexit' || k === 'restart' || k === 'again') clearSelection();
+    if (k === 'rematch') { d.cup = expCupRound(expCupItems(d)); rdRedraw(); cupToTop($('recList')); return; }
     if (k === 'cupexit') { if (expCupExit(d)) { rdRedraw(); scrollToContentTop(); } return; }
     if (k === 'restart') { rd = rdNew(L); rdRedraw(); scrollToContentTop(); return; }
     if (k === 'again') { rdAgain(d); rdRedraw(); return; }
     if (k === 'more') { recMore(); return; }
-    if (k === 'one') { var o = d.liked[0]; rdPick(d, o, 'pause'); rdSelect(o); rdRedraw(); return; }
-    if (k === 'champ') { var ch = d.cup.champ; rdPick(d, ch, 'cup'); rdSelect(ch); rdRedraw(); return; }
-    if (k === 'pickbar') { if (d.pick) { rdSelect(d.pick); rdRedraw(); } return; }
-    if (k === 'back') { clearSelection(); rdBackFromPick(d); rdRedraw(); return; }
+    if (k === 'one') { rdTake(d.liked[0], b.closest('.exp-end').querySelector('.exp-mini .exp-ph')); return; }
+    if (k === 'champ') { rdTake(d.cup.champ, b.closest('.exp-end').querySelector('.champ-pic .exp-ph')); return; }
     if (k === 'rsv') {
-      var n = b.getAttribute('data-rd-n'), it = L.filter(function (x) { return x.menu === n; })[0], r = it && rdRec(it);
-      if (!r) return;
-      resvToggle({ menu: r.name, source: '推薦', sid: r.sid }); rdRedraw();
+      var n = b.getAttribute('data-rd-n'), it = L.filter(function (x) { return x.menu === n; })[0];
+      rdPop = '';
+      if (it) resvToggle({ menu: it.menu, source: '推薦', sid: it.r.sid });
+      rdRedraw();
     }
   }
-  // 첫 화면 expFit과 같은 규칙: 스크롤 0에서 略過/想吃/就這個 줄 아래끝이 탭 막대 위 EXP_FIT_GAP 안에 들도록 사진 칸만 줄인다.
-  // 推薦 탭은 카드 위 줄(지역·今天想吃什麼？·全部/我的口袋·價格)이 많아 375×667에서는 최소 칸으로도 모자라 사진 칸을 아예 접는다(rd-noph).
-  function rdFit() {
-    var box = $('recList'), ph = box && box.querySelector('.exp-deck .exp-card.top .exp-ph'), btns = box && box.querySelector('.rd-wrap .exp-btns');
-    if (!box) return;
-    box.classList.remove('rd-noph');
-    if (!ph || !btns || !btns.offsetParent) { box.style.removeProperty('--exp-ph-h'); return; }
-    var sc = $('scroller'), tb = $('tabbar'), tr = tb && tb.classList.contains('on') ? tb.getBoundingClientRect() : null;
-    var lim = tr && tr.top > 0 && tr.top < innerHeight ? tr.top : innerHeight;
-    var full = ph.getBoundingClientRect().width * 9 / 16, cur = ph.getBoundingClientRect().height;
-    var over = btns.getBoundingClientRect().bottom + (sc ? sc.scrollTop : 0) - (lim - EXP_FIT_GAP);
-    var hh = Math.min(full, Math.floor(cur - over));
-    if (hh < EXP_PH_MIN) { box.classList.add('rd-noph'); box.style.setProperty('--exp-ph-h', '0px'); }
-    else if (hh >= full - 0.5) box.style.removeProperty('--exp-ph-h'); else box.style.setProperty('--exp-ph-h', hh + 'px');
-  }
-  addEventListener('resize', function () { if (tab === 'rec') rdFit(); });
   $('recList').addEventListener('pointerdown', function (ev) {
     var card = ev.target.closest('.exp-deck .exp-card.top');
     if (!card || ev.target.closest('.heart, a, button') || rdAnim || (ev.button && ev.button > 0)) return;
@@ -7878,7 +8006,7 @@
     function set(el, on) { el.classList.toggle('on', on); el.textContent = on ? T.on : T.btn; el.setAttribute('aria-pressed', String(on)); el.setAttribute('aria-label', on ? T.ariaOn : T.aria); }
     Array.prototype.forEach.call(document.querySelectorAll('.rsv-btn[data-rsv-n]'), function (el) { set(el, rvHas(el.getAttribute('data-rsv-n'))); });
     var g = $('gResv'); if (g) set(g, !!(state.gachaResult && rvHas(state.gachaResult.name)));
-    if (document.querySelectorAll('.rd-rsv').length) rdRedraw();
+    rdRedraw();
   }
   /** 서버가 돌려준 그 끼니 후보로 바꿔 넣기(보내는 중인 것이 남아 있으면 기다림) */
   function rvApply(target, items) {
@@ -7974,7 +8102,7 @@
     if (k === 'open') { rvNextOpen = !rvNextOpen; renderResv(); return; }
     if (k === 'x') { rvRemove(el.getAttribute('data-rv-k') === 'next' ? rv.next : rv.cur, i); return; }
     if (rvTd && rvTd.spin) return;
-    if (k === 'none') { showTab('rec'); return; }
+    if (k === 'none') { goRec(); return; }
     if (k === 'pick') { rvPick(rv.cur, i); return; }
     if (k === 'tdGo' || k === 'tdAgain') { rvTdRun(); return; }
     if (k === 'tdEat' && rvTd) rvPick(rv.cur, rvTd.idx);
@@ -8051,7 +8179,7 @@
     rcEarly(); renderExp();
     return true;
   }
-  function rcCup() { var d = expShow(state.exp) && expDeck; return !!d && (d.phase === 'cup' || !!(d.sub && d.sub.d.phase === 'cup')); }
+  function rcCup() { if (kindNow() === 'rec') return !!rd && rd.phase === 'cup'; var d = expShow(state.exp) && expDeck; return !!d && (d.phase === 'cup' || !!(d.sub && d.sub.d.phase === 'cup')); }
   /** 지금 기록 카드를 그릴까. 넘기는 중이면 다음 장으로 갈 때만, 손가락이 닿아 있으면 뗀 뒤에 */
   function rcShow(e) {
     if (rc.tk !== token) rc = rcNew('');
@@ -8059,36 +8187,41 @@
     if (!rc.add && !rc.sub && rcDoneAll().indexOf(rc.k) >= 0) { rc.on = false; return false; }
     if (rc.on) return true;
     if (rcDown) { rcWait = true; return false; }
-    var d = expShow(e) && expDeck && expDeck.key === expKey(e) ? expDeck : null;
-    if (d && (d.sub || d.phase !== 'deck' || (d.order > 0 && !rc.sw))) return false;
+    var d = kindNow() === 'rec' ? rd : expShow(e) && expDeck && expDeck.key === expKey(e) ? expDeck : null;
+    if (kindNow() === 'rec' && state.crv) return false;
+    if (d && (d.sub ||d.phase !== 'deck' || (d.order > 0 && !rc.sw))) return false;
     rc.on = true; rc.grid = !rc.pm.champ; rcLock(RC_IN_MS);
     return true;
   }
   /** 화면에 남은 카드가 지금 끼니의 것이 아님 */
   function rcStale() { var c = $('expBox').querySelector('.rc'); return !!c && (!rc.pm || c.getAttribute('data-k') !== rc.k); }
-  function rcSync() { var b = $('expBox'); if (b && (rcShow(state.exp) !== !!b.querySelector('.rc') || rcStale())) renderExp(); }
-  /** ms 동안 카드 상자의 누름을 버린다: 방금 바뀐 자리를 앞 화면을 보고 누른 손가락·두 번 누르기 */
+  function rcSync() { var b = $('expBox'); if (b && (rcShow(state.exp) !== !!b.querySelector('.rc') || rcStale())) renderExp(); else homeSync(); }
+  /** ms 동안 카드 자리 두 상자(#expBox·#recBox)의 누름을 버린다: 방금 바뀐 자리를 앞 화면을 보고 누른 손가락·두 번 누르기 */
   function rcLock(ms) { rcTill = Math.max(rcTill, performance.now() + ms); }
-  $('expBox').addEventListener('pointerdown', function (ev) {
+  var boxChain = false;   // 카드 종류·想吃 질문을 바꾼 뒤 이어지는 연타도 계속 버림
+  function boxDown(ev) {
     rcEat = performance.now() < rcTill;
-    if (rcEat) { if (rc.on || rcChain) rcLock(RC_TAP_MS); ev.stopPropagation(); return; }   // 계속 연타하는 동안은 칸이 안 눌리게 이어서 막음
-    rcDown = true; rcChain = false;
-  }, true);
+    if (rcEat) { if (rc.on || rcChain || boxChain) rcLock(RC_TAP_MS); ev.stopPropagation(); return; }   // 계속 연타하는 동안은 칸이 안 눌리게 이어서 막음
+    rcDown = true; rcChain = boxChain = false;
+  }
+  function boxClick(ev) {
+    if (!rcEat && performance.now() >= rcTill) return;
+    rcEat = false; ev.stopPropagation(); ev.preventDefault();
+  }
+  ['expBox', 'recBox'].forEach(function (id) { $(id).addEventListener('pointerdown', boxDown, true); $(id).addEventListener('click', boxClick, true); });
   // 세부 버튼이 떠 있는 동안 첫 화면의 다른 곳을 누름 = 닫기만. 그 누름은 버린다(다른 칸·더미·常備 목록이 눌리지 않게)
   document.addEventListener('click', function (ev) {
     var t = ev.target, eat = performance.now() < rcTill;
     if (!(rc.sub || (rcChain && eat)) || !t.closest || !t.closest('#pgHome') || t.closest('.rc-sub')) return;
-    if (rcEat && t.closest('#expBox')) eat = true;
+    if (rcEat && t.closest('#expBox, #recBox')) eat = true;
     rcEat = false; ev.stopPropagation(); ev.preventDefault();
     if (rc.sub && !eat) { rcOff(); renderExp(); }
   }, true);
-  $('expBox').addEventListener('click', function (ev) {
-    if (!rcEat && performance.now() >= rcTill) return;
-    rcEat = false; ev.stopPropagation(); ev.preventDefault();
-  }, true);
   function rcUp() {
     if (!rcDown) return;
-    rcDown = false; if (!rcWait) return;
+    rcDown = false;
+    if (recPend) setTimeout(recPendRun, 60);
+    if (!rcWait) return;
     var draw = rcWait === 'draw'; rcWait = false;
     setTimeout(function () { if (rcStale()) rcLock(RC_IN_MS); if (draw) renderExp(); else rcSync(); }, 60);   // 60ms: 그 누름의 click이 먼저 끝나게
   }
@@ -8431,14 +8564,12 @@
   $('gPick').addEventListener('click', function () {
     var r = state.gachaResult;
     $('gacha').style.display = 'none';
-    var idx = state.recommended.indexOf(r);
-    var el = document.querySelector('.card[data-kind="rec"][data-i="' + idx + '"]');
-    select({ method: '扭蛋', menu: r.name, note: recNote(r) }, el);
+    select({ method: '扭蛋', menu: r.name, note: recNote(r) }, null);
   });
 
   // ===== 確定 =====
   $('confirmBtn').addEventListener('click', function () {
-    if (!state.selection || state.busy) return;
+    if (!state.selection || state.busy || performance.now() < barTill) return;
     var s = state.selection;
     var extra = $('note').value.trim();
     var cardEl = document.querySelector('.card.selected');
@@ -8559,8 +8690,7 @@
             identSeq = 0; identAgain = false;
             setDiag_('NO_USER — 서버가 토큰의 사용자 없음이라고 응답, 토큰 삭제');
             lsSet(TOKEN_KEY, ''); cacheClear(); token = ''; ttForget(); state.ctx = null; state.appSig = ''; state.groups = null;
-            rcSync();   // 저장본으로 먼저 보인 기록 카드도 치움
-            $('tabbar').classList.remove('on');
+            recReset(); rcSync();   // 저장본으로 먼저 보인 기록 카드도 치움
             bootstrapIdentity(cb); return;
           }
           // 통신 실패·지연·기타 오류: 토큰은 그대로 두고 재시도 (지난 데이터가 보이는 중이면 그대로 둔다)
@@ -8682,7 +8812,7 @@
     }
     if (p && p.boot) take();
     else {
-      if (me.exp && me.exp.list && me.exp.list.length) { state.groups = []; state.exp = me.exp; $('tabbar').classList.add('on'); renderTop(); renderExp(); }
+      if (me.exp && me.exp.list && me.exp.list.length) { state.groups = []; state.exp = me.exp; renderTop(); renderExp(); }
       if (p && !p.done) p.cb = take; else take();   // 미리 받기가 이미 실패했으면 cb는 다시 안 불린다
     }
     if (cb) cb(null, true);
@@ -8707,7 +8837,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.24-c';
+  var APP_VERSION = '2026.12.24-d';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -9235,8 +9365,8 @@
     } catch (e) {}
   }
 
-  // ===== 飯團: 목록은 「飯團」 탭, 방(전체 화면, 탭바는 그대로 보임) → 一起決定 미니게임(방 안) =====
-  // history: 방=1단. ←·아이폰 뒤로 가기는 history.back() → popstate 에서 화면을 맞춘다. 탭을 누르면 방을 닫고 그 탭으로 간다.
+  // ===== 飯團: 목록은 飯團 화면, 방(전체 화면) → 一起決定 미니게임(방 안) =====
+  // history: 방=1단. ←·아이폰 뒤로 가기는 history.back() → popstate 에서 화면을 맞춘다. 다른 화면으로 가면 방을 닫는다.
   var grp = { detail: null, depth: 0, gid: '', sheet: '' };
   var GRP_MSGS = TXT.loading.group;
   function gsBody(html) { $('gsBody').innerHTML = html; }
@@ -9272,7 +9402,7 @@
     if (grp.depth > 0 && history.state && history.state.grp) history.back();
     else grpApply(0);   // history가 없는 예외 상황의 안전장치
   }
-  function closeRoom() { grpBackBtn(); }   // 탭을 눌렀을 때(방 → 그 탭)
+  function closeRoom() { grpBackBtn(); }
   window.addEventListener('popstate', function (ev) {
     var st = ev.state, d = st && st.grp ? st.grp : 0;
     if (d === 0 && grp.depth === 0) return;
@@ -9280,7 +9410,7 @@
     grpApply(d, grp.gid);
   });
 
-  // ----- 「飯團」 탭: 飯團 목록 (LINE 채팅 목록 형태) -----
+  // ----- 飯團 화면: 飯團 목록 (LINE 채팅 목록 형태) -----
   var AVA_COLORS = ['#e0662f', '#3f8f6b', '#4a7fc1', '#a65cc0', '#c9962b', '#c0506b'];
   function avatar(name, big) {
     var ch = Array.from(String(name || '?'))[0] || '?', h = 0;
@@ -9433,7 +9563,7 @@
   function rndSet(r) {
     rndXp(r);
     rnd.view = r.round; rnd.serverNow = r.serverNowMs; rnd.fetchedAt = Date.now();
-    // 飯團 탭의 🍱 n/N 배지·🔔 목록을 방에서 본 최신 값으로 바로 맞춘다
+    // 飯團 목록의 🍱 n/N 배지·🔔 목록을 방에서 본 최신 값으로 바로 맞춘다
     var g = (state.groups || []).filter(function (x) { return x.id === rnd.gid; })[0], v = r.round;
     if (g) {
       var nr = v && v.status === 'open' && v.imIn ? { id: v.id, slot: v.slot, answered: v.answered, total: v.total, endMs: v.endMs, mine: !!v.mine } : null;
@@ -9618,10 +9748,10 @@
   }
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') rndPause();
-    else { rndResume(); bootBack(true); if ((tab === 'rec' || tab === 'gacha') && recStaleCheck()) { renderRec(); ensureRec(); } }
+    else { rndResume(); bootBack(true); if (tab === 'gacha') { ensureRec(); renderRec(); } else recHome(); }
   });
 
-  // 클릭 처리 (미니게임·시트·飯團 탭 목록·헤더 전부 위임)
+  // 클릭 처리 (미니게임·시트·飯團 목록·헤더 전부 위임)
   function grpClick(ev) {
     var el = ev.target.closest('[data-rnd]');
     if (el) { rndClick(el); return; }
@@ -9780,6 +9910,7 @@
     // 진료실 PC 첫 접속: 이름이 없으면 한 번 입력받는다 (취소해도 상단 배너 버튼으로 언제든 입력 가능)
     if (isClinic() && !clinicName) openNickEditor();
     if (boot) applyBoot(boot); else if (!noFetch) fetchBoot(document.body.dataset.slot || '');
+    recHome();   // 저장본이 없는 첫 열기에서 추천 목록이 getBootstrap 답을 기다리지 않게
     if (pendingDuo) duoJoinLink('duo');   // ?duo=코드(兩個人 링크)로 열었으면 로그인/가입 직후 그 세션으로
     else if (pendingCrowd) duoJoinLink('crowd');   // ?crowd=코드(一群人 링크)
     else if (pendingJoin) openInvite();   // ?join=초대코드 로 열었으면 로그인/가입 직후 초대 화면
@@ -9802,7 +9933,9 @@
     } else if (c.app && Array.isArray(c.app.fixed) && c.app.fixed.length) {   // 지난 끼니 저장본: 常備 목록만 먼저(꼬리표·누르기 막음), 끼니 정보(ctx)는 서버 답을 기다림
       state.fixed = c.app.fixed; state.fixedCategories = c.app.fixedCategories || []; state.fixedStale = true;
     }
-    if (recCacheOk(c.recKey, c.recAt, recKeyNow(), Date.now())) { state.recommended = recFilter(c.rec); state.recKey = c.recKey; state.recAt = c.recAt; }   // 모드(午·晚·宵夜)가 같을 때만, 宵夜는 15분 안
+    state.recAt = c.recAt || 0;
+    if (recCacheOk(c.recKey, c.recAt, recKeyNow(), Date.now())) { state.recommended = recFilter(c.rec); state.recKey = c.recKey; state.recFetched = state.recommended.length > 0; }   // 모드(午·晚·宵夜)가 같을 때만, 宵夜는 15분 안
+    else { state.recommended = recCarry(c.rec, c.recAt); state.recOld = state.recommended.length > 0; }
     if (c.area) state.area = c.area;
     if (c.pics && Array.isArray(c.pics.dex)) state.pics = c.pics;
     if (c.lv && c.lv.band) { state.level = c.lv; renderProf(); }   // 옛 캐시(Lv 1~10 시절, band 없음)는 서버 응답을 기다린다
@@ -9810,13 +9943,13 @@
     state.groups = (c.groups || []).map(function (g) {   // 마감 시각이 이미 지난 진행 중 표시는 뺀다
       if (g.round && g.round.endMs <= now) g.round = null; return g;
     });
-    $('tabbar').classList.add('on');
     renderTop();
-    if (state.ctx) renderHome(); else if (state.fixedStale) renderMain();
+    if (state.ctx) renderHome(); else { if (state.fixedStale) renderMain(); renderMode(); }
     renderGroupsUI();
     var se = expSaveRead(saved);
     rcSeen = rcNowK(); rcEarly();
     if (se) { state.exp = se; renderExp(); } else rcSync();
+    placeMain(); recHome();
     // 알림을 눌러 열었으면 서버 첫 응답(수 초)을 기다리지 않고 바로 그 화면으로(11-30: 기다리는 동안 常備가 보이던 문제).
     // 초대 링크(?join=)로 열린 경우는 기존대로 로그인 확인 뒤 초대 화면이 먼저.
     if (!pendingJoin && !pendingDuo && !pendingCrowd) ntOpenFromUrl();
