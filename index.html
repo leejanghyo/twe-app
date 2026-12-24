@@ -30,6 +30,17 @@
     })();
   </script>
   <title>今天又吃什麼</title>
+  <meta name="description" content="午餐、晚餐不知道吃什麼？滑幾張卡片就決定，也能找另一半或朋友一起選。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="今天又吃什麼">
+  <meta property="og:title" content="今天又吃什麼｜滑卡片，決定這餐吃什麼">
+  <meta property="og:description" content="午餐、晚餐不知道吃什麼？滑幾張卡片就決定，也能找另一半或朋友一起選。">
+  <meta property="og:url" content="https://leejanghyo.github.io/twe-app/">
+  <meta property="og:image" content="https://leejanghyo.github.io/twe-app/icon-512.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta property="og:locale" content="zh_TW">
+  <meta name="twitter:card" content="summary">
   <script src="firebase-config.js"></script>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1099,23 +1110,30 @@
     .g-mascot { margin-bottom: 14px; min-height: 96px; }
     .big-go .tm { margin-bottom: 2px; }
     .rm-center > .tm { margin-bottom: -4px; }
-    .intro { position: fixed; inset: 0; z-index: 80; background: var(--bg); display: none; flex-direction: column; align-items: center;
-      justify-content: center; padding: 24px 24px calc(24px + env(safe-area-inset-bottom, 0px)); text-align: center; }
-    .intro.on { display: flex; }
-    .intro .tm { margin: 0 auto 6px; }
-    .intro-tag { display: inline-block; font-weight: 800; font-size: 18px; color: #fff; background: var(--accent); border-radius: 999px; padding: 6px 18px; margin: 10px 0 14px; }
-    .intro-bubble { position: relative; max-width: 320px; background: var(--note-y-bg); border: 2px solid var(--note-y-bd); border-radius: 18px;
-      padding: 14px 18px; font-size: 18px; font-weight: 700; line-height: 1.6; }
-    .intro-bubble::before { content: ""; position: absolute; top: -9px; left: 50%; width: 14px; height: 14px; margin-left: -7px; transform: rotate(45deg);
-      background: var(--note-y-bg); border-left: 2px solid var(--note-y-bd); border-top: 2px solid var(--note-y-bd); }
-    .intro-dots { display: flex; gap: 8px; margin: 22px 0 14px; }
-    .intro-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
-    .intro-dots i.on { background: var(--accent); }
-    .intro-act { display: flex; flex-direction: column; gap: 10px; width: min(300px, 100%); }
-    .intro-act .btn { width: 100%; }
-    .intro .btn.n-save { background: var(--accent); color: #fff; border: 0; }
-    .intro-bubble { text-wrap: balance; }
-    .intro-skip { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 15px; padding: 8px; cursor: pointer; }
+    /* 로그인 안 한 사람의 첫 화면. 로그인·가입·별명 창(.who-modal, 42)은 이 위에 뜬다 */
+    .wel { position: fixed; inset: 0; z-index: 41; background: var(--bg); display: none; overflow-y: auto; text-align: center;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 20px calc(12px + env(safe-area-inset-bottom, 0px)); }
+    .wel.on { display: flex; }
+    .wel-in { margin: auto; width: min(320px, 100%); display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+    .wel-h { display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .wel-h h1 { margin: 0; font-size: 25px; font-weight: 900; color: var(--ink); }
+    .wel-h svg { flex: none; }
+    .wel-p { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.45; color: var(--ink); text-wrap: balance; white-space: pre-line; }
+    .wel-t { margin: 0; font-size: 21px; font-weight: 900; line-height: 1.4; color: var(--accent); overflow-wrap: anywhere; text-wrap: balance; }
+    .wel-card { background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.10); }
+    .wel-card .exp-ph { aspect-ratio: auto; height: clamp(112px, 25vh, 210px); }
+    .wel-card .exp-menu { padding: 8px 12px 2px; font-size: 21px; }
+    .wel-card p { margin: 0; padding: 0 12px 6px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+    .wel-try { display: flex; gap: 8px; padding: 0 10px 10px; }
+    .wel-try button { flex: 1; min-height: 44px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+    .wel-try button.go { border-color: var(--accent); color: var(--accent); }
+    .wel .exp-big { width: 100%; max-width: none; margin: 0; min-height: 52px; }
+    .wel-login { min-height: 44px; border: 1.5px solid var(--accent); border-radius: 16px; background: var(--card); color: var(--accent); font: inherit; font-size: 15.5px; font-weight: 800; cursor: pointer; }
+    .who-box .x-btn.id-x { display: none; }
+    .wel.on ~ .who-modal .x-btn.id-x { display: flex; }
+    .id-x::after { content: ""; position: absolute; inset: -5px; }
+    /* 방금 가입한 기기에서만 잠깐 */
+    .rd-coach { margin: 14px auto 4px; max-width: 340px; font-size: 13.5px; font-weight: 800; line-height: 1.4; text-align: center; color: var(--accent); }
     .theme-row { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line);
       border-radius: 12px; font-weight: 700; cursor: pointer; }
     .sw { appearance: none; -webkit-appearance: none; width: 46px; height: 28px; border-radius: 999px; background: var(--line); position: relative; margin: 0;
@@ -1319,7 +1337,10 @@
     .cel-bar i { display: block; width: 100%; height: 100%; border-radius: 999px; background: var(--accent); transform-origin: 0 50%; transition: transform .45s ease-out; }
     .cel-xp { font-size: 13px; font-weight: 800; color: var(--muted); white-space: nowrap; min-width: 64px; text-align: right; }
     .cel-xp.on { color: var(--accent); animation: lvPop .3s ease-out; }
-    .cel-share { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; border: 1.5px solid var(--accent); background: var(--card); color: var(--accent); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .cel-act { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+    .cel-share { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; box-sizing: border-box; border: 1.5px solid var(--accent); background: var(--card); color: var(--accent); border-radius: 999px; padding: 6px 14px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .cel-share.map { background: var(--accent); color: #fff; text-decoration: none; }
+    .exp-dec .dec-map { padding: 0; width: 44px; min-height: 44px; justify-content: center; }
     .rcp-card { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 8px 10px; margin: 4px 0 10px; }
     .rcp-card .rcp-mc { flex: 0 0 auto; display: flex; }
     .rcp-card .rcp-t { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
@@ -1381,7 +1402,9 @@
     .exp-btns .ib-undo { flex: none; width: 40px; height: 40px; border-radius: 50%; color: var(--muted); box-shadow: none; }
     .ib-undo .ic { width: 18px; height: 18px; stroke-width: 2.4; }
     .ib-undo::after, .ib-fold::after { content: ""; position: absolute; inset: -4px; }
-    .ib:not(.ib-go) > .ib-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .exp-btns .ib-pass, .exp-btns .ib-like { flex-direction: column; gap: 1px; font-size: 13px; font-weight: 800; line-height: 1.2; }
+    .exp-btns .ib-pass .ic, .exp-btns .ib-like .ic { width: 23px; height: 23px; }
+    .ib:not(.ib-go):not(.ib-pass):not(.ib-like) > .ib-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .ib-tip { position: fixed; z-index: 90; padding: 6px 12px; border-radius: 10px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
     .ib-fold { width: 40px; height: 40px; margin: 10px auto 0; color: var(--muted); box-shadow: none; }
     .ib-fold .ic { width: 18px; height: 18px; stroke-width: 2.4; transition: transform .2s; }
@@ -1611,12 +1634,15 @@
     <div class="hours-note" id="gHoursNote"></div>
   </div>
 
+  <div class="wel" id="welcome"><div class="wel-in" id="welIn"></div></div>
+
   <div class="who-modal" id="claimModal">
     <div class="who-box nick-box">
+      <button class="x-btn id-x" type="button" data-idx="claimModal" aria-label="關閉">✕</button>
       <h2>註冊</h2>
-      <input id="claimAccount" maxlength="16" placeholder="帳號" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
-      <input id="claimPin" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="PIN碼（4位數字）" autocomplete="off" style="margin-top:10px">
-      <input id="claimPin2" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="再輸入一次PIN碼" autocomplete="off" style="margin-top:10px">
+      <input id="claimAccount" maxlength="16" placeholder="帳號（自己取，2～16 個字）" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <input id="claimPin" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="密碼（4 位數字）" autocomplete="off" style="margin-top:10px">
+      <input id="claimPin2" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="再輸入一次密碼" autocomplete="off" style="margin-top:10px">
       <div class="nick-err" id="claimErr"></div>
       <div class="nick-actions">
         <button class="btn n-save" id="claimSave" style="width:100%">註冊</button>
@@ -1629,9 +1655,10 @@
 
   <div class="who-modal" id="loginModal">
     <div class="who-box nick-box">
+      <button class="x-btn id-x" type="button" data-idx="loginModal" aria-label="關閉">✕</button>
       <h2>登入</h2>
       <input id="loginNick" maxlength="16" placeholder="帳號" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
-      <input id="loginPin" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="PIN碼（4位數字）" autocomplete="off" style="margin-top:10px">
+      <input id="loginPin" type="password" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="密碼（4 位數字）" autocomplete="off" style="margin-top:10px">
       <div class="nick-err" id="loginErr"></div>
       <div class="nick-actions">
         <button class="btn n-save" id="loginSave" style="width:100%">登入</button>
@@ -1878,17 +1905,6 @@
     </div>
   </div>
 
-  <div class="intro" id="intro" role="dialog" aria-modal="true">
-    <div id="introMc"></div>
-    <div class="intro-tag" id="introTag"></div>
-    <div class="intro-bubble" id="introBubble"></div>
-    <div class="intro-dots" id="introDots"></div>
-    <div class="intro-act">
-      <button class="btn n-save" id="introNext" type="button"></button>
-      <button class="intro-skip" id="introSkip" type="button">跳過</button>
-    </div>
-  </div>
-
   <div class="upd-banner" id="updBanner" style="display:none" role="button">有新版本，點一下更新</div>
   <div class="nr" id="nrOv" hidden role="dialog" aria-modal="true" aria-label="找附近的店"><div class="nr-in" id="nrIn"></div></div>
   <div class="nr" id="duoOv" hidden role="dialog" aria-modal="true" aria-label="兩個人一起決定"><div class="nr-in" id="duoIn"></div></div>
@@ -1904,7 +1920,7 @@
   // ===== GAS 데이터 API 호출 (google.script.run 과 같은 모양) =====
   // 실험 카드 저장본(@exp expSave*): 기록·설정을 바꾸는 요청을 보내는 순간 버린다. 그 전에 출발한 getBootstrap 답은 저장하지 않는다(expGen 비교)
   var expGen = 0, expBootGen = -1, expLocalGen = 0, EXP_SAVE_KEY = 'ttwhat.expSave', RC_SAVE_KEY = 'ttwhat.rcSave';   // rcSave = 기록 카드 저장본(@rc rcSave*), expSave와 함께 버림
-  var EXP_SAVE_KEEP = ['expLog', 'expOpen', 'previewInvite', 'saveNotifySettings', 'markFirst', 'submitFeedback', 'toggleConsider', 'askCraving', 'nearSearch', 'nearMore', 'nearAreas', 'markBadgesSeen'];   // 카드 더미(대상 끼니·목록)를 안 바꾸는 요청
+  var EXP_SAVE_KEEP = ['expLog', 'expOpen', 'previewInvite', 'invitePeek','saveNotifySettings', 'markFirst', 'submitFeedback', 'toggleConsider', 'askCraving', 'nearSearch', 'nearMore', 'nearAreas', 'markBadgesSeen'];   // 카드 더미(대상 끼니·목록)를 안 바꾸는 요청
   function expReadOnlyApi(name) { return /^get/.test(name) || EXP_SAVE_KEEP.indexOf(name) >= 0; }
   var apiKeep = false;   // 앱을 숨기거나 닫는 순간 보내는 요청(지우기 5초 기다림 중)은 페이지가 사라져도 끝까지 가게
   var delGone = {};      // 지우기 5초 기다림·보내는 중인 것(常備 id · 紀錄 'r:'열쇠): 그 사이 서버 목록을 다시 받아도 화면에 안 되살림
@@ -2174,7 +2190,6 @@
     },
     "nick": {
       "banner": "先取個暱稱啦，糰糰要叫你",
-      "guideFirst": "暱稱是別人看到的名字，之後能改",
       "guide": "取個喜歡的暱稱，飯團的朋友會看到。登入請用帳號，糰糰只認帳號"
     },
     "live": {
@@ -2351,7 +2366,7 @@
     },
     "cel": {
       "t": "就這個！{menu}",
-      "say": ["糰糰也想吃！", "決定好了，開動！", "好選擇，吃飽飽！"]
+      "say": ["糰糰也想吃！", "決定好了，出發！", "好選擇，吃飽飽！"]
     },
     "nr": {
       "title": "附近的「{menu}」",
@@ -2446,7 +2461,7 @@
       "partner": "對方",
       "st": { "wait": "還沒加入", "swiping": "滑卡中", "done": "滑完了", "picking": "還在選", "picked": "選好了", "out": "在看", "in": "在線上" },
       "shareT": "把連結傳給對方",
-      "shareP": "對方打開連結、登入後就一起滑。糰糰不會幫你傳",
+      "shareP": "對方打開連結，取個暱稱就能一起滑，不用註冊。連結要自己傳喔",
       "share": "分享連結",
       "copy": "複製連結",
       "copied": "連結複製好了",
@@ -2474,7 +2489,7 @@
     "tt": {
       "rowLabel": "房間裡的糰糰",
       "mine": "我的糰糰",
-      "st": { "door": "門外等", "entered": "進來了", "swiping": "挑選中", "picking": "投票中", "done": "投好了✓", "picked": "投好了✓", "in": "決定了", "out": "下一場再投", "none": "沒有結果" },
+      "st": { "door": "還沒進來", "entered": "進來了", "swiping": "挑選中", "picking": "投票中", "done": "投好了✓", "picked": "投好了✓", "in": "決定了", "out": "下一場再投", "none": "沒有結果" },
       "title": "打扮我的糰糰",
       "open": "打扮",
       "undo": "復原",
@@ -2520,7 +2535,7 @@
       "doneBy": "{by} 按了就這個，大家各記了一筆",
       "noneNolike": "大家都沒有想吃的",
       "shareT": "把連結傳給朋友",
-      "shareP": "朋友打開連結、登入後就一起滑（最多 8 人）。糰糰不會幫你傳",
+      "shareP": "朋友打開連結，取個暱稱就能一起滑，不用註冊（最多 8 人）。連結要自己傳喔",
       "shareText": "一群人一起決定今天吃什麼！打開連結一起滑卡片 🍱",
       "st": { "in": "在這裡" }
     },
@@ -2529,6 +2544,7 @@
       "map": "地圖",
       "rsv": "考慮",
       "rsvOn": "考慮中",
+      "fb": "意見回饋",
       "cupNow": "想吃 {n} 個・開始比",
       "noneT": "這 {n} 間都略過了？",
       "noneP": "換一批看看，糰糰還有別的",
@@ -2628,28 +2644,27 @@
       "addAria": "加入口袋",
       "removeAria": "移出口袋"
     },
-    "intro": {
-      "skip": "跳過",
-      "next": "下一張",
-      "start": "開始吃飯",
-      "slides": [
-        {
-          "mood": "happy",
-          "tag": "一個人 → 常備",
-          "say": "一個人吃？吃常備就好，糰糰幫你記"
-        },
-        {
-          "mood": "base",
-          "tag": "一群人 → 飯團",
-          "say": "意見太分歧？糰糰直接幫你們決定！"
-        },
-        {
-          "mood": "surprise",
-          "tag": "不知道吃什麼 → 扭蛋",
-          "say": "什麼都不想吃？扭一下，糰糰負責"
-        }
-      ]
-    }
+    "wel": {
+      "name": "今天又吃什麼",
+      "p": "午餐、晚餐不知道吃什麼？\n滑幾張卡片就決定。",
+      "demo": "先試試看（這是範例，不會留下紀錄）",
+      "next": "換一個",
+      "go": "就這個",
+      "picked": "好，就吃{menu}！",
+      "pickedP": "註冊後會推薦真正的店家，還能看地圖",
+      "signup": "免費註冊",
+      "login": "已經有帳號？登入",
+      "inv": {
+        "who": "{by} 找你一起決定{label}",
+        "wait": "有人找你一起決定吃什麼",
+        "duo": "兩個人各自滑卡片，都想吃的就是答案。",
+        "crowd": "大家各自滑卡片，都想吃的就是答案。",
+        "guest": "用暱稱加入（不用註冊）",
+        "login": "我有帳號，登入後加入",
+        "back": "剛才那一場還在"
+      }
+    },
+    "coach": "往左滑略過・往右滑想吃・往上推就決定"
   };
 
   var LOADER_SVG = MASCOT.svg('base', { anim: true, cls: 'ld-svg' });   // 로딩 캐릭터(탭 전환 때 재사용)
@@ -2766,7 +2781,6 @@
     if (boot.area && !(areaKept && areaKept.tok === token && Date.now() - areaKept.at < 25000)) state.area = boot.area;
     homeSync();
     recKick();   // 지난번에 못 보낸 기록(v2 블록 9)
-    nickSend();
     if (boot.level) applyLevel(boot.level, true);   // 서버가 준 요약 1칸(프로필 줄). 새 勳章 한마디는 서버 응답일 때만
     var asked = expBootGen === expGen;   // 이 답이 출발한 뒤 기록·설정을 바꾸는 요청이 없었음
     rcTake(boot.prevMeal || null);   // 카드 더미보다 먼저: 더미를 그릴 때 기록 카드가 앞에 끼도록
@@ -2800,7 +2814,7 @@
   var fst = null, fstGoal = null, FIRST_SLOW_MS = 4000, FIRST_STUCK_MS = 8000, FIRST_LOCK_MS = 250;
   function fstCold(tok) {
     var D = document.body.dataset;
-    return !!tok && !D.who && !D.day && !D.slot && !signupWait && !state.ctx && !state.bootAt && !state.recommended.length && !cacheRead(tok);
+    return !!tok && !D.who && !D.day && !D.slot && !state.ctx && !state.bootAt && !state.recommended.length && !cacheRead(tok);
   }
   function fstOn() { return !!fst && fst.tk === token; }
   function fstEnd() { if (fst) fst.t.forEach(clearTimeout); fst = fstGoal = null; }
@@ -2890,7 +2904,7 @@
     fstEnd(); recReset();
     bootSeq++; clearTimeout(identT); identSeq = 0; identAgain = false; identityRetryCb = null;   // 앞사람 것으로 떠난 답·다시 부르기는 버린다
     if (expUbar) clearTimeout(expUbar.t);
-    expUbar = null; expUbarDraw(); clearTimeout(rc.t); rc = rcNew(''); state.areaMine = null; ttForget();
+    expUbar = null; expUbarDraw(); clearTimeout(rc.t); rc = rcNew(''); ttForget();
     state.exp = state.resv = state.level = state.area = state.recap = state.pics = state.ctx = state.groups = null; areaKept = null;
     state.fixed = []; state.fixedCategories = []; state.promotionCandidates = []; state.fixedStale = false; state.appSig = ''; state.meId = ''; state.bootAt = 0;
     state.pockets = { items: [] }; state.pkSet = {}; state.pkFetched = false; state.pkErr = '';
@@ -2934,7 +2948,6 @@
   }
   // 화면 이동·앱 복귀 때 조용히 갱신(15초 안에 이미 받았으면 생략)
   function refreshBoot(force) {
-    if (token && !state.ctx && signupWait && force) { signupBoot(); return; }   // 入門 카드로 첫 답보다 먼저 기록한 때
     if (identSeq) { if (force) identAgain = true; return; }   // 여는 중: 지금 새로 받으면 첫 답이 버려져 초대 링크·알림 열기가 빠진다 → 첫 답 뒤에 한 번
     if (!token || !state.ctx) return;
     if (slotSw) { slotSw.refresh = true; return; }   // 끼니 바꾸는 중엔 옛 끼니로 끼어들지 않고(그 답을 버리게 됨) 끝난 뒤 한 번
@@ -3567,7 +3580,7 @@
       '<div class="cel-t">' + esc(fmt(TXT.cel.t, { menu: menu })) + '</div><div class="cel-p">' + esc(say[Math.floor(Math.random() * say.length)]) + '</div>' +
       (nw.length ? '<div class="cel-dex">' + esc(fmt(TXT.dex.plus, { name: nw.map(dexName).join('・') })) + '</div>' : '') +
       (L ? '<div class="cel-lv"><span class="cel-lvn">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</span><span class="cel-bar"><i style="transform:scaleX(' + celPct(L.pct) + ')"></i></span><span class="cel-xp"></span></div>' : '') +
-      (ps ? psBtnHtml('cel-share') : '') + '</div>';
+      (ps ? '<div class="cel-act">' + (ps.map ? '<a class="cel-share map" href="' + esc(ps.map) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(TXT.nr.map) + '</a>' : '') + psBtnHtml('cel-share') + '</div>' : '') + '</div>';
     o.classList.add('on');
     stk('win', o.querySelector('.cel-box'), FX.zoom);
     fxCollect(o.querySelector('.cel-pic'), nw.length ? 8 : 6);   // 도감 새 칸이면 8개
@@ -4211,14 +4224,14 @@
   }
   // @recgo-end
 
-  // ===== 我的地區 (⚙ 안, 가입 직후 1번) =====
+  // ===== 我的地區 (⚙ 안) =====
   var AREA_TXT = { near: '這附近的店還不多，糰糰先幫你加上鄰近地區', all: '全部地區', max: '最多選 3 個地區', fail: '儲存失敗',
-                   guide: '選 1～3 個你常吃飯的地區，推薦和扭蛋只會出現這些地方的店。', guideFirst: '你常在哪一帶吃飯？選 1～3 個地區（也可以先跳過，會看到全部地區）。' };
-  var areaUI = { data: null, sel: [], first: false, busy: false };
+                   guide: '選 1～3 個你常吃飯的地區，推薦和扭蛋只會出現這些地方的店。', first: '選你常吃的地區' };
+  var areaUI = { data: null, sel: [], busy: false };
   function areaNow() { var a = state.area; return !a || !a.names || a.mode === 'all' ? AREA_TXT.all : a.names.join('・'); }
   /** 地區를 바꾼 답을 화면에: 목록은 새 地區 것으로 다시 받는다 */
   function areaTake(r) {
-    state.area = { ids: r.mine, names: r.names, mode: r.mode }; areaKept = { tok: token, at: Date.now() }; if (signupWait) state.areaMine = state.area;
+    state.area = { ids: r.mine, names: r.names, mode: r.mode }; areaKept = { tok: token, at: Date.now() };
     clearSelection(); recReset(); cacheWrite(); renderRec();
     if (tab === 'gacha') ensureRec(); else recHome();
   }
@@ -4248,7 +4261,6 @@
   }
   function areaClose() {
     $('areaModal').style.display = 'none';
-    if (areaUI.first) { areaUI.first = false; introOpen(); }   // 가입 직후라면 닫은 뒤 소개 화면으로 이어간다
   }
   function areaRender(err) {
     var d = areaUI.data, body = $('areaBody');
@@ -4256,8 +4268,8 @@
     var byCounty = {}, order = [];
     d.areas.forEach(function (a) { var c = a.county || '其他'; if (!byCounty[c]) { byCounty[c] = []; order.push(c); } byCounty[c].push(a); });
     var n = areaUI.sel.length;
-    var html = '<div class="nick-guide">' + esc(areaUI.first ? AREA_TXT.guideFirst : AREA_TXT.guide) + '</div>';
-    if (!areaUI.first) html += '<div class="pill area-cur">' + chipIc('pin') + '<b>' + esc(d.mode === 'all' ? AREA_TXT.all : d.mine.map(function (id) { return areaName(id); }).join('・')) + '</b></div>';
+    var html = '<div class="nick-guide">' + esc(AREA_TXT.guide) + '</div>';
+    html += '<div class="pill area-cur">' + chipIc('pin') + '<b>' + esc(d.mode === 'all' ? AREA_TXT.all : d.mine.map(function (id) { return areaName(id); }).join('・')) + '</b></div>';
     order.forEach(function (c) {
       html += '<div class="area-county">' + esc(c) + '</div><div class="area-list">' + byCounty[c].map(function (a) {
         return '<button type="button" class="area-opt" data-aid="' + esc(a.id) + '" aria-pressed="' + (areaUI.sel.indexOf(a.id) >= 0) + '">' + esc(a.name) + '</button>';
@@ -4266,25 +4278,20 @@
     if (!d.areas.length) html += '<div class="empty">還沒有開放的地區</div>';
     if (d.warn) html += '<div class="area-warn">' + esc(d.warn) + '</div>';
     html += '<div class="nick-err" id="areaErr">' + esc(err || (n > d.max ? AREA_TXT.max : '')) + '</div>' +
-      '<div class="nick-actions" style="display:flex;gap:8px;margin-top:8px"><button class="btn n-cancel" id="areaCancel" type="button" style="margin-top:0">' + (areaUI.first ? '先跳過' : '取消') + '</button>' +
+      '<div class="nick-actions" style="display:flex;gap:8px;margin-top:8px"><button class="btn n-cancel" id="areaCancel" type="button" style="margin-top:0">取消</button>' +
       '<button class="btn n-save" id="areaSave" type="button" style="margin-top:0"' + (areaUI.busy ? ' disabled' : '') + '>' + (n ? '儲存（' + n + '）' : '看全部地區') + '</button></div>';
     body.innerHTML = html;
   }
   function areaName(id) { var a = (areaUI.data.areas || []).filter(function (x) { return x.id === id; })[0]; return a ? a.name : id; }
-  function openAreaModal(first, pre) {
+  function openAreaModal() {
     if (!token) return;
-    areaUI = { data: null, sel: [], first: !!first, busy: false };
+    areaUI = { data: null, sel: [], busy: false };
     $('areaModal').style.display = 'flex'; areaRender();
     var ui = areaUI;
     function got(d) {
       if (ui !== areaUI) return;
       areaUI.data = d; areaUI.sel = d.mode === 'all' ? [] : d.mine.slice();
       areaRender();
-    }
-    if (pre) {
-      var use = function () { if (ui !== areaUI || $('areaModal').style.display === 'none') return; if (pre.area) got(pre.area); else openAreaModal(first); };
-      if (pre.areaDone) use(); else pre.areaCb = use;
-      return;
     }
     api.withSuccessHandler(got).withFailureHandler(function (e) {
       $('areaBody').innerHTML = '<div class="nick-err">' + esc((e && e.message) || TXT.toast.loadFail) + '</div><div class="nick-actions"><button class="btn n-cancel" id="areaCancel" type="button">關閉</button></div>';
@@ -4311,14 +4318,11 @@
       areaRender(); return;
     }
     if (ev.target.closest('#areaSave')) { areaSave(); return; }
-    if (ev.target.closest('#areaCancel')) {
-      if (areaUI.first && areaUI.data) { areaUI.busy = true; api.withSuccessHandler(function (r) { state.area = { ids: r.mine, names: r.names, mode: r.mode }; cacheWrite(); renderRec(); }).withFailureHandler(function () {}).setMyAreas(token, []); }   // 건너뛰기 = 전체 地區(서버 기본과 같음)
-      areaClose();
-    }
+    if (ev.target.closest('#areaCancel')) areaClose();
   });
-  $('areaClose').addEventListener('click', function () { $('areaBody').querySelector('#areaCancel') ? $('areaBody').querySelector('#areaCancel').click() : areaClose(); });
-  $('areaModal').addEventListener('click', function (ev) { if (ev.target === $('areaModal') && !areaUI.first) areaClose(); });
-  $('setArea').addEventListener('click', function () { $('setModal').style.display = 'none'; openAreaModal(false); });
+  $('areaClose').addEventListener('click', areaClose);
+  $('areaModal').addEventListener('click', function (ev) { if (ev.target === $('areaModal')) areaClose(); });
+  $('setArea').addEventListener('click', function () { $('setModal').style.display = 'none'; openAreaModal(); });
 
   // ===== ⚙「通知」(휴대폰 푸시, FCM) =====
   // 알림 허락은 사용자가 여기서 스위치를 켤 때만 묻는다(앱을 열 때 묻지 않음). FCM 토큰은 서버에만 저장(화면 저장소엔 「켰음」 표시와 갱신 날짜만).
@@ -4600,7 +4604,7 @@
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-area-open]');
     if (!b) return;
-    ev.stopPropagation(); openAreaModal(false);
+    ev.stopPropagation(); openAreaModal();
   }, true);
 
   function renderRec() {
@@ -5906,8 +5910,8 @@
     });
     return h + '</div>';
   }
-  /** 출처 배지(카드 그림 왼쪽 아래): 最近常吃→常吃, 週菜單→週, 常備→常, 推薦→推. 전체 글자는 aria-label·title */
-  var SRC_BD = { '最近常吃': '常吃', '週菜單': '週', '常備': '常', '推薦': '推', '入門': '新', '卡包': '包' };
+  /** 출처 배지(카드 그림 왼쪽 아래): 最近常吃→常吃, 週菜單→週, 常備→常備, 推薦→推. 전체 글자는 aria-label·title */
+  var SRC_BD = { '最近常吃': '常吃', '週菜單': '週', '常備': '常備', '推薦': '推', '入門': '新', '卡包': '包' };
   function srcBadge(src, full) {
     var s = SRC_BD[src];
     return s ? '<b class="src-bd" title="' + esc(full) + '" aria-label="' + esc(full) + '">' + esc(s) + '</b>' : '';   // span이면 그림 받은 뒤 글자 숨김(.pic-on > span)에 같이 숨는다
@@ -6158,12 +6162,19 @@
     }
     return h + '</div>';
   }
+  // 推薦에서 정한 가게의 지도 링크. 서버 decided에는 링크가 없어 이 기기에 마지막 1개만 둔다
+  var DEC_MAP_KEY = 'ttwhat.decMap';
+  function decMapK(x, menu) { return hash_(token || '') + '|' + x.date + '|' + x.slot + '|' + menu; }
+  function decMapPut(e, menu, link) { try { if (safeUrl(link)) localStorage.setItem(DEC_MAP_KEY, JSON.stringify({ k: decMapK(e, menu), u: link })); } catch (er) {} }
+  function decMapOf(x) { try { var m = JSON.parse(localStorage.getItem(DEC_MAP_KEY) || 'null'); return m && m.k === decMapK(x, x.menu) ? safeUrl(m.u) : ''; } catch (er) { return ''; } }
   /** 첫 화면 已決定 작은 카드 + [改一下](서버 decided — 지금 끼니부터 실험으로 정한 紀錄). 復原 막대가 떠 있는 끼니는 막대가 대신한다 */
   function expDecidedHtml(e, ub) {
     var ds = (e && e.decided) || [];
     return ds.filter(function (x) { return !(ub && ub.date === x.date && ub.slot === x.slot); }).map(function (x) {
-      return '<div class="mcard exp-dec" role="group" aria-label="' + esc(fmt(TXT.exp.decided, { label: x.label, menu: x.menu })) + '"><span class="mc-i">' + chipIc('ok') + '</span>' +
+      var u = decMapOf(x);
+      return'<div class="mcard exp-dec" role="group" aria-label="' + esc(fmt(TXT.exp.decided, { label: x.label, menu: x.menu })) + '"><span class="mc-i">' + chipIc('ok') + '</span>' +
         '<span class="mc-t"><span class="mc-l">' + esc(x.label) + '</span><span class="mc-m">' + esc(x.menu) + '</span></span>' +
+        (u ? '<a class="ichip dec-map" href="' + esc(u) + '" target="_blank" rel="noopener" aria-label="' + esc(TXT.nr.map) + '">' + chipIc('pin') + '</a>' : '') +
         '<button type="button" class="ichip acc" data-exp="change" data-d="' + esc(x.date) + '" data-s="' + esc(x.slot) + '">' + chipIc('edit') + esc(TXT.exp.change) + '</button></div>';
     }).join('');
   }
@@ -6397,6 +6408,7 @@
   function expAccept(menu, via, snap, swaps, pk, shop) {   // shop = 推薦店家에서 고른 가게(그 끼니 목록에 없는 이름이라 서버가 美食資料庫에서 확인)
     var e = state.exp || fstGoal;
     if (snap) expSnapPut(e, snap);
+    coachUse(COACH_N); decMapPut(e, menu, shop && shop.r && shop.r.link);
     boxChain = true; rcLock(RC_ACC_MS);  // 서버 답이 오면 같은 자리에 다음 끼니 더미가 바로 떠서, 이어진 연타가 그 첫 카드까지 기록하던 것을 막음
     expBusy = true; e.done = true; expUbarShow(menu, e.date, e.slot); renderExp(); celebrate(menu, expPs(menu, shop));
     var shown = lvGuessFill();
@@ -6517,7 +6529,7 @@
   /** 결과 카드 데이터 + 그 카드의 類型·推薦 가게 여부(도감 그림 맞추기용, 공유 카드에는 안 그림) */
   function expPs(menu, shop) {
     var p = psSolo(menu), L = (state.exp && state.exp.list) || [];
-    if (shop) { p.type = shop.type || ''; p.isShop = true; return p; }
+    if (shop) { p.type = shop.type || ''; p.isShop = true; p.map = safeUrl(shop.r && shop.r.link); return p; }
     for (var i = 0; i < L.length; i++) if (L[i].menu === menu) { p.type = L[i].type || ''; p.isShop = L[i].source === '推薦'; break; }
     return p;
   }
@@ -7167,7 +7179,7 @@
     $('guestModal').style.display = 'flex';
     setTimeout(function () { $('guestNick').focus(); }, 0);
   }
-  function gstBackToLogin() { $('guestModal').style.display = 'none'; if (!token) { $('loginModal').style.display = 'flex'; gstSync(); } }
+  function gstBackToLogin() { $('guestModal').style.display = 'none'; if (!token) idOpen(); }
   function gstJoin() {
     var kind = gstKind(), code = kind === 'crowd' ? pendingCrowd : pendingDuo, G = TXT.duo.gst, go = $('guestGo');
     var nick = String($('guestNick').value || '').replace(/\s+/g, ' ').trim();
@@ -7182,12 +7194,12 @@
       duoClearPending(kind);
       gstSave({ kind: kind, id: r.v.id, code: code, tok: r.gtok });
       $('guestModal').style.display = 'none';
-      duo = duoNew('loading', kind); duo.gtok = r.gtok; duoShow(); duoTake(r.v);
+      welClose(); duo = duoNew('loading', kind); duo.gtok = r.gtok; duoShow(); duoTake(r.v);
     }).withFailureHandler(function (er) { go.disabled = false; go.textContent = G.go; $('guestErr').textContent = (er && er.message) || TXT.duo.fail; })
       [kind === 'crowd' ? 'crowdJoinGuest' : 'duoJoinGuest'](code, nick, '');
   }
   function gstResume(o) {
-    gstIdHide(); $('guestModal').style.display = 'none';
+    gstIdHide(); $('guestModal').style.display = 'none'; welClose();
     duo = duoNew('loading', o.kind); duo.gtok = o.tok; duoShow(); duoRender();
     var me = duo;
     api.withSuccessHandler(function (v) { if (duo === me) duoTake(v); })
@@ -7197,9 +7209,7 @@
   /** 끝 화면 [建立帳號]: 손님 토큰을 지우고 기존 가입 창으로 */
   function gstSignup() {
     gstSave(null); duoClose(false);
-    $('loginModal').style.display = 'none'; $('claimErr').textContent = '';
-    $('claimModal').style.display = 'flex'; gstSync();
-    setTimeout(function () { $('claimAccount').focus(); }, 0);
+    claimOpen(''); gstSync();
   }
   function gstTag() { return '<span class="gst-tag">' + esc(TXT.duo.gst.tag) + '</span>'; }
   function gstCtaHtml(main) {
@@ -7244,7 +7254,7 @@
     if (duo) { duoFlush(); duoStopPoll(duo); }
     duo = null; duoDrag = null; duoAnim = false;
     $('duoOv').hidden = true; document.body.classList.remove('nr-on'); $('duoIn').innerHTML = '';
-    if (guest) { if (!token) { $('loginModal').style.display = 'flex'; gstSync(); } return; }   // 손님은 뒤가 로그인 창(판이 남아 있으면 「回到這一場」)
+    if (guest) { if (!token) idOpen(); return; }   // 손님은 뒤가 로그인 전 첫 화면(판이 남아 있으면 「回到這一場」)
     if (home) { showTab('home'); modeSet('pick'); }
   }
   function duoStopPoll(d) { if (d.poll) clearTimeout(d.poll); if (d.tick) clearInterval(d.tick); d.poll = d.tick = null; }
@@ -8038,7 +8048,7 @@
   /** 지금 地區(圓山 ▾): 누르면 그 자리에서 고르는 작은 목록. 위치 권한은 묻지 않는다 */
   function rdAreaBtn() {
     var a = areaNow();
-    return '<span class="rd-popw"><button type="button" class="exp-bd rd-area" data-rd="area" aria-haspopup="true" aria-expanded="' + (rdPop === 'area') + '" aria-label="' + esc(fmt(TXT.rec.areaAria, { a: a })) + '">' + chipIc('pin') + '<span>' + esc(a) + '</span>' +
+    return '<span class="rd-popw"><button type="button" class="exp-bd rd-area" data-rd="area" aria-haspopup="true" aria-expanded="' + (rdPop === 'area') + '" aria-label="' + esc(fmt(TXT.rec.areaAria, { a: a })) + '">' + chipIc('pin') + '<span>' + esc(coachOn() && a === AREA_TXT.all ? AREA_TXT.first : a) + '</span>' +
       (state.recOld && !state.recLoadErr ? '<small>' + esc(TXT.home.stale) + '</small>' : '') + chipIc('down') + '</button>' + (rdPop === 'area' ? areaPopHtml() : '') + '</span>';
   }
   /** 카드 오른쪽 위: 몇 번째 + ⋯(地圖·考慮) */
@@ -8046,7 +8056,7 @@
     var T = TXT.recDeck, on = resvOn() && rvHas(it.menu), N = d.liked.length;
     return '<span class="exp-bd-r"><span class="exp-bd exp-heartbd">' + (N ? '♡ ' + N + ' · ' : '') + (d.bi + 1) + '/' + d.batch.length + '</span><span class="rd-popw"><button type="button" class="exp-bd exp-more" data-rd="menu" aria-haspopup="true" aria-expanded="' + (rdPop === 'menu') + '" aria-label="' + esc(TXT.mode.more) + '">⋯</button>' +
       (rdPop === 'menu' ? '<span class="exp-pop rd-pop">' + (safeUrl(it.r.link) ? '<a href="' + esc(it.r.link) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(T.map) + '</a>' : '') +
-        (resvOn() ? '<button type="button" class="' + (on ? 'on' : '') + '" data-rd="rsv" data-rd-n="' + esc(it.menu) + '" aria-pressed="' + on + '">' + chipIc(on ? 'ok' : 'clock') + esc(on ? T.rsvOn : T.rsv) + '</button>' : '') + '</span>' : '') + '</span></span>';
+        (resvOn() ? '<button type="button" class="' + (on ? 'on' : '') + '" data-rd="rsv" data-rd-n="' + esc(it.menu) + '" aria-pressed="' + on + '">' + chipIc(on ? 'ok' : 'clock') + esc(on ? T.rsvOn : T.rsv) + '</button>' : '') + '<button type="button" data-rd="fb">' + chipIc('edit') + esc(T.fb) + '</button></span>' : '') + '</span></span>';
   }
   /** 방향 버튼 아래 한 줄: 換一批·價位·今天想吃什麼？(想吃이 2개 이상이면 그 자리에 開始比). d = null이면 카드가 없는 화면 */
   function rdTools(d) {
@@ -8073,7 +8083,7 @@
       for (var b = Math.min(B.length - 1, d.bi + 2); b > d.bi; b--) h += '<div class="exp-card back' + (b === d.bi + 2 ? ' back2' : '') + '" aria-hidden="true">' + rdCardBody(L[B[b]], true) + '</div>';
       h += '<div class="exp-card top" role="group" aria-label="' + esc(fmt(T.deckAria, { i: d.bi + 1, n: B.length })) + '">' + rdCardBody(cur, true) + heartBtn(cur.menu, ' rd-heart') +
         '<i class="exp-glow yes"></i><i class="exp-glow no"></i><span class="exp-stamp yes">' + esc(E.like) + '</span><span class="exp-stamp no">' + esc(E.pass) + '</span>' + upStamp() + '</div></div>' +
-        ibtns('data-rd', ['pass', 'go', 'like'], { undo: !!d.last, dis: { go: !rdShown } });
+        (coachOn() ? '<div class="rd-coach">' + esc(TXT.coach) + '</div>' : '') + ibtns('data-rd', ['pass', 'go', 'like'], { undo: !!d.last, dis: { go: !rdShown } });
     } else if (d.phase === 'pause' && N === 0) {
       h += '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(L.length ? fmt(T.noneT, { n: L.length }) : TXT.rec.empty) + '</h3><p>' + esc(T.noneP) + '</p>' +
         second(true) + '<div class="exp-sub">' + undo + third + '</div></div>';
@@ -8106,6 +8116,7 @@
     var d = rd, L = rdList();
     if (!d || d.phase !== 'deck') return;
     rdPop = ''; clearSelection(); if (!rc.on) rcBarOff();
+    coachUse(1);
     expSwipe(d, L, dir === 'right' ? '想吃' : '略過', '', Date.now());
     rdRedraw();
     rc.sw = true; rcSync(); rc.sw = false;
@@ -8125,8 +8136,9 @@
     if (rdAnim) return;
     if (k === 'area' || k === 'price' || k === 'menu') { rdPop = rdPop === k ? '' : k; if (rdPop === 'area') areaPopLoad(); rdRedraw(); return; }
     if (k === 'areaSet') { areaPick(b.getAttribute('data-id')); return; }
+    if (k === 'fb') { rdPop = ''; rdRedraw(); openFeedback(); return; }
     if (k !== 'rsv') rdPop = '';
-    if (k === 'areaMany') { rdRedraw(); openAreaModal(false); return; }
+    if (k === 'areaMany') { rdRedraw(); openAreaModal(); return; }
     if (k === 'mine') { kindSet('mine'); return; }
     if (k === 'reload') { state.recLoadErr = ''; state.recFetched = false; ensureRec(); renderRec(); return; }
     if (k === 'crv') { crvStart(); return; }
@@ -8424,7 +8436,7 @@
   /** 저장본 s로 끼니 q를 물을 카드 {date, slot, champ, tiles, subs}, 물으면 안 되거나 모르면 null */
   function rcSavePm(s, h, q) {
     function ord(x) { return x.date + (x.slot === '午' ? 1 : 2); }
-    if (!s || s.v !== 1 || s.h !== h || !s.next || ord(q) < ord(s)) return null;
+    if (!s || s.v !== 1 || s.h !== h || !s.next || s.next.zero || ord(q) < ord(s)) return null;
     if (ord(q) === ord(s)) return s.pm || null;
     var n = s.next, same = ord(q) === ord(n);
     if (ord(q) < ord(n) || (same && !n.ask)) return null;
@@ -8949,6 +8961,7 @@
     attempt = attempt || 0;
     var saved = lsGet(TOKEN_KEY);
     if (saved) {
+      if (!lsGet(SEEN_KEY)) lsSet(SEEN_KEY, '1');   // 토큰이 무효로 밝혀져도 쓰던 기기이니 로그인 창으로
       // 토큰 확인과 첫 화면 데이터를 한 번에: getBootstrap 이 getMyIdentity 역할(NO_USER 포함)을 겸한다
       var seq = ++bootSeq, g0 = expGen;
       identSeq = seq; clearTimeout(identT);
@@ -9004,46 +9017,24 @@
     pendingBootstrapCb = cb;   // 로그인/가입이 끝나면 finishIdentity가 이 cb를 부른다
     var gst = gstCur();
     if (gst) { if (gstKind()) duoClearPending(gst.kind); gstResume(gst); return; }   // 손님으로 하던 판(새로고침): 로그인 창 대신 그 판으로
-    $('loginModal').style.display = 'flex';   // 첫 화면은 로그인(가입은 그 아래 링크)
-    gstSync();
-    setTimeout(function () { $('loginNick').focus(); }, 0);
+    idOpen();
   }
 
   function applyIdentity(tok, me) {
     token = tok; lsSet(TOKEN_KEY, tok);
+    if (!lsGet(SEEN_KEY)) lsSet(SEEN_KEY, '1');
     who = me.oldWho || '';
     var nk = nickOver(tok); if (nk) me.nickname = nk;
     if (isLegacy()) WHO_NAME[who] = me.nickname || '';
     else if (!isClinic()) myIdentityNick = me.nickname || '';
   }
 
-  // @signup-begin 가입 직후: 暱稱을 쓰는 동안 첫 답을 미리 받고, 늦으면 入門 카드부터 보인다
-  // 暱稱은 보내기 전에 기기에 남기고 서버가 받은 뒤에만 지운다(보내는 중 앱을 닫아도 다음에 열 때 다시). h = 그 계정 토큰 해시
-  var NICK_PEND_KEY = 'ttwhat.nickPend', NICK_WAIT_MS = [2000, 5000, 15000], nickBusy = false, nickTry = 0, nickT = 0, nickSaved = null;
-  function nickPend(tok) { try { var x = JSON.parse(localStorage.getItem(NICK_PEND_KEY) || 'null'); return x && x.n && x.h === hash_(tok) ? x : null; } catch (e) { return null; } }
+  var nickSaved = null;
   /** 저장 전에 출발한 부팅 답(최대 20초)이 늦게 와서 옛 暱稱으로 덮지 않게, 저장 뒤 30초까지 */
   function nickOver(tok) {
-    var x = nickPend(tok) || nickSaved;
-    return x && x.h === hash_(tok) && (!x.at || Date.now() - x.at < 30000) ? x.n : '';
+    var x = nickSaved;
+    return x && x.h === hash_(tok) && Date.now() - x.at < 30000 ? x.n : '';
   }
-  function nickPut(tok, n) { nickSaved = { h: hash_(tok), n: n }; try { localStorage.setItem(NICK_PEND_KEY, JSON.stringify({ h: hash_(tok), n: n })); } catch (e) {} }
-  function nickDrop() { try { localStorage.removeItem(NICK_PEND_KEY); } catch (e) {} }
-  function nickSend() {
-    var tok = token, x = tok && (nickPend(tok) || (nickSaved && !nickSaved.at && nickSaved.h === hash_(tok) ? nickSaved : null));
-    if (!x || nickBusy || nickT) return;
-    nickBusy = true;
-    api.withSuccessHandler(function (r) {
-      nickBusy = false; nickTry = 0;
-      nickSaved = { h: x.h, n: (r && r.nickname) || x.n, at: Date.now() }; nickDrop();
-      if (token === tok) cacheWrite();
-    }).withFailureHandler(function (e) {
-      nickBusy = false;
-      if (recRetryable(e)) { if (nickTry < NICK_WAIT_MS.length) nickT = setTimeout(function () { nickT = 0; nickSend(); }, NICK_WAIT_MS[nickTry++]); else nickTry = 0; return; }
-      nickSaved = null; nickDrop();
-      if (token === tok) { toast((e && e.message) || TXT.toast.err, true); refreshBoot(true); }
-    }).setUserNickname(tok, x.n);
-  }
-  window.addEventListener('online', nickSend);
 
   // 가입 답을 못 받아 다시 누를 때 서버가 같은 가입인지 알아보는 번호(PIN은 안 남김, 서버가 PIN도 맞는지 본다)
   var CLAIM_RID_KEY = 'ttwhat.claimRid', claimRidMem = null;
@@ -9058,46 +9049,9 @@
     return x.r;
   }
   function claimRidDrop() { claimRidMem = null; try { localStorage.removeItem(CLAIM_RID_KEY); } catch (e) {} }
-
-  var signupPre = null, signupWait = false;
-  function signupPreload(me) {
-    var p = signupPre = { tok: me.token, gen: expGen, boot: null, at: 0, done: false, cb: null, area: null, areaDone: false, areaCb: null };
-    function end(b) { p.boot = b; p.at = Date.now(); p.done = true; if (p.cb) p.cb(); }
-    api.withSuccessHandler(end).withFailureHandler(function () { end(null); }).getBootstrap(me.token, document.body.dataset.day || '', '');
-    function areaEnd(d) { p.area = d; p.areaDone = true; if (p.areaCb) p.areaCb(); }
-    api.withSuccessHandler(areaEnd).withFailureHandler(function () { areaEnd(null); }).getMyAreas(me.token);
-  }
-  /** 처음부터 다시 받기(다시 시도·연결되면 이어 받기는 bootstrapIdentity가 함) */
-  function signupBoot() { if (lsGet(TOKEN_KEY)) bootstrapIdentity(signupApply); else fetchBoot(''); }
-  function signupApply(b) {
-    signupWait = false;
-    if (state.areaMine) b.area = state.areaMine;   // 미리 받은 답보다 나중에 고른 地區
-    applyBoot(b);
-  }
-  function signupEnter(me) {
-    var p = signupPre && signupPre.tok === me.token ? signupPre : null, cb = pendingBootstrapCb;
-    signupPre = null; pendingBootstrapCb = null;
-    gstSave(null); $('guestModal').style.display = 'none';
-    userWipe(); applyIdentity(me.token, me);
-    signupWait = true; state.areaMine = null;
-    function take() {
-      if (token !== me.token || !signupWait) return;
-      // 그 사이 카드로 기록했으면 미리 받은 답은 기록 전 상태라 다시 받는다
-      if (!p || !p.boot || expBusy || (state.exp && state.exp.done)) { signupBoot(); return; }
-      state.bootAt = p.at; expBootGen = p.gen;
-      applyIdentity(me.token, p.boot.me); signupApply(p.boot);
-      if (Date.now() - p.at > 60000) refreshBoot(true);
-    }
-    if (p && p.boot) take();
-    else {
-      if (me.exp && me.exp.list && me.exp.list.length) { state.groups = []; state.exp = me.exp; renderTop(); renderExp(); }
-      if (p && !p.done) p.cb = take; else take();   // 미리 받기가 이미 실패했으면 cb는 다시 안 불린다
-    }
-    if (cb) cb(null, true);
-    nickSend();
-    openAreaModal(true, p);
-  }
-  // @signup-end
+  /** w = 보냈는데 답을 아직 모름. 이때 앱이 닫히면 다음에 열 때 그 帳號로 이어 가게 한다(새 帳號를 또 만들지 않게) */
+  function claimSent(on) { var x = claimRidMem; if (!x) return; x.w = on ? 1 : 0; try { localStorage.setItem(CLAIM_RID_KEY, JSON.stringify(x)); } catch (e) {} }
+  function claimLost() { try { var x = JSON.parse(localStorage.getItem(CLAIM_RID_KEY) || 'null'); return x && x.w && x.a && Date.now() - x.at < 5 * 3600 * 1000 ? x.a : ''; } catch (e) { return ''; } }
 
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && identityRetryCb) { var c = identityRetryCb; identityRetryCb = null; bootstrapIdentity(c); }
@@ -9115,7 +9069,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.25-b';
+  var APP_VERSION = '2026.12.25-c';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -9187,57 +9141,118 @@
     $('setSfx').addEventListener('change', function () { try { if (this.checked) localStorage.setItem(FX_SFX_KEY, '1'); else localStorage.removeItem(FX_SFX_KEY); } catch (e) {} if (this.checked) fxSfx('like'); });
   })();
 
-  // ===== 처음 안내 3장 (가입 → 暱稱 설정 직후 1번만. 본 여부는 이 기기에 저장, 서버 변경 없음) =====
-  var INTRO_KEY = 'ttwhat.intro.v1', introIdx = 0;
-  function introRender() {
-    var sl = TXT.intro.slides[introIdx], last = introIdx === TXT.intro.slides.length - 1;
-    $('introMc').innerHTML = MASCOT.svg(sl.mood, { size: 150 });
-    $('introTag').textContent = sl.tag; $('introBubble').textContent = sl.say;
-    $('introDots').innerHTML = TXT.intro.slides.map(function (_, i) { return '<i' + (i === introIdx ? ' class="on"' : '') + '></i>'; }).join('');
-    $('introNext').textContent = last ? TXT.intro.start : TXT.intro.next;
-    $('introSkip').style.display = last ? 'none' : '';
+  // @wel-begin 로그인 안 한 사람의 첫 화면(v2 블록 31). 맛보기 카드는 메모리에만 있고 서버·기기 어디에도 남기지 않는다.
+  // SEEN = 이 기기에서 로그인한 적 있음(로그아웃해도 남음) → 소개 대신 로그인 창. NEW = 방금 가입한 기기에서 안내 글을 보일 남은 장수
+  var SEEN_KEY = 'ttwhat.seen', NEW_KEY = 'ttwhat.new', COACH_N = 3;
+  var WEL_DEMO = ['beef_noodle', 'sushi', 'hot_pot', 'curry_rice', 'dumplings', 'bento'];
+  var wel = null;   // {kind: 초대 종류, back: 이어 할 손님 판, i, pick, by, label, over}
+  /** 토큰이 없을 때 여는 창: 하던 손님 판·초대 링크 > 로그인한 적 있음 > 소개 */
+  function idOpen() {
+    if (wel) return;
+    var k = gstKind(), back = !k && !!gstCur(), w = claimLost();
+    gstSync();
+    if (!k && !back && lsGet(SEEN_KEY)) { loginOpen(); return; }
+    welOpen(k, back);
+    if (!k && !back && w) claimOpen(w);
   }
-  function introClose() { $('intro').classList.remove('on'); try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) {} }
-  function introOpen() {
-    try { if (localStorage.getItem(INTRO_KEY)) return; } catch (e) {}
-    if ($('inst').classList.contains('on')) { instIntroWait = true; return; }   // 설치 안내 카드가 떠 있으면 닫은 뒤에
-    introIdx = 0; introRender(); $('intro').classList.add('on');
+  function welOpen(kind, back) {
+    var me = wel = { kind: kind, back: back, i: Math.floor(Math.random() * WEL_DEMO.length), pick: false, by: '', label: '', over: '' };
+    welDraw(); $('welcome').classList.add('on'); $('welcome').scrollTop = 0;
+    if (!kind) return;
+    api.withSuccessHandler(function (r) {
+      if (wel !== me || !r) return;
+      me.by = r.by || ''; me.label = r.label || ''; me.over = r.over || ''; welOver(me);
+    }).withFailureHandler(function (e) {
+      if (wel !== me || recRetryable(e)) return;   // 연결 문제면 이름 없이 그대로 두고 들어가기에서 다시 확인
+      me.over = (e && e.message) || ''; welOver(me);
+    }).invitePeek(kind, kind === 'crowd' ? pendingCrowd : pendingDuo);
   }
-  $('introNext').addEventListener('click', function () {
-    if (introIdx >= TXT.intro.slides.length - 1) { introClose(); return; }
-    introIdx++; introRender();
+  function welOver(me) {
+    if (me.over) { duoClearPending(me.kind); gstSync(); if ($('guestModal').style.display === 'flex') $('guestModal').style.display = 'none'; }
+    welDraw();
+  }
+  function welClose() { wel = null; $('welcome').classList.remove('on'); $('welIn').innerHTML = ''; }
+  function welDraw() {
+    var W = TXT.wel, I = W.inv, w = wel, inv = (w.kind && !w.over) || w.back, h;
+    function big(k, t) { return '<button type="button" class="exp-big go" data-wel="' + k + '">' + esc(t) + '</button>'; }
+    h = '<div class="wel-h">' + MASCOT.svg('happy', { size: 54 }) + '<h1>' + esc(W.name) + '</h1></div>';
+    if (inv) {
+      h += '<p class="wel-t" role="status">' + esc(w.back ? I.back : w.by ? fmt(I.who, { by: w.by, label: w.label }) : I.wait) + '</p>' +
+        (w.back ? '' : '<p class="wel-p">' + esc(w.kind === 'crowd' ? I.crowd : I.duo) + '</p>') +
+        big('guest', w.back ? TXT.duo.gst.resume : I.guest) + '<button type="button" class="wel-login" data-wel="login">' + esc(I.login) + '</button>';
+    } else {
+      var id = WEL_DEMO[w.i], nm = TXT.dex.names[id];
+      h += (w.over ? '<p class="wel-t" role="status">' + esc(w.over) + '</p>' : '') + '<p class="wel-p">' + esc(W.p) + '</p>' +
+        '<div class="wel-card">' + expPhoto({ menu: nm, pic: id }) + '<div class="exp-menu" role="status">' + esc(w.pick ? fmt(W.picked, { menu: nm }) : nm) + '</div><p>' + esc(w.pick ? W.pickedP : W.demo) + '</p>' +
+        '<div class="wel-try"><button type="button" data-wel="next">' + esc(W.next) + '</button>' + (w.pick ? '' : '<button type="button" class="go" data-wel="go">' + esc(W.go) + '</button>') + '</div></div>' +
+        big('signup', W.signup) + '<button type="button" class="wel-login" data-wel="login">' + esc(W.login) + '</button>';
+    }
+    $('welIn').innerHTML = h;
+  }
+  $('welcome').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-wel]'), k = b && b.getAttribute('data-wel');
+    if (!k || !wel) return;
+    if (k === 'signup') claimOpen('');
+    else if (k === 'login') loginOpen();
+    else if (k === 'guest') gstOpenNick();
+    else { if (k === 'next') { wel.i = (wel.i + 1) % WEL_DEMO.length; wel.pick = false; } else wel.pick = true; welDraw(); }
   });
-  $('introSkip').addEventListener('click', introClose);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-idx]'), function (b) { b.addEventListener('click', function () { $(b.getAttribute('data-idx')).style.display = 'none'; }); });
+  function loginOpen() {
+    $('claimModal').style.display = 'none';
+    $('loginErr').textContent = ''; $('loginPin').value = '';
+    $('loginModal').style.display = 'flex';
+    setTimeout(function () { $('loginNick').focus(); }, 0);
+  }
+  /** acc = 답을 못 받고 끊긴 가입의 帳號 */
+  function claimOpen(acc) {
+    $('loginModal').style.display = 'none';
+    $('claimErr').textContent = acc ? '剛才的註冊還沒確認完成，請再輸入一次密碼' : ''; $('claimPin').value = ''; $('claimPin2').value = '';
+    if (acc) $('claimAccount').value = acc;
+    $('claimModal').style.display = 'flex';
+    setTimeout(function () { $(acc ? 'claimPin' : 'claimAccount').focus(); }, 0);
+  }
+  function coachOn() { try { return Number(localStorage.getItem(NEW_KEY)) > 0; } catch (e) { return false; } }
+  /** 한 장 넘김(1) 또는 정함(COACH_N): 다 쓰면 안내를 없앤다 */
+  function coachUse(n) { if (coachOn()) try { var c = Number(localStorage.getItem(NEW_KEY)) - n; if (c > 0) localStorage.setItem(NEW_KEY, String(c)); else localStorage.removeItem(NEW_KEY); } catch (e) {} }
+  // @wel-end
 
-  // 로그인·가입이 끝나면(또는 舊who 링크로 신원이 정해지면) 첫 화면 데이터를 받는다
+  // 로그인·가입이 끝나면(또는 舊who 링크로 신원이 정해지면) 첫 화면 데이터를 받는다. me.first = 가입 답에 실려 온 첫 카드(getFirst와 같은 것)
   function finishIdentity(me) {
     var cb = pendingBootstrapCb; pendingBootstrapCb = null;
-    gstSave(null); $('guestModal').style.display = 'none';
+    gstSave(null); $('guestModal').style.display = 'none'; welClose();
     userWipe(); applyIdentity(me.token, me);
+    if (me.first) firstEarly = { tk: me.token, price: '', p: Promise.resolve({ ok: true, data: me.first }) };
     fstPaint(me.token);
     if (cb) cb(); else fetchBoot('');
   }
-  var claimedMe = null;   // 가입은 됐고 暱稱 설정만 남은 상태(설정을 마치면 finishIdentity)
   function claimIdentity() {
+    if ($('claimSave').disabled) return;   // Enter 연타
     var acc = $('claimAccount').value.trim();
     var accLen = Array.from(acc).length;
     var pin = $('claimPin').value.trim();
     var pin2 = $('claimPin2').value.trim();
     if (/\s/.test(acc)) { $('claimErr').textContent = '帳號不可包含空白'; return; }
     if (accLen < 2 || accLen > 16) { $('claimErr').textContent = '帳號需為 2~16 個字'; return; }
-    if (!/^\d{4}$/.test(pin)) { $('claimErr').textContent = 'PIN 碼請輸入 4 位數字'; return; }
-    if (pin !== pin2) { $('claimErr').textContent = '兩次輸入的 PIN 碼不一樣'; return; }
+    if (!/^\d{4}$/.test(pin)) { $('claimErr').textContent = '密碼請輸入 4 位數字'; return; }
+    if (pin !== pin2) { $('claimErr').textContent = '兩次輸入的密碼不一樣'; return; }
+    function idle() { $('claimSave').disabled = false; $('claimSave').textContent = '註冊'; }
     $('claimErr').textContent = '';
-    $('claimSave').disabled = true;
+    $('claimSave').disabled = true; $('claimSave').textContent = '註冊中…';
     api
       .withSuccessHandler(function (me) {
-        $('claimSave').disabled = false;
-        $('claimModal').style.display = 'none';
-        claimedMe = me; claimRidDrop(); signupPreload(me);
-        openNickEditor(true);   // 가입 직후 한 번만: 暱稱(기본값=帳號) 확인
+        idle(); $('claimModal').style.display = 'none'; $('loginModal').style.display = 'none';
+        claimRidDrop();
+        try { localStorage.setItem(NEW_KEY, String(COACH_N)); } catch (e) {}
+        finishIdentity(me);
       })
-      .withFailureHandler(function (e) { $('claimSave').disabled = false; $('claimErr').textContent = e.code === 'NETWORK' || e.code === 'TIMEOUT' ? '網路不穩，請再按一次（不會重複註冊）' : e.message || '註冊失敗'; })
+      .withFailureHandler(function (e) {
+        var net = recRetryable(e);
+        idle(); if (!net) claimSent(false);
+        $('claimErr').textContent = net ? '網路不穩，請再按一次（不會重複註冊）' : e.message || '註冊失敗';
+      })
       .claimAccount(acc, pin, '', claimRid(acc));
+    claimSent(true);
   }
   $('claimSave').addEventListener('click', claimIdentity);
   $('claimAccount').addEventListener('keydown', function (e) {
@@ -9254,7 +9269,7 @@
     var nick = $('loginNick').value.trim();
     var pin = $('loginPin').value.trim();
     if (!nick) { $('loginErr').textContent = '請輸入帳號'; return; }
-    if (!/^\d{4}$/.test(pin)) { $('loginErr').textContent = 'PIN 碼請輸入 4 位數字'; return; }
+    if (!/^\d{4}$/.test(pin)) { $('loginErr').textContent = '密碼請輸入 4 位數字'; return; }
     $('loginSave').disabled = true;
     api
       .withSuccessHandler(function (me) {
@@ -9274,35 +9289,14 @@
   });
 
   // 取個暱稱吧 ↔ 用暱稱＋PIN登入 전환 (가입 전에만 뜨는 화면이라 pendingBootstrapCb는 그대로 들고 간다)
-  $('toLoginLink').addEventListener('click', function () {
-    $('claimModal').style.display = 'none';
-    $('loginErr').textContent = ''; $('loginPin').value = '';
-    $('loginModal').style.display = 'flex';
-    setTimeout(function () { $('loginNick').focus(); }, 0);
-  });
-  $('toClaimLink').addEventListener('click', function () {
-    $('loginModal').style.display = 'none';
-    $('claimErr').textContent = ''; $('claimPin').value = ''; $('claimPin2').value = '';
-    $('claimModal').style.display = 'flex';
-    setTimeout(function () { $('claimAccount').focus(); }, 0);
-  });
+  $('toLoginLink').addEventListener('click', loginOpen);
+  $('toClaimLink').addEventListener('click', function () { claimOpen(''); });
 
   var PENCIL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/>' +
     '<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 
-  function openNickEditor(first) {
-    if (first === true) {   // 가입 직후 최초 설정: 帳號를 미리 채우고 취소 불가
-      $('nickTitle').textContent = '設定暱稱';
-      $('nickGuide').textContent = TXT.nick.guideFirst;
-      $('nickInput').value = Array.from(claimedMe.nickname || '').slice(0, 10).join('');
-      $('nickErr').textContent = ''; $('nickSave').disabled = false;
-      $('nickSave').textContent = '開始使用'; $('nickCancel').style.display = 'none';
-      $('nickModal').style.display = 'flex';
-      setTimeout(function () { $('nickInput').focus(); $('nickInput').select(); }, 0);
-      return;
-    }
-    $('nickSave').textContent = '儲存'; $('nickCancel').style.display = '';
+  function openNickEditor() {
     if (!token) return;   // 신원 확보 전엔 열리지 않음 (bootstrapIdentity가 먼저 끝난다)
     $('nickInput').value = myNick();   // 아직 없으면 빈칸 → placeholder(例如：小明)가 보인다
     $('nickTitle').textContent = isClinic() ? (myNick() ? '修改名字' : '請問現在是哪位？') : (myNick() ? '修改暱稱' : '設定暱稱');
@@ -9325,33 +9319,18 @@
       closeNickEditor(); renderTop(); cacheWrite(); toast(TXT.toast.nameDone);
       return;
     }
-    if (claimedMe) {   // 가입 직후 최초 설정
-      var me0 = claimedMe;
-      claimedMe = null; closeNickEditor();
-      $('nickSave').textContent = '儲存'; $('nickCancel').style.display = '';
-      if (v !== me0.nickname) { nickPut(me0.token, v); me0.nickname = v; }
-      signupEnter(me0);   // 새 가입 직후에만: 지역을 한 번 묻고, 닫으면 소개 화면(introOpen)으로 이어진다
-      return;
-    }
     $('nickSave').disabled = true;
-    nickChange(token, v);
-  }
-  /** 못 보낸 가입 暱稱이 있으면 그 보내기를 멈추고 새 것을 보낸다(늦게 가면 옛 暱稱으로 덮음). 새 것이 실패하면 기다리던 것을 다시 보낸다 */
-  function nickChange(tok, v) {
-    if (token !== tok) return;
-    if (nickBusy) { setTimeout(function () { nickChange(tok, v); }, 200); return; }
-    clearTimeout(nickT); nickT = 0; nickBusy = true;
+    var tok = token;
     api
       .withSuccessHandler(function (res) {
-        nickBusy = false; nickTry = 0;
-        nickSaved = { h: hash_(tok), n: res.nickname, at: Date.now() }; if (nickPend(tok)) nickDrop();
+        nickSaved = { h: hash_(tok), n: res.nickname, at: Date.now() };
         if (token !== tok) return;
         closeNickEditor();
         if (isLegacy()) WHO_NAME[who] = res.nickname; else myIdentityNick = res.nickname;
         renderTop(); cacheWrite();
         toast(TXT.toast.nickDone);
       })
-      .withFailureHandler(function (e) { nickBusy = false; nickSend(); $('nickSave').disabled = false; $('nickErr').textContent = e.message || '儲存失敗'; })
+      .withFailureHandler(function (e) { $('nickSave').disabled = false; $('nickErr').textContent = e.message || '儲存失敗'; })
       .setUserNickname(tok, v);
   }
 
@@ -9360,7 +9339,7 @@
   $('nickSave').addEventListener('click', saveNick);
   $('nickInput').addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.isComposing) saveNick();   // 중국어 입력 조합 중 Enter는 무시
-    if (e.key === 'Escape' && !claimedMe) closeNickEditor();
+    if (e.key === 'Escape') closeNickEditor();
   });
 
   // ===== 固定菜單: 新增 / 修改 / 刪除 (같은 폼 재사용, fxEditId = null이면 新增) =====
@@ -10185,10 +10164,10 @@
   });
 
   // 첫 화면: 저장해 둔 데이터가 있으면 먼저 보여 주고(즉시), 서버 응답(getBootstrap 1회)이 오면 조용히 갱신한다
-  function onIdentityReady(boot, noFetch) {
+  function onIdentityReady(boot) {
     // 진료실 PC 첫 접속: 이름이 없으면 한 번 입력받는다 (취소해도 상단 배너 버튼으로 언제든 입력 가능)
     if (isClinic() && !clinicName) openNickEditor();
-    if (boot) applyBoot(boot); else if (!noFetch) fetchBoot(document.body.dataset.slot || '');
+    if (boot) applyBoot(boot); else fetchBoot(document.body.dataset.slot || '');
     recHome();   // 저장본이 없는 첫 열기에서 추천 목록이 getBootstrap 답을 기다리지 않게
     if (pendingDuo) duoJoinLink('duo');   // ?duo=코드(兩個人 링크)로 열었으면 로그인/가입 직후 그 세션으로
     else if (pendingCrowd) duoJoinLink('crowd');   // ?crowd=코드(一群人 링크)
@@ -10271,12 +10250,12 @@
   var INSTALL_TXT = {
     inappIos: { title: '糰糰說：請改用 Safari 打開', note: '在這個 App 裡面不能加到主畫面。點右上角選單選「用瀏覽器開啟」，或按下面「複製連結」，貼到 Safari 的網址列就好。', copy: '複製連結', copied: '已複製，貼到 Safari 就好' },
     inappAndroid: { title: '糰糰說：請改用 Chrome 打開', note: '在這個 App 裡面不能安裝。點右上角選單選「用瀏覽器開啟」，或按下面「複製連結」，貼到 Chrome 的網址列就好。', copy: '複製連結', copied: '已複製，貼到 Chrome 就好' },
-    ios: { title: '把糰糰放到主畫面', steps: ['點右下角的 {dots}\n沒有的話，點網址列左邊的 {menu}', '選 {share}，再點 {more}', '滑到最下面選 {add}，按「新增」'], note: '有些手機下面直接就有「分享」' },
-    iosIpad: { title: '把糰糰放到主畫面', steps: ['點畫面右上角的「分享」', '往下滑，選「加入主畫面」', '按右上角的「新增」'] },
-    android: { title: '把糰糰裝到手機', install: '安裝', manual: '點網址列右邊的 {vdots}，選「加到主畫面」或「安裝應用程式」' },
+    ios: { title: '把「今天又吃什麼」加到主畫面', steps: ['點右下角的 {dots}\n沒有的話，點網址列左邊的 {menu}', '選 {share}，再點 {more}', '滑到最下面選 {add}，按「新增」'], note: '有些手機下面直接就有「分享」' },
+    iosIpad: { title: '把「今天又吃什麼」加到主畫面', steps: ['點畫面右上角的「分享」', '往下滑，選「加入主畫面」', '按右上角的「新增」'] },
+    android: { title: '把「今天又吃什麼」裝到手機', install: '安裝', manual: '點網址列右邊的 {vdots}，選「加到主畫面」或「安裝應用程式」' },
     never: '不要再提醒', close: '關閉'
   };
-  var instDeferred = null, instIntroWait = false;
+  var instDeferred = null;
   var instEnv = { ua: navigator.userAgent || '', platform: navigator.platform || '', maxTouchPoints: navigator.maxTouchPoints || 0 };
   function instEnvNow() {
     var mq = false; try { mq = !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches); } catch (e) {}
@@ -10285,7 +10264,6 @@
   function instHide(kind, forever) {
     $('inst').classList.remove('on'); $('instArrow').classList.remove('on'); $('instVeil').classList.remove('on');
     if (forever) lsSet(installHideKey(kind), '1');
-    if (instIntroWait) { instIntroWait = false; introOpen(); }   // 카드를 닫은 뒤에 첫 소개 화면
   }
   function instCopyLink(done) {
     var url = location.origin + location.pathname;
@@ -10338,12 +10316,11 @@
   window.addEventListener('appinstalled', function () { instHide('android-chrome', true); });
   (function installGuide() {
     var tries = 0;
-    if (gstKind()) return;   // 초대 링크로 연 때: 참여 버튼을 덮고 다른 브라우저로 보내면 그 판에 못 들어온다. 다음에 그냥 열 때 뜬다
+    if (gstKind() || !lsGet(TOKEN_KEY)) return;   // 초대 링크로 연 때(참여 버튼을 덮으면 그 판에 못 들어온다)와 아직 가입 전에는 안 띄운다. 다음에 그냥 열 때 뜬다
     function go() {
       var kind = detectInstallEnv(instEnvNow());
       if (kind === 'standalone' || kind === 'other' || kind === 'ios-other') return;
       if (lsGet(installHideKey(kind))) return;
-      if (kind === 'android-chrome' && $('intro').classList.contains('on') && tries++ < 20) { setTimeout(go, 3000); return; }   // (안드로이드만) 처음 소개 화면이 끝난 뒤에
       if (kind === 'android-chrome' && !instDeferred) { if (tries++ < 6) { setTimeout(go, 2500); return; } instShow(kind, true); return; }   // 安裝 이벤트가 끝내 없으면 손으로 하는 안내 카드
       instShow(kind);
     }
@@ -10373,7 +10350,7 @@
     var r = b.getBoundingClientRect(), vw = window.innerWidth || document.documentElement.clientWidth, vh = window.innerHeight || document.documentElement.clientHeight;
     return Math.min(r.right, vw) - Math.max(r.left, 0) >= 40 && Math.min(r.bottom, vh) - Math.max(r.top, 0) >= 40;
   }
-  function ovLocked(m) { return m.id === 'claimModal' || m.id === 'loginModal' || (m.id === 'nickModal' && !!claimedMe); }
+  function ovLocked(m) { return m.id === 'claimModal' || m.id === 'loginModal'; }
   function ovClose(m) {
     if (m.id === 'instVeil') { instHide($('inst').dataset.kind || '', false); return; }
     if (m.id === 'lvupOv') { closeLevelUp(); return; }
@@ -10396,8 +10373,7 @@
   window.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Escape' || ev.isComposing || ev.keyCode === 229) return;
     var l = ovList(), m = l[l.length - 1];
-    if (!m) { if ($('intro').classList.contains('on')) introClose(); return; }
-    if (ovLocked(m)) return;
+    if (!m || ovLocked(m)) return;
     window.__ovEsc = (window.__ovEsc || 0) + 1;
     ovClose(m);
   }, true);
