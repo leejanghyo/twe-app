@@ -9,6 +9,26 @@
   <meta name="theme-color" content="#fffdf7" id="metaTheme">
   <meta name="color-scheme" content="light">
   <script>try{if(localStorage.getItem("ttwhat.theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+  <script>
+    // 서버 주소는 이 파일에서 여기 한 곳에만 둔다. 비밀값은 없다(주소만; 인증은 서버의 토큰 검사).
+    var CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbzGFBPWChDqnWjOxScd4nokTNvxaQvdHm3M8yzeR6EUvnx-NrTCrsCzKJ9V3bhyl76p/exec' };
+    function firstPost(tk, price) {
+      return fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'getFirst', args: [tk, price] }), redirect: 'follow' }).then(function (r) { return r.json(); });
+    }
+    // 로그인돼 있는데 저장본이 없는 기기: 큰 HTML을 다 받기 전에 첫 카드 답을 부른다. 받는 쪽은 아래 @first(토큰·價位가 같을 때만 씀)
+    var firstEarly = null;
+    (function () {
+      var tk = '', price = '';
+      try { if (localStorage.getItem('ttwhat.cache.v2')) return; tk = localStorage.getItem('ttwhat.token') || ''; price = localStorage.getItem('ttwhat.recPrice') || ''; } catch (e) {}
+      if (!tk) try { tk = decodeURIComponent((/(?:^|; )ttwhat\.token=([^;]*)/.exec(document.cookie) || [])[1] || ''); } catch (e) {}
+      if (!tk || /[?&](who|day|slot)=/.test(location.search)) return;
+      if (!/^\${1,3}$/.test(price)) price = '';
+      firstEarly = { tk: tk, price: price, p: firstPost(tk, price) };
+      firstEarly.p.catch(function () {});
+    })();
+  </script>
   <title>今天又吃什麼</title>
   <script src="firebase-config.js"></script>
   <link rel="manifest" href="manifest.json">
@@ -728,6 +748,17 @@
     .rd-old { margin: 10px auto 0; max-width: 340px; text-align: center; font-size: 13px; color: var(--muted); }
     .rd-old button { min-height: 44px; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 800; cursor: pointer; }
     .rd-wait { text-align: center; }
+    /* 틀: 서버 첫 답 전의 빈 첫 화면. 크기는 추천 카드와 같은 클래스가 정한다 */
+    .exp-deck .exp-card.sk { cursor: default; }
+    .sk .exp-ph { background: var(--line); opacity: .55; }
+    .sk .exp-txt { align-items: center; gap: 8px; }
+    .sk-l { display: block; height: 18px; width: 60%; border-radius: 9px; background: var(--line); }
+    .sk-l.s { height: 12px; width: 38%; }
+    .exp-btns .ib.sk-i { background: var(--line); border-color: var(--line); box-shadow: none; opacity: .55; cursor: default; }
+    .sk-p { display: block; width: 48px; height: 48px; border-radius: 50%; background: var(--line); opacity: .55; }
+    .sk-msg { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 20px; text-align: center; font-weight: 700; color: var(--ink); }
+    .sk-msg .exp-big { width: auto; min-width: 160px; margin: 0; }
+    @media (prefers-reduced-motion: no-preference) { .sk-l, .sk-wait .exp-ph { animation: skPulse 1.6s ease-in-out infinite alternate; } @keyframes skPulse { to { opacity: .3; } } }
     #recBox[hidden] { display: none; }
     .rd-wrap .exp-src { overflow-wrap: anywhere; }
     .rd-wrap .exp-txt .meta-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
@@ -1871,8 +1902,6 @@
 <script>
 
   // ===== GAS 데이터 API 호출 (google.script.run 과 같은 모양) =====
-  // 이 파일에서 서버 주소는 아래 한 곳에만 둔다. 비밀값은 없다(주소만; 인증은 서버의 토큰 검사).
-  var CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbzGFBPWChDqnWjOxScd4nokTNvxaQvdHm3M8yzeR6EUvnx-NrTCrsCzKJ9V3bhyl76p/exec' };
   // 실험 카드 저장본(@exp expSave*): 기록·설정을 바꾸는 요청을 보내는 순간 버린다. 그 전에 출발한 getBootstrap 답은 저장하지 않는다(expGen 비교)
   var expGen = 0, expBootGen = -1, expLocalGen = 0, EXP_SAVE_KEY = 'ttwhat.expSave', RC_SAVE_KEY = 'ttwhat.rcSave';   // rcSave = 기록 카드 저장본(@rc rcSave*), expSave와 함께 버림
   var EXP_SAVE_KEEP = ['expLog', 'expOpen', 'previewInvite', 'saveNotifySettings', 'markFirst', 'submitFeedback', 'toggleConsider', 'askCraving', 'nearSearch', 'nearMore', 'nearAreas', 'markBadgesSeen'];   // 카드 더미(대상 끼니·목록)를 안 바꾸는 요청
@@ -2047,6 +2076,10 @@
       "staleFail": "連不上，先顯示上次的",
       "staleRetry": "再試一次",
       "staleTap": "常備還在更新，等一下再點",
+      "skWait": "載入中",
+      "skSlow": "伺服器有點慢，再等一下",
+      "skStuck": "還沒連上",
+      "skRetry": "再試一次",
       "noFixed": "這餐沒有常備菜單，糰糰也沒轍",
       "firstEmpty": "還沒有常備菜單？先加一個常吃的吧",
       "firstAdd": "新增",
@@ -2737,7 +2770,9 @@
     if (boot.level) applyLevel(boot.level, true);   // 서버가 준 요약 1칸(프로필 줄). 새 勳章 한마디는 서버 응답일 때만
     var asked = expBootGen === expGen;   // 이 답이 출발한 뒤 기록·설정을 바꾸는 요청이 없었음
     rcTake(boot.prevMeal || null);   // 카드 더미보다 먼저: 더미를 그릴 때 기록 카드가 앞에 끼도록
-    if (Object.prototype.hasOwnProperty.call(boot, 'exp') && !expBusy && !expUndoing) {   // 실험 모드 카드 더미(플래그 계정만). 저장본을 먼저 그렸으면 여기서 서버 답으로 바꾼다
+    var late = !!fstGoal && fstGoal.done && (fstGoal.gen === null || expBootGen < fstGoal.gen);   // 첫 답 카드로 이미 기록했는데 그 전에 떠난 답: 그 끼니가 아직 비었다고 적혀 있다 → 기록 뒤에 떠난 답을 기다림
+    if (late) expBootGen = -1; else fstGoal = null;
+    if (!late && Object.prototype.hasOwnProperty.call(boot, 'exp') && !expBusy && !expUndoing) {   // 실험 모드 카드 더미(플래그 계정만). 저장본을 먼저 그렸으면 여기서 서버 답으로 바꾼다
       var eg = expBootGen; expBootGen = -1;
       // 這餐不用·再看看을 이 기기에서 보내기 전에 출발한 답은 그 전 상태라 화면을 되돌린다(열자마자 這餐不用 누른 경우) → 카드 더미는 그대로
       if (!(expLocalGen > 0 && eg < expLocalGen)) {
@@ -2759,25 +2794,134 @@
     if (tab === 'home') recHome();
   }
 
+  // @first-begin 저장본 없는 첫 열기: 틀을 바로 그리고, 작은 답(getFirst)을 getBootstrap과 나란히 불러 먼저 온 것으로 첫 카드를 보인다.
+  // fst = 그 열기 하나 {tk, price, gen, wait: 두 답을 다 기다림, boot: getBootstrap을 그렸음, shown: 카드(또는 빈 목록·오류)가 나왔음, slow·stuck: 틀 위 안내, tap: 마지막 누름, again: 다시 시도, t: 타이머}
+  // fstGoal = getBootstrap 전에 推薦 카드 就這個이 기록할 끼니 {tk, date, slot, done, gen: 기록이 끝났을 때의 expGen}
+  var fst = null, fstGoal = null, FIRST_SLOW_MS = 4000, FIRST_STUCK_MS = 8000, FIRST_LOCK_MS = 250;
+  function fstCold(tok) {
+    var D = document.body.dataset;
+    return !!tok && !D.who && !D.day && !D.slot && !signupWait && !state.ctx && !state.bootAt && !state.recommended.length && !cacheRead(tok);
+  }
+  function fstOn() { return !!fst && fst.tk === token; }
+  function fstEnd() { if (fst) fst.t.forEach(clearTimeout); fst = fstGoal = null; }
+  function fstGo(tok) {
+    fstEnd();
+    var f = fst = { tk: tok, price: recPriceGet(), gen: expGen, wait: true, boot: false, shown: false, slow: false, stuck: false, tap: -1e6, again: null, t: [] };
+    var e = firstEarly; firstEarly = null;
+    fstAsk(f, e && e.tk === tok && e.price === f.price ? e.p : null);
+    fstTimers(f);
+  }
+  function fstTimers(f) {
+    f.t.forEach(clearTimeout);
+    f.t = [setTimeout(function () { f.slow = true; if (f.wait) fstAsk(f); fstDraw(); }, FIRST_SLOW_MS), setTimeout(function () { f.stuck = true; fstDraw(); }, FIRST_STUCK_MS)];
+  }
+  function fstAsk(f, p) {
+    (p || firstPost(f.tk, f.price)).then(function (j) { if (fst === f && f.wait && j && j.ok) recFree(function () { fstTake(f, j.data); }); }, function () {});   // 실패는 getBootstrap 쪽이 알린다
+  }
+  function fstTake(f, d) {
+    if (fst !== f || !f.wait || f.tk !== token || f.gen !== expGen || !d || !d.me || !Array.isArray(d.rec)) return;
+    f.wait = false;
+    state.skew = (d.serverNowMs || Date.now()) - Date.now();
+    applyIdentity(f.tk, d.me); state.meId = d.me.id || '';
+    if (!ttFresh()) { state.myTt = d.me.tt || ''; state.myTtn = d.me.ttn || ''; }
+    if (d.area) state.area = d.area;
+    fstGoal = d.goal ? { tk: f.tk, date: d.goal.date, slot: d.goal.slot, done: false, gen: null } : null;
+    renderTop(); renderProf();
+    rcSeen = rcNowK(); rcTake(d.prevMeal || null); rcSync();   // 추천 목록보다 먼저: 기록 카드가 필요한 사람에게 추천 카드가 잠깐 뜨지 않게
+    if (f.price === recPriceGet()) { state.recFetched = true; recTake(d.rec, recKeyNow()); } else recHome();
+    fstSoft(f);
+  }
+  /** 빈 틀 자리에 처음 나온 카드: 앞에 보던 카드가 없으니 누름 막음을 짧게. 막 화면을 누르던 중이면 다른 카드와 같게 */
+  function fstSoft(f) { if (performance.now() - f.tap > RC_IN_MS) rcTill = performance.now() + FIRST_LOCK_MS; else rcLock(RC_IN_MS); }
+  function fstTop() {
+    var c = $('expBox').querySelector('.rc') || (recOn() ? $('recList') : $('expBox')).querySelector('.exp-deck .exp-card.top:not(.sk)');
+    return { k: c ? c.textContent : '', y: c ? c.getBoundingClientRect().top : 0 };
+  }
+  /** getBootstrap 답 그리기(run). 틀·첫 답 카드가 떠 있는 동안이면 누르는 손을 뗀 뒤에, 카드가 바뀌거나 움직였으면 누름을 버린다 */
+  function fstBoot(seq, run) {
+    var f = fst;
+    if (!f || f.boot || seq !== bootSeq) { run(); return; }   // 버려질 답(seq가 옛것)은 run이 스스로 거른다
+    recFree(function () {
+      if (fst !== f || seq !== bootSeq) { run(); return; }
+      var a = fstTop(), b;
+      f.wait = false; f.boot = true;
+      try { run(); } finally {
+        if (fst === f) {
+          if (kindNow() === 'mine') renderExp();
+          b = fstTop();
+          if (!a.k) fstSoft(f); else if (a.k !== b.k || Math.abs(a.y - b.y) > 1) rcLock(RC_IN_MS);
+        }
+      }
+    });
+  }
+  /** 지금 보는 종류의 자리에 아직 틀이 있나. 我的清單 카드는 getBootstrap만 준다 */
+  function fstBare() { return fstOn() && !(kindNow() === 'rec' ? fst.shown : fst.boot); }
+  function fstFail() { if (fstOn()) { fst.stuck = true; fstDraw(); } }
+  function fstDraw() { if (!fstBare()) return; if (kindNow() === 'rec') renderRec(); else renderExp(); }
+  function fstRetry() {
+    var f = fst; if (!fstOn()) return;
+    f.stuck = false; f.slow = true; fstTimers(f); fstDraw();
+    if (f.boot) { state.recFetched = false; ensureRec(); return; }
+    identityRetryCb = null;
+    if (f.again) f.again();
+  }
+  /** 같은 열기에서 getBootstrap을 부를 때마다: 처음이 아니면 첫 답도 다시 부른다 */
+  function fstWith(tok, again) {
+    if (!fst || fst.tk !== tok || fst.boot) return;
+    if (fst.again && fst.wait) fstAsk(fst);
+    fst.again = again;
+  }
+  function fstPaint(tok) {
+    if (!fstCold(tok)) return;
+    token = tok; fstGo(tok);
+    homeSync(); renderProf(); renderMode(); placeMain();
+    if (kindNow() === 'rec') renderRec(); else renderExp();
+  }
+  function skHtml() {
+    var f = fst, T = TXT.home, m = f.stuck ? T.skStuck : f.slow ? T.skSlow : '', i = '<i class="ib sk-i"></i>';
+    return '<div class="exp-wrap rd-wrap' + (f.stuck ? '' : ' sk-wait') + '"><div class="exp-deck"><div class="exp-card back" aria-hidden="true"></div><div class="exp-card top sk"><div class="exp-ph"></div><div class="exp-txt"><i class="sk-l"></i><i class="sk-l s"></i></div>' +
+      '<div class="sk-msg" role="status"><span' + (m ? '' : ' class="sr-only"') + '>' + esc(m || T.skWait) + '</span>' + (f.stuck ? '<button type="button" class="exp-big go" data-sk="retry">' + esc(T.skRetry) + '</button>' : '') + '</div></div></div>' +
+      '<div class="exp-btns" aria-hidden="true"><i class="ib ib-undo sk-i"></i>' + i + '<i class="ib ib-go sk-i"></i>' + i + '</div><div class="exp-sub rd-tools"></div></div>';
+  }
+  document.addEventListener('pointerdown', function () { if (fst) fst.tap = performance.now(); }, true);
+  document.addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('[data-sk="retry"]')) fstRetry(); });
+  /** 다른 사람이 로그인하기 전에 앞사람의 것을 메모리에서 비운다 */
+  function userWipe() {
+    fstEnd(); recReset();
+    bootSeq++; clearTimeout(identT); identSeq = 0; identAgain = false; identityRetryCb = null;   // 앞사람 것으로 떠난 답·다시 부르기는 버린다
+    if (expUbar) clearTimeout(expUbar.t);
+    expUbar = null; expUbarDraw(); clearTimeout(rc.t); rc = rcNew(''); state.areaMine = null; ttForget();
+    state.exp = state.resv = state.level = state.area = state.recap = state.pics = state.ctx = state.groups = null; areaKept = null;
+    state.fixed = []; state.fixedCategories = []; state.promotionCandidates = []; state.fixedStale = false; state.appSig = ''; state.meId = ''; state.bootAt = 0;
+    state.pockets = { items: [] }; state.pkSet = {}; state.pkFetched = false; state.pkErr = '';
+    expDeck = expPend = td = tdLast = null; expOld = bootNow = false; rcSeen = '';
+    renderResv(); renderRecap(); renderExp();
+  }
+  // @first-end
+
   // slot: '午'|'晚'|'' / opts.quiet: 로딩 화면 없이 조용히
   function fetchBoot(slot, opts) {
     opts = opts || {};
     if (!token) return;
     var seq = ++bootSeq, g0 = expGen;
+    fstWith(token, function () { fetchBoot(slot, opts); });
     api
       .withSuccessHandler(function (b) {
-        if (seq !== bootSeq) return;
-        state.bootAt = Date.now();
-        expBootGen = g0;
-        try {
-          applyIdentity(token, b.me);
-          applyBoot(b);
-          setTimeout(stkPre, 0);   // 첫 그리기 뒤 스티커 그림 받기(첫 카드 그림보다 먼저 받지 않게)
-        } finally { if (opts.done) opts.done(); }   // 그리다 오류가 나도 끼니 바꾸기 막은 풂
+        fstBoot(seq, function () {
+          if (seq !== bootSeq) return;
+          state.bootAt = Date.now();
+          expBootGen = g0;
+          try {
+            applyIdentity(token, b.me);
+            applyBoot(b);
+            setTimeout(stkPre, 0);   // 첫 그리기 뒤 스티커 그림 받기(첫 카드 그림보다 먼저 받지 않게)
+          } finally { if (opts.done) opts.done(); }   // 그리다 오류가 나도 끼니 바꾸기 막은 풂
+        });
       })
       .withFailureHandler(function (e) {
         if (seq !== bootSeq) return;
         if (isNoUser_(e)) { relogin_(); return; }
+        fstFail();
         if (expOld) { expOld = 'fail'; setTimeout(function () { bootBack(false); }, EXP_OLD_MS); }
         if (opts.quiet) return;   // 조용한 갱신 실패는 지난 데이터를 그대로 둔다
         if (!state.ctx && state.fixedStale) fxStaleFail();
@@ -2811,7 +2955,7 @@
   function relogin_() {   // 서버가 「그 토큰의 사용자 없음」이라고 한 경우만(기존 규칙)
     setDiag_('NO_USER — 서버가 토큰의 사용자 없음이라고 응답, 토큰 삭제');
     lsSet(TOKEN_KEY, ''); try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
-    cacheClear(); token = ''; ttForget(); state.ctx = null; state.appSig = ''; state.groups = null; expOld = bootNow = false; recReset(); rcSync(); homeSync();
+    cacheClear(); token = ''; userWipe(); homeSync();
     $('main').innerHTML = LOADER_HTML;
     bootstrapIdentity(onIdentityReady);
   }
@@ -2924,7 +3068,7 @@
   });
   /** 첫 화면이 숨어 있던 동안(안쪽 화면에서 끼니 바꿈 등) 잰 크기는 틀리므로 돌아오면 카드·冠軍 맞춤을 다시 */
   function homeRefit() { requestAnimationFrame(function () { expFit(); fxChampFit($('expBox')); fxChampFit($('recList')); }); }
-  function homeCards() { return !!token && !isClinic() && (expShow(state.exp) || !!expOld); }
+  function homeCards() { return !!token && !isClinic() && (expShow(state.exp) || !!expOld || (fstOn() && !fst.boot)); }
   /** 常備 목록(#main)은 한 벌: 我的常備菜單 화면이면 그 칸, 아니면 첫 화면. 첫 화면에서는 카드를 못 보이는 我的清單(카드 꺼진 계정·정한 끼니)과 진료실에서만 보인다 */
   function placeMain() {
     var m = $('main'), home = tab !== 'fixed', host = home ? $('pgHome') : $('fixedHost');
@@ -3222,6 +3366,7 @@
     var L = state.level, el = $('prof');
     if (!token || isClinic()) { el.hidden = true; return; }
     el.hidden = false;
+    if (fstOn() && fst.wait && !L) { el.innerHTML = '<span class="sk-p" aria-hidden="true"></span>'; return; }
     if (!L) {   // 등급을 못 받아도 我的糰糰으로 가는 길은 이것뿐이라 남긴다
       el.innerHTML = '<button type="button" class="prof-b" data-pf="dex" aria-label="' + esc(TXT.tt.mine + ' · ' + ttMyName()) + '">' + ttHtml(ttMine(), 48) + '<span class="prof-mid"><span class="prof-ln"><span class="prof-nm">' + esc(ttMyName()) + '</span>' + chipIc('next') + '</span></span></button>';
       if (tab === 'dex') renderDexPage(false);
@@ -4044,7 +4189,7 @@
   }
   function ensureRec() {
     recStaleCheck();
-    if (state.recFetched || !token || isClinic()) return;
+    if (state.recFetched || !token || isClinic() || (fstOn() && fst.wait)) return;
     state.recFetched = state.recWait = true; state.recLoadErr = '';
     var key = recKeyNow(), seq = ++recSeq;
     api.withSuccessHandler(function (list) {
@@ -4463,10 +4608,13 @@
     if (!token || isClinic()) { box.innerHTML = box._h = ''; crvSync(); return; }
     if (rdDrag || rdAnim) { rdDirty = true; return; }
     rdShown = rdMode();
+    if (!wait && fst) fst.shown = true;
     var mineBtn = function (t) { return '<button type="button" class="exp-big" data-rd="mine">' + esc(t) + '</button>'; };
     if (rec.length) {
       h = rdRender() + (state.recOld && state.recLoadErr ? '<div class="rd-old" role="status">' + esc(TXT.home.staleFail) + ' <button type="button" data-rd="reload">' + esc(T.retry) + '</button></div>' : '') +
         (recNightNow() && !state.recOld && rec.length < REC_DECK ? nightAreaHtml(T.nightFew) : '') + hoursNoteHtml();
+    } else if (wait && kindNow() === 'rec' && fstBare()) {
+      h = skHtml();
     } else if (wait) {
       h = '<div class="rd-areaL">' + rdAreaBtn() + '</div><div class="rd-wait">' + loaderHtml(recommendLoadingPhrases) + mineBtn(T.toMineWait) + '</div>' + rdTools(null);
     } else {
@@ -6073,6 +6221,7 @@
     var dec = token && !isClinic() ? expDecidedHtml(e, expUbar) : '', rec = kindNow() === 'rec';
     placeMain();
     if (rcShow(e)) { renderMode(); box._stk = ''; box.innerHTML = dec + rcHtml(e) + (expOffShow(e) && !rec ? expOffHtml(e) : ''); rcSubFit(); return; }
+    if (!expShow(e) && !rec && fstBare()) { renderMode(); box.innerHTML = dec + rcBarHtml() + skHtml(); expFit(); return; }
     if (!expShow(e)) { td = null; renderMode(); box.innerHTML = dec + rcBarHtml() + (rec ? '' : (expOffShow(e) ? expOffHtml(e) : '')) + (expOld && !rec ? '<p class="rc-wait" role="status">' + esc(TXT.home.stale) + '</p>' : ''); return; }
     if (!expDeck || expDeck.key !== expKey(e)) expDeck = expSnapTake(e) || expNewDeck(e, Date.now(), expDeck);
     if (td && td.key !== expKey(e)) { td = null; renderMode(); }
@@ -6246,9 +6395,9 @@
   }
   /** 기록: 보내던 묶음이 끝난 뒤, 그 끼니의 남은 행(방금 넘긴 카드 포함)과 함께 보낸다 → 實驗紀錄에서 「紀錄」이 마지막 */
   function expAccept(menu, via, snap, swaps, pk, shop) {   // shop = 推薦店家에서 고른 가게(그 끼니 목록에 없는 이름이라 서버가 美食資料庫에서 확인)
-    var e = state.exp;
+    var e = state.exp || fstGoal;
     if (snap) expSnapPut(e, snap);
-    boxChain = true; rcLock(RC_ACC_MS);   // 서버 답이 오면 같은 자리에 다음 끼니 더미가 바로 떠서, 이어진 연타가 그 첫 카드까지 기록하던 것을 막음
+    boxChain = true; rcLock(RC_ACC_MS);  // 서버 답이 오면 같은 자리에 다음 끼니 더미가 바로 떠서, 이어진 연타가 그 첫 카드까지 기록하던 것을 막음
     expBusy = true; e.done = true; expUbarShow(menu, e.date, e.slot); renderExp(); celebrate(menu, expPs(menu, shop));
     var shown = lvGuessFill();
     function mine() { return expUbar && expUbar.date === e.date && expUbar.slot === e.slot; }
@@ -6258,7 +6407,7 @@
       var rows = t.batch.map(function (x) { return x.row; });
       recPut('acc', { date: e.date, slot: e.slot, menu: menu, via: via, rows: rows, swaps: via === '糰糰選' ? swaps || 0 : undefined, pk: pk || undefined, shop: shop ? true : undefined, source: shop ? '推薦' : pk ? '卡包' : expSrc(menu) }, {
         ok: function (res) {
-          expBusy = false;
+          expBusy = false; if (e === fstGoal) e.gen = expGen;
           if (res.lv) applyLevel(res.lv, false, shown);
           if (mine()) { expUbarReady(); if (expUbar.want) { expUndoGo(e.date, e.slot, '復原'); return; } expUbarDraw(); }
           refreshBoot(true);
@@ -6427,6 +6576,7 @@
         var e = state.exp;
         expDeck = null; toast(TXT.exp.undone);
         if (e && e.date === date && e.slot === slot) { e.done = false; renderExp(); }
+        if (fstGoal && fstGoal.date === date && fstGoal.slot === slot) fstGoal.done = false;
         rdUndo(date, slot);
       }
       refreshBoot(true);
@@ -6534,8 +6684,8 @@
   $('scroller').addEventListener('pointerdown', expFlingStop, true);
   $('scroller').addEventListener('wheel', expFlingStop, { passive: true });
   $('expBox').addEventListener('pointerdown', function (ev) {
-    var card = ev.target.closest('.exp-card.top');
-    if (!card || expBusy || expAnim || (ev.button && ev.button > 0)) return;
+    var card = ev.target.closest('.exp-card.top:not(.sk)');
+    if (!card || expBusy || expAnim|| (ev.button && ev.button > 0)) return;
     if (expEdge(ev.clientX, window.innerWidth) || (expDrag && !ev.isPrimary)) return;
     expDrag = { id: ev.pointerId, prim: ev.isPrimary, x0: ev.clientX, y0: ev.clientY, dx: 0, dy: 0, card: card, lock: null, touch: ev.pointerType !== 'mouse', st0: $('scroller').scrollTop, pts: [] };
     if (!card.classList.contains('rc')) try { card.setPointerCapture(ev.pointerId); } catch (er) {}   // 기록 카드는 밀기로 정해진 뒤에: 미리 잡으면 안의 칸 click이 카드로 감
@@ -7825,12 +7975,13 @@
   function rdTopName() { var L = rdList(), it = rd && rd.phase === 'deck' && rd.key === rdKey(L) ? L[rd.batch[rd.bi]] : L[0]; return it ? it.menu : ''; }
   /**
    * 고르기를 누르면: 'go' = 바로 기록(我的清單 카드로 바로 기록할 수 있는 때, 지금 끼니만) · 'bar' = 確定 바(이미 정한 끼니·這餐不用·손으로 바꾼 끼니·카드 꺼진 계정) ·
-   * '' = 아직 못 고름(서버 첫 답 전·보내는 중 — 이미 정한 끼니인지 모름)
+   * '' = 아직 못 고름(서버 첫 답 전·보내는 중 — 이미 정한 끼니인지 모름). getBootstrap 전이라도 getFirst가 끼니(fstGoal)를 줬으면 'go'
    */
   function rdMode() {
     var e = state.exp, m;
     if (expOld || slotSw || expBusy) return '';
     if (expShow(e)) { m = mealOf(twNow()); if (e.date === m.date && e.slot === m.slot) return 'go'; }
+    if (fstGoal) { m = mealOf(twNow()); return !fstGoal.done && fstGoal.tk === token && fstGoal.date === m.date && fstGoal.slot === m.slot ? 'go' : ''; }
     return state.ctx && state.bootAt && !expUndoing ? 'bar' : '';
   }
   function rdTake(it, ph) {
@@ -7843,8 +7994,10 @@
       barTill = performance.now() + BAR_LOCK_MS;   // 就這個 두 번 누르기가 그 자리에 막 뜬 確定을 누르지 않게
       return;
     }
-    var e = state.exp, sn = expDeck && expDeck.key === expKey(e) ? JSON.parse(JSON.stringify(expDeck)) : null;
+    var e = state.exp || fstGoal, sn = expDeck && expDeck.key === expKey(e) ? JSON.parse(JSON.stringify(expDeck)) : null;
     expGoZoom(ph, function () {
+      var n = state.exp || fstGoal;
+      if (!n || n.date !== e.date || n.slot !== e.slot || rdMode() !== 'go') { rdRedraw(); toast(TXT.rec.waitGo); return; }   // 그림이 커지는 사이 온 서버 답이 다른 끼니를 가리킴
       rdBack = { tk: token, date: e.date, slot: e.slot, rd: JSON.parse(JSON.stringify(rd)), list: state.recommended, page: state.recPage, key: state.recKey };
       rdDrop(it.menu); rdBack.mark = rdMark();
       expAccept(it.menu, '推薦店家', sn, 0, '', it);
@@ -8009,8 +8162,8 @@
     }
   }
   $('recList').addEventListener('pointerdown', function (ev) {
-    var card = ev.target.closest('.exp-deck .exp-card.top');
-    if (!card || ev.target.closest('.heart, a, button') || rdAnim || (ev.button && ev.button > 0)) return;
+    var card = ev.target.closest('.exp-deck .exp-card.top:not(.sk)');
+    if (!card || ev.target.closest('.heart, a, button') || rdAnim|| (ev.button && ev.button > 0)) return;
     if (expEdge(ev.clientX, window.innerWidth) || (rdDrag && !ev.isPrimary)) return;
     rdDrag = { id: ev.pointerId, prim: ev.isPrimary, x0: ev.clientX, y0: ev.clientY, dx: 0, dy: 0, card: card, lock: null, touch: ev.pointerType !== 'mouse', st0: $('scroller').scrollTop, pts: [] };
     try { card.setPointerCapture(ev.pointerId); } catch (er) {}
@@ -8786,7 +8939,7 @@
   function isNoUser_(e) { return !!e && e.code === 'NO_USER'; }   // 서버가 "그 토큰의 사용자 없음"이라고 명확히 알려 준 경우만
   var identityRetryCb = null;   // 재시도까지 실패했을 때, 앱이 다시 보이면 한 번 더 시도
 
-  var identSeq = 0, identAgain = false;   // identSeq = 답을 기다리는 첫 부팅의 bootSeq, identAgain = 그 사이 미룬 새로 받기
+  var identT = 0, identSeq = 0, identAgain = false;  // identSeq = 답을 기다리는 첫 부팅의 bootSeq, identAgain = 그 사이 미룬 새로 받기
   function identEnd(seq) {
     if (identSeq !== seq) return;
     identSeq = 0;
@@ -8798,28 +8951,31 @@
     if (saved) {
       // 토큰 확인과 첫 화면 데이터를 한 번에: getBootstrap 이 getMyIdentity 역할(NO_USER 포함)을 겸한다
       var seq = ++bootSeq, g0 = expGen;
-      identSeq = seq;
+      identSeq = seq; clearTimeout(identT);
+      fstWith(saved, function () { bootstrapIdentity(cb); });
       api
         .withSuccessHandler(function (b) {
-          if (seq !== bootSeq) { identEnd(seq); return; }
-          identityRetryCb = null; state.bootAt = Date.now(); expBootGen = g0;
-          setDiag_('OK (확인 성공' + (attempt ? ', 재시도 ' + attempt + '회째' : '') + ')');
-          try { applyIdentity(saved, b.me); cb(b); } finally { identEnd(seq); }
+          fstBoot(seq, function () {
+            if (seq !== bootSeq) { identEnd(seq); return; }
+            identityRetryCb = null; state.bootAt = Date.now(); expBootGen = g0;
+            setDiag_('OK (확인 성공' + (attempt ? ', 재시도 ' + attempt + '회째' : '') + ')');
+            try { applyIdentity(saved, b.me); cb(b); } finally { identEnd(seq); }
+          });
         })
         .withFailureHandler(function (e) {
           if (seq !== bootSeq) { identEnd(seq); return; }
           if (isNoUser_(e)) {   // 서버가 확실히 "없는 토큰"이라고 한 경우에만 지운다
             identSeq = 0; identAgain = false;
             setDiag_('NO_USER — 서버가 토큰의 사용자 없음이라고 응답, 토큰 삭제');
-            lsSet(TOKEN_KEY, ''); cacheClear(); token = ''; ttForget(); state.ctx = null; state.appSig = ''; state.groups = null;
-            recReset(); rcSync();   // 저장본으로 먼저 보인 기록 카드도 치움
+            lsSet(TOKEN_KEY, ''); cacheClear(); token = ''; userWipe(); homeSync();
             bootstrapIdentity(cb); return;
           }
           // 통신 실패·지연·기타 오류: 토큰은 그대로 두고 재시도 (지난 데이터가 보이는 중이면 그대로 둔다)
           setDiag_('오류(토큰 유지): ' + ((e && e.message) || '?') + ' [시도 ' + (attempt + 1) + ']');
+          fstFail();
           if (attempt < 2) {
             toast(TXT.toast.netRetry);
-            setTimeout(function () { bootstrapIdentity(cb, attempt + 1); }, 1500 * (attempt + 1));
+            identT = setTimeout(function () { bootstrapIdentity(cb, attempt + 1); }, 1500 * (attempt + 1));
           } else {
             identityRetryCb = cb;
             toast(TXT.toast.netFail, true);
@@ -8922,7 +9078,7 @@
     var p = signupPre && signupPre.tok === me.token ? signupPre : null, cb = pendingBootstrapCb;
     signupPre = null; pendingBootstrapCb = null;
     gstSave(null); $('guestModal').style.display = 'none';
-    applyIdentity(me.token, me);
+    userWipe(); applyIdentity(me.token, me);
     signupWait = true; state.areaMine = null;
     function take() {
       if (token !== me.token || !signupWait) return;
@@ -8959,7 +9115,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.25-a';
+  var APP_VERSION = '2026.12.25-b';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -9057,7 +9213,8 @@
   function finishIdentity(me) {
     var cb = pendingBootstrapCb; pendingBootstrapCb = null;
     gstSave(null); $('guestModal').style.display = 'none';
-    applyIdentity(me.token, me);
+    userWipe(); applyIdentity(me.token, me);
+    fstPaint(me.token);
     if (cb) cb(); else fetchBoot('');
   }
   var claimedMe = null;   // 가입은 됐고 暱稱 설정만 남은 상태(설정을 마치면 finishIdentity)
@@ -10045,7 +10202,7 @@
   (function paintFromCache() {
     var saved = lsGet(TOKEN_KEY);
     var c = saved ? cacheRead(saved) : null;
-    if (!c) return;
+    if (!c) { fstPaint(saved); return; }
     applyIdentity(saved, { nickname: c.me.nickname, oldWho: c.me.oldWho }); state.myTt = c.me.tt || ''; state.myTtn = c.me.ttn || ''; state.meId = state.meId || c.me.id || '';
     var mn = mealOf(twNow());
     if (c.app && c.app.ctx && c.app.ctx.date === mn.date && !(mn.current && c.app.ctx.slot !== mn.current)) {   // 끼니 날짜(00:00~02:59는 전날)·지금 끼니가 같을 때만(점심 저장본을 저녁에 열면 저장본 길)
