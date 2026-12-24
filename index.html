@@ -19,11 +19,19 @@
     }
     // 로그인돼 있는데 저장본이 없는 기기: 큰 HTML을 다 받기 전에 첫 카드 답을 부른다. 받는 쪽은 아래 @first(토큰·價位가 같을 때만 씀)
     var firstEarly = null;
+    // 처음 온 사람의 소개 화면(@wel) 맛보기 첫 음식: 그 그림 한 장만 HTML과 나란히 청한다. 소개 화면이 안 뜰 기기에서는 청하지 않는다
+    var WEL_DEMO = ['beef_noodle', 'sushi', 'hot_pot', 'curry_rice', 'dumplings', 'bento'], welAt = Math.floor(Math.random() * WEL_DEMO.length);
+    function welFirst() {
+      try { if (localStorage.getItem('ttwhat.seen')) return; } catch (e) {}
+      if (/[?&](who|duo|crowd)=/.test(location.search)) return;
+      var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = 'food/' + WEL_DEMO[welAt] + '.webp'; document.head.appendChild(l);
+    }
     (function () {
       var tk = '', price = '';
       try { if (localStorage.getItem('ttwhat.cache.v2')) return; tk = localStorage.getItem('ttwhat.token') || ''; price = localStorage.getItem('ttwhat.recPrice') || ''; } catch (e) {}
       if (!tk) try { tk = decodeURIComponent((/(?:^|; )ttwhat\.token=([^;]*)/.exec(document.cookie) || [])[1] || ''); } catch (e) {}
-      if (!tk || /[?&](who|day|slot)=/.test(location.search)) return;
+      if (!tk) return welFirst();
+      if (/[?&](who|day|slot)=/.test(location.search)) return;
       if (!/^\${1,3}$/.test(price)) price = '';
       firstEarly = { tk: tk, price: price, p: firstPost(tk, price) };
       firstEarly.p.catch(function () {});
@@ -622,14 +630,14 @@
     .exp-ph { position: relative; width: 100%; aspect-ratio: 15 / 11; background: var(--phx); display: flex; align-items: center; justify-content: center; flex: none; overflow: hidden; }
     .exp-ph img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
     .exp-ph span { font-size: 76px; font-weight: 900; color: rgba(255,255,255,.93); line-height: 1; transition: opacity .2s; }
-    /* 음식 그림(v2 블록 6): 종류 색 위에 그림. 받기 전에는 글자 카드, 받으면 0.2초 들어옴 */
+    /* 음식 그림(v2 블록 6): 종류 색 위에 그림. 받기 전에는 색만, 받으면 0.2초 들어옴. 글자는 그림을 못 받은 카드(no-pic)에만 */
     :root { --pk-noodle: #f6b37a; --pk-rice: #f3d27a; --pk-west: #ef948a; --pk-jp: #f2adc6; --pk-asia: #b9d992; --pk-tw: #a3cde8; --pk-sweet: #cbb7e6; --pk-home: #e3d4bf; }
     :root[data-theme="dark"] { --pk-noodle: #a8612f; --pk-rice: #9c7e2a; --pk-west: #a3463e; --pk-jp: #a0587a; --pk-asia: #5f8a3c; --pk-tw: #3f7499; --pk-sweet: #7a62a0; --pk-home: #7d6b55; }
     .exp-ph.pk-noodle { background: var(--pk-noodle); } .exp-ph.pk-rice { background: var(--pk-rice); } .exp-ph.pk-west { background: var(--pk-west); } .exp-ph.pk-jp { background: var(--pk-jp); }
     .exp-ph.pk-asia { background: var(--pk-asia); } .exp-ph.pk-tw { background: var(--pk-tw); } .exp-ph.pk-sweet { background: var(--pk-sweet); } .exp-ph.pk-home { background: var(--pk-home); }
     .exp-ph img.fimg { position: absolute; left: 4%; top: 4%; width: 92%; height: 92%; object-fit: contain; opacity: 0; transition: opacity .2s; pointer-events: none; }
     .exp-ph img.fimg.on { opacity: 1; }
-    .exp-ph.pic-on > span { opacity: 0; }
+    .exp-ph:not(.no-pic):not(.pack-ph) > span { opacity: 0; }
     .champ-pic { width: min(200px, 52vw); margin: 0 auto; }
     .champ-pic .exp-ph { border-radius: 22px; }
     .exp-end.champ > svg { margin-top: -30px; position: relative; }
@@ -3442,14 +3450,18 @@
   $('lvBody').addEventListener('click', lvExplainTap);
   $('lvBody').addEventListener('keydown', lvExplainTap);
   $('prof').addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('[data-pf]')) showTab('dex'); });
-  // 카드 그림: 받으면 글자 카드 위로 0.2초 들어옴, 못 받으면 글자 카드 그대로(load·error는 버블이 없어 잡기 단계에서)
+  // 카드 그림: 받으면 0.2초 들어옴, 못 받았을 때만 글자 한 자(no-pic)(load·error는 버블이 없어 잡기 단계에서)
   document.addEventListener('load', function (ev) {
     var t = ev.target;
     if (!t || !t.classList || !t.classList.contains('fimg')) return;
-    PIC_OK[t.getAttribute('data-pic')] = 1; t.classList.add('on');
-    if (t.parentNode && t.parentNode.classList) { t.parentNode.classList.add('pic-on'); ffxSee(t.parentNode); }
+    var id = t.getAttribute('data-pic'); PIC_OK[id] = 1; delete PIC_BAD[id]; t.classList.add('on');
+    if (t.parentNode && t.parentNode.classList) { t.parentNode.classList.remove('no-pic'); ffxSee(t.parentNode); }
   }, true);
-  document.addEventListener('error', function (ev) { var t = ev.target; if (t && t.classList && t.classList.contains('fimg') && t.parentNode) t.parentNode.removeChild(t); }, true);
+  document.addEventListener('error', function (ev) {
+    var t = ev.target, ph = t && t.classList && t.classList.contains('fimg') ? t.parentNode : null, id;
+    if (!ph) return;
+    id = t.getAttribute('data-pic'); PIC_BAD[id] = 1; delete PIC_OK[id]; ph.classList.add('no-pic'); ph.removeChild(t);
+  }, true);
   // @ffx-begin 음식 효과 켜고 끄기(v2 블록 16): 반 이상 보이고 맨 앞에 있는 그림 한 장에만 live. 덮개·창은 여닫는 곳이 많아 FFX_TICK마다 그림 가운데를 찍어 본다
   var FFX_AT = '.exp-card.top, .champ-pic, .cel-pic', FFX_WAIT = 300, FFX_TICK = 2000;   // FFX_WAIT: 등장 뒤집기(FX.flip 250ms)·연달아 넘기기와 안 겹치게
   var ffxEls = [], ffxCur = null, ffxT = null, ffxPic = '', ffxAt = 0;
@@ -5914,7 +5926,7 @@
   var SRC_BD = { '最近常吃': '常吃', '週菜單': '週', '常備': '常備', '推薦': '推', '入門': '新', '卡包': '包' };
   function srcBadge(src, full) {
     var s = SRC_BD[src];
-    return s ? '<b class="src-bd" title="' + esc(full) + '" aria-label="' + esc(full) + '">' + esc(s) + '</b>' : '';   // span이면 그림 받은 뒤 글자 숨김(.pic-on > span)에 같이 숨는다
+    return s ? '<b class="src-bd" title="' + esc(full) + '" aria-label="' + esc(full) + '">' + esc(s) + '</b>' : '';   // span이면 글자 숨김(.exp-ph > span)에 같이 숨는다
   }
   var PIC_SEED = [
   ['拉麵', 'ramen'], ['ramen', 'ramen'], ['豚骨', 'ramen'], ['牛肉麵', 'beef_noodle'], ['羊肉麵', 'beef_noodle'], ['牛肉湯麵', 'beef_noodle'],
@@ -5947,7 +5959,7 @@
   var PIC_KIND = { noodle: ['ramen', 'beef_noodle', 'udon', 'dry_noodle', 'pho'], rice: ['bento', 'fried_rice', 'curry_rice', 'braised_pork_rice', 'donburi', 'teishoku', 'goose'],
     west: ['pasta', 'burger', 'pizza', 'steak', 'sandwich', 'fried_chicken', 'brunch'], jp: ['sushi', 'izakaya'], asia: ['korean', 'thai', 'dumplings', 'dim_sum', 'hot_pot', 'bbq'],
     tw: ['stir_fry', 'xiaochi', 'breakfast', 'seafood', 'vegetarian'], sweet: ['dessert', 'cafe'], home: ['home_food', 'frozen', 'mystery', 'store'] };
-  var PIC_OK = {}, PIC_WARM = {};
+  var PIC_OK = {}, PIC_BAD = {}, PIC_WARM = {};   // BAD = 못 받은 그림: 다시 그릴 때 글자를 바로 보이면서 그림도 다시 청한다
   function picNorm(s) { return String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase(); }
   function picMatch(name, type, rows) {
     var n = picNorm(name), t = picNorm(type);
@@ -6051,15 +6063,16 @@
     for (var k = 0; k < type.length; k++) h = (h * 31 + type.charCodeAt(k)) >>> 0;
     return 'var(--ph' + (h % 8) + ')';
   }
-  function expPhoto(it, bd) {
+  /** 그림을 받는 동안은 종류 색 바탕만(이름은 그림 아래에 늘 있음). top = 더미 맨 앞 카드: 뒤 카드 그림보다 먼저 받는다 */
+  function expPhoto(it, bd, top) {
     if (it.img) return '<div class="exp-ph"><img src="' + esc(it.img) + '" alt=""></div>';
     var ch = (Array.from ? Array.from(it.menu) : [it.menu.charAt(0)])[0] || '', id = picOfItem(it), on = PIC_OK[id] ? ' on' : '', fx = picFx(id);
-    return '<div class="exp-ph pk-' + picKind(id) + (on ? ' pic-on' : '') + ' fx-' + fx + '"><span aria-hidden="true">' + esc(ch.toUpperCase()) + '</span>' + picFxHtml(fx) + '<img class="fimg' + on + '" src="' + picSrc(id) + '" alt="" decoding="async" data-pic="' + id + '">' + (bd || '') + '</div>';
+    return '<div class="exp-ph pk-' + picKind(id) + (!on && PIC_BAD[id] ? ' no-pic' : '') + ' fx-' + fx + '"><span aria-hidden="true">' + esc(ch.toUpperCase()) + '</span>' + picFxHtml(fx) + '<img class="fimg' + on + '"' + (top ? ' fetchpriority="high"' : '') + ' src="' + picSrc(id) + '" alt="" decoding="async" data-pic="' + id + '">' + (bd || '') + '</div>';
   }
   // 출처는 그림 위 배지, 글자 줄(.exp-src)은 화면 읽기용으로만 남김(시험·aria가 같은 글자를 씀)
-  function expCardBody(it) {
+  function expCardBody(it, top) {
     var full = fmt(TXT.exp.src[it.source] || '', { n: it.n });
-    return expPhoto(it, srcBadge(it.source, full)) + '<div class="exp-txt"><div class="exp-menu">' + esc(it.menu) + '</div><div class="exp-src' + (SRC_BD[it.source] ? ' sr-only' : '') + '">' + esc(full) + '</div></div>';
+    return expPhoto(it, srcBadge(it.source, full), top) + '<div class="exp-txt"><div class="exp-menu">' + esc(it.menu) + '</div><div class="exp-src' + (SRC_BD[it.source] ? ' sr-only' : '') + '">' + esc(full) + '</div></div>';
   }
   /** 칩·작은 카드 아이콘(글자 대신 뜻을 보이게). currentColor라 칩 색을 따른다 */
   function chipIc(k) {
@@ -6142,7 +6155,7 @@
       if (pkTop) h += expPackCard(d0.pk) + '</div>';
       else {
         var rk = fxRare(e, expCur(d, L));
-        h += '<div class="exp-card top' + (rk ? ' rare' + (rk === 'rec' ? ' rec' : '') : '') + '" role="group" aria-label="' + esc(fmt(T.deckAria, { label: sub ? fmt(T.pkName, { name: sub.name }) : e.label, i: d.bi + 1, n: B.length })) + '">' + expCardBody(expCur(d, L)) + (rk ? '<i class="exp-shine"></i>' : '') +
+        h += '<div class="exp-card top' + (rk ? ' rare' + (rk === 'rec' ? ' rec' : '') : '') + '" role="group" aria-label="' + esc(fmt(T.deckAria, { label: sub ? fmt(T.pkName, { name: sub.name }) : e.label, i: d.bi + 1, n: B.length })) + '">' + expCardBody(expCur(d, L), true) + (rk ? '<i class="exp-shine"></i>' : '') +
           '<i class="exp-glow yes"></i><i class="exp-glow no"></i><span class="exp-stamp yes">' + esc(T.like) + '</span><span class="exp-stamp no">' + esc(T.pass) + '</span>' + upStamp() + '</div></div>';
       }
       h += ibtns('data-exp', ['pass', 'go', 'like'], { undo: !!d.last, dis: pkTop ? { go: true } : null }) +
@@ -8041,9 +8054,9 @@
     return '<b class="src-bd rd-where' + (a && s && s.mode !== 'all' && s.names && s.names.indexOf(a) < 0 ? ' far' : '') + '">' + chipIc('pin') + esc(a || q[1]) + '</b>';
   }
   /** deck = 큰 카드(동네는 그림 위 배지), 아니면 작은 카드(동네는 글자 줄) */
-  function rdCardBody(it, deck) {
+  function rdCardBody(it, deck, top) {
     var r = it.r, info = metaLine(r, '');
-    return expPhoto(Object.assign({ shop: true }, it), deck ? rdWhere(r) : '') +'<div class="exp-txt"><div class="exp-menu">' + esc(it.menu) + '</div><div class="exp-src">' + [it.type ? esc(it.type) : '', info].filter(Boolean).join(' · ') + '</div>' + (deck ? '' : metaSub(r)) + '</div>';
+    return expPhoto(Object.assign({ shop: true }, it), deck ? rdWhere(r) : '', top) +'<div class="exp-txt"><div class="exp-menu">' + esc(it.menu) + '</div><div class="exp-src">' + [it.type ? esc(it.type) : '', info].filter(Boolean).join(' · ') + '</div>' + (deck ? '' : metaSub(r)) + '</div>';
   }
   /** 지금 地區(圓山 ▾): 누르면 그 자리에서 고르는 작은 목록. 위치 권한은 묻지 않는다 */
   function rdAreaBtn() {
@@ -8081,7 +8094,7 @@
       var B = d.batch, cur = L[B[d.bi]];
       h += '<div class="exp-deck"><div class="exp-badges">' + rdAreaBtn() + rdMoreBtn(cur, d) + '</div>';
       for (var b = Math.min(B.length - 1, d.bi + 2); b > d.bi; b--) h += '<div class="exp-card back' + (b === d.bi + 2 ? ' back2' : '') + '" aria-hidden="true">' + rdCardBody(L[B[b]], true) + '</div>';
-      h += '<div class="exp-card top" role="group" aria-label="' + esc(fmt(T.deckAria, { i: d.bi + 1, n: B.length })) + '">' + rdCardBody(cur, true) + heartBtn(cur.menu, ' rd-heart') +
+      h += '<div class="exp-card top" role="group" aria-label="' + esc(fmt(T.deckAria, { i: d.bi + 1, n: B.length })) + '">' + rdCardBody(cur, true, true) + heartBtn(cur.menu, ' rd-heart') +
         '<i class="exp-glow yes"></i><i class="exp-glow no"></i><span class="exp-stamp yes">' + esc(E.like) + '</span><span class="exp-stamp no">' + esc(E.pass) + '</span>' + upStamp() + '</div></div>' +
         (coachOn() ? '<div class="rd-coach">' + esc(TXT.coach) + '</div>' : '') + ibtns('data-rd', ['pass', 'go', 'like'], { undo: !!d.last, dis: { go: !rdShown } });
     } else if (d.phase === 'pause' && N === 0) {
@@ -9069,7 +9082,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.25-d';
+  var APP_VERSION = '2026.12.25-e';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -9144,8 +9157,8 @@
   // @wel-begin 로그인 안 한 사람의 첫 화면(v2 블록 31). 맛보기 카드는 메모리에만 있고 서버·기기 어디에도 남기지 않는다.
   // SEEN = 이 기기에서 로그인한 적 있음(로그아웃해도 남음) → 소개 대신 로그인 창. NEW = 방금 가입한 기기에서 안내 글을 보일 남은 장수
   var SEEN_KEY = 'ttwhat.seen', NEW_KEY = 'ttwhat.new', COACH_N = 3;
-  var WEL_DEMO = ['beef_noodle', 'sushi', 'hot_pot', 'curry_rice', 'dumplings', 'bento'];
-  var wel = null;   // {kind: 초대 종류, back: 이어 할 손님 판, i, pick, by, label, over}
+  // 맛보기 음식 목록 WEL_DEMO와 첫 자리 welAt은 <head>에 있다(그림을 먼저 청하느라)
+  var wel = null;  // {kind: 초대 종류, back: 이어 할 손님 판, i, pick, by, label, over}
   /** 토큰이 없을 때 여는 창: 하던 손님 판·초대 링크 > 로그인한 적 있음 > 소개 */
   function idOpen() {
     if (wel) return;
@@ -9156,7 +9169,7 @@
     if (!k && !back && w) claimOpen(w);
   }
   function welOpen(kind, back) {
-    var me = wel = { kind: kind, back: back, i: Math.floor(Math.random() * WEL_DEMO.length), pick: false, by: '', label: '', over: '' };
+    var me = wel = { kind: kind, back: back, i: welAt, pick: false, by: '', label: '', over: '' };
     welDraw(); $('welcome').classList.add('on'); $('welcome').scrollTop = 0;
     if (!kind) return;
     api.withSuccessHandler(function (r) {
