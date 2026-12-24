@@ -2489,7 +2489,7 @@
     "tt": {
       "rowLabel": "房間裡的糰糰",
       "mine": "我的糰糰",
-      "st": { "door": "還沒進來", "entered": "進來了", "swiping": "挑選中", "picking": "投票中", "done": "投好了✓", "picked": "投好了✓", "in": "決定了", "out": "下一場再投", "none": "沒有結果" },
+      "st": { "door": "還沒加入", "entered": "進來了", "swiping": "挑選中", "picking": "投票中", "done": "投好了✓", "picked": "投好了✓", "in": "決定了", "out": "下一場再投", "none": "沒有結果" },
       "title": "打扮我的糰糰",
       "open": "打扮",
       "undo": "復原",
@@ -2651,7 +2651,7 @@
       "next": "換一個",
       "go": "就這個",
       "picked": "好，就吃{menu}！",
-      "pickedP": "註冊後會推薦真正的店家，還能看地圖",
+      "pickedP": "註冊後會推薦實際的店家，還能看地圖",
       "signup": "免費註冊",
       "login": "已經有帳號？登入",
       "inv": {
@@ -2664,7 +2664,7 @@
         "back": "剛才那一場還在"
       }
     },
-    "coach": "往左滑略過・往右滑想吃・往上推就決定"
+    "coach": "往左滑略過・往右滑想吃・往上推到底就決定"
   };
 
   var LOADER_SVG = MASCOT.svg('base', { anim: true, cls: 'ld-svg' });   // 로딩 캐릭터(탭 전환 때 재사용)
@@ -4226,7 +4226,7 @@
 
   // ===== 我的地區 (⚙ 안) =====
   var AREA_TXT = { near: '這附近的店還不多，糰糰先幫你加上鄰近地區', all: '全部地區', max: '最多選 3 個地區', fail: '儲存失敗',
-                   guide: '選 1～3 個你常吃飯的地區，推薦和扭蛋只會出現這些地方的店。', first: '選你常吃的地區' };
+                   guide: '選 1～3 個你常吃飯的地區，推薦和扭蛋只會出現這些地方的店。', first: '選你常去的地區' };
   var areaUI = { data: null, sel: [], busy: false };
   function areaNow() { var a = state.area; return !a || !a.names || a.mode === 'all' ? AREA_TXT.all : a.names.join('・'); }
   /** 地區를 바꾼 답을 화면에: 목록은 새 地區 것으로 다시 받는다 */
@@ -9069,7 +9069,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.25-c';
+  var APP_VERSION = '2026.12.25-d';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -9161,7 +9161,9 @@
     if (!kind) return;
     api.withSuccessHandler(function (r) {
       if (wel !== me || !r) return;
-      me.by = r.by || ''; me.label = r.label || ''; me.over = r.over || ''; welOver(me);
+      me.by = r.by || ''; me.label = r.label || ''; me.over = r.over || '';
+      if (me.over) me.keep = kind === 'crowd' ? pendingCrowd : pendingDuo;   // 이미 그 판에 있는 사람일 수 있다(서버는 토큰이 없어 모름): 로그인하면 이어 감
+      welOver(me);
     }).withFailureHandler(function (e) {
       if (wel !== me || recRetryable(e)) return;   // 연결 문제면 이름 없이 그대로 두고 들어가기에서 다시 확인
       me.over = (e && e.message) || ''; welOver(me);
@@ -9192,6 +9194,7 @@
   $('welcome').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-wel]'), k = b && b.getAttribute('data-wel');
     if (!k || !wel) return;
+    if (wel.keep && (k === 'signup' || k === 'login')) { var c = k === 'login' ? wel.keep : ''; if (wel.kind === 'crowd') pendingCrowd = c; else pendingDuo = c; }
     if (k === 'signup') claimOpen('');
     else if (k === 'login') loginOpen();
     else if (k === 'guest') gstOpenNick();
@@ -9207,6 +9210,7 @@
   /** acc = 답을 못 받고 끊긴 가입의 帳號 */
   function claimOpen(acc) {
     $('loginModal').style.display = 'none';
+    acc = acc || claimLost();
     $('claimErr').textContent = acc ? '剛才的註冊還沒確認完成，請再輸入一次密碼' : ''; $('claimPin').value = ''; $('claimPin2').value = '';
     if (acc) $('claimAccount').value = acc;
     $('claimModal').style.display = 'flex';
@@ -9218,7 +9222,8 @@
   // @wel-end
 
   // 로그인·가입이 끝나면(또는 舊who 링크로 신원이 정해지면) 첫 화면 데이터를 받는다. me.first = 가입 답에 실려 온 첫 카드(getFirst와 같은 것)
-  function finishIdentity(me) {
+  function finishIdentity(me, made) {
+    try { if (made) localStorage.setItem(NEW_KEY, String(COACH_N)); else localStorage.removeItem(NEW_KEY); } catch (e) {}
     var cb = pendingBootstrapCb; pendingBootstrapCb = null;
     gstSave(null); $('guestModal').style.display = 'none'; welClose();
     userWipe(); applyIdentity(me.token, me);
@@ -9236,20 +9241,23 @@
     if (accLen < 2 || accLen > 16) { $('claimErr').textContent = '帳號需為 2~16 個字'; return; }
     if (!/^\d{4}$/.test(pin)) { $('claimErr').textContent = '密碼請輸入 4 位數字'; return; }
     if (pin !== pin2) { $('claimErr').textContent = '兩次輸入的密碼不一樣'; return; }
+    var lost = claimLost() === acc;
     function idle() { $('claimSave').disabled = false; $('claimSave').textContent = '註冊'; }
     $('claimErr').textContent = '';
     $('claimSave').disabled = true; $('claimSave').textContent = '註冊中…';
     api
       .withSuccessHandler(function (me) {
-        idle(); $('claimModal').style.display = 'none'; $('loginModal').style.display = 'none';
+        idle();
+        if (token || $('claimModal').style.display !== 'flex') return;   // 기다리다 창을 닫고 손님·다른 계정으로 간 뒤 온 답. 보낸 표시가 남아 가입 창을 다시 열면 이어 감
+        $('claimModal').style.display = 'none';
         claimRidDrop();
-        try { localStorage.setItem(NEW_KEY, String(COACH_N)); } catch (e) {}
-        finishIdentity(me);
+        finishIdentity(me, true);
       })
       .withFailureHandler(function (e) {
         var net = recRetryable(e);
-        idle(); if (!net) claimSent(false);
-        $('claimErr').textContent = net ? '網路不穩，請再按一次（不會重複註冊）' : e.message || '註冊失敗';
+        var mine = lost && /已經有人用/.test(e.message || '');   // 끊긴 가입의 帳號: 이미 만들어졌고 비밀번호만 틀린 것
+        idle(); if (!net) claimSent(mine);
+        $('claimErr').textContent = net ? '網路不穩，請再按一次（不會重複註冊）' : mine ? '這個帳號剛才可能已經註冊好了，請輸入當時的密碼' : e.message || '註冊失敗';
       })
       .claimAccount(acc, pin, '', claimRid(acc));
     claimSent(true);
