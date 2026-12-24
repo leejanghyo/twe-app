@@ -19,19 +19,11 @@
     }
     // 로그인돼 있는데 저장본이 없는 기기: 큰 HTML을 다 받기 전에 첫 카드 답을 부른다. 받는 쪽은 아래 @first(토큰·價位가 같을 때만 씀)
     var firstEarly = null;
-    // 처음 온 사람의 소개 화면(@wel) 맛보기 첫 음식: 그 그림 한 장만 HTML과 나란히 청한다. 소개 화면이 안 뜰 기기에서는 청하지 않는다
-    var WEL_DEMO = ['beef_noodle', 'sushi', 'hot_pot', 'curry_rice', 'dumplings', 'bento'], welAt = Math.floor(Math.random() * WEL_DEMO.length);
-    function welFirst() {
-      try { if (localStorage.getItem('ttwhat.seen')) return; } catch (e) {}
-      if (/[?&](who|duo|crowd)=/.test(location.search)) return;
-      var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = 'food/' + WEL_DEMO[welAt] + '.webp'; document.head.appendChild(l);
-    }
     (function () {
       var tk = '', price = '';
       try { if (localStorage.getItem('ttwhat.cache.v2')) return; tk = localStorage.getItem('ttwhat.token') || ''; price = localStorage.getItem('ttwhat.recPrice') || ''; } catch (e) {}
       if (!tk) try { tk = decodeURIComponent((/(?:^|; )ttwhat\.token=([^;]*)/.exec(document.cookie) || [])[1] || ''); } catch (e) {}
-      if (!tk) return welFirst();
-      if (/[?&](who|day|slot)=/.test(location.search)) return;
+      if (!tk || /[?&](who|day|slot)=/.test(location.search)) return;
       if (!/^\${1,3}$/.test(price)) price = '';
       firstEarly = { tk: tk, price: price, p: firstPost(tk, price) };
       firstEarly.p.catch(function () {});
@@ -9082,7 +9074,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.25-e';
+  var APP_VERSION = '2026.12.25-f';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -9157,7 +9149,8 @@
   // @wel-begin 로그인 안 한 사람의 첫 화면(v2 블록 31). 맛보기 카드는 메모리에만 있고 서버·기기 어디에도 남기지 않는다.
   // SEEN = 이 기기에서 로그인한 적 있음(로그아웃해도 남음) → 소개 대신 로그인 창. NEW = 방금 가입한 기기에서 안내 글을 보일 남은 장수
   var SEEN_KEY = 'ttwhat.seen', NEW_KEY = 'ttwhat.new', COACH_N = 3;
-  // 맛보기 음식 목록 WEL_DEMO와 첫 자리 welAt은 <head>에 있다(그림을 먼저 청하느라)
+  // 첫 그림을 <head>에서 미리 청하지 말 것: 느린 통신에서 큰 HTML과 다퉈 첫 화면이 0.26초 늦어졌다(2026-12-25 실측)
+  var WEL_DEMO = ['beef_noodle', 'sushi', 'hot_pot', 'curry_rice', 'dumplings', 'bento'];
   var wel = null;  // {kind: 초대 종류, back: 이어 할 손님 판, i, pick, by, label, over}
   /** 토큰이 없을 때 여는 창: 하던 손님 판·초대 링크 > 로그인한 적 있음 > 소개 */
   function idOpen() {
@@ -9169,7 +9162,7 @@
     if (!k && !back && w) claimOpen(w);
   }
   function welOpen(kind, back) {
-    var me = wel = { kind: kind, back: back, i: welAt, pick: false, by: '', label: '', over: '' };
+    var me = wel = { kind: kind, back: back, i: Math.floor(Math.random() * WEL_DEMO.length), pick: false, by: '', label: '', over: '' };
     welDraw(); $('welcome').classList.add('on'); $('welcome').scrollTop = 0;
     if (!kind) return;
     api.withSuccessHandler(function (r) {
