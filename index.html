@@ -14,18 +14,18 @@
   <script>
     // 서버 주소는 이 파일에서 여기 한 곳에만 둔다. 비밀값은 없다(주소만; 인증은 서버의 토큰 검사).
     var CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbzGFBPWChDqnWjOxScd4nokTNvxaQvdHm3M8yzeR6EUvnx-NrTCrsCzKJ9V3bhyl76p/exec' };
-    function firstPost(tk, price) {
-      return fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'getFirst', args: [tk, price] }), redirect: 'follow' }).then(function (r) { return r.json(); });
+    function firstPost(tk, price, area) {
+      return fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'getFirst', args: area ? [tk, price, '', area] : [tk, price] }), redirect: 'follow' }).then(function (r) { return r.json(); });
     }
     // 로그인돼 있는데 저장본이 없는 기기: 큰 HTML을 다 받기 전에 첫 카드 답을 부른다. 받는 쪽은 아래 @first(토큰·價位가 같을 때만 씀)
     var firstEarly = null;
     (function () {
-      var tk = '', price = '';
-      try { if (localStorage.getItem('ttwhat.cache.v2')) return; tk = localStorage.getItem('ttwhat.token') || ''; price = localStorage.getItem('ttwhat.recPrice') || ''; } catch (e) {}
+      var tk = '', price = '', area = '';
+      try { if (localStorage.getItem('ttwhat.cache.v2')) return; tk = localStorage.getItem('ttwhat.token') || ''; price = localStorage.getItem('ttwhat.recPrice') || ''; area = localStorage.getItem('ttwhat.recAt') || ''; } catch (e) {}
       if (!tk) try { tk = decodeURIComponent((/(?:^|; )ttwhat\.token=([^;]*)/.exec(document.cookie) || [])[1] || ''); } catch (e) {}
       if (!tk || /[?&](who|day|slot)=/.test(location.search)) return;
       if (!/^\${1,3}$/.test(price)) price = '';
-      firstEarly = { tk: tk, price: price, p: firstPost(tk, price) };
+      firstEarly = { tk: tk, price: price, area: area, p: firstPost(tk, price, area) };
       firstEarly.p.catch(function () {});
     })();
   </script>
@@ -131,7 +131,7 @@
     #pickBox { position: relative; }
     #pickBox[hidden] { display: none; }
     .wt-t { margin: 8px 0 2px; font-size: 19px; line-height: 1.3; text-align: center; }
-    .wt-t small { margin-left: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+    .wt-t small { margin-left: 6px; font-size: 15px; font-weight: 700; color: var(--ink); }
     .wt-g { display: grid; grid-template-columns: 18px 1fr; gap: 6px; margin-top: 6px; }
     .wt-gl { writing-mode: vertical-rl; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--line); color: var(--ink); font-size: 12px; font-weight: 800; letter-spacing: 2px; }
     .wt-cs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
@@ -160,7 +160,23 @@
     .exp-ph img[src$="bar.svg"] { object-fit: contain; }
     .wt-n { font-style: normal; }
     .wt-r .wt-d { display: inline-block; font-weight: 800; }
-    #nrIn .exp-deck .wt-r { font-size: 15.5px; }
+    #nrIn .exp-deck .wt-r { font-size: 16px; }
+    .wt-r.go { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; font-size: 18px; line-height: 1.3; }
+    #nrIn .exp-deck .wt-r.go { font-size: 19px; }
+    .wt-r.go .wt-d, .wt-r.go b { font-weight: 900; }
+    .wt-r.go .wt-d { color: var(--accent); }
+    .exp-vsc .wt-r.go { justify-content: flex-start; font-size: 16.5px; }
+    .wt-cph { position: absolute; right: 8px; bottom: 8px; z-index: 3; min-height: 44px; box-sizing: border-box; padding: 0 13px; border-radius: 999px; background: var(--card); color: var(--accent); font-size: 15px; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 5px rgba(0,0,0,.22); }
+    .wt-shr { min-width: 44px; padding: 0; justify-content: center; }
+    .exp-vsc .exp-ph.real { background: var(--line); }
+    .exp-vsc .exp-ph.real img { width: 100%; height: 100%; object-fit: cover; }
+    .ph-by { display: flex; align-items: center; justify-content: center; gap: 0 10px; max-width: 340px; margin: 0 auto; font-size: 13px; line-height: 1.5; color: #5e5e5e; }
+    .ph-by a { color: #5e5e5e; }
+    .ph-by > :first-child { flex: 0 1 auto; min-width: 44px; line-height: 46px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ph-by .wt-ph { flex: none; margin: 0; padding: 0; color: var(--accent); font-size: 14px; }
+    .ph-by + .exp-vs { margin: 0 0 4px; line-height: 1; }
+    .ph-by .gm { font-family: Roboto, Arial, sans-serif; font-size: 14px; font-weight: 400; color: #5e5e5e; white-space: nowrap; }
+    [data-theme="dark"] .ph-by, [data-theme="dark"] .ph-by > a:first-child, [data-theme="dark"] .ph-by .gm { color: #fff; }
     .exp-vsc .wt-n, .exp-mini .wt-n { display: none; }
     .exp-vsc .exp-ph .wt-k, .exp-mini .exp-ph .wt-k { left: 4px; top: auto; bottom: 4px; padding: 1px 7px; font-size: 12px; }
     .exp-vsc .exp-ph img.wt-top, .exp-mini .exp-ph img.wt-top { right: 2px; top: 2px; width: 34px; height: 39px; }
@@ -169,7 +185,7 @@
     .exp-vsc .exp-txt.wt-x { flex: 1; min-width: 0; padding: 0; align-items: flex-start; text-align: left; }
     .exp-vsc .wt-r { font-size: 13.5px; }
     .exp-vsc .wt-x .exp-menu { font-size: 19px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-    @media (max-height: 620px) { #nrIn .exp-vsc { padding: 8px 10px; gap: 10px; } #nrIn .exp-vsc .exp-ph { width: 88px; height: 88px; } #nrIn .exp-vs { margin: 2px 0; } }
+    @media (max-height: 620px) { #nrIn .nr-src { margin-bottom: 2px; } #nrIn .exp-vsc { padding: 4px 10px; gap: 10px; } #nrIn .exp-vsc .exp-ph { width: 88px; height: 88px; } #nrIn .exp-vs { margin: 2px 0; } }
     .wt-seg button::after { content: ''; position: absolute; inset: -5px 0; }
     .exp-end .wt-say { margin: 0 0 2px; font-size: 16px; font-weight: 800; color: var(--accent); }
     .wt-ph { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 4px; width: max-content; min-height: 46px; margin: 0 auto; padding: 0 16px; box-sizing: border-box; color: var(--accent); font-size: 15px; font-weight: 800; text-decoration: none; }
@@ -302,9 +318,13 @@
     #nrIn .exp-wrap { margin-bottom: 0; }
     /* 첫 화면으로 가는 버튼: 自己決定과 같은 주황 */
     .ichip.home, .pg-back.txt[data-back="home"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .nr-saving { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.18); pointer-events: none; }   /* 서버 답까지 2~7초: 눌린 줄 알게 한다. 뒤로 가기는 눌리게 둠 */
-    .nr-saving span { background: var(--card); color: var(--ink); border: 2px solid var(--accent); border-radius: 999px; padding: 12px 22px; font-size: 17px; font-weight: 800; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
-    .nr-src { text-align: center; font-size: 13.5px; color: var(--muted); margin: 0 0 6px; }
+    .nr-src { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; text-align: center; font-size: 15px; color: var(--ink); margin: 0 0 18px; }
+    .nr-w10 { position: relative; z-index: 6; min-height: 34px; padding: 0 13px; border: 1.5px solid var(--accent); border-radius: 999px; background: var(--card); color: var(--accent); font: inherit; font-size: 15px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; touch-action: manipulation; }
+    .nr-w10::after { content: ''; position: absolute; inset: -7px 0; }
+    .nr-w10.on { background: var(--accent); color: #fff; }
+    .nr-op { margin: 6px 0 6px; font-size: 16px; font-weight: 700; color: var(--ink); }
+    .nr-os { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 320px; margin: 0 auto 10px; }
+    .nr-os .nr-area { width: 100%; font-size: 17px; border-color: var(--accent); }
     .nr-cap { max-width: 320px; margin: 0 auto 8px; padding: 8px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--ink); font-size: 14px; font-weight: 700; text-align: center; }
     .nr-p { color: var(--muted); font-size: 14px; }
     .nr-areas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
@@ -649,7 +669,7 @@
     .champ-more .ichip .ic { width: 15px; height: 15px; }
     .exp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; max-width: 320px; margin: 0 auto 8px; padding: 0 2px; }
     .exp-lbl { font-size: 15px; font-weight: 800; color: var(--accent); }
-    .exp-prog { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .exp-prog { font-size: 15px; font-weight: 700; color: var(--ink); white-space: nowrap; }
     .exp-hr { display: flex; align-items: baseline; gap: 6px; }
     .exp-hskip { display: inline-flex; align-items: center; gap: 4px; background: var(--card); border: 1.5px solid var(--line); border-radius: 999px; font: inherit; font-size: 12.5px; font-weight: 800; color: var(--muted); padding: 4px 10px 4px 8px; margin: -4px 0; cursor: pointer; white-space: nowrap; position: relative; z-index: 5; }
     .exp-hskip::after { content: ""; position: absolute; inset: -10px -6px; }
@@ -753,8 +773,8 @@
     .exp-end h3 { margin: 6px 0 2px; font-size: 22px; font-weight: 900; line-height: 1.3; overflow-wrap: anywhere; }
     .exp-end p { margin: 0; font-size: 13.5px; color: var(--muted); }
     .exp-cuphead { text-align: center; margin-bottom: 10px; }
-    .exp-round { font-size: 24px; font-weight: 900; color: var(--accent); letter-spacing: 2px; }
-    .exp-game { font-size: 13.5px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .exp-round { font-size: 22px; font-weight: 900; color: var(--accent); letter-spacing: 1px; }
+    .exp-game { font-size: 15px; font-weight: 700; color: var(--ink); margin-top: 2px; }
     .exp-vsc { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; max-width: 340px; margin: 0 auto; padding: 12px; border-radius: 20px; border: 2px solid var(--line); background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: transform .08s, opacity .18s; }
     .exp-vsc:active, .exp-vsc.picked { border-color: var(--accent); transform: scale(.97); }
     .exp-vsc.picked { background: var(--accent-soft); }
@@ -779,6 +799,8 @@
     .rd-popw { position: relative; display: inline-flex; min-width: 0; }
     .exp-badges .rd-popw { pointer-events: auto; }
     .rd-area { position: relative; min-width: 0; min-height: 36px; max-width: 168px; gap: 4px; border: 0; font: inherit; font-size: 13px; font-weight: 800; color: var(--ink); cursor: pointer; }
+    .rd-at { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+    .rd-mine { color: var(--accent); }
     .rd-area span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .rd-area .ic { width: 14px; height: 14px; flex: none; }
     .rd-areaL { display: flex; justify-content: center; margin: 6px 0; }
@@ -1176,7 +1198,17 @@
     .wel-card p { margin: 0; padding: 0 12px 6px; font-size: 13px; line-height: 1.4; color: var(--muted); }
     .wel-try { display: flex; gap: 8px; padding: 0 10px 10px; }
     .wel-try button { flex: 1; min-height: 44px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; touch-action: manipulation; }
-    .wel-try button.go { border-color: var(--accent); color: var(--accent); }
+    .wel-try button.go { border-color: var(--accent); background: var(--accent); color: #fff; font-size: 17px; }
+    .wel-card h2 { margin: 12px 10px 8px; font-size: 19px; line-height: 1.35; color: var(--ink); }
+    .wel-card .exp-txt { padding: 8px 12px 10px; }
+    .wel-card .wt-out { padding: 0 10px 8px; box-sizing: border-box; margin-top: 0; }
+    .wel-ks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 0 10px 12px; }
+    .wel-ks button { min-height: 76px; padding: 4px 2px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink); font: inherit; font-size: 15px; font-weight: 800; white-space: nowrap; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; touch-action: manipulation; }
+    .wel-ks img { width: 44px; height: 44px; object-fit: contain; pointer-events: none; }
+    .wel-as { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 10px 10px; }
+    .wel-as.one { grid-template-columns: 1fr; }
+    .wel-as button { min-height: 46px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+    .wel-w { padding: 24px 0; }
     .wel .exp-big { width: 100%; max-width: none; margin: 0; min-height: 52px; }
     .wel-login { min-height: 44px; border: 1.5px solid var(--accent); border-radius: 16px; background: var(--card); color: var(--accent); font: inherit; font-size: 15.5px; font-weight: 800; cursor: pointer; }
     .who-box .x-btn.id-x { display: none; }
@@ -1991,7 +2023,7 @@
   // @apito-begin 화면 잠금 뒤에 있는 요청만 시간 제한(아이폰은 앱을 내렸다 올리면 답이 영영 안 올 때가 있음). 넘으면 TIMEOUT 실패, 늦은 답은 버림.
   // 기록은 rid(서버 잠금 안 6시간 캐시·시트 지문)로 한 번만 쓰인다. expLog의 cid 거르기는 잠금 밖이라, 첫 요청이 서버에서 아직 도는 중에 다시 보낸 것이 겹치면
   // 實驗紀錄 看過·對決 행이 두 번 들어갈 수 있다(식사 紀錄은 아님). expUndo는 rid가 없어 넣지 않는다. 쓰기 요청을 여기 더할 땐 서버 중복 막기부터 확인.
-  var API_TO = { getBootstrap: 20000, expAccept: 30000, duoPick: 30000, crowdPick: 30000, backfillRecord: 30000, backfillFix: 30000, expLog: 30000, ttSave: 25000, claimAccount: 30000, setUserNickname: 30000, mealUndo: 30000 };
+  var API_TO = { getBootstrap: 20000, expAccept: 30000, duoPick: 30000, crowdPick: 30000, backfillRecord: 30000, backfillFix: 30000, expLog: 30000, ttSave: 25000, claimAccount: 30000, setUserNickname: 30000, mealUndo: 30000, nearPick: 30000 };
   var api = (function () {
     function make(onOk, onFail) {
       return new Proxy({}, {
@@ -2197,6 +2229,7 @@
       "toMineWait": "先看我的清單",
       "areaAria": "換地區，目前{a}",
       "areaMany": "選兩三個地區…",
+      "areaMine": "回我的地區",
       "areaBusy": "載入中…",
       "waitGo": "還在更新，等一下再選",
       "priceEmpty": "這個價位糰糰找不到店，換個價位試試",
@@ -2210,17 +2243,29 @@
       "go": "找店",
       "goN": "找店（{n} 種）",
       "here": "我附近",
-      "where": "在哪裡吃？",
+      "where": "選地點",
       "popP": "選地點，找附近開著的店",
       "hereP": "用現在位置（不會存起來）",
       "loading": "載入中…",
       "few": "好評",
       "picked": "今天選了",
-      "cupHint": "點比較想吃的那一家",
-      "cupBye": "點比較想吃的・另外 {n} 家下一場再比",
-      "more": "看更多",
-      "moreN": "看更多 +{n}",
+      "pickedBad": "這家還沒記到",
+      "pickedAgain": "再記一次",
+      "more": "全部",
+      "moreN": "全部（多 {n} 家）",
       "moreBig": "再看 {n} 家",
+      "walk10": "走路 10 分內",
+      "walk10No": "走路 10 分內沒有開著的，最近的要走 {n} 分",
+      "farT": "最近的{k}也要走 {n} 分",
+      "farGo": "還是看看（{n} 家）",
+      "otherP": "附近現在開著的：",
+      "other": "{k}・走路 {n} 分",
+      "tomorrow": "明天 {t}",
+      "midnight": "凌晨 {t}",
+      "photoS": "看照片",
+      "phBy": "照片：{by}",
+      "photoMore": "看更多照片",
+      "lineMenu": "今天吃{menu}！\n{url}",
       "top": "評價第 {n} 名",
       "until": "營業到 {t}",
       "from": "離{a}走路 {n} 分",
@@ -2422,6 +2467,9 @@
       "oneP": "只有這一個想吃",
       "game": "第{n}場／共{m}場",
       "bye": "{n} 個直接晉級",
+      "cupT": "點比較想吃的",
+      "cupN": "再選 {n} 次就決定",
+      "cupLast": "最後二選一",
       "vs": "VS",
       "pickAria": "選 {menu}",
       "champ": "冠軍：{menu}！",
@@ -2460,12 +2508,15 @@
     "nr": {
       "title": "附近的「{menu}」",
       "titleAny": "附近的店",
-      "back": "回冠軍",
-      "backAny": "返回",
+      "back": "返回",
       "home": "首頁",
       "locating": "糰糰在找你附近的店…",
       "locP": "位置只用在這一次搜尋，不會存起來",
       "loading": "找店中…",
+      "emptyM": "附近現在沒有開著的「{menu}」",
+      "failT": "剛剛沒有連上附近搜尋",
+      "bandN": "走路 {n} 分內",
+      "pickT": "要找哪一區？",
       "areasT": "沒有拿到位置",
       "deniedT": "沒有位置權限也沒關係",
       "cappedAreaT": "改從地區找",
@@ -2478,7 +2529,6 @@
       "emptyT": "附近沒有找到開著的店",
       "far": "再遠一點",
       "farBusy": "找更遠的…",
-      "saving": "收到！糰糰記一下…",
       "farGot": "再遠一點多了 {n} 家，排在後面",
       "farNone": "再遠一點也沒有更多了",
       "guess": "店名沒寫「{menu}」，先放類似的店",
@@ -2748,13 +2798,18 @@
     },
     "wel": {
       "name": "今天又吃什麼",
-      "p": "午餐、晚餐不知道吃什麼？\n滑幾張卡片就決定。",
-      "demo": "先試試看（這是範例，不會留下紀錄）",
-      "next": "換一個",
+      "p": "不知道吃什麼？幫你找附近現在開著的店。\n先試一次，不用註冊。",
+      "q1": "現在想吃什麼？",
+      "q2": "想吃{k}，在哪一區？",
+      "reArea": "換一區",
+      "none": "{a}現在沒有開著的{k}",
+      "next": "換一家",
       "go": "就這個",
-      "picked": "好，就吃{menu}！",
-      "pickedP": "註冊後會推薦實際的店家，還能看地圖",
+      "picked": "就這個！{menu}",
+      "pickedP": "免費註冊就能一次比較好幾家，也會記下這一家",
+      "again": "再找一次",
       "signup": "免費註冊",
+      "signupKeep": "免費註冊，記下這一家",
       "login": "已經有帳號？登入",
       "inv": {
         "who": "{by} 找你一起決定{label}",
@@ -2924,9 +2979,9 @@
   function fstEnd() { if (fst) fst.t.forEach(clearTimeout); fst = fstGoal = null; }
   function fstGo(tok) {
     fstEnd();
-    var f = fst = { tk: tok, price: recPriceGet(), gen: expGen, wait: true, boot: false, shown: false, slow: false, stuck: false, tap: -1e6, again: null, t: [] };
+    var f = fst = { tk: tok, price: recPriceGet(), area: recPlaceId(), gen: expGen, wait: true, boot: false, shown: false, slow: false, stuck: false, tap: -1e6, again: null, t: [] };
     var e = firstEarly; firstEarly = null;
-    fstAsk(f, e && e.tk === tok && e.price === f.price ? e.p : null);
+    fstAsk(f, e && e.tk === tok && e.price === f.price && (e.area || '') === f.area ? e.p : null);
     fstTimers(f);
   }
   function fstTimers(f) {
@@ -2934,7 +2989,7 @@
     f.t = [setTimeout(function () { f.slow = true; if (f.wait) fstAsk(f); fstDraw(); }, FIRST_SLOW_MS), setTimeout(function () { f.stuck = true; fstDraw(); }, FIRST_STUCK_MS)];
   }
   function fstAsk(f, p) {
-    (p || firstPost(f.tk, f.price)).then(function (j) { if (fst === f && f.wait && j && j.ok) recFree(function () { fstTake(f, j.data); }); }, function () {});   // 실패는 getBootstrap 쪽이 알린다
+    (p || firstPost(f.tk, f.price, f.area)).then(function (j) { if (fst === f && f.wait && j && j.ok) recFree(function () { fstTake(f, j.data); }); }, function () {});   // 실패는 getBootstrap 쪽이 알린다
   }
   function fstTake(f, d) {
     if (fst !== f || !f.wait || f.tk !== token || f.gen !== expGen || !d || !d.me || !Array.isArray(d.rec)) return;
@@ -2946,11 +3001,15 @@
     fstGoal = d.goal ? { tk: f.tk, date: d.goal.date, slot: d.goal.slot, done: false, gen: null } : null;
     renderTop(); renderProf();
     rcSeen = rcNowK(); rcTake(d.prevMeal || null); rcSync();   // 추천 목록보다 먼저: 기록 카드가 필요한 사람에게 추천 카드가 잠깐 뜨지 않게
-    if (f.price === recPriceGet()) { state.recFetched = true; recTake(d.rec, recKeyNow()); } else recHome();
+    if (f.price === recPriceGet() && f.area === recPlaceId()) { state.recFetched = true; recTake(d.rec, recKeyNow()); } else recHome();
     fstSoft(f);
   }
   /** 빈 틀 자리에 처음 나온 카드: 앞에 보던 카드가 없으니 누름 막음을 짧게. 막 화면을 누르던 중이면 다른 카드와 같게 */
-  function fstSoft(f) { if (performance.now() - f.tap > RC_IN_MS) rcTill = performance.now() + FIRST_LOCK_MS; else rcLock(RC_IN_MS); }
+  function fstSoft(f) {
+    if (performance.now() - f.tap <= RC_IN_MS) { rcLock(RC_IN_MS); return; }
+    rcTill = performance.now() + FIRST_LOCK_MS; boxChain = true;   // 막는 동안 누르던 손가락은 멈출 때까지 이어서 막는다
+    requestAnimationFrame(function () { requestAnimationFrame(function () { rcLock(FIRST_LOCK_MS); }); });   // 느린 폰은 그리기까지 오래 걸린다: 막는 시간을 카드가 눈에 보인 때부터 센다
+  }
   function fstTop() {
     var c = $('expBox').querySelector('.rc') || (pickOn() ? $('pickBox') : (recOn() ? $('recList') : $('expBox')).querySelector('.exp-deck .exp-card.top:not(.sk)'));
     return { k: c ? (c.id || c.textContent) : '', y: c ? c.getBoundingClientRect().top : 0 };
@@ -3368,6 +3427,7 @@
     if (!lv) return;
     var prev = state.level;
     state.level = lv;
+    if (!fromBoot && lvBusy()) { lvPut(prev, lv); renderProf(); return; }   // 고르는 중이거나 방금 정했으면 알림은 다음에 열 때
     if (!fromBoot) celThen(function () { ttUnlockCheck(prev, lv); });
     if (!fromBoot && prev && typeof prev.xp === 'number') {   // 행동 직후 응답: 올라간 만큼 +N 經驗이 1초 떠오르고, 레벨이 오르면 糰糰 한마디
       var gain = typeof lv.gain === 'number' ? lv.gain : Math.max(0, lv.xp - prev.xp), bonus = lv.bonus || 0;
@@ -3384,7 +3444,29 @@
     renderProf();
     if ($('lvModal').style.display === 'flex') renderLvTop();
     if (fromBoot) cacheWrite();
+    if (fromBoot) lvLater(lv);
     if (fromBoot && lv.pending && lv.pending.length) showUnlock(lv.pending);
+  }
+  // 미룬 레벨·새 옷·本週任務 알림(이 폰에만): {u, d, from: 오르기 전 레벨, q: 任務 이름들, all}. 다음에 앱을 열어 아무것도 안 하고 있을 때 한 번 보이고 지운다
+  var LV_LATER_KEY = 'ttwhat.lvLater', lvQuiet = false;   // lvQuiet = 이번에 연 동안 혼자 정한 적 있음
+  function lvBusy() { return lvQuiet || !!nr || (kindNow() === 'pick' && (wt.sel.length > 0 || wt.pop)); }
+  function lvLaterGet() { try { var x = JSON.parse(localStorage.getItem(LV_LATER_KEY) || 'null'); return x && x.u === hash_(token || '') ? x : null; } catch (e) { return null; } }
+  function lvPut(prev, lv) {
+    var x = lvLaterGet() || { u: hash_(token || ''), from: null, band: null, q: [], all: false }, up = !!prev && typeof prev.lv === 'number' && lv.lv > prev.lv;
+    if (up && x.from === null) { x.from = prev.lv; x.band = prev.band; }
+    if (lv.quest) { x.q = x.q.concat(lv.quest.done || []); x.all = x.all || !!lv.quest.all; }
+    if (x.from === null && !x.q.length && !x.all) return;
+    try { localStorage.setItem(LV_LATER_KEY, JSON.stringify(x)); } catch (e) {}
+  }
+  function lvLater(lv) {
+    var x = lvLaterGet();
+    if (!x || lvBusy() || rcAsked || (cel && cel.hold)) return;
+    try { localStorage.removeItem(LV_LATER_KEY); } catch (e) {}   // 먼저 지운다: 두 번 뜨지 않게
+    if (x.from !== null && lv.lv > x.from) {
+      ttUnlockCheck({ lv: x.from }, lv);
+      if (x.band && lv.band > x.band) showLevelUp(lv); else lvUpToast(lv, 600);
+    }
+    if (x.q.length || x.all) questToast({ done: x.q, all: x.all });
   }
   /** 주간 퀘스트를 방금 달성했을 때 糰糰 말투 토스트 1줄 */
   // Lv 토스트: 다른 토스트(勳章 해금·任務 등)가 떠 있으면 닫힌 뒤에 1줄 띄운다(색·시간은 기존 토스트 그대로)
@@ -3600,7 +3682,7 @@
   // 새 勳章 첫 해금 한마디: 서버가 준 「아직 안 본 勳章」을 한 번 보여 주고 바로 본 것으로 기록한다(다시 안 뜸).
   function showUnlock(list) {
     if (state.unlockOpen || !list || !list.length) return;
-    if ((cel && cel.hold) || (rcHush && rcHush === rcNowK())) return;   // 가게를 막 정한 뒤에는 길이 먼저. 본 것으로 적지 않아 다음에 열 때 나온다
+    if (lvBusy() || rcAsked || (rc.pm && rcShow(state.exp)) || (cel && cel.hold)) return;   // 고르는 중·막 정한 뒤·끼니를 물은 이번에는 안 띄운다. 본 것으로 적지 않아 다음에 열 때 나온다
     state.unlockOpen = true;
     var ids = list.map(function (b) { return b.id; });
     $('unlockBody').innerHTML = MASCOT.svg('happy', { size: 96 }) +
@@ -3683,17 +3765,24 @@
     var L = state.level, cf = '', cols = ['#e4572e', '#f7b538', '#2f9e6b', '#5aa9e6', '#e87aa6'], say = TXT.cel.say, nw = dexTogether(ps) ? dexAdd(dexIdsOf(ps)) : [];
     if (!celReduce()) for (var i = 0; i < 16; i++) cf += '<i style="left:' + (4 + i * 6) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + ((i % 5) * 0.05) + 's;--dx:' + ((i % 2 ? 1 : -1) * (10 + (i % 4) * 6)) + 'px"></i>';
     var pid = (ps && (ps.face || dexIdsOf(ps)[0])) || picOf(menu);   // face: 카드에서 본 그림 그대로(이름으로 다시 고르면 다른 음식이 나온다)
-    o.innerHTML = '<div class="cel-cf" aria-hidden="true">' + cf + '</div><div class="cel-box" role="status" aria-live="polite">' + (ps && ps.map ? '<button type="button" class="cel-x" aria-label="' + esc(INSTALL_TXT.close) + '">' + chipIc('x') + '</button>' : '') + '<div class="cel-pic">' + expPhoto({ menu: menu, pic: pid, img: ps && ps.img }) + MASCOT.svg('happy', { size: 56 }) + '</div>' +
+    var solo = !!ps && ps.who === 'solo';   // 혼자 정한 창은 어디서 정했든 地圖·傳到 LINE 두 개만. 레벨·훈장·새 옷은 다음에 앱을 열 때(lvLater)
+    if (solo) {
+      lvQuiet = true; rcHush = rcNowK(); L = null;
+      if (!ps.map && picKind(pid) !== 'home') ps.map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(menu);
+      if (!ps.line) ps.line = 'https://line.me/R/share?text=' + encodeURIComponent(fmt(TXT.want.lineMenu, { menu: menu, url: ps.map || '' }).trim());
+      wtPickedPut(menu, ps.map);
+    }
+    o.innerHTML = '<div class="cel-cf" aria-hidden="true">' + cf + '</div><div class="cel-box" role="status" aria-live="polite">' + (solo || (ps && ps.map) ? '<button type="button" class="cel-x" aria-label="' + esc(INSTALL_TXT.close) + '">' + chipIc('x') + '</button>' : '') + '<div class="cel-pic">' + expPhoto({ menu: menu, pic: pid, img: ps && ps.img }) + MASCOT.svg('happy', { size: 56 }) + '</div>' +
       '<div class="cel-t">' + esc(fmt(TXT.cel.t, { menu: menu })) + '</div><div class="cel-p">' + esc(say[Math.floor(Math.random() * say.length)]) + '</div>' +
       (nw.length ? '<div class="cel-dex">' + esc(fmt(TXT.dex.plus, { name: nw.map(dexName).join('・') })) + '</div>' : '') +
       (L ? '<div class="cel-lv"><span class="cel-lvn">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</span><span class="cel-bar"><i style="transform:scaleX(' + celPct(L.pct) + ')"></i></span><span class="cel-xp"></span></div>' : '') +
-      (ps ? '<div class="cel-act">' + (ps.map ? '<a class="cel-share map" href="' + esc(ps.map) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(TXT.nr.map) + '</a>' : '') + (ps.line ? '<a class="cel-share line" href="' + esc(ps.line) + '" target="_blank" rel="noopener">' + chipIc('share') + esc(TXT.want.line) + '</a>' : '') + (ps.line && !ps.near ? '' : psBtnHtml('cel-share')) + '</div>' : '') + '</div>';
+      (ps ? '<div class="cel-act">' + (ps.map ? '<a class="cel-share map" href="' + esc(ps.map) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(TXT.nr.map) + '</a>' : '') + (ps.line ? '<a class="cel-share line" href="' + esc(ps.line) + '" target="_blank" rel="noopener">' + chipIc('share') + esc(TXT.want.line) + '</a>' : '') + (solo ? '' : psBtnHtml('cel-share')) + '</div>' : '') + '</div>';
     o.classList.add('on');
     stk('win', o.querySelector('.cel-box'), FX.zoom);
     fxCollect(o.querySelector('.cel-pic'), nw.length ? 8 : 6);   // 도감 새 칸이면 8개
     fxSfx('champ'); fxBuzz(30);
     // 地圖가 달린 창은 길을 찾을 때까지 쓰므로 저절로 닫지 않는다. 닫힐 때까지 다른 축하·알림은 after에 줄 세움
-    var hold = !!(ps && ps.map);
+    var hold = solo || !!(ps && ps.map);
     cel = { menu: menu, ps: ps || null, hold: hold, at: Date.now(), after: [], t: hold ? 0 : setTimeout(closeCel, L ? CEL_WAIT_MS : ps ? CEL_SHARE_MS : 3000), filled: false };
     rcSync();
     return nw;
@@ -3749,7 +3838,7 @@
     }).withFailureHandler(function () { state.firstSent[kind] = 0; }).markFirst(token, kind);
   }
   function onFirstGot(kind, id, name) {
-    if (state.level) { var fs = state.level.fs || []; if (fs.indexOf(kind) < 0) fs.push(kind); state.level.fs = fs; state.level.pending = (state.level.pending || []).filter(function (b) { return b.id !== id; }); }
+    if (state.level) { var fs = state.level.fs || []; if (fs.indexOf(kind) < 0) fs.push(kind); state.level.fs = fs; if (lvBusy()) return; state.level.pending = (state.level.pending || []).filter(function (b) { return b.id !== id; }); }
     toast(fmt(TXT.lv.firstGot, { name: name }));
     api.markBadgesSeen(token, [id]);
   }
@@ -4327,7 +4416,7 @@
       if (seq !== recSeq) return;
       state.recFetched = state.recWait = false; recErrAt = Date.now(); state.recLoadErr = (e && e.message) || TXT.rec.loadFail;
       renderRec();
-    }).getRecommendedMenus(token, [], null, recPriceGet());
+    }).getRecommendedMenus(token, [], null, recPriceGet(), recPlaceId());
   }
   /** 첫 화면에 추천 더미가 보일 때: 목록(이 끼니 것이 있으면 안 부름), 서버 첫 답 뒤에는 ♡ 표시와 다양성 한마디도 */
   function recHome() {
@@ -4348,6 +4437,7 @@
   /** 地區를 바꾼 답을 화면에: 목록은 새 地區 것으로 다시 받는다 */
   function areaTake(r) {
     state.area = { ids: r.mine, names: r.names, mode: r.mode }; areaKept = { tok: token, at: Date.now() };
+    recMine();   // 地區를 직접 바꿨으면 그쪽이 이긴다
     clearSelection(); recReset(); cacheWrite(); renderRec();
     if (tab === 'gacha') ensureRec(); else recHome();
   }
@@ -4787,7 +4877,7 @@
     var s = state.area;
     return s && s.mode === 'custom' && s.ids && s.ids[0] ? { id: s.ids[0], name: s.names[0] } : null;
   }
-  function wtPlaceSet(id, name) { try { localStorage.setItem(WT_PL_KEY, [hash_(token || ''), id, id ? name : ''].join('|')); } catch (e) {} }
+  function wtPlaceSet(id, name) { try { localStorage.setItem(WT_PL_KEY, [hash_(token || ''), id, id ? name : ''].join('|')); localStorage.removeItem(REC_MINE_KEY); } catch (e) {} recPlaceSync(); }
   function wtPic(k, name) {
     var row = wtData().k.concat(WT_SEED).filter(function (x) { return x[0] === k; })[0], id = row ? String(row[2] || '') : 'store';
     if (id.indexOf('ic:') === 0) return { pic: 'izakaya', img: 'food/' + id.slice(3).replace(/\W/g, '') + '.svg' };
@@ -4817,13 +4907,19 @@
   }
   // 가게로 정한 오늘 한 곳(이 폰에만, 가게 이름과 지도 주소뿐). 정한 창을 닫은 뒤에도 길을 다시 찾게
   var WT_PICKED_KEY = 'ttwhat.wantPicked';
-  function wtPickedPut(menu, map) { try { if (map) localStorage.setItem(WT_PICKED_KEY, JSON.stringify({ u: hash_(token || ''), d: todayLocal_(), m: menu, l: map })); else localStorage.removeItem(WT_PICKED_KEY); } catch (e) {} }
-  function wtPickedHtml() {
+  /** fail = 서버가 거절한 기록 {p, at, rid}: [再記一次]가 그대로 다시 보낸다(좌표·주소는 들어 있지 않음) */
+  function wtPickedPut(menu, map, fail) { try { if (map) localStorage.setItem(WT_PICKED_KEY, JSON.stringify({ u: hash_(token || ''), d: todayLocal_(), m: menu, l: map, f: fail || undefined })); else localStorage.removeItem(WT_PICKED_KEY); } catch (e) {} }
+  function wtPickedGet() {
     var x = null;
     try { x = JSON.parse(localStorage.getItem(WT_PICKED_KEY) || 'null'); } catch (e) {}
-    var l = x && x.u === hash_(token || '') && x.d === todayLocal_() ? safeUrl(x.l) : '';
+    return x && x.u === hash_(token || '') && x.d === todayLocal_() && safeUrl(x.l) ? x : null;
+  }
+  function wtRedraw() { $('pickBox').innerHTML = ''; homeSync(); }
+  function wtPickedHtml() {
+    var x = wtPickedGet(), l = x ? safeUrl(x.l) : '';
     if (!l) return '';
-    return '<div class="mcard exp-dec wt-done"><span class="mc-i">' + chipIc('ok') + '</span><span class="mc-t"><span class="mc-l">' + esc(TXT.want.picked) + '</span><span class="mc-m">' + esc(x.m) + '</span></span><a class="ichip acc" href="' + esc(l) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(TXT.nr.map) + '</a></div>';
+    return '<div class="mcard exp-dec wt-done"><span class="mc-i">' + chipIc(x.f ? 'redo' : 'ok') + '</span><span class="mc-t"><span class="mc-l">' + esc(x.f ? TXT.want.pickedBad : TXT.want.picked) + '</span><span class="mc-m">' + esc(x.m) + '</span></span>' +
+      (x.f ? '<button type="button" class="ichip" data-wt="again">' + esc(TXT.want.pickedAgain) + '</button>' : '<button type="button" class="ichip wt-shr" data-wt="share" aria-label="' + esc(TXT.share.pickBtn) + '">' + chipIc('share') + '</button>') + '<a class="ichip acc" href="' + esc(l) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(TXT.nr.map) + '</a></div>';
   }
   /** 아래 한 줄(장소·找店)과 장소 판만 다시 그린다. 종류 그림은 건드리지 않아 깜박이지 않는다 */
   function wtAct() {
@@ -4868,7 +4964,9 @@
       return;
     }
     if (b) {
-      if (b.getAttribute('data-wt') === 'go') { wt.pop = false; wtOpen(); return; }
+      var bw = b.getAttribute('data-wt'), pd = bw === 'again' || bw === 'share' ? wtPickedGet() : null;
+      if (pd) { if (bw === 'share') openPickShare(Object.assign(psSolo(pd.m), { isShop: true })); else if (pd.f) nrAgain(pd); return; }
+      if (bw === 'go') { wt.pop = false; wtOpen(); return; }
       wt.pop = !wt.pop; wt.go = false; wtAct(); return;
     }
     if (wt.pop) { if (!ev.target.closest('.wt-pop')) { wt.pop = wt.go = false; wtAct(); } return; }
@@ -4892,18 +4990,21 @@
     api.withSuccessHandler(function (r) { end(r && Array.isArray(r.open) && Array.isArray(r.sids) ? r : null); }).withFailureHandler(function () { end(null); }).wantPack(token, { areaId: p.id });
   }
   // @wtmix-begin 서버 Wants.gs의 wtMix_·wtScore_와 글자까지 같게 둔다(tests/t_block36.js가 견준다)
-  var WT_QUOTA = { 1: 8, 2: 5, 3: 3 }, WT_MORE_MAX = 30, WT_STEPS = [1000, 1500, 3000], WT_PRIOR_N = 200, WT_PRIOR_R = 4.2;
+  var WT_QUOTA = { 1: 8, 2: 5, 3: 3 }, WT_MORE_MAX = 30, WT_STEPS = [1000, 1500, 3000], WT_WALK10 = 800, WT_DOOR = 300, WT_PRIOR_N = 200, WT_PRIOR_R = 4.2;
   function wtScore_(r, n) { return (n * r + WT_PRIOR_N * WT_PRIOR_R) / (n + WT_PRIOR_N); }
-  function wtMix_(L, kinds) {
-    var quota = WT_QUOTA[kinds.length], used = {}, by = {}, step = {}, picks = [], rest = [], count = {};
+  function wtMix_(L, kinds, noon) {
+    var quota = WT_QUOTA[kinds.length], steps = noon ? [WT_WALK10].concat(WT_STEPS.slice(1)) : WT_STEPS, used = {}, by = {}, step = {}, picks = [], rest = [], count = {};
     function key(s) { return s.name.replace(/\s+/g, '').toLowerCase(); }
     function mine(k) { return L.filter(function (s) { return s.ks.indexOf(k) >= 0; }); }
-    function ring(s) { return WT_STEPS.filter(function (m) { return s.dist > m; }).length; }
+    function ring(s) { return steps.filter(function (m) { return s.dist > m; }).length; }
     kinds.forEach(function (k) {
-      var a = mine(k), m = WT_STEPS[WT_STEPS.length - 1];
-      for (var i = 0; i < WT_STEPS.length; i++) if (a.filter(function (s) { return s.dist <= WT_STEPS[i]; }).length >= quota) { m = WT_STEPS[i]; break; }
+      var a = mine(k), m = steps[steps.length - 1];
+      for (var i = 0; i < steps.length; i++) if (a.filter(function (s) { return s.dist <= steps[i]; }).length >= quota) { m = steps[i]; break; }
       // 멀리까지 넓혔을 때는 가까운 고리부터 채운다: 20분 넘게 걷는 집이 가까운 집을 밀어내지 않게
       step[k] = a.filter(function (s) { return s.dist <= m; }).sort(function (x, y) { return ring(x) - ring(y) || y.score - x.score || x.dist - y.dist; });
+      // 바로 옆집은 별점에 밀려도 먼저 보일 묶음에 든다(나중에 보면 「왜 안 나왔지」가 됨)
+      var door = step[k].filter(function (s) { return s.dist <= WT_DOOR; }).slice(0, kinds.length > 2 ? 1 : 2);
+      step[k] = door.concat(step[k].filter(function (s) { return door.indexOf(s) < 0; }));
       by[k] = [];
     });
     // 두 종류에 다 맞는 가게는 후보가 적은 종류가 먼저 가져간다
@@ -4924,10 +5025,19 @@
     return { picks: picks, rest: rest, count: count };
   }
   // @wtmix-end
+  /** 지금 열린 다른 끼니 종류를 가까운 차례로 3개 [{k, n, dist}](서버 nrOther_와 같은 뜻) */
+  function wtOther(pk, no) {
+    var d = pk.d, el = (Date.now() - pk.at) / 60000, by = {}, eat = wtData().k.filter(function (x) { return x[1] === '吃飽'; }).map(function (x) { return x[0]; });
+    d.open.forEach(function (r) {
+      if (r[8] && !(r[8] - el > WT_LEFT_MIN)) return;
+      r[2].forEach(function (i) { var k = d.kinds[i], x = by[k]; if (eat.indexOf(k) < 0 || no.indexOf(k) >= 0) return; if (!x) x = by[k] = { k: k, n: 0, dist: r[6] }; x.n++; x.dist = Math.min(x.dist, r[6]); });
+    });
+    return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return a.dist - b.dist; }).slice(0, 3);
+  }
   /** 받아 둔 묶음에서 wantShops와 같은 꼴의 답을 만든다. 실시간이 필요하거나(둘레 3곳 미만) 그사이 연 가게가 있으면 null → 서버에 묻는다 */
-  function wtLocal(pk, kinds) {
+  function wtLocal(pk, kinds, any) {   // any = 가입 전 한 판: 적거나 낡아도 서버에 다시 묻지 않는다
     var d = pk.d, el = Math.ceil((Date.now() - pk.at) / 60000), stale = false, closed = 0;
-    if (!kinds.every(function (k) { return d.kinds.indexOf(k) >= 0 && d.around[k] >= WT_LIVE_MIN; })) return null;
+    if (!any && !kinds.every(function (k) { return d.kinds.indexOf(k) >= 0 && d.around[k] >= WT_LIVE_MIN; })) return null;
     function ks(a) { return a.map(function (i) { return d.kinds[i]; }).filter(function (k) { return kinds.indexOf(k) >= 0; }); }
     function shop(r, open) {
       var k = ks(r[2]);
@@ -4936,13 +5046,13 @@
     var O = d.open.map(function (r) { return shop(r, true); }).filter(function (s) { if (!s) return false; if (!s.min || s.min - el > WT_LEFT_MIN) return true; closed++; return false; });
     var A = d.later.map(function (r) { return shop(r, false); }).filter(function (s) { if (!s) return false; closed++; if (s.min <= el) stale = true; return true; });
     d.rest.forEach(function (r) { if (ks(r).length) closed++; });
-    if (stale) return null;
+    if (stale && !any) return null;
     function flat(m) {
       function out(pick) { return function (s) { s.pick = pick; s.band = 0; s.map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.name) + '&query_place_id=' + encodeURIComponent(s.id); return s; }; }
       return m.picks.map(out(true)).concat(m.rest.map(out(false)));
     }
-    var mix = wtMix_(O, kinds), shops = flat(mix);
-    return { sid: d.sids.shift(), kinds: kinds, count: mix.count, shops: shops, later: flat(wtMix_(A, kinds)), src: shops.length ? 'db' : 'none', area: d.area, picked: true, closed: closed, more: false, capped: '', msg: '', areas: d.areas };
+    var mix = wtMix_(O, kinds, d.noon), shops = flat(mix);
+    return { sid: d.sids.shift(), kinds: kinds, noon: d.noon, other: wtOther(pk, kinds), count: mix.count, shops: shops, later: flat(wtMix_(A, kinds, d.noon)), src: shops.length ? 'db' : 'none', area: d.area, picked: true, closed: closed, more: false, capped: '', msg: '', areas: d.areas };
   }
   /** 묶음으로 바로 보이면 true. 아직 받는 중이면 잠깐 기다린다. 못 쓰면 false나 miss() → 서버 */
   function wtFast(g, miss) {
@@ -4985,20 +5095,31 @@
   $('nrIn').addEventListener('click', function (ev) { if (ev.target.closest('a[target="_blank"]')) wtGameSave(); });
 
   // ----- 찾은 뒤(nr.want): 카드 글·精選↔看更多·끝 화면 -----
-  function wtHour(s) { return s.opens ? fmt(TXT.want.opens, { t: s.opens }) : s.until ? fmt(TXT.want.until, { t: s.until }) : TXT.nr.open; }
-  function wtInfo(s) { return ['★' + s.rating + '（' + Number(s.reviews || 0).toLocaleString('en-US') + '）', s.price, wtHour(s)].filter(Boolean).join('・'); }
+  function wtHour(s) { return s.opens ? fmt(TXT.want.opens, { t: s.opens }) : s.until ? fmt(TXT.want.until, { t: hhNext(s.until) }) : TXT.nr.open; }
+  /** 닫는 시각이 지금보다 이르면 다음 날이다: 「營業到 08:00」이 벌써 닫은 집처럼 읽히지 않게 */
+  function hhNext(t) {
+    var m = Number(t.slice(0, 2)) * 60 + Number(t.slice(3)), now = twNow().min;
+    if (m > now) return t;
+    return fmt(m < 300 ? TXT.want.midnight : TXT.want.tomorrow, { t: t });
+  }
+  function wtInfo(s) { return [s.rating ? '★' + s.rating + '（' + Number(s.reviews || 0).toLocaleString('en-US') + '）' : '', s.price, wtHour(s)].filter(Boolean).join('・'); }
   function wtDist(s) {
     var r = nr && nr.res, a = r && r.picked && r.area ? r.area.name : '';
     if (typeof s.dist !== 'number') return TXT.want.here;
     if (!a) return nrDist(s.dist) + '・' + fmt(TXT.nr.walk, { n: nrWalk(s.dist) });
     return fmt(TXT.want.from, { a: a, n: nrWalk(s.dist) });
   }
-  function wtCardBody(it) {
+  function wtCardBody(it, ph) {
     var s = it.s, T = TXT.want, top = s.rank >= 1 && s.rank <= 3 ? '<img class="wt-top" src="food/top' + s.rank + '.svg" alt="' + esc(fmt(T.top, { n: s.rank })) + '">' : '';
-    return expPhoto(it, '<b class="wt-k">' + esc(s.kind) + (top ? '<em class="wt-n"> ' + esc(fmt(T.top, { n: s.rank })) + '</em>' : '') + '</b>' + top) + '<div class="exp-txt wt-x"><div class="exp-menu">' + esc(it.menu) + '</div>' +
-      '<div class="wt-r"><b class="st">★' + esc(s.rating) + '</b>（' + esc(Number(s.reviews || 0).toLocaleString('en-US')) + '）' + (s.price ? '・<b>' + esc(s.price) + '</b>' : '') + '</div>' +
-      '<div class="wt-r"><b>' + esc(wtHour(s)) + '</b>・<span class="wt-d">' + esc(wtDist(s)) + '</span></div></div>';
+    return expPhoto(it, '<b class="wt-k">' + esc(s.kind) + (top ? '<em class="wt-n"> ' + esc(fmt(T.top, { n: s.rank })) + '</em>' : '') + '</b>' + top + (ph ? wtCardPh(it) : '')) + '<div class="exp-txt wt-x"><div class="exp-menu">' + esc(it.menu) + '</div>' + wtRows(s, wtDist(s), wtHour(s)) + '</div>';
   }
+  /** 가게 카드 두 줄: 이름 다음에 걷는 시간·닫는 시각, 그다음 별점·값 */
+  function wtRows(s, dist, hour) {
+    return '<div class="wt-r go"><span class="wt-d">' + esc(dist) + '</span><b>' + esc(hour) + '</b></div>' +
+      '<div class="wt-r">' + (s.rating ? '<b class="st">★' + esc(s.rating) + '</b>（' + esc(Number(s.reviews || 0).toLocaleString('en-US')) + '）' : '') + (s.price ? '・<b>' + esc(s.price) + '</b>' : '') + '</div>';
+  }
+  /** 맨 위 카드 그림 위의 [看照片](구글 지도, 요금 없음) */
+  function wtCardPh(it) { var u = safeUrl(it.s.map); return u ? '<a class="wt-cph" href="' + esc(u) + '" target="_blank" rel="noopener" aria-label="' + esc(fmt(TXT.want.photoAria, { menu: it.menu })) + '">' + chipIc('pin') + esc(TXT.want.photoS) + '</a>' : ''; }
   /** 받은 가게를 더미로: 精選만 먼저, 나머지는 看更多를 누를 때 뒤에 붙는다 */
   function wtDeck() {
     var d = nr.d;
@@ -5044,13 +5165,49 @@
   function wtEmptyHtml(chip) {
     var T = TXT.want, r = nr.res || {}, n = (r.later || []).length;
     if (n) return '<div class="exp-end">' + MASCOT.svg('base', { size: 80 }) + '<h3>' + esc(fmt(T.laterT, { k: nr.want.kinds.join('、') })) + '</h3><p>' + esc(fmt(T.laterP, { t: wtFirstAt() })) + '</p>' +
-      '<button type="button" class="exp-big go" data-nr="later">' + esc(fmt(T.laterGo, { n: n })) + '</button><button type="button" class="exp-big" data-nr="close">' + esc(T.reKind) + '</button><div class="exp-sub">' + chip + '</div></div>';
-    return '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(fmt(T.empty, { k: nr.want.kinds.join('、') })) + '</h3><p>' + esc(r.closed ? fmt(T.closed, { n: r.closed }) : T.emptyP) + '</p>' + (nr.msg ? '<div class="nr-cap" role="status">' + esc(nr.msg) + '</div>' : '') +
+      '<button type="button" class="exp-big go" data-nr="later">' + esc(fmt(T.laterGo, { n: n })) + '</button>' + nrOtherHtml() + '<button type="button" class="exp-big" data-nr="close">' + esc(T.reKind) + '</button><div class="exp-sub">' + chip + '</div></div>';
+    return '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(r.bad ? TXT.nr.failT : fmt(T.empty, { k: nr.want.kinds.join('、') })) + '</h3>' + (r.bad ? '<button type="button" class="exp-big go" data-nr="retry">' + chipIc('redo') + esc(TXT.nr.retry) + '</button>' : '') + '<p>' + esc(r.closed ? fmt(T.closed, { n: r.closed }) : T.emptyP) + '</p>' + (nr.msg ? '<div class="nr-cap" role="status">' + esc(nr.msg) + '</div>' : '') + nrOtherHtml() +
       '<button type="button" class="exp-big go" data-nr="close">' + esc(T.reKind) + '</button><div class="exp-sub">' + chip + '</div></div>';
   }
   function wtSay(k) { var T = TXT.want; return fmt(nr.want.kinds.length > 1 ? T.say : T.say1, { v: T.verb[k] || fmt(T.eat, { k: k }) }); }
   function wtLineUrl(it) { return 'https://line.me/R/share?text=' + encodeURIComponent(fmt(TXT.want.lineText, { name: it.menu, info: wtInfo(it.s), url: safeUrl(it.s.map) || '' })); }
+  // ----- 마지막 두 집만 진짜 사진(PRD D38). 사진 주소·이름은 nr.ph(이 판의 메모리)에만 두고 어디에도 적지 않는다. 고르기는 기다리지 않는다 -----
+  function phPair() { var c = nr && nr.d && nr.d.phase === 'cup' && nr.d.cup; return c && !c.champ && c.round === '決賽' && c.games === 1 && !c.byes.length ? c.pairs[0] : null; }
+  function phKey(p) { return p[0].s.id + '|' + p[1].s.id; }
+  function phAsk() {
+    var me = nr, p = phPair(), k = p && phKey(p);
+    if (!p || !me.res || !me.res.sid || (me.ph && me.ph.k === k)) return;
+    var h = me.ph = { k: k, m: null }, left = 2;
+    api.withSuccessHandler(function (r) {
+      if (nr !== me || me.ph !== h || !r || !r.ok || !Array.isArray(r.ph) || r.ph.length !== 2 || !r.ph.every(function (x) { return x && safeUrl(x.u) && x.by; })) return;
+      r.ph.forEach(function (x) {
+        var im = new Image();
+        im.referrerPolicy = 'no-referrer';
+        im.onload = function () { if (--left) return; h.m = {}; r.ph.forEach(function (y) { h.m[y.id] = y; }); phShow(h); };
+        im.src = x.u;
+      });
+    }).withFailureHandler(function () {}).wantPhotos(token, { sid: me.res.sid, ids: [p[0].s.id, p[1].s.id] });
+  }
+  function phOf(it) { var p = phPair(), h = nr && nr.ph; return p && h && h.m && h.k === phKey(p) ? h.m[it.s.id] || null : null; }
+  /** 두 장 다 왔을 때 그림만 갈아 끼운다. 카드(누르는 자리)는 다시 그리지 않아, 누르던 손가락이 헛나가지 않는다 */
+  function phShow(h) {
+    var p = phPair(), b = $('nrIn').querySelectorAll('[data-nrc]');
+    if (!nr || nr.ph !== h || nrAnim || !p || phKey(p) !== h.k || b.length !== 2) return;
+    p.forEach(function (it, i) {
+      var t = document.createElement('div'), old = b[i].querySelector('.exp-ph'), row = b[i].nextElementSibling;
+      t.innerHTML = phPic(it, phOf(it)); if (old) old.replaceWith(t.firstChild);
+      if (row && row.classList.contains('wt-ph')) { t.innerHTML = wtPhotoHtml(it); row.replaceWith(t.firstChild); }
+    });
+  }
+  function phPic(it, x) { return '<div class="exp-ph real"><img src="' + esc(x.u) + '" alt="" referrerpolicy="no-referrer"></div>'; }
+  function phBody(it) {
+    var x = phOf(it), h = nrCardBody(it);
+    if (!x) return h;
+    return phPic(it, x) + h.slice(h.indexOf('<div class="exp-txt'));
+  }
   function wtPhotoHtml(it) {
+    var x = phOf(it), u = x && safeUrl(x.byu), by = x && fmt(TXT.want.phBy, { by: x.by });
+    if (x) return '<div class="ph-by">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(by) + '</a>' : '<span>' + esc(by) + '</span>') + '<span class="gm" translate="no">Google Maps</span><a class="wt-ph" href="' + esc(safeUrl(it.s.map)) + '" target="_blank" rel="noopener">' + esc(TXT.want.photoMore) + '</a></div>';
     return '<a class="wt-ph" href="' + esc(safeUrl(it.s.map)) + '" target="_blank" rel="noopener" aria-label="' + esc(fmt(TXT.want.photoAria, { menu: it.menu })) + '">' + chipIc('pin') + esc(TXT.want.photo) + '</a>';
   }
   function wtOutHtml(it) {
@@ -5100,7 +5257,7 @@
       if (seq !== recSeq) return;
       state.recMoreBusy = false; if (state.recOld) { state.recFetched = false; ensureRec(); }
       renderRec(); toast((e && e.message) || TXT.rec.moreFail, true);
-    }).getRecommendedMenus(token, seen, null, recPriceGet());
+    }).getRecommendedMenus(token, seen, null, recPriceGet(), recPlaceId());
   }
   $('recList').addEventListener('click', function (ev) {
     var rdb = ev.target.closest('[data-rd],[data-rdc]');
@@ -5492,7 +5649,24 @@
   function recPriceSet(v) { try { if (v) localStorage.setItem(PRICE_KEY, v); else localStorage.removeItem(PRICE_KEY); } catch (e) {} }
   function priceOk(x, price) { return !price || String(x && x.price || '') === price; }
   /** 推薦 보관 키 = 끼니 날짜|모드(+|價位). 價位가 바뀌면 다른 목록 */
-  function recKeyNow() { var p = recPriceGet(); return recModeKey(mealOf(twNow())) + (p ? '|' + p : ''); }
+  function recKeyNow() { var p = recPriceGet(), a = recPlaceId(); return recModeKey(mealOf(twNow())) + (p ? '|' + p : '') + (a ? '|@' + a : ''); }
+  // 推薦店家의 동네(PRD D37): 想吃什麼에서 마지막으로 고른 동네를 따라간다. 我的地區 설정은 안 바꾸고 목록을 청할 때만 쓴다. REC_MINE = [回我的地區]를 누른 동네(다른 동네를 고르면 다시 따라감)
+  var REC_AT_KEY = 'ttwhat.recAt', REC_MINE_KEY = 'ttwhat.recMine';   // REC_AT_KEY: <head>의 첫 청이 읽는 동네 번호
+  function recPlace() {
+    var a = [], s = state.area, off = '';
+    try { a = (localStorage.getItem(WT_PL_KEY) || '').split('|'); off = localStorage.getItem(REC_MINE_KEY) || ''; } catch (e) {}
+    if (a.length !== 3 || !a[1] || a[0] !== hash_(token || '') || off === a[1]) return null;
+    if (s && s.mode === 'custom' && s.ids && s.ids.length === 1 && s.ids[0] === a[1]) return null;
+    return { id: a[1], name: a[2] };
+  }
+  function recPlaceId() { var p = recPlace(); return p ? p.id : ''; }
+  /** 동네가 바뀐 뒤: 받아 둔 목록이 다른 동네 것이면 버린다(推薦店家를 열 때 새로 받음) */
+  function recPlaceSync() {
+    var id = recPlaceId();
+    try { if (id) localStorage.setItem(REC_AT_KEY, id); else localStorage.removeItem(REC_AT_KEY); } catch (e) {}
+    if (state.recKey && state.recKey !== recKeyNow()) { clearSelection(); recReset(); if (kindNow() === 'rec') { renderRec(); recHome(); } }
+  }
+  function recMine() { try { localStorage.setItem(REC_MINE_KEY, (localStorage.getItem(WT_PL_KEY) || '').split('|')[1] || ''); } catch (e) {} recPlaceSync(); }
   function pricePopHtml(cur) {
     return '<span class="exp-pop rd-pop up" role="group" aria-label="' + esc(TXT.rec.priceAria) + '">' + PRICE_OPTS.map(function (v, i) {
       var on = v === cur;
@@ -6121,10 +6295,9 @@
         '<button type="button" class="ib ib-fold" data-cfold="1" aria-expanded="false" aria-label="' + esc(E.moreAria) + '">' + chipIc('redo') + '<span class="ib-l">' + esc(E.moreAria) + '</span></button>' +
         '<div class="exp-sub champ-more" hidden>' + chip('rematch', 'redo', E.rematch) + chip('restart', 'reset', E.restart) + chip('cupexit', 'x', o.exit, ' mut') + '</div></div>';
     }
-    var p = c.pairs[c.game];
+    var p = c.pairs[c.game], left = c.games - c.game + c.games + c.byes.length - 1;   // 남은 고르기 수(이번 것까지)
     return '<div class="cup-lock"><div class="exp-sub cup-nav">' + (c.hist && c.hist.length ? chip('cupback', 'back', E.cupBack) : '<span></span>') + chip('cupexit', 'x', o.exit, ' mut') + '</div>' +
-      '<div class="exp-cuphead"><div class="exp-round">' + esc(c.round) + '</div><div class="exp-game">' + (o.hint && c.byes.length ? esc(fmt(TXT.want.cupBye, { n: c.byes.length })) : esc(fmt(E.game, { n: c.game + 1, m: c.games }))) +
-      (o.hint ? (c.byes.length ? '' : '・' + esc(o.hint)) : c.byes.length ? '・' + esc(fmt(E.bye, { n: c.byes.length })) : '') + '</div></div>' +
+      '<div class="exp-cuphead"><div class="exp-round">' + esc(left > 1 ? E.cupT : E.cupLast) + '</div><div class="exp-game">' + esc(left > 1 ? fmt(E.cupN, { n: left }) : E.cupT) + '</div></div>' +
       '<button type="button" class="exp-vsc" ' + o.pick + '="0" aria-label="' + esc(fmt(E.pickAria, { menu: p[0].menu })) + '">' + o.body(p[0]) + '</button>' + (o.under ? o.under(p[0]) : '') +
       '<div class="exp-vs" aria-hidden="true">' + esc(E.vs) + '</div>' +
       '<button type="button" class="exp-vsc" ' + o.pick + '="1" aria-label="' + esc(fmt(E.pickAria, { menu: p[1].menu })) + '">' + o.body(p[1]) + '</button>' + (o.under ? o.under(p[1]) : '') + '</div>';
@@ -6890,18 +7063,18 @@
   var REC_Q_KEY = 'ttwhat.recQ', REC_WAIT_MS = [2000, 5000, 15000], REC_KEEP_MS = 12 * 3600 * 1000 - 60000, LV_XP_LOG = 10;   // LV_XP_LOG = 서버 XP_LOG(Pocket.gs)
   var recQ = recLoad(), recBusy = false, recTry = 0, recT = 0, recStop = false, recCb = {}, recBusyAt = 0, recGen = 0;
   function recLoad() {
-    try { var q = JSON.parse(localStorage.getItem(REC_Q_KEY) || '[]'); return Array.isArray(q) ? q.filter(function (x) { return x && x.rid && x.tk && x.p && /^(acc|bf|bfx|duo|crowd)$/.test(x.kind); }) : []; } catch (er) { return []; }
+    try { var q = JSON.parse(localStorage.getItem(REC_Q_KEY) || '[]'); return Array.isArray(q) ? q.filter(function (x) { return x && x.rid && x.tk && x.p && /^(acc|bf|bfx|duo|crowd|near)$/.test(x.kind); }) : []; } catch (er) { return []; }
   }
   function recSave() { try { if (recQ.length) localStorage.setItem(REC_Q_KEY, JSON.stringify(recQ)); else localStorage.removeItem(REC_Q_KEY); } catch (er) {} }
   function recRetryable(er) { return !!er && (er.code === 'NETWORK' || er.code === 'TIMEOUT' || /鎖定|lock|timed? ?out|逾時|too many|maximum execution|Service/i.test(String(er.message || ''))); }
   /** 줄에 넣고 보냄. cb(이번 실행에서만) = {ok(res), fail(er) 거절, late(it) 다시 보내기를 다 씀(그 뒤 cb는 지워져 다음 보내기는 retry로)} */
   function recRid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
-  function recPut(kind, p, cb, at) {   // at = 처음 누른 시각(물음에 답한 기록)
-    var it = { rid: recRid(), kind: kind, p: p, at: at || Date.now(), tk: token };
+  function recPut(kind, p, cb, at, rid, hold) {   // at = 처음 누른 시각(물음에 답한 기록), rid = 다시 보내는 기록의 번호, hold = 부른 쪽이 recPump를 부름
+    var it = { rid: rid || recRid(), kind: kind, p: p, at: at || Date.now(), tk: token };
     recQ.push(it); recSave();
     if (cb) recCb[it.rid] = cb;
     recStop = false; recTry = 0;   // 새로 누른 기록은 쉬던 중이어도 바로 시도(앞에 남은 것부터)
-    recPump();
+    if (!hold) recPump();
     return it;
   }
   function recDrop(rid) { recQ = recQ.filter(function (x) { return x.rid !== rid; }); recSave(); delete recCb[rid]; }
@@ -6948,6 +7121,7 @@
       try { if (c) c.fail(er); else toast(fmt(TXT.recq.rejected, { menu: it.p.menu, msg: (er && er.message) || '' }), true); } finally { next(); }
     });
     if (it.kind === 'acc') call.expAccept(it.tk, p);
+    else if (it.kind === 'near') call.nearPick(it.tk, p);
     else if (it.kind === 'duo') call.duoPick(it.tk, p.id, { stage: p.stage, menu: p.menu });
     else if (it.kind === 'crowd') call.crowdPick(it.tk, p.id, { stage: p.stage, menu: p.menu });
     else if (it.kind === 'bfx') { p.token = it.tk; p.rid = p.of; p.op = it.rid; call.backfillFix(p); }
@@ -7362,9 +7536,9 @@
     if (me.want) wide();
     else ask().nearSearch(token, nrWhere({ menu: me.menu, type: me.type, any: me.any || undefined }));
   }
-  function nrItem(s) { if (nr && nr.want) return Object.assign({ menu: s.name, type: '', source: '附近', s: s }, wtPic(s.kind, s.name)); return { menu: s.name, type: '', source: '附近', s: s, pic: nr && (nr.any || !nrHit(s, nr.menu)) ? picOf(s.name, '', true) : picOf(nr && nr.menu, nr && nr.type, true) }; }
+  function nrItem(s) { if (nr && nr.want) return Object.assign({ menu: s.name, type: '', source: '附近', s: s }, wtPic(s.kind, s.name)); if (s.g && nr && (nr.any || !nrHit(s, nr.menu))) return Object.assign({ menu: s.name, type: '', source: '附近', s: s }, wtPic(s.g, s.name)); return { menu: s.name, type: '', source: '附近', s: s, pic: nr && (nr.any || !nrHit(s, nr.menu)) ? picOf(s.name, '', true) : picOf(nr && nr.menu, nr && nr.type, true) }; }
   /** 넓게 찾았을 때 가게 이름에 그 메뉴가 있는가. 없으면 메뉴 그림을 붙이지 않는다(만두를 찾았는데 구이집에 만두 그림이 붙던 것) */
-  function nrHit(s, menu) { return !nrBroad() || String(s.name).indexOf(menu || '') >= 0; }
+  function nrHit(s, menu) { return !!(nr && nr.res && nr.res.fit) || !nrBroad() || String(s.name).indexOf(menu || '') >= 0; }
   /** 구글에 그 메뉴의 갈래가 없어 음식점 전체·中式·日式로 넓게 찾았는가(라멘·피자처럼 제 갈래가 있으면 이름에 없어도 맞는 집) */
   function nrBroad() { var m = nr && nr.res && nr.res.map; return !!(m && m.types && m.types.some(function (t) { return ['restaurant', 'chinese_restaurant', 'japanese_restaurant', 'meal_takeaway'].indexOf(t) >= 0; })); }
   function nrGot(r) {
@@ -7375,9 +7549,38 @@
     me.d = nrDeckNew();
     me.upto = -1;
     me.stage = 'deck';
-    if (!(me.want ? wtDeck() : nrNextBand())) { me.stage = r.capped && !me.areaId && !(r.later && r.later.length) ? 'capped' : 'empty'; }
+    me.w10 = false; me.res.bad = !me.L.length && !!r.msg && !r.capped;
+    if (!(me.want ? wtDeck() : nrNextBand())) { me.stage = r.capped && !me.areaId && !(r.later && r.later.length) && !(r.other && r.other.length) ? 'capped' : 'empty'; }
+    else if (nrNearest() > NR_FAR && r.other && r.other.length) me.stage = 'far';   // 20분 넘게 걸어야 하는 집뿐이면 카드보다 먼저 말한다
     nrRender();
     if (me.want && me.stage === 'deck') wtLog();
+  }
+  var NR_FAR = 1600, NR_W10 = 800;   // 걸어서 20분, 10분(서버 WT_FAR·WT_WALK10과 같게)
+  function nrNearest() { return nr.L.reduce(function (m, it) { return typeof it.s.dist === 'number' ? Math.min(m, it.s.dist) : m; }, Infinity); }
+  /** [走路 10 分內] 켜고 끄기: 받아 둔 가게를 거르기만 한다(서버·유료 호출 없음). 이미 고르고 넘긴 것은 그대로 */
+  function nrW10() {
+    var me = nr, old = me.d, was = me.L, by = {}, d;
+    if (!old || old.phase !== 'deck' || me.busy) return;
+    if (!me.w10 && !(nrNearest() <= NR_W10)) { toast(fmt(TXT.want.walk10No, { n: nrWalk(nrNearest()) })); return; }
+    me.w10 = !me.w10;
+    if (!me.all) me.all = me.L;
+    me.L = me.w10 ? me.all.filter(function (it) { return it.s.dist <= NR_W10; }) : me.all;
+    if (!me.w10) me.all = null;
+    d = me.d = nrDeckNew(); d.order = old.order;
+    me.L.forEach(function (it, i) { by[it.s.id] = i; });
+    d.liked = old.liked.slice();
+    d.liked.forEach(function (it) { if (it.s.id in by) d.seen[by[it.s.id]] = true; });
+    old.passed.forEach(function (i) { var id = was[i].s.id; if (id in by) { d.seen[by[id]] = true; d.passed.push(by[id]); } });
+    if (me.want) {
+      var q = WT_QUOTA[me.want.kinds.length], n = {};
+      me.want.more = false;
+      me.L.forEach(function (it, i) { if (d.seen[i]) return; var k = it.s.kind; n[k] = (n[k] || 0) + 1; if (me.w10 ? n[k] <= q : it.s.pick) { d.seen[i] = true; d.batch.push(i); } });
+      d.phase = d.batch.length ? 'deck' : 'pause';
+    } else if (me.w10) {
+      me.upto = 1; me.L.forEach(function (it, i) { if (!d.seen[i]) { d.seen[i] = true; d.batch.push(i); } });
+      d.phase = d.batch.length ? 'deck' : 'pause';
+    } else { me.upto = -1; if (!nrNextBand()) d.phase = 'pause'; }
+    nrRender(); nrTop();
   }
   /** 다음 띠(가게가 있는 것) 카드를 더미에 붙인다. 없으면 false */
   function nrNextBand() {
@@ -7396,6 +7599,7 @@
   function nrFar() {
     var me = nr;
     if (!me || me.busy) return;
+    if (me.w10) nrW10();
     var had = me.d.phase === 'deck' ? me.d.batch.length : 0;
     function got() { var n = me.d.batch.length - had; if (had && n > 0) toast(fmt(TXT.nr.farGot, { n: n })); }
     if (nrNextBand()) { got(); nrRender(); nrTop(); return; }
@@ -7404,7 +7608,7 @@
     me.busy = true; nrRender();
     api.withSuccessHandler(function (r) {
       if (nr !== me || me.gen !== g) return;
-      me.busy = false; me.more = !!r.more;
+      me.busy = false; me.more = !!r.more || (!!r.msg && !r.capped);   // 못 물어본 것이면 다시 누를 수 있게 남긴다(찾기당 2번은 서버가 막음)
       if (r.msg) { me.msg = r.msg; toast(r.msg, !!r.capped); }
       (r.shops || []).forEach(function (s) { me.L.push(nrItem(s)); });
       me.upto = -1;   // 새로 온 가게는 가까운 띠부터 다시
@@ -7420,50 +7624,85 @@
   }
   /** 就這個 → 紀록(서버 nearPick). 실험 계정이면 이 끼니 남은 넘기기 행을 먼저 보낸 뒤 */
   function nrPick(it, ag) {
-    var me = nr, rid = recRid();
+    var me = nr, goal, had;
     if (!me || me.busy || !me.res) return;
-    me.busy = me.saving = true; nrRender();
-    if (me.want || me.any) rcHush = rcNowK();   // 방금 정한 사람에게 이어서 앞 끼니를 묻지 않는다(다음에 열 때 물음). 첫 기록이면 rc.k가 아직 비어 있어 시계로 셈
-    function go() {
-      api.withSuccessHandler(function (r) {
-        if (r && r.ask) {
-          if (nr !== me) return;
-          rcHush = ''; me.busy = me.saving = false; nrRender(); againAsk(r.ask, it.menu, function (g) { nrPick(it, g); }, true); return;
-        }
-        var ps = psSolo(me.any ? it.menu : me.menu, it.s); if (me.any) ps.isShop = true;
-        ps.map = safeUrl(it.s.map); ps.face = picOfItem(it); ps.img = it.img;
-        $('pickBox').innerHTML = '';
-        if (me.want || me.any) { ps.line = wtLineUrl(it); ps.near = !me.want; }
-        if (me.want) wt.sel = [];
-        wtPickedPut(it.menu, ps.map);
-        celebrate(it.menu, ps);
-        if (me.from !== 'rd') { td = null; tdLast = null; }   // 糰糰幫我選·冠軍에서 연 가게를 기록했으면 그 화면을 다시 누르지 않게
-        if (r && r.lv) applyLevel(r.lv, false);
-        if (r && r.date) { expUbarShow(r.name || it.menu, r.date, r.slot); expUbar.near = true; if (ag) expUbar.again = rid; expUbarReady(); }
-        if (!ag) instLineArm();
-        if (nr === me) nrClose(true);
-        refreshBoot(true);
-      }).withFailureHandler(function (er) {
-        rcHush = '';
-        if (nr !== me) return;
-        me.busy = me.saving = false; nrRender(); toast((er && er.message) || TXT.toast.recordFail, true);
-      }).nearPick(token, { sid: me.res.sid, id: it.s.id, kind: it.s.kind, rid: rid, ask: true, again: ag ? ag.again : undefined, seen: ag ? ag.seen : undefined, at: ag ? ag.at : undefined });
-    }
-    if (me.from !== 'rd' && (expQ.length || expSending)) { expWait.push(go); expFlush(); } else go();
+    goal = nrGoal(); had = !ag && state.had && state.had[goal.date + '|' + goal.slot];
+    if (had) { againAsk(had, it.menu, function (g) { if (nr === me) nrPick(it, g); }); return; }
+    var ps = psSolo(me.any ? it.menu : me.menu, it.s); if (me.any) ps.isShop = true;
+    ps.map = safeUrl(it.s.map); ps.face = picOfItem(it); ps.img = it.img; ps.line = wtLineUrl(it);
+    if (me.want) wt.sel = [];
+    if (me.from !== 'rd') { td = null; tdLast = null; }   // 糰糰幫我選·冠軍에서 연 가게를 기록했으면 그 화면을 다시 누르지 않게
+    nrSend({ menu: it.menu, map: ps.map, ps: ps, p: { sid: me.res.sid, id: it.s.id, kind: it.s.kind, menu: it.menu } }, goal, ag, me.from !== 'rd');
+    nrClose(true);
   }
-  /** 附近的店 기록의 復原: 방금 그 줄(row를 크게 주면 서버가 같은 날짜·끼니·이름 중 마지막 줄을 고름)을 지운다. 답만 끊겼을 때 다시 보내면 앞선 같은 이름 줄이 지워지므로 한 번만 보낸다 */
+  /** 서버 nearPick이 적을 끼니와 같은 셈: 지금 끼니, 이미 정했으면 다음 끼니 */
+  function nrGoal() {
+    var m = mealOf(twNow()), H = state.had || {}, d;
+    if (!H[m.date + '|' + m.slot]) return m;
+    if (m.slot === '午') return { date: m.date, slot: '晚' };
+    d = new Date(m.date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1);
+    return { date: d.toISOString().slice(0, 10), slot: '午' };
+  }
+  /** 화면은 바로 끝내고 기록은 보낼 것 줄로(rid 하나로 서버가 한 번만 쓴다). x = {menu, map, ps, p: nearPick에 줄 것} */
+  function nrSend(x, goal, ag, exp) {
+    var at = ag ? ag.at : Date.now(), rid = recRid(), p = Object.assign({ late: true, ask: true }, x.p), u;
+    if (ag) { p.again = ag.again; p.seen = ag.seen; }
+    wtPickedPut(x.menu, x.map); $('pickBox').innerHTML = '';
+    celebrate(x.menu, x.ps);
+    expUbarShow(x.menu, goal.date, goal.slot); u = expUbar; u.near = true; u.rid = rid; expUbarDraw();
+    nrPut(x, p, at, rid, u, !!ag);
+    if (exp && (expQ.length || expSending)) { expWait.push(recPump); expFlush(); } else recPump();
+  }
+  function nrPut(x, p, at, rid, u, ag) {
+    recPut('near', p, {
+      ok: function (r, it) {
+        if (r.ask) {   // 이 기기가 모르던 기록이 이미 있음: 서버는 아무것도 안 썼다
+          if (u && expUbar === u) { var drop = u.want; u.want = false; expUbarHide(); if (drop) { nrUndone(); return; } }
+          if (cel && cel.hold) closeCel();
+          wtPickedPut(); $('pickBox').innerHTML = ''; homeSync();
+          againAsk(r.ask, x.menu, function (g) { nrSend(x, { date: g.date, slot: g.slot }, g, false); }, true, it.at); return;
+        }
+        if (r.lv) applyLevel(r.lv, false);
+        if (!ag) instLineArm();
+        if (!u) toast(TXT.toast.recorded);
+        if (u && expUbar === u) { u.date = r.date || u.date; u.slot = r.slot || u.slot; if (u.want) { nrUndoSend(u); return; } expUbarReady(); }
+        refreshBoot(true);
+      },
+      fail: function (er) {
+        if (u && expUbar === u) { var drop = u.want; u.want = false; expUbarHide(); if (drop) { nrUndone(); return; } }
+        wtPickedPut(x.menu, x.map, { p: p, at: at, rid: rid }); wtRedraw();
+        toast((er && er.message) || TXT.toast.recordFail, true); refreshBoot(true);
+      },
+      late: function () { if (u && expUbar === u) { if (u.want) { recDrop(rid); nrUndoSend(u); return; } expUbarHide(); } }
+    }, at, rid, true);
+  }
+  /** 첫 화면 「這家還沒記到」의 [再記一次]: 같은 번호로 다시 보내므로 앞의 것이 늦게 닿아도 1행 */
+  function nrAgain(x) {
+    var f = x.f;
+    wtPickedPut(x.m, x.l); wtRedraw();
+    nrPut({ menu: x.m, map: x.l, ps: Object.assign(psSolo(x.m), { isShop: true, map: x.l }), p: f.p }, f.p, f.at, f.rid, null, false);
+    recPump();
+  }
+  function nrUndone() { if (cel && cel.hold) closeCel(); wtPickedPut(); wtRedraw(); toast(TXT.rc.undone); refreshBoot(true); }
+  /** 정한 가게의 復原. 아직 안 떠난 기록은 줄에서 빼기만, 떠났으면 답이 온 뒤 그 번호의 기록만 지운다 */
   function nrUndo(u) {
-    function shut() { if (expUbar === u) { u.want = false; expUbarHide(); } refreshBoot(true); }
+    var q = recQ.filter(function (x) { return x.rid === u.rid; })[0];
+    if (q && !q.sent) { recDrop(u.rid); u.want = false; expUbarHide(); nrUndone(); return; }
     u.want = true; expUbarDraw();
-    api.withSuccessHandler(function (r) { if (cel && cel.hold) closeCel(); wtPickedPut(); $('pickBox').innerHTML = ''; if (r && r.lv) applyLevel(r.lv, false); toast(TXT.rc.undone); shut(); })
-      .withFailureHandler(function () { toast(TXT.nr.undoFail, true); shut(); })
-      .deleteRecord(token, { row: 1e6, date: u.date, slot: u.slot, menu: u.menu });
+    if (!q) nrUndoSend(u);
+  }
+  function nrUndoSend(u) {
+    function shut() { if (expUbar === u) { u.want = false; expUbarHide(); } }
+    hadDrop(u.date, u.slot);
+    api.withSuccessHandler(function (r) { if (r && r.lv) applyLevel(r.lv, false); shut(); nrUndone(); })
+      .withFailureHandler(function () { toast(TXT.nr.undoFail, true); shut(); refreshBoot(true); })
+      .mealUndo({ token: token, rid: u.rid, near: true });
   }
   function nrDist(m) { return m < 1000 ? m + 'm' : (Math.round(m / 100) / 10) + 'km'; }
   /** 걷는 시간: 분당 80m, 최소 1분 */
   function nrWalk(m) { return Math.max(1, Math.ceil((Number(m) || 0) / 80)); }
   function nrOpenTxt(s) {
-    var T = TXT.nr, u = /^\d{2}:\d{2}$/.test(String(s.until || '')) ? s.until : '';
+    var T = TXT.nr, u = /^\d{2}:\d{2}$/.test(String(s.until || '')) ? hhNext(s.until) : '';
     if (s.open === 'soon') return u ? fmt(T.soonTo, { t: u }) : T.soon;
     return u ? fmt(T.until, { t: u }) : T.open;
   }
@@ -7471,15 +7710,30 @@
     var d = typeof s.dist === 'number' ? nrDist(s.dist) + ' ' + fmt(TXT.nr.walk, { n: nrWalk(s.dist) }) : '';
     return [d, s.rating ? '★' + s.rating + (s.reviews ? '（' + s.reviews + '）' : '') : '', nrOpenTxt(s), s.price].filter(Boolean).join(' · ');
   }
-  function nrCardBody(it) {
-    if (it.s.kind) return wtCardBody(it);
-    return expPhoto(it) + '<div class="exp-txt"><div class="exp-menu">' + esc(it.menu) + '</div><div class="exp-src">' + esc(nrInfo(it.s)) + '</div></div>';
+  function nrCardBody(it, ph) {
+    if (it.s.kind) return wtCardBody(it, ph);
+    var s = it.s;
+    return expPhoto(it, (s.g ? '<b class="wt-k">' + esc(s.g) + '</b>' : '') + (ph ? wtCardPh(it) : '')) + '<div class="exp-txt wt-x"><div class="exp-menu">' + esc(it.menu) + '</div>' +
+      wtRows(s, typeof s.dist === 'number' ? nrDist(s.dist) + ' ' + fmt(TXT.nr.walk, { n: nrWalk(s.dist) }) : '', nrOpenTxt(s)) + '</div>';
   }
   function nrMap(it, cls) {
     var u = it && safeUrl(it.s.map);
     return u ? '<a class="' + (cls || 'ichip') + ' nr-map" href="' + esc(u) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(TXT.nr.map) + '</a>' : '';
   }
-  function nrBandLbl(b) { return fmt(TXT.nr.band, { d: nrDist(NR_BANDS_M[b] || 3000) }); }
+  function nrBandLbl(b) { return fmt(TXT.nr.bandN, { n: nrWalk(NR_BANDS_M[b] || 3000) }); }
+  /** 더미에 든 가게 중 가장 먼 띠: 再遠一點을 누르면 바로 넓어진 것이 보이게 */
+  function nrBandMax() { return nr.d.batch.reduce(function (m, i) { return Math.max(m, nr.L[i].s.band || 0); }, 0); }
+  function nrOtherHtml() {
+    var L = (nr.res && nr.res.other) || [];
+    return L.length ? '<p class="nr-op">' + esc(TXT.want.otherP) + '</p><div class="nr-os">' + L.map(function (x) { return '<button type="button" class="nr-area" data-nr="kind" data-k="' + esc(x.k) + '">' + esc(fmt(TXT.want.other, { k: x.k, n: nrWalk(x.dist) })) + '</button>'; }).join('') + '</div>' : '';
+  }
+  /** 권한 다른 종류로 같은 자리에서 다시 찾는다(위치는 이 화면의 메모리 것 그대로) */
+  function nrKind(k) {
+    var me = nr;
+    me.want = { kinds: [k], more: false, place: { id: me.areaId, name: '' }, logged: false };
+    me.menu = ''; me.any = true; me.msg = ''; me.res = null; me.d = null; me.L = []; wt.sel = [k];
+    if (me.pos || me.areaId) nrSearch(); else { me.stage = 'locating'; nrRender(); nrLocate(); }
+  }
   var NR_BANDS_M = [300, 800, 1500, 3000];
   function nrAreasHtml() {
     var me = nr, A = me.areas;
@@ -7491,28 +7745,32 @@
   function nrBodyHtml() {
     var me = nr, T = TXT.nr, E = TXT.exp, d = me.d;
     var W = me.want, short = W && me.res ? wtShort() : '';
-    var srcLine = me.res && me.res.src !== 'none' ? '<div class="nr-src">' + esc(me.res.area && me.res.picked ? fmt(T.fromArea, { a: me.res.area.name }) : T.fromHere) + ' · ' + esc(short || (me.res.src === 'live' ? T.srcLive : T.srcDb)) + '</div>' : '';
-    var farTxt = me.busy && !me.saving ? T.farBusy : T.far, far = nrCanFar() ? '<button type="button" class="exp-big" data-nr="far"' + (me.busy ? ' disabled' : '') + '>' + chipIc('pin') + esc(farTxt) + '</button>' : '';
+    var w10 = d && d.phase === 'deck' && d.batch.length ? '<button type="button" class="nr-w10' + (me.w10 ? ' on' : '') + '" data-nr="w10" aria-pressed="' + !!me.w10 + '">' + (me.w10 ? chipIc('ok') : '') + esc(TXT.want.walk10) + '</button>' : '';
+    var srcLine = me.res && me.res.src !== 'none' ? '<div class="nr-src"><span>' + esc(me.res.area && me.res.picked ? fmt(T.fromArea, { a: me.res.area.name }) : T.fromHere) + ' · ' + esc(short || (me.res.src === 'live' ? T.srcLive : T.srcDb)) + '</span>' + w10 + '</div>' : '';
+    var farTxt = me.busy ? T.farBusy : T.far, far = nrCanFar() ? '<button type="button" class="exp-big" data-nr="far"' + (me.busy ? ' disabled' : '') + '>' + chipIc('pin') + esc(farTxt) + '</button>' : '';
     if (W && d && wtLeft()) far = '<button type="button" class="exp-big" data-nr="more">' + chipIc('redo') + esc(fmt(TXT.want.moreBig, { n: wtLeft() })) + '</button>';
     var areaChip = '<button type="button" class="ichip" data-nr="areas">' + chipIc('pin') + esc(T.pickArea) + '</button>';
-    var guess = !W && !me.any && me.menu && me.L && me.L.length && !me.L.some(function (it) { return nrHit(it.s, me.menu); }) ? '<div class="nr-src">' + esc(fmt(T.guess, { menu: me.menu })) + '</div>' : '';
+    var guess = !W && !me.any && me.menu && me.L && me.L.length && (me.res.fit === false || (me.res.fit === undefined && !me.L.some(function (it) { return nrHit(it.s, me.menu); }))) ? '<div class="nr-src">' + esc(fmt(T.guess, { menu: me.menu })) + '</div>' : '';
     var capLine = me.msg && !(W && d && d.batch.length) ? '<div class="nr-cap" role="status">' + esc(me.msg) + '</div>' : '';
     if (me.stage === 'locating') return '<div class="exp-end nr-wait">' + MASCOT.svg('base', { size: 88, anim: true }) + '<h3>' + esc(T.locating) + '</h3><p>' + esc(T.locP) + '</p></div>';
     if (me.stage === 'loading') return '<div class="exp-end nr-wait">' + MASCOT.svg('base', { size: 88, anim: true }) + '<h3>' + esc(T.loading) + '</h3></div>';
     if (me.stage === 'empty' && W) return wtEmptyHtml(areaChip);
-    if (me.stage === 'areas') return '<div class="exp-end"><h3>' + esc(W && !me.why ? TXT.want.where : me.why === 'denied' ? T.deniedT : me.why === 'cap' ? T.cappedAreaT : T.areasT) + '</h3><p>' + esc(T.areasP) + '</p>' + nrAreasHtml() + '</div>';
+    if (me.stage === 'far') return '<div class="exp-end">' + MASCOT.svg('surprise', { size: 72 }) + '<h3>' + esc(fmt(TXT.want.farT, { k: W ? W.kinds.join('、') : '「' + me.menu + '」', n: nrWalk(nrNearest()) })) + '</h3>' + nrOtherHtml() +
+      '<button type="button" class="exp-big" data-nr="farOk">' + esc(fmt(TXT.want.farGo, { n: me.L.length })) + '</button><div class="exp-sub">' + areaChip + '</div></div>';
+    if (me.stage === 'areas') return '<div class="exp-end"><h3>' + esc(!me.why ? (W ? TXT.want.where : T.pickT) : me.why === 'denied' ? T.deniedT : me.why === 'cap' ? T.cappedAreaT : T.areasT) + '</h3><p>' + esc(T.areasP) + '</p>' + nrAreasHtml() + '</div>';
     if (me.stage === 'skip') return '<div class="exp-end">' + MASCOT.svg('surprise', { size: 80 }) + '<h3>' + esc(T.skipT) + '</h3><p>' + esc(T.skipP) + '</p></div>';
     if (me.stage === 'err') return '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(me.msg) + '</h3><button type="button" class="exp-big go" data-nr="retry">' + esc(T.retry) + '</button><div class="exp-sub">' + areaChip + '</div></div>';
     if (me.stage === 'capped') return '<div class="exp-end nr-capped">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(me.msg || T.capT) + '</h3><p>' + esc(T.capP) + '</p>' + nrAreasHtml() + '</div>';
-    if (me.stage === 'empty') return '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(T.emptyT) + '</h3>' + capLine + far + '<div class="exp-sub">' + areaChip + '</div></div>';
+    var bad = me.res && me.res.bad ? '<button type="button" class="exp-big go" data-nr="retry">' + chipIc('redo') + esc(T.retry) + '</button>' : '';   // 못 찾은 것이 아니라 못 물어본 것: 말을 나누고 다시 하게
+    if (me.stage === 'empty') return '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(bad ? T.failT : me.menu ? fmt(T.emptyM, { menu: me.menu }) : T.emptyT) + '</h3>' + (bad ? '' : capLine) + nrOtherHtml() + bad + far + '<div class="exp-sub">' + areaChip + '</div></div>';
     var L = me.L, N = d.liked.length, h = srcLine + guess + capLine;
     var undo = '<button type="button" class="ichip" data-nr="undo"' + (d.last ? '' : ' disabled') + '>' + chipIc('back') + esc(E.undo) + '</button>';
     var again = d.passed.length ? '<button type="button" class="ichip" data-nr="again">' + chipIc('redo') + esc(fmt(T.again, { n: d.passed.length })) + '</button>' : '';
     if (d.phase === 'deck') {
       var B = d.batch, cur = L[B[d.bi]];
-      h += '<div class="exp-head">' + (W ? wtSeg() : '<span class="exp-lbl">' + esc(nrBandLbl(cur.s.band)) + '</span>') + '<span class="exp-hr"><span class="exp-prog">' + esc(fmt(E.prog, { k: N, i: d.bi + 1, n: B.length })) + '</span>' + nrMap(cur, 'exp-hskip rd-map') + '</span></div><div class="exp-deck">';
+      h += '<div class="exp-head">' + (W ? wtSeg() : '<span class="exp-lbl">' + esc(nrBandLbl(nrBandMax())) + '</span>') + '<span class="exp-hr"><span class="exp-prog">' + esc(fmt(E.prog, { k: N, i: d.bi + 1, n: B.length })) + '</span>' + nrMap(cur, 'exp-hskip rd-map') + '</span></div><div class="exp-deck">';
       for (var b = Math.min(B.length - 1, d.bi + 2); b > d.bi; b--) h += '<div class="exp-card back' + (b === d.bi + 2 ? ' back2' : '') + '" aria-hidden="true">' + nrCardBody(L[B[b]]) + '</div>';
-      h += '<div class="exp-card top" role="group" aria-label="' + esc(fmt(W ? TXT.want.deckAria : T.deckAria, { i: d.bi + 1, n: B.length })) + '">' + nrCardBody(cur) +
+      h += '<div class="exp-card top" role="group" aria-label="' + esc(fmt(W ? TXT.want.deckAria : T.deckAria, { i: d.bi + 1, n: B.length })) + '">' + nrCardBody(cur, true) +
         '<i class="exp-glow yes"></i><i class="exp-glow no"></i><span class="exp-stamp yes">' + esc(E.like) + '</span><span class="exp-stamp no">' + esc(E.pass) + '</span>' + upStamp() + '</div></div>' +
         ibtns('data-nr', ['pass', 'go', 'like'], { undo: !!d.last, dis: { go: me.busy } }) +
         (W && N < 2 ? '' : '<div class="exp-sub">') + (N >= 2 ? '<button type="button" class="ichip acc" data-nr="cup">' + chipIc('cup') + esc(fmt(E.cupNow, { n: N })) + '</button>' : '') + (nrCanFar() ? '<button type="button" class="ichip" data-nr="far"' + (me.busy ? ' disabled' : '') + '>' + chipIc('pin') + esc(farTxt) + '</button>' : '') + (W && N < 2 ? '' : '</div>');
@@ -7520,14 +7778,14 @@
       h += '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(T.noneT) + '</h3>' + far.replace('class="exp-big"', 'class="exp-big go"') + '<div class="exp-sub">' + undo + again + areaChip + '</div></div>';
     } else if (d.phase === 'pause' && N === 1) {
       var one = d.liked[0];
-      h += '<div class="exp-end"><h3>' + esc(W ? wtSay(one.s.kind) : E.oneT) + '</h3><div class="exp-mini">' + nrCardBody(one) + '</div><button type="button" class="exp-big go" data-nr="one"' + (me.busy ? ' disabled' : '') + '>' + esc(E.go) + '</button>' + (W ? wtOutHtml(one) : '') + far +
-        '<div class="exp-sub">' + (W ? '' : nrMap(one)) + undo + again + '</div></div>';
+      h += '<div class="exp-end"><h3>' + esc(W ? wtSay(one.s.kind) : E.oneT) + '</h3><div class="exp-mini">' + nrCardBody(one) + '</div><button type="button" class="exp-big go" data-nr="one"' + (me.busy ? ' disabled' : '') + '>' + esc(E.go) + '</button>' + wtOutHtml(one) + far +
+        '<div class="exp-sub">' + undo + again + '</div></div>';
     } else if (d.phase === 'pause') {
       h += '<div class="exp-end"><h3>' + esc(fmt(E.pauseT, { n: N })) + '</h3><button type="button" class="exp-big go" data-nr="cup">' + esc(E.cup) + '</button>' + far + '<div class="exp-sub">' + undo + again + '</div></div>';
     } else if (d.phase === 'cup') {
-      var ch = W && d.cup.champ;
-      h += cupHtml(d, { attr: 'data-nr', pick: 'data-nrc', body: nrCardBody, exit: E.cupExit, near: false, hint: W ? TXT.want.cupHint : '', say: ch ? wtSay(ch.s.kind) : '', info: ch ? wtInfo(ch.s) : '', out: ch ? wtOutHtml(ch) : '', under: W ? wtPhotoHtml : null });
-      if (d.cup.champ && !W) h += '<div class="exp-sub">' + nrMap(d.cup.champ) + '</div>';
+      var ch = d.cup.champ;
+      phAsk();
+      h += cupHtml(d, { attr: 'data-nr', pick: 'data-nrc', body: phBody, exit: E.cupExit, near: false, say: ch && W ? wtSay(ch.s.kind) : '', info: ch ? wtInfo(ch.s) : '', out: ch ? wtOutHtml(ch) : '', under: wtPhotoHtml });
     }
     return h;
   }
@@ -7536,9 +7794,9 @@
     if (nrDrag || nrAnim) { nrDirty = true; return; }
     nrDirty = false;
     var T = TXT.nr;
-    $('nrIn').innerHTML = '<div class="nr-head"><button type="button" class="ichip" data-nr="close">' + chipIc('back') + esc(nr.any ? T.backAny : T.back) + '</button>' +
+    $('nrIn').innerHTML = '<div class="nr-head"><button type="button" class="ichip" data-nr="close">' + chipIc('back') + esc(T.back) + '</button>' +
       '<div class="nr-title">' + esc(nr.want ? nr.want.kinds.join('・') : nr.any ? T.titleAny : fmt(T.title, { menu: nr.menu })) + '</div><button type="button" class="ichip home" data-nr="home">' + esc(T.home) + '</button></div>' +
-      '<div class="nr-body" id="nrBody"><div class="exp-wrap nr-wrap">' + nrBodyHtml() + '</div></div>' + (nr.saving ? '<div class="nr-saving"><span role="status">' + esc(T.saving) + '</span></div>' : '');
+      '<div class="nr-body" id="nrBody"><div class="exp-wrap nr-wrap">' + nrBodyHtml() + '</div></div>';
     nrFit();
     var c = nr.d && nr.d.phase === 'cup' && nr.d.cup;
     fxCup($('nrIn'), c ? 'nr|' + nr.d.key + '|' + c.round + '|' + c.game + '|' + (c.champ ? 'C' : '') : '', !!c && c.round === '決賽', !!(c && c.champ));
@@ -7575,7 +7833,10 @@
     if (k === 'retry') return nr.pos || nr.areaId ? nrSearch() : (nr.stage = 'locating', nrRender(), nrLocate());
     if (k === 'areasRetry') { nr.areas = null; return nrAreas(nr.why); }
     if (k === 'far') return nrFar();
+    if (k === 'kind') return nrKind(b.getAttribute('data-k'));
     if (!d || nrAnim) return;
+    if (k === 'farOk') { nr.stage = 'deck'; nrRender(); if (nr.want) wtLog(); return; }
+    if (k === 'w10') return nrW10();
     if (b.hasAttribute('data-nrc')) {
       if (d.phase !== 'cup' || d.cup.champ) return;
       expCupPick(d.cup, Number(b.getAttribute('data-nrc')));
@@ -8553,9 +8814,9 @@
   }
   /** 지금 地區(圓山 ▾): 누르면 그 자리에서 고르는 작은 목록. 위치 권한은 묻지 않는다 */
   function rdAreaBtn() {
-    var a = areaNow();
-    return '<span class="rd-popw"><button type="button" class="exp-bd rd-area" data-rd="area" aria-haspopup="true" aria-expanded="' + (rdPop === 'area') + '" aria-label="' + esc(fmt(TXT.rec.areaAria, { a: a })) + '">' + chipIc('pin') + '<span>' + esc(coachOn() && a === AREA_TXT.all ? AREA_TXT.first : a) + '</span>' +
-      (state.recOld && !state.recLoadErr ? '<small>' + esc(TXT.home.stale) + '</small>' : '') + chipIc('down') + '</button>' + (rdPop === 'area' ? areaPopHtml() : '') + '</span>';
+    var at = recPlace(), a = at ? at.name : areaNow();
+    return '<span class="rd-popw rd-at"><button type="button" class="exp-bd rd-area" data-rd="area" aria-haspopup="true" aria-expanded="' + (rdPop === 'area') + '" aria-label="' + esc(fmt(TXT.rec.areaAria, { a: a })) + '">' + chipIc('pin') + '<span>' + esc(coachOn() && a === AREA_TXT.all ? AREA_TXT.first : a) + '</span>' +
+      (state.recOld && !state.recLoadErr ? '<small>' + esc(TXT.home.stale) + '</small>' : '') + chipIc('down') + '</button>' + (at ? '<button type="button" class="exp-bd rd-area rd-mine" data-rd="areaMine">' + chipIc('back') + esc(TXT.rec.areaMine) + '</button>' : '') + (rdPop === 'area' ? areaPopHtml() : '') + '</span>';
   }
   /** 카드 오른쪽 위: 몇 번째 + ⋯(地圖·考慮) */
   function rdMoreBtn(it, d) {
@@ -8640,6 +8901,7 @@
   function rdClick(b) {
     var d = rd, L = rdList(), k = b.getAttribute('data-rd');
     if (rdAnim) return;
+    if (k === 'areaMine') { rdPop = ''; recMine(); return; }
     if (k === 'area' || k === 'price' || k === 'menu') { rdPop = rdPop === k ? '' : k; if (rdPop === 'area') areaPopLoad(); rdRedraw(); return; }
     if (k === 'areaSet') { areaPick(b.getAttribute('data-id')); return; }
     if (k === 'fb') { rdPop = ''; rdRedraw(); openFeedback(); return; }
@@ -8900,6 +9162,7 @@
   var RC_KINDS = [['自己煮', 'stir_fry'], ['家裡帶的', 'home_food'], ['麵', 'dry_noodle'], ['飯', 'braised_pork_rice'], ['便當', 'bento'], ['漢堡', 'burger'], ['披薩', 'pizza'], ['咖哩', 'curry_rice'], ['火鍋', 'hot_pot'], ['水餃', 'dumplings'], ['炸雞', 'fried_chicken'], ['輕食', 'sandwich'], ['壽司', 'sushi'], ['點心', 'dessert']];
   // 서버·옛 저장본에 세부(prevMeal.subs)가 없을 때만 쓰는 기본 세부
   var RC_SUBS = { '麵': ['湯麵', '乾麵', '炒麵', '拉麵', '義大利麵', '冬粉'], '飯': ['滷肉飯', '炒飯', '丼飯', '燴飯'] };
+  var rcAsked = false;   // 이번에 연 동안 앞 끼니를 물었음: 훈장·레벨 창을 이어서 띄우지 않는다
   var rcHush = '';       // 想吃什麼·附近的店에서 정한 뒤에는 이 끼니를 묻지 않는다. 앱을 새로 열면 풀림
   var rc = rcNew(''), rcTill = 0, rcEat = false, rcDown = false, rcWait = false;
   var rcChain = false;   // 세부 버튼을 막 닫음: 이어지는 연타가 밑의 더미·목록에 닿지 않게
@@ -8977,7 +9240,7 @@
     if (kindNow() === 'pick' && (nr || wt.sel.length || wt.pop) && !rc.sw) return false;   // 이미 고르기 시작했으면 늦게 온 기록 카드가 끼어들지 않는다
     var d = kindNow() === 'pick' ? null : kindNow() === 'rec' ? rd : expShow(e) && expDeck && expDeck.key === expKey(e) ? expDeck : null;
     if (d && (d.sub ||d.phase !== 'deck' || (d.order > 0 && !rc.sw))) return false;
-    rc.on = true; rc.grid = !rc.pm.champ; rcLock(RC_IN_MS);
+    rc.on = rcAsked = true; rc.grid = !rc.pm.champ; rcLock(RC_IN_MS);
     return true;
   }
   /** 화면에 남은 카드가 지금 끼니의 것이 아님 */
@@ -8987,7 +9250,7 @@
   function rcLock(ms) { rcTill = Math.max(rcTill, performance.now() + ms); }
   var boxChain = false;   // 카드 종류를 바꾼 뒤 이어지는 연타도 계속 버림
   function boxDown(ev) {
-    rcEat = performance.now() < rcTill;
+    rcEat = Math.min(performance.now(), ev.timeStamp || Infinity) < rcTill;   // timeStamp: 화면이 바빠 늦게 전해진 누름은 누른 때로 가린다
     if (rcEat) { if (rc.on || rcChain || boxChain) rcLock(RC_TAP_MS); ev.stopPropagation(); return; }   // 계속 연타하는 동안은 칸이 안 눌리게 이어서 막음
     rcDown = true; rcChain = boxChain = false;
   }
@@ -9556,7 +9819,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.26-c';
+  var APP_VERSION = '2026.12.26-d';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -9628,12 +9891,14 @@
     $('setSfx').addEventListener('change', function () { try { if (this.checked) localStorage.setItem(FX_SFX_KEY, '1'); else localStorage.removeItem(FX_SFX_KEY); } catch (e) {} if (this.checked) fxSfx('like'); });
   })();
 
-  // @wel-begin 로그인 안 한 사람의 첫 화면(v2 블록 31). 맛보기 카드는 메모리에만 있고 서버·기기 어디에도 남기지 않는다.
+  // @wel-begin 로그인 안 한 사람의 첫 화면(v2 블록 31)과 가입 전 한 판(블록 37, PRD D36): 종류 → 동네 → 진짜 가게 한 곳 → 地圖.
+  // 서버에는 아무것도 안 남고(guestPack은 읽기만), 이 기기에는 정한 가게 하나만 WEL_PICK_KEY로 남겨 가입하면 그대로 기록한다.
   // SEEN = 이 기기에서 로그인한 적 있음(로그아웃해도 남음) → 소개 대신 로그인 창. NEW = 방금 가입한 기기에서 안내 글을 보일 남은 장수
   var SEEN_KEY = 'ttwhat.seen', NEW_KEY = 'ttwhat.new', COACH_N = 3;
   // 첫 그림을 <head>에서 미리 청하지 말 것: 느린 통신에서 큰 HTML과 다퉈 첫 화면이 0.26초 늦어졌다(2026-12-25 실측)
-  var WEL_DEMO = ['beef_noodle', 'sushi', 'hot_pot', 'curry_rice', 'dumplings', 'bento'];
-  var wel = null;  // {kind: 초대 종류, back: 이어 할 손님 판, i, pick, by, label, over}
+  var WEL_KINDS = ['飯', '麵', '拉麵', '小吃', '火鍋', '壽司', '居酒屋', '咖啡'], WEL_PICK_KEY = 'ttwhat.welPick';
+  var WEL_AREAS = [['ximending', '西門町'], ['zhongshan', '中山'], ['dongqu', '東區'], ['dongmen', '東門'], ['yuanshan', '圓山'], ['shipai', '石牌'], ['mingde', '明德'], ['zhishan', '芝山'], ['tianmu', '天母'], ['sanchong', '三重'], ['zhonghe', '中和']].map(function (x) { return { id: x[0], name: x[1] }; });   // 서버 답이 오기 전에 그릴 목록
+  var wel = null;  // {kind: 초대 종류, back: 이어 할 손님 판, step: kind|area|wait|card|none|err|done, k: 음식 종류, a: 동네, r: 찾은 답, i, by, label, over}
   /** 토큰이 없을 때 여는 창: 하던 손님 판·초대 링크 > 로그인한 적 있음 > 소개 */
   function idOpen() {
     if (wel) return;
@@ -9644,9 +9909,12 @@
     if (!k && !back && w) claimOpen(w);
   }
   function welOpen(kind, back) {
-    var me = wel = { kind: kind, back: back, i: Math.floor(Math.random() * WEL_DEMO.length), pick: false, by: '', label: '', over: '' };
+    var me = wel = { kind: kind, back: back, step: 'kind', k: '', a: null, r: null, i: 0, areas: WEL_AREAS, dev: Math.random().toString(36).slice(2, 12), by: '', label: '', over: '' };
     welDraw(); $('welcome').classList.add('on'); $('welcome').scrollTop = 0;
-    if (!kind) return;
+    if (!kind) {
+      if (!back) api.withSuccessHandler(function (r) { if (wel !== me || !r || !Array.isArray(r.areas) || !r.areas.length) return; me.areas = r.areas; if (me.step === 'area') welDraw(); }).withFailureHandler(function () {}).guestPack({});
+      return;
+    }
     api.withSuccessHandler(function (r) {
       if (wel !== me || !r) return;
       me.by = r.by || ''; me.label = r.label || ''; me.over = r.over || '';
@@ -9671,22 +9939,68 @@
         (w.back ? '' : '<p class="wel-p">' + esc(w.kind === 'crowd' ? I.crowd : I.duo) + '</p>') +
         big('guest', w.back ? TXT.duo.gst.resume : I.guest) + '<button type="button" class="wel-login" data-wel="login">' + esc(I.login) + '</button>';
     } else {
-      var id = WEL_DEMO[w.i], nm = TXT.dex.names[id];
-      h += (w.over ? '<p class="wel-t" role="status">' + esc(w.over) + '</p>' : '') + '<p class="wel-p">' + esc(W.p) + '</p>' +
-        '<div class="wel-card">' + expPhoto({ menu: nm, pic: id }) + '<div class="exp-menu" role="status">' + esc(w.pick ? fmt(W.picked, { menu: nm }) : nm) + '</div><p>' + esc(w.pick ? W.pickedP : W.demo) + '</p>' +
-        '<div class="wel-try"><button type="button" data-wel="next">' + esc(W.next) + '</button>' + (w.pick ? '' : '<button type="button" class="go" data-wel="go">' + esc(W.go) + '</button>') + '</div></div>' +
-        big('signup', W.signup) + '<button type="button" class="wel-login" data-wel="login">' + esc(W.login) + '</button>';
+      h += (w.over ? '<p class="wel-t" role="status">' + esc(w.over) + '</p>' : '') + (w.step === 'kind' || w.step === 'area' ? '<p class="wel-p">' + esc(W.p) + '</p>' : '') + '<div class="wel-card">' + welStep(w) + '</div>' +
+        (w.step === 'done' ? big('signup', W.signupKeep) : '<button type="button" class="wel-login" data-wel="signup">' + esc(W.signup) + '</button>') + '<button type="button" class="wel-login" data-wel="login">' + esc(W.login) + '</button>';
     }
     $('welIn').innerHTML = h;
   }
+  function welStep(w) {
+    var W = TXT.wel, T = TXT.want, s = welShop(w), back = '<button type="button" data-wel="' + (w.step === 'area' ? 'kind' : 'area') + '">' + esc(w.step === 'area' ? T.reKind : W.reArea) + '</button>';
+    if (w.step === 'kind') return '<h2>' + esc(W.q1) + '</h2><div class="wel-ks">' + WEL_KINDS.map(function (k) {
+      var p = wtPic(k); return '<button type="button" data-wel-k="' + esc(k) + '"><img src="' + esc(p.img || picSrc(p.pic, true)) + '" alt="" decoding="async">' + esc(k) + '</button>';
+    }).join('') + '</div>';
+    if (w.step === 'area') return '<h2>' + esc(fmt(W.q2, { k: w.k })) + '</h2><div class="wel-as">' + w.areas.map(function (a) { return '<button type="button" data-wel-a="' + esc(a.id) + '">' + esc(a.name) + '</button>'; }).join('') + '</div><div class="wel-try">' + back + '</div>';
+    if (w.step === 'wait') return '<div class="wel-w" role="status">' + MASCOT.svg('base', { size: 80, anim: true }) + '<h2>' + esc(TXT.nr.loading) + '</h2></div>';
+    if (w.step === 'err') return '<h2>' + esc(w.msg) + '</h2><div class="wel-try"><button type="button" class="go" data-wel="retry">' + esc(TXT.nr.retry) + '</button>' + back + '</div>';
+    if (w.step === 'none') return '<h2>' + esc(fmt(W.none, { a: w.a.name, k: w.k })) + '</h2>' + (w.r.other.length ? '<p>' + esc(T.otherP) + '</p><div class="wel-as one">' + w.r.other.map(function (x) { return '<button type="button" data-wel-k="' + esc(x.k) + '">' + esc(fmt(T.other, { k: x.k, n: nrWalk(x.dist) })) + '</button>'; }).join('') + '</div>' : '') + '<div class="wel-try">' + back + '</div>';
+    var it = Object.assign({ menu: s.name, type: '', s: s }, wtPic(s.kind, s.name)), done = w.step === 'done';
+    return expPhoto(it, '<b class="wt-k">' + esc(s.kind) + '</b>' + wtCardPh(it)) + '<div class="exp-txt wt-x"><div class="exp-menu" role="status">' + esc(done ? fmt(W.picked, { menu: s.name }) : s.name) + '</div>' + wtRows(s, fmt(T.from, { a: w.a.name, n: nrWalk(s.dist) }), wtHour(s)) + '</div>' +
+      (done ? '<div class="wt-out"><a class="nr-map" href="' + esc(safeUrl(s.map)) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(TXT.nr.map) + '</a><a class="line" href="' + esc(wtLineUrl(it)) + '" target="_blank" rel="noopener">' + chipIc('share') + esc(T.line) + '</a></div><p>' + esc(W.pickedP) + '</p><div class="wel-try"><button type="button" data-wel="area">' + esc(W.again) + '</button></div>'
+        : '<div class="wel-try">' + (w.r.shops.length > 1 ? '<button type="button" data-wel="next">' + esc(W.next) + '</button>' : back) + '<button type="button" class="go" data-wel="go">' + esc(W.go) + '</button></div>');
+  }
+  function welShop(w) { return w.r && w.r.shops[w.i % (w.r.shops.length || 1)]; }
+  function welFind() {
+    var me = wel, k = me.k, a = me.a, g = me.g = (me.g || 0) + 1;
+    function got(pk) { me.pk = { id: a.id, at: pk.at, d: pk.d }; me.r = wtLocal(pk, [k], true); me.i = 0; me.step = me.r.shops.length ? 'card' : 'none'; welDraw(); }
+    if (me.pk && me.pk.id === a.id && Date.now() - me.pk.at < WT_PACK_MS) { got(me.pk); return; }
+    me.step = 'wait'; welDraw();
+    api.withSuccessHandler(function (r) { if (wel === me && me.g === g) { if (r && Array.isArray(r.open)) got({ at: Date.now(), d: r }); else { me.step = 'err'; me.msg = TXT.nr.fail; welDraw(); } } })
+      .withFailureHandler(function (e) { if (wel !== me || me.g !== g) return; me.step = 'err'; me.msg = (e && e.message) || TXT.nr.fail; welDraw(); }).guestPack({ areaId: a.id, dev: me.dev });
+  }
+  function welKeep(w) {
+    var s = welShop(w);
+    lsSet(WEL_PICK_KEY, JSON.stringify({ id: s.id, kind: s.kind, menu: s.name, map: s.map, a: w.a, at: Date.now(), rid: recRid() }));
+  }
+  /** 가입이 끝난 직후: 방금 정한 가게를 그대로 기록하고 동네도 이어 준다. 같은 번호(rid)라 가입을 두 번 눌러도 1행. 있던 계정으로 들어오면 버린다 */
+  function welPickGo(made) {
+    var x = null;
+    try { x = JSON.parse(lsGet(WEL_PICK_KEY) || 'null'); localStorage.removeItem(WEL_PICK_KEY); } catch (e) {}
+    if (!made || !x || !x.id || !x.rid || !(Date.now() - x.at < REC_KEEP_MS)) return;
+    lvQuiet = true;
+    if (x.a) wtPlaceSet(x.a.id, x.a.name);
+    wtPickedPut(x.menu, x.map);
+    nrPut({ menu: x.menu, map: x.map, ps: Object.assign(psSolo(x.menu), { isShop: true, map: x.map }) }, { id: x.id, kind: x.kind, menu: x.menu, late: true, ask: true }, x.at, x.rid, null, false);
+    recPump();
+  }
   $('welcome').addEventListener('click', function (ev) {
+    var c = ev.target.closest('[data-wel-k],[data-wel-a]');
+    if (c && wel) {
+      if (c.hasAttribute('data-wel-k')) { wel.k = c.getAttribute('data-wel-k'); if (wel.a) welFind(); else { wel.step = 'area'; welDraw(); } }
+      else { wel.a = wel.areas.filter(function (a) { return a.id === c.getAttribute('data-wel-a'); })[0]; if (wel.a) welFind(); }
+      return;
+    }
     var b = ev.target.closest('[data-wel]'), k = b && b.getAttribute('data-wel');
     if (!k || !wel) return;
-    if (wel.keep && (k === 'signup' || k === 'login')) { var c = k === 'login' ? wel.keep : ''; if (wel.kind === 'crowd') pendingCrowd = c; else pendingDuo = c; }
+    if (wel.keep && (k === 'signup' || k === 'login')) { var kc = k === 'login' ? wel.keep : ''; if (wel.kind === 'crowd') pendingCrowd = kc; else pendingDuo = kc; }
     if (k === 'signup') claimOpen('');
     else if (k === 'login') loginOpen();
     else if (k === 'guest') gstOpenNick();
-    else { if (k === 'next') { wel.i = (wel.i + 1) % WEL_DEMO.length; wel.pick = false; } else wel.pick = true; welDraw(); }
+    else if (k === 'retry') welFind();
+    else if (k === 'next') { wel.i++; welDraw(); }
+    else if (k === 'go') { welKeep(wel); wel.step = 'done'; welDraw(); }
+    else if (k === 'kind') { wel.a = null; wel.step = 'kind'; welDraw(); }
+    else if (k === 'area') { wel.step = 'area'; welDraw(); }
+    $('welcome').scrollTop = 0;
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-idx]'), function (b) { b.addEventListener('click', function () { $(b.getAttribute('data-idx')).style.display = 'none'; }); });
   function loginOpen() {
@@ -9714,7 +10028,7 @@
     try { if (made) localStorage.setItem(NEW_KEY, String(COACH_N)); else localStorage.removeItem(NEW_KEY); } catch (e) {}
     var cb = pendingBootstrapCb; pendingBootstrapCb = null;
     gstSave(null); $('guestModal').style.display = 'none'; welClose();
-    userWipe(); applyIdentity(me.token, me);
+    userWipe(); applyIdentity(me.token, me); welPickGo(made);
     if (me.first) firstEarly = { tk: me.token, price: '', p: Promise.resolve({ ok: true, data: me.first }) };
     fstPaint(me.token);
     if (cb) cb(); else fetchBoot('');
