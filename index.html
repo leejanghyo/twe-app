@@ -4921,7 +4921,11 @@
   var WT_PICKED_KEY = 'ttwhat.wantPicked';
   /** fail = 서버가 거절한 기록 {p, at, rid}: [再記一次]가 그대로 다시 보낸다(좌표·주소는 들어 있지 않음) */
   /** 그 끼니에 정한 것이 되돌려졌거나 안 적혔으면 정한 창과 「今天選了」도 거둔다. at = 'yyyy-MM-dd|午' */
-  function wtUnpick(date, slot) { var x = wtPickedGet(); if (!x || x.at !== date + '|' + slot) return; if (cel && cel.hold) closeCel(); wtPickedPut(); wtRedraw(); }
+  function wtUnpick(date, slot) {
+    var at = date + '|' + slot, x = wtPickedGet();
+    if (cel && cel.ps && cel.ps.at === at) closeCel();   // 집밥류는 지도가 없어 아래 표시 없이 창만 있다
+    if (x && x.at === at) { wtPickedPut(); wtRedraw(); }
+  }
   function wtPickedPut(menu, map, fail, at) { try { if (map) localStorage.setItem(WT_PICKED_KEY, JSON.stringify({ u: hash_(token || ''), d: todayLocal_(), k: rcNowK(), m: menu, l: map, f: fail || undefined, at: at || undefined })); else localStorage.removeItem(WT_PICKED_KEY); } catch (e) {} }
   function wtPickedGet() {
     var x = null;
@@ -9850,7 +9854,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.26-g';
+  var APP_VERSION = '2026.12.26-h';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
