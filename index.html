@@ -3782,7 +3782,7 @@
       lvQuiet = true; rcHush = rcNowK(); L = null;
       if (!ps.map && picKind(pid) !== 'home') ps.map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(menu);
       if (!ps.line) ps.line = 'https://line.me/R/share?text=' + encodeURIComponent(fmt(TXT.want.lineMenu, { menu: menu, url: ps.map || '' }).trim());
-      wtPickedPut(menu, ps.map);
+      wtPickedPut(menu, ps.map, 0, ps.at);
     }
     o.innerHTML = '<div class="cel-cf" aria-hidden="true">' + cf + '</div><div class="cel-box" role="status" aria-live="polite">' + (solo || (ps && ps.map) ? '<button type="button" class="cel-x" aria-label="' + esc(INSTALL_TXT.close) + '">' + chipIc('x') + '</button>' : '') + '<div class="cel-pic">' + expPhoto({ menu: menu, pic: pid, img: ps && ps.img }) + MASCOT.svg('happy', { size: 56 }) + '</div>' +
       '<div class="cel-t">' + esc(fmt(TXT.cel.t, { menu: menu })) + '</div><div class="cel-p">' + esc(say[Math.floor(Math.random() * say.length)]) + '</div>' +
@@ -4920,7 +4920,9 @@
   // 가게로 정한 오늘 한 곳(이 폰에만, 가게 이름과 지도 주소뿐). 정한 창을 닫은 뒤에도 길을 다시 찾게
   var WT_PICKED_KEY = 'ttwhat.wantPicked';
   /** fail = 서버가 거절한 기록 {p, at, rid}: [再記一次]가 그대로 다시 보낸다(좌표·주소는 들어 있지 않음) */
-  function wtPickedPut(menu, map, fail) { try { if (map) localStorage.setItem(WT_PICKED_KEY, JSON.stringify({ u: hash_(token || ''), d: todayLocal_(), k: rcNowK(), m: menu, l: map, f: fail || undefined })); else localStorage.removeItem(WT_PICKED_KEY); } catch (e) {} }
+  /** 그 끼니에 정한 것이 되돌려졌거나 안 적혔으면 정한 창과 「今天選了」도 거둔다. at = 'yyyy-MM-dd|午' */
+  function wtUnpick(date, slot) { var x = wtPickedGet(); if (!x || x.at !== date + '|' + slot) return; if (cel && cel.hold) closeCel(); wtPickedPut(); wtRedraw(); }
+  function wtPickedPut(menu, map, fail, at) { try { if (map) localStorage.setItem(WT_PICKED_KEY, JSON.stringify({ u: hash_(token || ''), d: todayLocal_(), k: rcNowK(), m: menu, l: map, f: fail || undefined, at: at || undefined })); else localStorage.removeItem(WT_PICKED_KEY); } catch (e) {} }
   function wtPickedGet() {
     var x = null;
     try { x = JSON.parse(localStorage.getItem(WT_PICKED_KEY) || 'null'); } catch (e) {}
@@ -6991,7 +6993,7 @@
   function againUndo(u) {
     function shut() { if (expUbar === u) { u.want = false; expUbarHide(); } refreshBoot(true); }
     u.want = true; expUbarDraw(); hadDrop(u.date, u.slot);
-    api.withSuccessHandler(function (r) { if (r && r.lv) applyLevel(r.lv, false); toast(TXT.rc.undone); shut(); })
+    api.withSuccessHandler(function (r) { if (r && r.lv) applyLevel(r.lv, false); wtUnpick(u.date, u.slot); toast(TXT.rc.undone); shut(); })
       .withFailureHandler(function (er) { toast((er && er.message) || TXT.exp.fail, true); shut(); })
       .mealUndo({ token: token, rid: u.again });
   }
@@ -7023,7 +7025,7 @@
     if (snap && !ag) expSnapPut(e, snap);
     coachUse(COACH_N); decMapPut(e, menu, shop && shop.r && shop.r.link);
     boxChain = true; rcLock(RC_ACC_MS);  // 서버 답이 오면 같은 자리에 다음 끼니 더미가 바로 떠서, 이어진 연타가 그 첫 카드까지 기록하던 것을 막음
-    expBusy = true; e.done = true; expUbarShow(menu, e.date, e.slot); renderExp(); celebrate(menu, expPs(menu, shop));
+    expBusy = true; e.done = true; expUbarShow(menu, e.date, e.slot); renderExp(); celebrate(menu, expPs(menu, shop, e));
     var shown = ag ? 0 : lvGuessFill();   // 바꾸기는 경험치가 거의 안 늘어 예상하지 않음
     function mine() { return expUbar && expUbar.date === e.date && expUbar.slot === e.slot; }
     function go() {
@@ -7161,8 +7163,9 @@
   }
   /** 「✓ ○○ [復原]」 막대. 6초는 서버가 기록을 받은 뒤부터 센다(받기까지 10초 넘게 걸릴 때가 있음 — 12-03 캡처). 받기 전에 누르면 받은 뒤 바로 復原 */
   /** 결과 카드 데이터 + 그 카드의 類型·推薦 가게 여부(도감 그림 맞추기용, 공유 카드에는 안 그림) */
-  function expPs(menu, shop) {
+  function expPs(menu, shop, e) {
     var p = psSolo(menu), L = (state.exp && state.exp.list) || [];
+    if (e) p.at = e.date + '|' + e.slot;
     if (shop) { p.type = shop.type || ''; p.isShop = true; p.map = safeUrl(shop.r && shop.r.link); return p; }
     for (var i = 0; i < L.length; i++) if (L[i].menu === menu) { p.type = L[i].type || ''; p.isShop = L[i].source === '推薦'; break; }
     return p;
@@ -8818,7 +8821,7 @@
   function rdMark() { return rd ? [rd.key, rd.order, rd.phase].join('|') : ''; }
   /** 復原·改一下: 그 끼니를 추천에서 골랐으면 고르기 직전 더미로. 그 사이 더 넘겼거나 목록이 바뀌었으면 지금 더미를 그대로 둔다 */
   function rdUndo(date, slot) {
-    var b = rdBack; rdBack = null;
+    var b = rdBack; rdBack = null; wtUnpick(date, slot);
     if (!b || b.tk !== token || b.date !== date || b.slot !== slot || b.key !== state.recKey || b.mark !== rdMark()) return;
     state.recommended = b.list; state.recPage = b.page; rd = b.rd;
     cacheWrite(); rcLock(RC_IN_MS); rdRedraw();
@@ -9847,7 +9850,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.26-f';
+  var APP_VERSION = '2026.12.26-g';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
