@@ -134,8 +134,9 @@
     .wt-t small { margin-left: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
     .wt-g { display: grid; grid-template-columns: 18px 1fr; gap: 6px; margin-top: 6px; }
     .wt-gl { writing-mode: vertical-rl; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--line); color: var(--ink); font-size: 12px; font-weight: 800; letter-spacing: 2px; }
-    .wt-cs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-    .wt-c { position: relative; height: var(--wt-h, 62px); min-width: 0; padding: 0 2px 3px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; font-size: 13px; font-weight: 800; line-height: 1.2; white-space: nowrap; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; cursor: pointer; touch-action: manipulation; }
+    .wt-cs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    @media (max-width: 374px) { .wt-cs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px 6px; } .wt-t { margin-top: 2px; } .wt-g { margin-top: 4px; } }
+    .wt-c { position: relative; height: var(--wt-h, 62px); min-width: 0; padding: 0 0 3px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; font-size: 13px; font-weight: 800; line-height: 1.2; white-space: nowrap; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; cursor: pointer; touch-action: manipulation; }
     .wt-c img { flex: 1; min-height: 0; max-width: 92%; object-fit: contain; pointer-events: none; }
     .wt-c.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
     .wt-c.on::after { content: '✓'; position: absolute; right: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; line-height: 20px; text-align: center; }
@@ -4722,10 +4723,10 @@
   }
   // @want-begin 想吃什麼(v2 블록 34): 첫 화면에서 종류 1~3개와 장소를 고르면 @near 덮개(nr.want)가 그 종류의 가게만 섞어 보인다.
   // 종류 칸·동네는 WT_SEED → 기기 저장본 → getBootstrap의 want 차례로 덮어, 서버를 안 기다리고 그린다. 장소는 동네 이름만 기억하고 좌표는 어디에도 두지 않는다.
-  var WT_SEED = [['飯', '吃飽', 'braised_pork_rice'], ['麵', '吃飽', 'beef_noodle'], ['咖哩', '吃飽', 'curry_rice'], ['火鍋', '吃飽', 'hot_pot'], ['燒肉', '吃飽', 'bbq'], ['壽司', '吃飽', 'sushi'], ['韓式', '吃飽', 'korean'], ['漢堡', '吃飽', 'burger'],
-    ['熱炒', '喝一杯', 'stir_fry'], ['居酒屋', '喝一杯', 'izakaya'], ['酒吧', '喝一杯', 'ic:bar'], ['咖啡', '坐一下', 'cafe'], ['早午餐', '坐一下', 'brunch'], ['甜點', '坐一下', 'dessert'], ['義大利麵', '坐一下', 'pasta']];
-  var WT_ALT = { '飯': ['braised_pork_rice', 'bento', 'donburi', 'fried_rice', 'teishoku'], '麵': ['beef_noodle', 'ramen', 'udon', 'dry_noodle', 'pho'] };   // 이름으로 이 안의 그림이 맞을 때만 바꿔 씀
-  var WT_KEY = 'ttwhat.want', WT_PL_KEY = 'ttwhat.wantPlace', WT_PICK_MAX = 3, WT_TXT_MIN = 122, WT_NEAR_M = 1000, WT_H = [48, 112], wtMem = null, wt = wtNew('');
+  var WT_SEED = [['飯', '吃飽', 'braised_pork_rice'], ['麵', '吃飽', 'beef_noodle'], ['拉麵', '吃飽', 'ramen'], ['小吃', '吃飽', 'xiaochi'], ['台菜', '吃飽', 'goose'], ['咖哩', '吃飽', 'curry_rice'], ['火鍋', '吃飽', 'hot_pot'], ['燒肉', '吃飽', 'bbq'], ['壽司', '吃飽', 'sushi'], ['韓式', '吃飽', 'korean'], ['泰式', '吃飽', 'thai'], ['漢堡', '吃飽', 'burger'], ['義大利麵', '吃飽', 'pasta'],
+    ['熱炒', '喝一杯', 'stir_fry'], ['居酒屋', '喝一杯', 'izakaya'], ['酒吧', '喝一杯', 'ic:bar'], ['餐酒館', '喝一杯', 'seafood'], ['咖啡', '坐一下', 'cafe'], ['早午餐', '坐一下', 'brunch'], ['甜點', '坐一下', 'dessert']];
+  var WT_ALT = { '飯': ['braised_pork_rice', 'bento', 'donburi', 'fried_rice', 'teishoku'], '麵': ['beef_noodle', 'udon', 'dry_noodle', 'pho'] };   // 이름으로 이 안의 그림이 맞을 때만 바꿔 씀
+  var WT_KEY = 'ttwhat.want', WT_PL_KEY = 'ttwhat.wantPlace', WT_PICK_MAX = 3, WT_TXT_MIN = 122, WT_NEAR_M = 1000, WT_H = [44, 112], wtMem = null, wt = wtNew('');
   function wtNew(tk) { return { tk: tk, sel: [], pop: false, go: false, asked: false }; }
   function wtData() {
     if (!wtMem) {
@@ -4800,7 +4801,7 @@
   function wtFit() {
     var b = $('pickBox'), act = b.querySelector('.wt-act'), c = b.querySelector('.wt-c'), rows = 0;
     if (!act || !c || !act.offsetParent) return;
-    Array.prototype.forEach.call(b.querySelectorAll('.wt-cs'), function (x) { rows += Math.ceil(x.children.length / 4); });
+    Array.prototype.forEach.call(b.querySelectorAll('.wt-cs'), function (x) { rows += Math.ceil(x.children.length / getComputedStyle(x).gridTemplateColumns.split(' ').length); });
     var over = act.getBoundingClientRect().bottom + $('scroller').scrollTop - (footTop() - EXP_FIT_GAP), h = Math.floor(c.offsetHeight - over / rows);
     b.style.setProperty('--wt-h', Math.max(WT_H[0], Math.min(WT_H[1], h)) + 'px');
   }
@@ -9359,7 +9360,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.25-h';
+  var APP_VERSION = '2026.12.25-i';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
