@@ -2614,7 +2614,7 @@
     },
     "instLine": {
       "t": "加到主畫面，下次打開更快",
-      "how": "怎麼做"
+      "how": "怎麼加"
     },
     "rc": {
       "champ": "{when}，最後吃了{menu}嗎？",
@@ -4968,7 +4968,7 @@
       "<ol>",
       "<li>期間：帳號存續期間；你要求刪除、或測試結束後，將於合理期間內刪除或匿名化。為防止資料遺失，我們每天建立備份並保留最近14份，較舊的備份會移至雲端硬碟垃圾桶，並依 Google 的規則於一段時間後永久刪除。已從服務中刪除的資料（包括帳號資料，以及備份當時還在進行的場次、店家距離與訪客暱稱），可能還會留在這些備份裡，直到備份刪除為止。</li>",
       "<li>地區：資料存放於 Google 提供的雲端服務（Google 試算表／Apps Script），網頁由 GitHub 提供，這些伺服器可能位於臺灣以外地區。</li>",
-      "<li>對象：營運團隊；同一飯團的成員可以看到你的暱稱與你在一起決定中的回答；「兩個人」「一群人」同一場的人可以看到你的暱稱、糰糰的打扮、進行狀態、一起選出的結果與店家距離。拿到「兩個人」「一群人」邀請連結的人，加入之前就可以看到開始的人的暱稱，以及是哪一餐。本服務使用 Google 的雲端儲存、店家搜尋與推播通知（通知內容與裝置的通知識別碼會經由 Google 與你的瀏覽器或裝置的推播服務傳送）。我們不會出售你的個人資料，也不會提供給第三方作為廣告用途。除了上述情形與依法令要求，不會提供給其他第三方。</li>",
+      "<li>對象：營運團隊；同一飯團的成員可以看到你的暱稱與你在一起決定中的回答；「兩個人」「一群人」同一場的人可以看到你的暱稱、糰糰的打扮、進行狀態、一起選出的結果與店家距離。收到「兩個人」「一群人」邀請連結的人，加入之前就可以看到開始的人的暱稱、這是哪一餐，以及這一場是否已結束或額滿。本服務使用 Google 的雲端儲存、店家搜尋與推播通知（通知內容與裝置的通知識別碼會經由 Google 與你的瀏覽器或裝置的推播服務傳送）。我們不會出售你的個人資料，也不會提供給第三方作為廣告用途。除了上述情形與依法令要求，不會提供給其他第三方。</li>",
       "<li>方式：以電子方式自動或人工處理、利用及保存。</li>",
       "</ol>",
       "<h3>五、你的權利</h3>",
@@ -6451,7 +6451,7 @@
   /** srv = 서버가 물은 것(이 기기가 모르던 기록): 그만두면 서버 값을 다시 받는다. at = 처음 누른 시각 */
   function againAsk(h, menu, go, srv, at) {
     if (srv) { state.had = state.had || {}; state.had[h.date + '|' + h.slot] = h; }
-    againQ.push({ h: h, menu: menu, go: go, srv: srv, at: at, tk: token });
+    againQ.push({ h: h, menu: menu, go: go, srv: srv, at: at || Date.now(), tk: token });   // 묻는 사이 끼니 시각이 넘어가도 물은 그 끼니에 적히게 누른 시각을 보낸다
     againDraw();
   }
   function againDraw() {
@@ -6487,7 +6487,7 @@
       if (state.busy) return;
       var rid = recRid(), q = JSON.parse(JSON.stringify(p));
       q.token = token; q.rid = rid; q.ask = true;
-      if (ag) { q.again = ag.again; q.seen = ag.seen; }
+      if (ag) { q.again = ag.again; q.seen = ag.seen; q.at = ag.at; }
       state.busy = true; show(); toast(TXT.toast.recorded);
       api.withSuccessHandler(function (res) {
         state.busy = false;
@@ -7096,7 +7096,7 @@
       }).withFailureHandler(function (er) {
         if (nr !== me) return;
         me.busy = false; nrRender(); toast((er && er.message) || TXT.toast.recordFail, true);
-      }).nearPick(token, { sid: me.res.sid, id: it.s.id, rid: rid, ask: true, again: ag ? ag.again : undefined, seen: ag ? ag.seen : undefined });
+      }).nearPick(token, { sid: me.res.sid, id: it.s.id, rid: rid, ask: true, again: ag ? ag.again : undefined, seen: ag ? ag.seen : undefined, at: ag ? ag.at : undefined });
     }
     if (me.from !== 'rd' && (expQ.length || expSending)) { expWait.push(go); expFlush(); } else go();
   }
