@@ -158,6 +158,9 @@
     .exp-ph .wt-k { position: absolute; left: 8px; top: 8px; z-index: 2; padding: 3px 10px; border-radius: 999px; background: var(--card); color: var(--ink); font-size: 13px; font-weight: 800; box-shadow: 0 1px 4px rgba(0,0,0,.14); }
     .exp-ph img.wt-top { position: absolute; right: 8px; top: 6px; z-index: 2; width: 54px; height: 62px; object-fit: contain; }
     .exp-ph img[src$="bar.svg"] { object-fit: contain; }
+    .wt-n { font-style: normal; }
+    .wt-r .wt-d { display: inline-block; }
+    .exp-vsc .wt-n, .exp-mini .wt-n { display: none; }
     .exp-vsc .exp-ph .wt-k, .exp-mini .exp-ph .wt-k { left: 4px; top: auto; bottom: 4px; padding: 1px 7px; font-size: 12px; }
     .exp-vsc .exp-ph img.wt-top, .exp-mini .exp-ph img.wt-top { right: 2px; top: 2px; width: 34px; height: 39px; }
     .seg.kind-seg.wt-seg { flex: none; }
@@ -298,7 +301,9 @@
     #nrIn .exp-wrap { margin-bottom: 0; }
     /* 첫 화면으로 가는 버튼: 自己決定과 같은 주황 */
     .ichip.home, .pg-back.txt[data-back="home"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .nr-src { text-align: center; font-size: 12.5px; color: var(--muted); margin: 0 0 6px; }
+    .nr-saving { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.18); pointer-events: none; }   /* 서버 답까지 2~7초: 눌린 줄 알게 한다. 뒤로 가기는 눌리게 둠 */
+    .nr-saving span { background: var(--card); color: var(--ink); border: 2px solid var(--accent); border-radius: 999px; padding: 12px 22px; font-size: 17px; font-weight: 800; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+    .nr-src { text-align: center; font-size: 13.5px; color: var(--muted); margin: 0 0 6px; }
     .nr-cap { max-width: 320px; margin: 0 auto 8px; padding: 8px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--ink); font-size: 14px; font-weight: 700; text-align: center; }
     .nr-p { color: var(--muted); font-size: 14px; }
     .nr-areas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
@@ -762,6 +767,7 @@
     .exp-vsc .exp-ph span, .exp-mini .exp-ph span { font-size: 50px; }
     .exp-vsc .exp-menu { font-size: 21px; text-align: left; }
     .exp-vsc .exp-src { text-align: left; }
+    #nrIn .exp-src { font-size: 13.5px; line-height: 1.3; color: var(--ink); }
     .exp-mini { display: flex; align-items: center; gap: 14px; text-align: left; margin: 10px 0 2px; }
     /* 글자 칸이 사진·♡ 옆에서 한 글자 폭까지 줄지 않게(가게 이름이 세로로 찌그러지던 것): 남는 폭을 다 쓰고 이름은 2줄까지 */
     .exp-mini .exp-txt { flex: 1 1 0; min-width: 0; padding: 0; text-align: left; }
@@ -1368,6 +1374,7 @@
     .cel-cf i { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; opacity: 0; animation: cfFall .75s ease-in forwards; }
     .cel-box { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 70px); transform: translateX(-50%); width: min(320px, calc(100vw - 32px)); box-sizing: border-box; pointer-events: auto; cursor: pointer;
       background: var(--card); color: var(--ink); border: 2px solid var(--accent); border-radius: 22px; padding: 12px 16px 14px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.22); animation: lvPop .3s ease-out; }
+    .cel-x { position: absolute; right: 4px; top: 4px; z-index: 2; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--muted); font-size: 18px; cursor: pointer; }
     .cel-box > svg { display: block; margin: 0 auto; animation: celHop .5s ease-out 1; }
     .cel-pic { position: relative; width: 168px; margin: 0 auto 2px; }
     .cel-pic .exp-ph { border-radius: 18px; }
@@ -1383,6 +1390,7 @@
     .cel-act { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
     .cel-share { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; box-sizing: border-box; border: 1.5px solid var(--accent); background: var(--card); color: var(--accent); border-radius: 999px; padding: 6px 14px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
     .cel-share.map { background: var(--accent); color: #fff; text-decoration: none; }
+    .wt-done { margin-top: 10px; }
     .exp-dec .dec-map { padding: 0; width: 44px; min-height: 44px; justify-content: center; }
     .rcp-card { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 8px 10px; margin: 4px 0 10px; }
     .rcp-card .rcp-mc { flex: 0 0 auto; display: flex; }
@@ -2205,13 +2213,15 @@
       "popP": "選地點，找附近開著的店",
       "hereP": "用現在位置（不會存起來）",
       "loading": "載入中…",
-      "few": "精選",
+      "few": "先看",
+      "picked": "今天選了",
+      "cupHint": "點比較想吃的那一家",
       "more": "看更多",
       "moreN": "看更多 +{n}",
       "moreBig": "再看 {n} 家",
-      "top": "第 {n} 名",
+      "top": "評價第 {n} 名",
       "until": "營業到 {t}",
-      "from": "離{a} {d}",
+      "from": "離{a}走路 {n} 分",
       "short": "{k}只有 {n} 家開著",
       "zero": "{k}現在沒有開著的",
       "empty": "現在附近沒有開著的{k}",
@@ -2466,6 +2476,7 @@
       "emptyT": "附近沒有找到開著的店",
       "far": "再遠一點",
       "farBusy": "找更遠的…",
+      "saving": "收到！糰糰記一下…",
       "band": "{d} 內",
       "undoFail": "沒有復原成功，可以到「食物紀錄」刪掉",
       "deckAria": "附近的店第 {i} 張，共 {n} 張。往右滑想吃，往左滑略過，往上推到底就決定",
@@ -2481,7 +2492,7 @@
       "pickArea": "改選地區",
       "fromHere": "你附近",
       "fromArea": "{a}附近",
-      "srcDb": "糰糰的店家資料",
+      "srcDb": "Google 上的評價",
       "srcLive": "Google 即時",
       "fail": "沒有成功，再試一次"
     },
@@ -3352,7 +3363,7 @@
     if (!lv) return;
     var prev = state.level;
     state.level = lv;
-    if (!fromBoot) ttUnlockCheck(prev, lv);
+    if (!fromBoot) celThen(function () { ttUnlockCheck(prev, lv); });
     if (!fromBoot && prev && typeof prev.xp === 'number') {   // 행동 직후 응답: 올라간 만큼 +N 經驗이 1초 떠오르고, 레벨이 오르면 糰糰 한마디
       var gain = typeof lv.gain === 'number' ? lv.gain : Math.max(0, lv.xp - prev.xp), bonus = lv.bonus || 0;
       var inCel = celFill(prev, lv, gain, !!shown);
@@ -3361,10 +3372,10 @@
       // 구간이 바뀌면 기존 레벨업 연출, 같은 구간 안에서 Lv만 오르면 토스트 1줄. 옛 캐시(band 없음)와는 숫자를 비교하지 않는다.
       // 서버가 up·bandUp을 주면(같은 문턱으로 전후를 계산) 그것만 믿는다 — 문턱이 바뀐 뒤(12-01) 보관분 Lv와 비교해 거짓 연출이 뜨지 않게.
       var sameKind = !!prev.band && typeof lv.up !== 'boolean';
-      if (lv.bandUp || (sameKind && lv.band > prev.band)) setTimeout(function () { showLevelUp(lv); }, inCel ? 3000 : 500);
-      else if (lv.up || (sameKind && lv.lv > prev.lv)) lvUpToast(lv, (inCel ? 2600 : 0) + (lv.quest ? 1000 + 3200 : 600));
+      if (lv.bandUp || (sameKind && lv.band > prev.band)) celThen(function () { showLevelUp(lv); }, inCel ? 3000 : 500);
+      else if (lv.up || (sameKind && lv.lv > prev.lv)) { if (cel && cel.hold) celThen(function () { lvUpToast(lv, 600); }); else lvUpToast(lv, (inCel ? 2600 : 0) + (lv.quest ? 1000 + 3200 : 600)); }
     }
-    if (!fromBoot && lv.quest) setTimeout(function () { questToast(lv.quest); }, inCel ? 3200 : 1000);   // 축하 카드와 겹치지 않게 닫힌 뒤
+    if (!fromBoot && lv.quest) celThen(function () { questToast(lv.quest); }, inCel ? 3200 : 1000);   // 축하 카드와 겹치지 않게 닫힌 뒤
     renderProf();
     if ($('lvModal').style.display === 'flex') renderLvTop();
     if (fromBoot) cacheWrite();
@@ -3584,6 +3595,7 @@
   // 새 勳章 첫 해금 한마디: 서버가 준 「아직 안 본 勳章」을 한 번 보여 주고 바로 본 것으로 기록한다(다시 안 뜸).
   function showUnlock(list) {
     if (state.unlockOpen || !list || !list.length) return;
+    if (cel && cel.hold) { cel.after.push(function () { showUnlock(list); }); return; }
     state.unlockOpen = true;
     var ids = list.map(function (b) { return b.id; });
     $('unlockBody').innerHTML = MASCOT.svg('happy', { size: 96 }) +
@@ -3665,8 +3677,8 @@
     closeCel();
     var L = state.level, cf = '', cols = ['#e4572e', '#f7b538', '#2f9e6b', '#5aa9e6', '#e87aa6'], say = TXT.cel.say, nw = dexTogether(ps) ? dexAdd(dexIdsOf(ps)) : [];
     if (!celReduce()) for (var i = 0; i < 16; i++) cf += '<i style="left:' + (4 + i * 6) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + ((i % 5) * 0.05) + 's;--dx:' + ((i % 2 ? 1 : -1) * (10 + (i % 4) * 6)) + 'px"></i>';
-    var pid = (ps && dexIdsOf(ps)[0]) || picOf(menu);   // 가게를 정했으면 그 메뉴 그림
-    o.innerHTML = '<div class="cel-cf" aria-hidden="true">' + cf + '</div><div class="cel-box" role="status" aria-live="polite"><div class="cel-pic">' + expPhoto({ menu: menu, pic: pid }) + MASCOT.svg('happy', { size: 56 }) + '</div>' +
+    var pid = (ps && (ps.face || dexIdsOf(ps)[0])) || picOf(menu);   // face: 카드에서 본 그림 그대로(이름으로 다시 고르면 다른 음식이 나온다)
+    o.innerHTML = '<div class="cel-cf" aria-hidden="true">' + cf + '</div><div class="cel-box" role="status" aria-live="polite">' + (ps && ps.map ? '<button type="button" class="cel-x" aria-label="' + esc(INSTALL_TXT.close) + '">' + chipIc('x') + '</button>' : '') + '<div class="cel-pic">' + expPhoto({ menu: menu, pic: pid }) + MASCOT.svg('happy', { size: 56 }) + '</div>' +
       '<div class="cel-t">' + esc(fmt(TXT.cel.t, { menu: menu })) + '</div><div class="cel-p">' + esc(say[Math.floor(Math.random() * say.length)]) + '</div>' +
       (nw.length ? '<div class="cel-dex">' + esc(fmt(TXT.dex.plus, { name: nw.map(dexName).join('・') })) + '</div>' : '') +
       (L ? '<div class="cel-lv"><span class="cel-lvn">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</span><span class="cel-bar"><i style="transform:scaleX(' + celPct(L.pct) + ')"></i></span><span class="cel-xp"></span></div>' : '') +
@@ -3675,16 +3687,24 @@
     stk('win', o.querySelector('.cel-box'), FX.zoom);
     fxCollect(o.querySelector('.cel-pic'), nw.length ? 8 : 6);   // 도감 새 칸이면 8개
     fxSfx('champ'); fxBuzz(30);
-    cel = { menu: menu, ps: ps || null, t: setTimeout(closeCel, L ? CEL_WAIT_MS : ps ? CEL_SHARE_MS : 3000), filled: false };
+    // 地圖가 달린 창은 길을 찾을 때까지 쓰므로 저절로 닫지 않는다. 닫힐 때까지 다른 축하·알림은 after에 줄 세움
+    var hold = !!(ps && ps.map);
+    cel = { menu: menu, ps: ps || null, hold: hold, at: Date.now(), after: [], t: hold ? 0 : setTimeout(closeCel, L ? CEL_WAIT_MS : ps ? CEL_SHARE_MS : 3000), filled: false };
     rcSync();
     return nw;
   }
   function closeCel() {
+    var q = (cel && cel.after) || [];
     if (cel) clearTimeout(cel.t);
     cel = null;
     var o = $('celOv'); if (o) { o.classList.remove('on'); o.innerHTML = ''; }
     rcSync();
+    q.forEach(function (f) { f(); });
   }
+  /** 닫을 때까지 남는 축하 창이 떠 있으면 닫힌 뒤에, 아니면 ms 뒤에 */
+  function celThen(f, ms) { if (cel && cel.hold) cel.after.push(f); else if (ms) setTimeout(f, ms); else f(); }
+  // 창 밖을 누르면 닫고 그 누름은 그대로 듣는다(뒤 화면을 막지 않음). 復原 막대는 그대로 둠
+  document.addEventListener('click', function (ev) { if (cel && cel.hold && Date.now() - cel.at > 600 && !ev.target.closest('.cel-box, #expUbar')) closeCel(); }, true);
   /** 축하 카드가 떠 있고 아직 안 채웠으면 막대를 prev → lv로 채우고 true(떠오르는 +N은 생략). 레벨이 오르면 끝까지 찬 뒤 새 Lv 막대 */
   // again = 기록 즉시(v2 블록 9): 예상값(+10)으로 이미 채운 막대를 서버 값으로 다시 맞춤
   function celFill(prev, lv, gain, again) {
@@ -3702,13 +3722,14 @@
       bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)'; lvn.textContent = fmt(TXT.lv.lvLabel, { n: lv.lv });
       void bar.offsetWidth; bar.style.transition = ''; bar.style.transform = 'scaleX(' + celPct(lv.pct) + ')';
     }, FX.bar);
+    if (me.hold) return true;
     clearTimeout(me.t); me.t = setTimeout(closeCel, Math.max(up ? 3200 : 2400, me.ps ? CEL_SHARE_MS : 0));
     return true;
   }
   $('celOv').addEventListener('click', function (ev) {
     var ps = cel && cel.ps;
     if (ev.target.closest('[data-ps]') && ps) { closeCel(); openPickShare(ps); return; }
-    if (ev.target.closest('.cel-box')) closeCel();
+    if (cel && cel.hold ? ev.target.closest('.cel-x') : ev.target.closest('.cel-box')) closeCel();
   });
   // 「처음 해 봄」: 서버가 5종류만 받는다. 이미 받은 종류·이번 실행에서 이미 보낸 종류는 다시 안 보냄.
   function firstOnce(kind) {
@@ -4737,7 +4758,7 @@
   var WT_SEED = [['飯', '吃飽', 'braised_pork_rice'], ['麵', '吃飽', 'beef_noodle'], ['拉麵', '吃飽', 'ramen'], ['小吃', '吃飽', 'xiaochi'], ['台菜', '吃飽', 'goose'], ['咖哩', '吃飽', 'curry_rice'], ['火鍋', '吃飽', 'hot_pot'], ['燒肉', '吃飽', 'bbq'], ['壽司', '吃飽', 'sushi'], ['韓式', '吃飽', 'korean'], ['泰式', '吃飽', 'thai'], ['漢堡', '吃飽', 'burger'], ['義大利麵', '吃飽', 'pasta'],
     ['熱炒', '喝一杯', 'stir_fry'], ['居酒屋', '喝一杯', 'izakaya'], ['酒吧', '喝一杯', 'ic:bar'], ['餐酒館', '喝一杯', 'seafood'], ['咖啡', '坐一下', 'cafe'], ['早午餐', '坐一下', 'brunch'], ['甜點', '坐一下', 'dessert']];
   var WT_ALT = { '飯': ['braised_pork_rice', 'bento', 'donburi', 'fried_rice', 'teishoku'], '麵': ['beef_noodle', 'udon', 'dry_noodle', 'pho'] };   // 이름으로 이 안의 그림이 맞을 때만 바꿔 씀
-  var WT_KEY = 'ttwhat.want', WT_PL_KEY = 'ttwhat.wantPlace', WT_PICK_MAX = 3, WT_TXT_MIN = 122, WT_NEAR_M = 1000, WT_H = [44, 112], wtMem = null, wt = wtNew('');
+  var WT_KEY = 'ttwhat.want', WT_PL_KEY = 'ttwhat.wantPlace', WT_PICK_MAX = 3, WT_TXT_MIN = 122, WT_H = [44, 112], wtMem = null, wt = wtNew('');
   function wtNew(tk) { return { tk: tk, sel: [], pop: false, go: false, asked: false }; }
   function wtData() {
     if (!wtMem) {
@@ -4786,8 +4807,18 @@
         var p = wtPic(k), on = wt.sel.indexOf(k) >= 0;
         return '<button type="button" class="wt-c' + (on ? ' on' : '') + '" data-wt-k="' + esc(k) + '" aria-pressed="' + on + '"><img src="' + esc(p.img || picSrc(p.pic, true)) + '" alt="" decoding="async">' + esc(k) + '</button>';
       }).join('') + '</div></div>';
-    }).join('') + '<div class="wt-act"></div>';
+    }).join('') + '<div class="wt-act"></div>' + wtPickedHtml();
     b.innerHTML = h; wtAct(); wtFit(); wtGameBack();
+  }
+  // 가게로 정한 오늘 한 곳(이 폰에만, 가게 이름과 지도 주소뿐). 정한 창을 닫은 뒤에도 길을 다시 찾게
+  var WT_PICKED_KEY = 'ttwhat.wantPicked';
+  function wtPickedPut(menu, map) { try { if (map) localStorage.setItem(WT_PICKED_KEY, JSON.stringify({ u: hash_(token || ''), d: todayLocal_(), m: menu, l: map })); else localStorage.removeItem(WT_PICKED_KEY); } catch (e) {} }
+  function wtPickedHtml() {
+    var x = null;
+    try { x = JSON.parse(localStorage.getItem(WT_PICKED_KEY) || 'null'); } catch (e) {}
+    var l = x && x.u === hash_(token || '') && x.d === todayLocal_() ? safeUrl(x.l) : '';
+    if (!l) return '';
+    return '<div class="mcard exp-dec wt-done"><span class="mc-i">' + chipIc('ok') + '</span><span class="mc-t"><span class="mc-l">' + esc(TXT.want.picked) + '</span><span class="mc-m">' + esc(x.m) + '</span></span><a class="ichip acc" href="' + esc(l) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(TXT.nr.map) + '</a></div>';
   }
   /** 아래 한 줄(장소·找店)과 장소 판만 다시 그린다. 종류 그림은 건드리지 않아 깜박이지 않는다 */
   function wtAct() {
@@ -4814,7 +4845,7 @@
     var b = $('pickBox'), act = b.querySelector('.wt-act'), c = b.querySelector('.wt-c'), rows = 0;
     if (!act || !c || !act.offsetParent) return;
     Array.prototype.forEach.call(b.querySelectorAll('.wt-cs'), function (x) { rows += Math.ceil(x.children.length / getComputedStyle(x).gridTemplateColumns.split(' ').length); });
-    var over = act.getBoundingClientRect().bottom + $('scroller').scrollTop - (footTop() - EXP_FIT_GAP), h = Math.floor(c.offsetHeight - over / rows);
+    var over = (b.querySelector('.wt-done') || act).getBoundingClientRect().bottom + $('scroller').scrollTop - (footTop() - EXP_FIT_GAP), h = Math.floor(c.offsetHeight - over / rows);
     b.style.setProperty('--wt-h', Math.max(WT_H[0], Math.min(WT_H[1], h)) + 'px');
   }
   function wtOpen() {
@@ -4862,10 +4893,12 @@
     var quota = WT_QUOTA[kinds.length], used = {}, by = {}, step = {}, picks = [], rest = [], count = {};
     function key(s) { return s.name.replace(/\s+/g, '').toLowerCase(); }
     function mine(k) { return L.filter(function (s) { return s.ks.indexOf(k) >= 0; }); }
+    function ring(s) { return WT_STEPS.filter(function (m) { return s.dist > m; }).length; }
     kinds.forEach(function (k) {
       var a = mine(k), m = WT_STEPS[WT_STEPS.length - 1];
       for (var i = 0; i < WT_STEPS.length; i++) if (a.filter(function (s) { return s.dist <= WT_STEPS[i]; }).length >= quota) { m = WT_STEPS[i]; break; }
-      step[k] = a.filter(function (s) { return s.dist <= m; }).sort(function (x, y) { return y.score - x.score || x.dist - y.dist; });
+      // 멀리까지 넓혔을 때는 가까운 고리부터 채운다: 20분 넘게 걷는 집이 가까운 집을 밀어내지 않게
+      step[k] = a.filter(function (s) { return s.dist <= m; }).sort(function (x, y) { return ring(x) - ring(y) || y.score - x.score || x.dist - y.dist; });
       by[k] = [];
     });
     // 두 종류에 다 맞는 가게는 후보가 적은 종류가 먼저 가져간다
@@ -4878,7 +4911,8 @@
       by[k].push(Object.assign({}, s, { kind: k }));
     });
     kinds.forEach(function (k) {
-      by[k].sort(function (x, y) { return y.score - x.score || x.dist - y.dist; }).forEach(function (s, i) { s.rank = i + 1; });
+      by[k] = by[k].slice(0, quota).sort(function (x, y) { return y.score - x.score || x.dist - y.dist; }).concat(by[k].slice(quota));
+      by[k].forEach(function (s, i) { s.rank = i + 1; });
       count[k] = Math.min(quota, by[k].length);
     });
     for (var j = 0; j < WT_MORE_MAX; j++) kinds.forEach(function (k) { if (by[k][j]) (j < quota ? picks : rest).push(by[k][j]); });
@@ -4952,13 +4986,13 @@
     var r = nr && nr.res, a = r && r.picked && r.area ? r.area.name : '';
     if (typeof s.dist !== 'number') return TXT.want.here;
     if (!a) return nrDist(s.dist) + '・' + fmt(TXT.nr.walk, { n: nrWalk(s.dist) });
-    return s.dist <= WT_NEAR_M ? a : fmt(TXT.want.from, { a: a, d: nrDist(s.dist) });
+    return fmt(TXT.want.from, { a: a, n: nrWalk(s.dist) });
   }
   function wtCardBody(it) {
     var s = it.s, T = TXT.want, top = s.rank >= 1 && s.rank <= 3 ? '<img class="wt-top" src="food/top' + s.rank + '.svg" alt="' + esc(fmt(T.top, { n: s.rank })) + '">' : '';
-    return expPhoto(it, '<b class="wt-k">' + esc(s.kind) + '</b>' + top) + '<div class="exp-txt wt-x"><div class="exp-menu">' + esc(it.menu) + '</div>' +
+    return expPhoto(it, '<b class="wt-k">' + esc(s.kind) + (top ? '<em class="wt-n"> ' + esc(fmt(T.top, { n: s.rank })) + '</em>' : '') + '</b>' + top) + '<div class="exp-txt wt-x"><div class="exp-menu">' + esc(it.menu) + '</div>' +
       '<div class="wt-r"><b class="st">★' + esc(s.rating) + '</b>（' + esc(Number(s.reviews || 0).toLocaleString('en-US')) + '）' + (s.price ? '・<b>' + esc(s.price) + '</b>' : '') + '</div>' +
-      '<div class="wt-r"><b>' + esc(wtHour(s)) + '</b>・' + esc(wtDist(s)) + '</div></div>';
+      '<div class="wt-r"><b>' + esc(wtHour(s)) + '</b>・<span class="wt-d">' + esc(wtDist(s)) + '</span></div></div>';
   }
   /** 받은 가게를 더미로: 精選만 먼저, 나머지는 看更多를 누를 때 뒤에 붙는다 */
   function wtDeck() {
@@ -5954,7 +5988,7 @@
     var row = { ev: '看過', menu: it.menu, order: d.order, ms: Math.max(0, Math.round(now - d.t0)), result: res, via: via };
     if (res === '就這個') { d.phase = 'go'; d.pick = it; d.last = null; return row; }
     if (res === '想吃') d.liked.push(it); else d.passed.push(li);
-    d.last = { bi: d.bi, li: li, liked: res === '想吃', order: d.order };
+    d.last = { bi: d.bi, li: li, liked: res === '想吃', order: d.order, prev: d.many ? d.last : null };
     d.bi++; d.t0 = now;
     if (d.bi >= d.batch.length) d.phase = 'pause';
     return row;
@@ -5964,7 +5998,7 @@
     if (!d.last || d.phase === 'cup' || d.phase === 'go') return null;
     var l = d.last, it = list[l.li];
     if (l.liked) d.liked.pop(); else d.passed.pop();
-    d.bi = l.bi; d.order = l.order - 1; d.last = null; d.phase = 'deck'; d.cup = null; d.t0 = now;
+    d.bi = l.bi; d.order = l.order - 1; d.last = l.prev || null; d.phase = 'deck'; d.cup = null; d.t0 = now;
     return { ev: '回上一張', menu: it.menu, order: l.order };
   }
   /** 再來8張 → 實驗紀錄 「再來8張」(順序 = 몇 번째 묶음) */
@@ -6085,7 +6119,7 @@
     var p = c.pairs[c.game];
     return '<div class="cup-lock"><div class="exp-sub cup-nav">' + (c.hist && c.hist.length ? chip('cupback', 'back', E.cupBack) : '<span></span>') + chip('cupexit', 'x', o.exit, ' mut') + '</div>' +
       '<div class="exp-cuphead"><div class="exp-round">' + esc(c.round) + '</div><div class="exp-game">' + esc(fmt(E.game, { n: c.game + 1, m: c.games })) +
-      (c.byes.length ? '・' + esc(fmt(E.bye, { n: c.byes.length })) : '') + '</div></div>' +
+      (o.hint ? '・' + esc(o.hint) : c.byes.length ? '・' + esc(fmt(E.bye, { n: c.byes.length })) : '') + '</div></div>' +
       '<button type="button" class="exp-vsc" ' + o.pick + '="0" aria-label="' + esc(fmt(E.pickAria, { menu: p[0].menu })) + '">' + o.body(p[0]) + '</button>' + (o.under ? o.under(p[0]) : '') +
       '<div class="exp-vs" aria-hidden="true">' + esc(E.vs) + '</div>' +
       '<button type="button" class="exp-vsc" ' + o.pick + '="1" aria-label="' + esc(fmt(E.pickAria, { menu: p[1].menu })) + '">' + o.body(p[1]) + '</button>' + (o.under ? o.under(p[1]) : '') + '</div>';
@@ -7270,7 +7304,7 @@
   function nrNew(menu, type, from, want) {
     return { menu: String(menu || ''), type: String(type || ''), any: from === 'home', from: from, stage: 'locating', why: '', gen: 0, areasErr: false, pos: null, areaId: '', res: null, L: [], upto: -1, d: null, more: false, busy: false, msg: '', areas: null, want: want || null, late: false };
   }
-  function nrDeckNew() { return { n: 1, batch: [], bi: 0, order: 0, seen: {}, passed: [], liked: [], last: null, phase: 'pause', cup: null, pick: null, t0: Date.now() }; }
+  function nrDeckNew() { return { n: 1, many: true, batch: [], bi: 0, order: 0, seen: {}, passed: [], liked: [], last: null, phase: 'pause', cup: null, pick: null, t0: Date.now() }; }
   function nrOpen(menu, type, from, want) {
     if (!token) return;
     if (from !== 'rd' && expQ.length) expFlush();   // 이 끼니 넘기기·對決 행을 끼니가 바뀌기 전에 보낸다
@@ -7376,15 +7410,19 @@
   function nrPick(it, ag) {
     var me = nr, rid = recRid();
     if (!me || me.busy || !me.res) return;
-    me.busy = true; nrRender();
+    me.busy = me.saving = true; nrRender();
+    if (me.want || me.any) rcHush = rc.k;   // 방금 정한 사람에게 이어서 앞 끼니를 묻지 않는다(다음에 열 때 물음)
     function go() {
       api.withSuccessHandler(function (r) {
         if (r && r.ask) {
           if (nr !== me) return;
-          me.busy = false; nrRender(); againAsk(r.ask, it.menu, function (g) { nrPick(it, g); }, true); return;
+          rcHush = ''; me.busy = me.saving = false; nrRender(); againAsk(r.ask, it.menu, function (g) { nrPick(it, g); }, true); return;
         }
         var ps = psSolo(me.any ? it.menu : me.menu, it.s); if (me.any) ps.isShop = true;
-        if (me.want) { ps.map = safeUrl(it.s.map); ps.line = wtLineUrl(it); wt.sel = []; $('pickBox').innerHTML = ''; }
+        ps.map = safeUrl(it.s.map); ps.face = picOfItem(it);
+        $('pickBox').innerHTML = '';
+        if (me.want) { ps.line = wtLineUrl(it); wt.sel = []; }
+        wtPickedPut(it.menu, ps.map);
         celebrate(it.menu, ps);
         if (me.from !== 'rd') { td = null; tdLast = null; }   // 糰糰幫我選·冠軍에서 연 가게를 기록했으면 그 화면을 다시 누르지 않게
         if (r && r.lv) applyLevel(r.lv, false);
@@ -7393,8 +7431,9 @@
         if (nr === me) nrClose(true);
         refreshBoot(true);
       }).withFailureHandler(function (er) {
+        rcHush = '';
         if (nr !== me) return;
-        me.busy = false; nrRender(); toast((er && er.message) || TXT.toast.recordFail, true);
+        me.busy = me.saving = false; nrRender(); toast((er && er.message) || TXT.toast.recordFail, true);
       }).nearPick(token, { sid: me.res.sid, id: it.s.id, kind: it.s.kind, rid: rid, ask: true, again: ag ? ag.again : undefined, seen: ag ? ag.seen : undefined, at: ag ? ag.at : undefined });
     }
     if (me.from !== 'rd' && (expQ.length || expSending)) { expWait.push(go); expFlush(); } else go();
@@ -7403,7 +7442,7 @@
   function nrUndo(u) {
     function shut() { if (expUbar === u) { u.want = false; expUbarHide(); } refreshBoot(true); }
     u.want = true; expUbarDraw();
-    api.withSuccessHandler(function (r) { if (r && r.lv) applyLevel(r.lv, false); toast(TXT.rc.undone); shut(); })
+    api.withSuccessHandler(function (r) { if (cel && cel.hold) closeCel(); wtPickedPut(); $('pickBox').innerHTML = ''; if (r && r.lv) applyLevel(r.lv, false); toast(TXT.rc.undone); shut(); })
       .withFailureHandler(function () { toast(TXT.nr.undoFail, true); shut(); })
       .deleteRecord(token, { row: 1e6, date: u.date, slot: u.slot, menu: u.menu });
   }
@@ -7440,7 +7479,7 @@
     var me = nr, T = TXT.nr, E = TXT.exp, d = me.d;
     var W = me.want, short = W && me.res ? wtShort() : '';
     var srcLine = me.res && me.res.src !== 'none' ? '<div class="nr-src">' + esc(me.res.area && me.res.picked ? fmt(T.fromArea, { a: me.res.area.name }) : T.fromHere) + ' · ' + esc(short || (me.res.src === 'live' ? T.srcLive : T.srcDb)) + '</div>' : '';
-    var far = nrCanFar() ? '<button type="button" class="exp-big" data-nr="far"' + (me.busy ? ' disabled' : '') + '>' + chipIc('pin') + esc(me.busy ? T.farBusy : T.far) + '</button>' : '';
+    var farTxt = me.busy && !me.saving ? T.farBusy : T.far, far = nrCanFar() ? '<button type="button" class="exp-big" data-nr="far"' + (me.busy ? ' disabled' : '') + '>' + chipIc('pin') + esc(farTxt) + '</button>' : '';
     if (W && d && wtLeft()) far = '<button type="button" class="exp-big" data-nr="more">' + chipIc('redo') + esc(fmt(TXT.want.moreBig, { n: wtLeft() })) + '</button>';
     var areaChip = '<button type="button" class="ichip" data-nr="areas">' + chipIc('pin') + esc(T.pickArea) + '</button>';
     var capLine = me.msg && !(W && d && d.batch.length) ? '<div class="nr-cap" role="status">' + esc(me.msg) + '</div>' : '';
@@ -7462,7 +7501,7 @@
       h += '<div class="exp-card top" role="group" aria-label="' + esc(fmt(W ? TXT.want.deckAria : T.deckAria, { i: d.bi + 1, n: B.length })) + '">' + nrCardBody(cur) +
         '<i class="exp-glow yes"></i><i class="exp-glow no"></i><span class="exp-stamp yes">' + esc(E.like) + '</span><span class="exp-stamp no">' + esc(E.pass) + '</span>' + upStamp() + '</div></div>' +
         ibtns('data-nr', ['pass', 'go', 'like'], { undo: !!d.last, dis: { go: me.busy } }) +
-        (W && N < 2 ? '' : '<div class="exp-sub">') + (N >= 2 ? '<button type="button" class="ichip acc" data-nr="cup">' + chipIc('cup') + esc(fmt(E.cupNow, { n: N })) + '</button>' : '') + (nrCanFar() ? '<button type="button" class="ichip" data-nr="far"' + (me.busy ? ' disabled' : '') + '>' + chipIc('pin') + esc(me.busy ? T.farBusy : T.far) + '</button>' : '') + (W && N < 2 ? '' : '</div>');
+        (W && N < 2 ? '' : '<div class="exp-sub">') + (N >= 2 ? '<button type="button" class="ichip acc" data-nr="cup">' + chipIc('cup') + esc(fmt(E.cupNow, { n: N })) + '</button>' : '') + (nrCanFar() ? '<button type="button" class="ichip" data-nr="far"' + (me.busy ? ' disabled' : '') + '>' + chipIc('pin') + esc(farTxt) + '</button>' : '') + (W && N < 2 ? '' : '</div>');
     } else if (d.phase === 'pause' && N === 0) {
       h += '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(T.noneT) + '</h3>' + far.replace('class="exp-big"', 'class="exp-big go"') + '<div class="exp-sub">' + undo + again + areaChip + '</div></div>';
     } else if (d.phase === 'pause' && N === 1) {
@@ -7473,7 +7512,7 @@
       h += '<div class="exp-end"><h3>' + esc(fmt(E.pauseT, { n: N })) + '</h3><button type="button" class="exp-big go" data-nr="cup">' + esc(E.cup) + '</button>' + far + '<div class="exp-sub">' + undo + again + '</div></div>';
     } else if (d.phase === 'cup') {
       var ch = W && d.cup.champ;
-      h += cupHtml(d, { attr: 'data-nr', pick: 'data-nrc', body: nrCardBody, exit: E.cupExit, near: false, say: ch ? wtSay(ch.s.kind) : '', info: ch ? wtInfo(ch.s) : '', out: ch ? wtOutHtml(ch) : '', under: W ? wtPhotoHtml : null });
+      h += cupHtml(d, { attr: 'data-nr', pick: 'data-nrc', body: nrCardBody, exit: E.cupExit, near: false, hint: W ? TXT.want.cupHint : '', say: ch ? wtSay(ch.s.kind) : '', info: ch ? wtInfo(ch.s) : '', out: ch ? wtOutHtml(ch) : '', under: W ? wtPhotoHtml : null });
       if (d.cup.champ && !W) h += '<div class="exp-sub">' + nrMap(d.cup.champ) + '</div>';
     }
     return h;
@@ -7485,7 +7524,7 @@
     var T = TXT.nr;
     $('nrIn').innerHTML = '<div class="nr-head"><button type="button" class="ichip" data-nr="close">' + chipIc('back') + esc(nr.any ? T.backAny : T.back) + '</button>' +
       '<div class="nr-title">' + esc(nr.want ? nr.want.kinds.join('・') : nr.any ? T.titleAny : fmt(T.title, { menu: nr.menu })) + '</div><button type="button" class="ichip home" data-nr="home">' + esc(T.home) + '</button></div>' +
-      '<div class="nr-body" id="nrBody"><div class="exp-wrap nr-wrap">' + nrBodyHtml() + '</div></div>';
+      '<div class="nr-body" id="nrBody"><div class="exp-wrap nr-wrap">' + nrBodyHtml() + '</div></div>' + (nr.saving ? '<div class="nr-saving"><span role="status">' + esc(T.saving) + '</span></div>' : '');
     nrFit();
     var c = nr.d && nr.d.phase === 'cup' && nr.d.cup;
     fxCup($('nrIn'), c ? 'nr|' + nr.d.key + '|' + c.round + '|' + c.game + '|' + (c.champ ? 'C' : '') : '', !!c && c.round === '決賽', !!(c && c.champ));
@@ -8847,6 +8886,7 @@
   var RC_KINDS = [['自己煮', 'stir_fry'], ['家裡帶的', 'home_food'], ['麵', 'dry_noodle'], ['飯', 'braised_pork_rice'], ['便當', 'bento'], ['漢堡', 'burger'], ['披薩', 'pizza'], ['咖哩', 'curry_rice'], ['火鍋', 'hot_pot'], ['水餃', 'dumplings'], ['炸雞', 'fried_chicken'], ['輕食', 'sandwich'], ['壽司', 'sushi'], ['點心', 'dessert']];
   // 서버·옛 저장본에 세부(prevMeal.subs)가 없을 때만 쓰는 기본 세부
   var RC_SUBS = { '麵': ['湯麵', '乾麵', '炒麵', '拉麵', '義大利麵', '冬粉'], '飯': ['滷肉飯', '炒飯', '丼飯', '燴飯'] };
+  var rcHush = '';       // 想吃什麼·附近的店에서 정한 뒤에는 이 끼니를 묻지 않는다. 앱을 새로 열면 풀림
   var rc = rcNew(''), rcTill = 0, rcEat = false, rcDown = false, rcWait = false;
   var rcChain = false;   // 세부 버튼을 막 닫음: 이어지는 연타가 밑의 더미·목록에 닿지 않게
   var rcSeen = '';       // 마지막으로 서버 답·저장본을 받은 때의 물을 끼니(계정 포함)
@@ -8917,7 +8957,7 @@
   function rcShow(e) {
     if (rc.tk !== token) rc = rcNew('');
     if (!rc.pm || !token || isClinic() || expUbar || td || cel || rcCup()) { if (rc.sub) rcOff(); return false; }
-    if (!rc.add && !rc.sub && rcDoneAll().indexOf(rc.k) >= 0) { rc.on = false; return false; }
+    if (!rc.add && !rc.sub && (rcDoneAll().indexOf(rc.k) >= 0 || (rcHush && rcHush === rc.k))) { rc.on = false; return false; }
     if (rc.on) return true;
     if (rcDown) { rcWait = true; return false; }
     if (kindNow() === 'pick' && (nr || wt.sel.length || wt.pop) && !rc.sw) return false;   // 이미 고르기 시작했으면 늦게 온 기록 카드가 끼어들지 않는다
@@ -9502,7 +9542,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.26-a';
+  var APP_VERSION = '2026.12.26-b';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
