@@ -7304,7 +7304,7 @@
     $('againSwap').textContent = q.menu ? A.swap : A.swapRoom; $('againAdd').textContent = TXT.rc.add; $('againNo').textContent = A.cancel;
     $('againNext').hidden = !n;
     if (n) $('againNext').textContent = fmt(A.next, { d: n.date === twNow(q.at).date ? A.today : A.tomorrow, m: n.slot === '午' ? A.lunch : A.dinner });
-    if (againOn.q !== q) againOn = { q: q, t: performance.now() };
+    if (againOn.q !== q) { var on = againOn = { q: q, t: Infinity }; afterDraw(function () { on.t = performance.now(); }); }
     $('againModal').style.display = 'flex';
   }
   var AGAIN_LOCK = 600, againOn = { q: null, t: 0 };   // 就這個을 연타한 손가락이 막 뜬 물음의 단추까지 눌러 묻지도 않고 적히던 것을 막음
@@ -8006,7 +8006,7 @@
     me.upto = nb;
     var add = [];
     me.L.forEach(function (it, i) { if (!d.seen[i] && it.s.band <= nb) { d.seen[i] = true; add.push(i); } });
-    if (d.phase === 'deck') d.batch = d.batch.concat(add);
+    if (d.phase === 'deck' || d.phase === 'cup') d.batch = d.batch.concat(add);   // 대결 중이면 더미 뒤에만: 하던 대결을 지우지 않는다
     else { d.batch = add; d.bi = 0; d.phase = 'deck'; d.last = null; d.cup = null; }
     return true;
   }
@@ -8021,9 +8021,14 @@
       nrW10('off');
       if (end && me.d.phase === 'deck') return;   // 거른 것을 다 넘긴 뒤: 풀어서 나온 카드부터 보인다
     }
-    var had = me.d.phase === 'deck' ? me.d.batch.length : 0;
-    function got() { var n = me.d.batch.length - had; if (had && n > 0) toast(fmt(TXT.nr.farGot, { n: n })); }
-    if (nrNextBand()) { got(); nrRender(); nrTop(); return; }
+    function cup() { return me.d.phase === 'cup'; }
+    function next() {
+      var had = me.d.phase === 'deck' || cup() ? me.d.batch.length : 0;
+      if (!nrNextBand()) return false;
+      if (had) toast(fmt(TXT.nr.farGot, { n: me.d.batch.length - had }));
+      return true;
+    }
+    if (next()) { nrRender(); nrTop(); return; }
     if (!me.more || !me.res || !me.res.sid) return;
     var g = me.gen;
     me.busy = true; nrRender();
@@ -8033,14 +8038,17 @@
       if (r.msg) { me.msg = r.msg; toast(r.msg, !!r.capped); }
       (r.shops || []).forEach(function (s) { me.L.push(nrItem(s)); });
       me.upto = -1;   // 새로 온 가게는 가까운 띠부터 다시
-      if (nrNextBand()) { me.stage = 'deck'; got(); }
+      if (next()) me.stage = 'deck';
       else if (me.stage === 'deck' && !r.msg) toast(TXT.nr.farNone);
       else if (me.stage !== 'deck') me.stage = r.capped ? 'capped' : 'empty';
-      nrRender(); nrTop();
+      nrRender(); if (!cup()) nrTop();
     }).withFailureHandler(function (er) {
       if (nr !== me || me.gen !== g) return;
-      me.busy = false; nrRender(); toast((er && er.message) || TXT.nr.fail, true);
-      if (er && er.code === 'NR_STALE') nrSearch();
+      var stale = er && er.code === 'NR_STALE';
+      me.busy = false; nrRender();
+      if (stale && cup()) return;   // 다시 찾으면 하던 대결이 사라진다: 대결 뒤 [再遠一點]을 다시 누르면 그때 찾는다
+      toast((er && er.message) || TXT.nr.fail, true);
+      if (stale) nrSearch();
     }).nearMore(token, nrWhere({ sid: me.res.sid }));
   }
   /** 就這個 → 紀록(서버 nearPick). 실험 계정이면 이 끼니 남은 넘기기 행을 먼저 보낸 뒤 */
@@ -9831,11 +9839,27 @@
   function rcStale() { var c = $('expBox').querySelector('.rc'); return !!c && (!rc.pm || c.getAttribute('data-k') !== rc.k); }
   function rcSync() { var b = $('expBox'); if (b && (rcShow(state.exp) !== !!b.querySelector('.rc') || rcStale())) renderExp(); else homeSync(); }
   /** ms 동안 카드 자리 세 상자(#expBox·#recBox·#pickBox)의 누름을 버린다: 방금 바뀐 자리를 앞 화면을 보고 누른 손가락·두 번 누르기 */
-  function rcLock(ms) { rcTill = Math.max(rcTill, performance.now() + ms); }
+  function rcLock(ms) {
+    var t = performance.now() + ms;
+    if (rcTill === Infinity) rcHold.end = Math.max(rcHold.end, t); else rcTill = Math.max(rcTill, t);
+  }
+  var rcHold = { end: 0 };
+  /** [吃別的] 뒤의 칸: 느린 폰은 그리기까지 오래 걸리므로 그려질 때까지 모두 버리고(Infinity), ms는 그려진 때부터 센다 */
+  function rcLockDraw(ms) {
+    var h = rcHold = { end: rcTill === Infinity ? rcHold.end : rcTill };
+    rcTill = Infinity;
+    afterDraw(function () { if (h === rcHold) rcTill = Math.max(h.end, performance.now() + ms); });
+  }
+  /** 지금 바꾼 화면이 그려진 뒤 f를 한 번. 화면이 가려져 안 그려지면 3초 뒤에라도(누름이 막힌 채 남지 않게) */
+  function afterDraw(f) {
+    var t = setTimeout(go, 3000);
+    function go() { if (!t) return; clearTimeout(t); t = 0; f(); }
+    requestAnimationFrame(function () { requestAnimationFrame(go); });
+  }
   var boxChain = false;   // 카드 종류를 바꾼 뒤 이어지는 연타도 계속 버림
   function boxDown(ev) {
     rcEat = Math.min(performance.now(), ev.timeStamp || Infinity) < rcTill;   // timeStamp: 화면이 바빠 늦게 전해진 누름은 누른 때로 가린다
-    if (rcEat) { if (rc.on || rcChain || boxChain) rcLock(RC_TAP_MS); ev.stopPropagation(); return; }   // 계속 연타하는 동안은 칸이 안 눌리게 이어서 막음
+    if (rcEat) { if (rc.on || rcChain || boxChain) { if (rc.on && rc.oth) rcLockDraw(RC_IN_MS); else rcLock(RC_TAP_MS); } ev.stopPropagation(); return; }   // 계속 연타하는 동안은 칸이 안 눌리게 이어서 막음
     rcDown = true; rcChain = boxChain = false;
   }
   function boxClick(ev) {
@@ -10011,8 +10035,8 @@
     else if (k === 'subx') { rcOff(); renderExp(); }
     else if (k === 'yes' && c) rcSend(c.menu, c.method);
     else if (k === 'none') rcSend(RC_NONE);
-    else if (k === 'other') { rc.grid = true; rcLock(RC_TAP_MS); renderExp(); }
-    else if (k === 'add') { rc.add = rc.on = rc.grid = true; rcLock(RC_TAP_MS); renderExp(); }
+    else if (k === 'other') { rc.grid = rc.oth = true; rcLockDraw(RC_IN_MS); renderExp(); }
+    else if (k === 'add') { rc.add = rc.on = rc.grid = true; rc.oth = false; rcLock(RC_TAP_MS); renderExp(); }
     else if (k === 'undo') rcUndo();
     else if (k === 'skip') rcSkip();
     else if (k === 'self') rfOpen('pm', { date: rc.pm.date, slot: rc.pm.slot });
@@ -10403,7 +10427,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.26-n';
+  var APP_VERSION = '2026.12.26-o';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
