@@ -686,6 +686,7 @@
     .mode-btn { position: relative; font: inherit; font-size: 15px; font-weight: 800; white-space: nowrap; cursor: pointer; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); min-height: 38px; padding: 0 4px; display: flex; align-items: center; justify-content: center; }
     .mode-btn.solo { background: var(--accent); border-color: var(--accent); color: #fff; }
     .mode-btn.solo.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+    .nu-soft .mode-btn, .nu-soft .mode-btn.solo, .nu-soft .foot-in button { background: transparent; border-color: var(--line); color: var(--muted); font-weight: 700; }
     .mode-btn:active { transform: scale(.97); }
     .mode-dot { position: absolute; top: -6px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #e0372f; color: #fff; font-size: 11px; font-weight: 800; font-style: normal; line-height: 18px; box-sizing: border-box; }
     @media (max-width: 359px) { .mode-btn { font-size: 13.5px; } }
@@ -1838,6 +1839,7 @@
       <p id="againP"></p>
       <button class="btn n-save" id="againSwap" type="button"></button>
       <button class="btn set-fb" id="againAdd" type="button"></button>
+      <button class="btn set-fb" id="againNext" type="button"></button>
       <button class="btn n-cancel" id="againNo" type="button"></button>
     </div>
   </div>
@@ -2340,7 +2342,7 @@
       "line": "傳到 LINE",
       "lineText": "去這間好嗎？\n{name}\n{info}\n{url}",
       "lineDone": "就去這間！\n{name}\n{info}\n{url}",
-      "deckAria": "第 {i} 張，共 {n} 張。往右滑想吃，往左滑略過，往上推到底就決定"
+      "deckAria": "第 {i} 張，共 {n} 張。往右滑先留著，往左滑略過，往上推到底就決定"
     },
     "gacha": {
       "title": "不知道吃什麼？|糰糰扭給你",
@@ -2494,12 +2496,12 @@
     },
     "exp": {
       "go": "就這個",
-      "like": "想吃",
+      "like": "先留著",
       "pass": "略過",
       "undo": "上一張",
       "prog": "♡ {k}　{i}／{n}",
       "upHint": "放開就決定",
-      "deckAria": "{label}，第 {i} 張，共 {n} 張。往右滑想吃，往左滑略過，往上推到底就決定",
+      "deckAria": "{label}，第 {i} 張，共 {n} 張。往右滑先留著，往左滑略過，往上推到底就決定",
       "src": { "最近常吃": "最近常吃・這一餐吃過 {n} 次", "週菜單": "這週的菜單", "常備": "常備菜單・這週還沒吃", "推薦": "糰糰推薦", "入門": "糰糰入門卡・先挑挑看", "卡包": "主題卡包" },
       "pkName": "{name} 卡包",
       "pkSub": "{n} 張主題卡・往右打開",
@@ -2510,12 +2512,12 @@
       "seedAskSub": "點這裡放進去",
       "seedDone": "放進常備了：{menu}",
       "seedFail": "沒有放成功，再試一次",
-      "noneT": "這次都沒有想吃的？",
+      "noneT": "這次一個都沒留？",
       "noneP": "沒關係，糰糰下一餐再來",
       "skip": "這餐不用",
       "again": "從頭再看",
       "oneT": "就這個？",
-      "oneP": "只有這一個想吃",
+      "oneP": "只留了這一個",
       "game": "第{n}場／共{m}場",
       "bye": "{n} 個直接晉級",
       "cupT": "點比較想吃的",
@@ -2538,8 +2540,8 @@
       "more": "再來 8 張",
       "cup": "開始比",
       "cupNow": "♡{n} 開始比",
-      "pauseT": "♡ {n} 個想吃",
-      "pauseP8": "開始比的話，比最近想吃的 {n} 個",
+      "pauseT": "♡ 留了 {n} 個",
+      "pauseP8": "開始比的話，比最近留著的 {n} 個",
       "ubar": "{menu}",
       "undoBtn": "復原",
       "undone": "復原了，回到剛才的卡片",
@@ -2553,7 +2555,7 @@
       "tdSwap": "換一個（剩 {n} 次）",
       "tdNoSwap": "不能再換了",
       "tdBack": "回卡片",
-      "combo": "連續想吃 ×{n}"
+      "combo": "連續留著 ×{n}"
     },
     "cel": {
       "t": "就這個！{menu}",
@@ -2590,7 +2592,7 @@
       "undoing": "正在取消…",
       "undoFail": "沒有復原成功，可以到「食物紀錄」刪掉",
       "cheap": "只看 $・近的先",
-      "deckAria": "附近的店第 {i} 張，共 {n} 張。往右滑想吃，往左滑略過，往上推到底就決定",
+      "deckAria": "附近的店第 {i} 張，共 {n} 張。往右滑先留著，往左滑略過，往上推到底就決定",
       "map": "地圖",
       "open": "營業中",
       "soon": "快打烊",
@@ -2614,17 +2616,17 @@
       "passP": "把手機交給第 2 位。選了什麼，等一下一起看",
       "passGo": "我是第 2 位，開始選",
       "enough": "選好 {n} 家了，不看了",
-      "both": "兩個人都想吃的有 {n} 家，一起選",
-      "each": "沒有都想吃的，拿各自想吃的來比",
-      "one": "兩個人都想吃這家！",
+      "both": "兩個人都留著的有 {n} 家，一起選",
+      "each": "沒有都留著的，拿各自留著的來比",
+      "one": "兩個人都留了這家！",
       "oneEach": "只選了這一家",
-      "none": "兩個人都沒有想吃的",
+      "none": "兩個人一家都沒留",
       "re": "重新選"
     },
     "duo": {
       "one": "一起用這支手機",
       "link": "各用各的手機",
-      "oneP": "輪流滑同一疊店家，都想吃的留下來比。對方不用註冊",
+      "oneP": "輪流滑同一疊店家，兩個人都留著的再來比。對方不用註冊",
       "slot1": "第 1 位想吃",
       "slot2": "第 2 位想吃",
       "slotNo": "選一種",
@@ -2644,7 +2646,7 @@
       "back": "返回",
       "home": "首頁",
       "setupT": "兩個人一起決定",
-      "setupP": "各自用手機滑同一疊卡片，兩個人都想吃的才留下",
+      "setupP": "各自用手機滑同一疊卡片，兩個人都留著的再一起比",
       "minsAria": "截止時間",
       "mins": "{n} 分鐘",
       "start": "開始",
@@ -2657,8 +2659,8 @@
       "again": "再開一場",
       "shopFor": "冠軍：{menu}",
       "shopsLbl": "附近的店",
-      "nocommon": "沒有兩個人都想吃的，把兩個人想吃的合在一起再滑一次",
-      "deckAria": "第 {i} 張，共 {n} 張。往右滑想吃，往左滑略過",
+      "nocommon": "沒有兩個人都留著的，把各自留著的合在一起再滑一次",
+      "deckAria": "第 {i} 張，共 {n} 張。往右滑先留著，往左滑略過",
       "myDone": "你滑完了（♡ {n}）",
       "waitJoin": "等對方加入，時間到就用你的選擇",
       "waitSwipe": "等對方滑完…",
@@ -2672,9 +2674,9 @@
       "notIn": "這一輪開始時你還沒加入，先看對方比",
       "waitPick": "等對方選…",
       "pickP": "兩個人各選一個，選的一樣就晉級",
-      "champP": "兩個人都想吃",
-      "gacha": "還是沒有共同想吃，糰糰幫你們抽了一個",
-      "shopnone": "附近的店沒有共同想吃，回到冠軍菜單",
+      "champP": "兩個人都留著",
+      "gacha": "還是沒有都留著的，糰糰幫你們抽了一個",
+      "shopnone": "附近的店沒有都留著的，回到冠軍菜單",
       "nearByA": "{a} 可以用自己的手機找附近的店",
       "nearSkip": "這是家裡的菜，不用找店",
       "doneT": "已記錄：{menu}",
@@ -2684,7 +2686,7 @@
       "already": "{by} 已經記錄了",
       "noneT": "這次沒有決定",
       "noneNobody": "時間到了，還沒有人滑卡片",
-      "noneNolike": "兩個人都沒有想吃的",
+      "noneNolike": "兩個人一個都沒留",
       "noneIdle": "冠軍出來 30 分鐘都沒人按就這個，這一場先結束了",
       "left": "剩 {t}",
       "partner": "對方",
@@ -2745,12 +2747,12 @@
       "title": "一群人・{label}",
       "titleShop": "一群人・找店",
       "setupT": "一群人一起決定",
-      "setupP": "三到八個人各自用手機滑同一疊卡片，兩個人以上想吃的才留下，再一起投票",
+      "setupP": "三到八個人各自用手機滑同一疊卡片，兩個人以上留著的再一起投票",
       "toGroups": "去飯團",
       "locP": "位置只在你的手機用這一次，其他人看不到",
       "count": "{n}／{m} 人",
       "meTag": "（我）",
-      "nocommon": "沒有兩個人以上都想吃的，用 {who} 想吃的清單大家再滑一次",
+      "nocommon": "沒有兩個人以上留著的，用 {who} 留著的清單大家再滑一次",
       "waitMore": "等更多人加入（三人以上），時間到就用大家的選擇",
       "waitSwipe": "等其他人滑完…",
       "waitCalc": "大家都滑完了，糰糰算一下…",
@@ -2760,26 +2762,26 @@
       "byRand": "票數一樣，♡ 也一樣，糰糰抽一個",
       "waitPick": "等其他人選…",
       "pickP": "每個人選一個，票多的晉級（{s} 秒沒選算棄權）",
-      "champP": "大家最想吃的",
-      "gacha": "還是沒有共同想吃，糰糰幫大家抽了一個",
+      "champP": "大家一起選出來的",
+      "gacha": "還是沒有共同留著的，糰糰幫大家抽了一個",
       "doneP": "大家各記了一筆",
       "doneBy": "{by} 按了就這個，大家各記了一筆",
-      "noneNolike": "大家都沒有想吃的",
+      "noneNolike": "大家一個都沒留",
       "shareT": "把連結傳給朋友",
       "shareP": "朋友打開連結，取個暱稱就能一起滑，不用註冊（最多 8 人）。連結要自己傳喔",
       "shareText": "一群人一起決定今天吃什麼！打開連結一起滑卡片 🍱",
       "st": { "in": "在這裡" }
     },
     "recDeck": {
-      "deckAria": "推薦第 {i} 張，共 {n} 張。往右滑想吃，往左滑略過，往上推到底就決定",
+      "deckAria": "推薦第 {i} 張，共 {n} 張。往右滑先留著，往左滑略過，往上推到底就決定",
       "map": "地圖",
       "rsv": "考慮",
       "rsvOn": "考慮中",
       "fb": "意見回饋",
-      "cupNow": "想吃 {n} 個・開始比",
+      "cupNow": "留了 {n} 個・開始比",
       "noneT": "這 {n} 間都略過了？",
       "noneP": "換一批看看，糰糰還有別的",
-      "pauseT": "想吃 {n} 個",
+      "pauseT": "留了 {n} 個",
       "again": "再看略過的 {n} 間",
       "more": "換一批",
       "rest": "繼續看沒看過的",
@@ -2819,9 +2821,23 @@
       "undo": "復原",
       "undone": "復原了"
     },
+    "nu": {
+      "got": "新開放：{x}",
+      "tabs": "推薦店家、我的清單",
+      "lv": "糰糰和等級",
+      "deco": "糰糰換裝、圖鑑",
+      "play": "本週任務、勳章、扭蛋"
+    },
     "again": {
       "pick": "這次選了「{menu}」",
+      "room": "這一場選出來的，要怎麼記？",
       "swap": "換成這個",
+      "swapRoom": "換成這一場的",
+      "next": "記到{d}{m}",
+      "today": "今天",
+      "tomorrow": "明天",
+      "lunch": "午餐",
+      "dinner": "晚餐",
       "cancel": "取消"
     },
     "instLine": {
@@ -2902,14 +2918,14 @@
       "inv": {
         "who": "{by} 找你一起決定{label}",
         "wait": "有人找你一起決定吃什麼",
-        "duo": "兩個人各自滑卡片，都想吃的就是答案。",
-        "crowd": "大家各自滑卡片，都想吃的就是答案。",
+        "duo": "兩個人各自滑卡片，都留著的就是答案。",
+        "crowd": "大家各自滑卡片，都留著的就是答案。",
         "guest": "用暱稱加入（不用註冊）",
         "login": "我有帳號，登入後加入",
         "back": "剛才那一場還在"
       }
     },
-    "coach": "往左滑略過・往右滑想吃・往上推到底就決定"
+    "coach": "往左滑略過・往右滑先留著・往上推到底就決定"
   };
 
   var LOADER_SVG = MASCOT.svg('base', { anim: true, cls: 'ld-svg' });   // 로딩 캐릭터(탭 전환 때 재사용)
@@ -3024,6 +3040,7 @@
     state.promotionCandidates = app.promotionCandidates || [];
     state.groups = boot.groups || [];
     state.had = boot.had || {};   // 이미 정한 끼니(@again)
+    nuTake(boot.me);
     if (boot.area && !(areaKept && areaKept.tok === token && Date.now() - areaKept.at < 25000)) state.area = boot.area;
     wtTake(boot.want);
     homeSync();
@@ -3086,6 +3103,7 @@
     applyIdentity(f.tk, d.me); state.meId = d.me.id || '';
     if (!ttFresh()) { state.myTt = d.me.tt || ''; state.myTtn = d.me.ttn || ''; }
     if (d.area) state.area = d.area;
+    nuTake(d.me);
     fstGoal = d.goal ? { tk: f.tk, date: d.goal.date, slot: d.goal.slot, done: false, gen: null } : null;
     renderTop(); renderProf();
     rcSeen = rcNowK(); rcTake(d.prevMeal || null); rcSync();   // 추천 목록보다 먼저: 기록 카드가 필요한 사람에게 추천 카드가 잠깐 뜨지 않게
@@ -3340,6 +3358,29 @@
     m.hidden = home && (kindNow() !== 'mine' || homeCards());
   }
 
+  // @nu-begin 처음 화면(v2 블록 39, PRD D40): 새 계정은 종류 고르기와 找店에서 시작하고, 끼니를 정할수록 나머지가 하나씩 나온다. 감추기만 하고 쌓이는 것은 그대로다.
+  // 서버 me.nu = 새 계정이 지금까지 정한 끼니 수, null = 전부터 쓰던 계정(모두 보임). 이 폰에 남긴 값(NU_KEY)으로 서버 답 전에도 같은 화면을 그린다.
+  // 새로 나오는 것은 앱을 열 때와 끼니가 바뀔 때만: 고르는 도중에 화면이 바뀌지 않게.
+  var NU_STEP = { tabs: 1, lv: 3, deco: 4, play: 5 }, NU_ALL = 99, NU_KEY = 'ttwhat.nu', nu = { tk: null, n: NU_ALL, meal: '' };   // 끼니 수는 暫定
+  function nuSaved() { try { var x = JSON.parse(localStorage.getItem(NU_KEY) || 'null'); return x && x.u === hash_(token || '') && x.n >= 0 ? x.n : null; } catch (e) { return null; } }
+  function nuNow() {
+    if (nu.tk !== token) { var s = nuSaved(); nu = { tk: token, n: s === null ? NU_ALL : s, meal: '' }; }
+    return nu.n;
+  }
+  function nuOn(k) { return !token || isClinic() || nuNow() >= NU_STEP[k]; }
+  function nuPut(n) { try { localStorage.setItem(NU_KEY, JSON.stringify({ u: hash_(token || ''), n: n })); } catch (e) {} }
+  function nuTake(me) {
+    if (!me || me.nu === undefined || !token) return;
+    var was = nuNow(), old = nuSaved(), m = mealOf(twNow()), k = m.date + '|' + m.slot;
+    if (me.nu === null) { nu.n = NU_ALL; if (old !== null) try { localStorage.removeItem(NU_KEY); } catch (e) {} }
+    else if (nu.meal !== k) {
+      nu.n = Math.max(old === null ? 0 : old, me.nu); nu.meal = k; nuPut(nu.n);
+      var got = old === null ? [] : Object.keys(NU_STEP).filter(function (s) { return NU_STEP[s] > old && NU_STEP[s] <= nu.n; });
+      if (got.length) toast(fmt(TXT.nu.got, { x: got.map(function (s) { return TXT.nu[s]; }).join('、') }));
+    }
+    if (nu.n !== was) { homeSync(); renderProf(); renderMode(); }
+  }
+  // @nu-end
   // @kind-begin 첫 화면 카드 종류: pick = 想吃什麼(종류 고르기 #pickBox), rec = 推薦店家(추천 더미 #recBox), mine = 我的清單(#expBox 더미 또는 常備 목록). 카드 자리는 하나, 열 때마다 pick
   var KIND_FIRST = 'pick', kindMem = { tk: null, k: KIND_FIRST };
   function kindNow() {
@@ -3364,7 +3405,8 @@
   /** 종류 줄·추천 상자·맨 아래 줄을 지금 상태에 맞춘다 */
   function homeSync() {
     var u = !!token && !isClinic(), k = kindNow(), foot = u && tab === 'home', on = recOn(), box = $('recBox');
-    $('kindBox').hidden = !u;
+    $('kindBox').hidden = !u || (!nuOn('tabs') && k === KIND_FIRST);   // 알림 등으로 다른 종류에 들어와 있으면 돌아갈 길로 보인다
+    document.body.classList.toggle('nu-soft', !nuOn('lv'));
     Array.prototype.forEach.call($('kindBox').children, function (b) { var a = b.getAttribute('data-kind') === k; b.classList.toggle('active', a); b.setAttribute('aria-pressed', a); });
     $('foot').classList.toggle('on', foot); document.body.classList.toggle('has-foot', foot);
     $('foot').querySelector('[data-foot="td"]').classList.toggle('on', !!td);
@@ -3515,6 +3557,7 @@
     if (!lv) return;
     var prev = state.level;
     state.level = lv;
+    if (!nuOn('lv')) { if (fromBoot) cacheWrite(); return; }
     if (!fromBoot && lvBusy()) { lvPut(prev, lv); renderProf(); return; }   // 고르는 중이거나 방금 정했으면 알림은 다음에 열 때
     if (!fromBoot) celThen(function () { ttUnlockCheck(prev, lv); });
     if (!fromBoot && prev && typeof prev.xp === 'number') {   // 행동 직후 응답: 올라간 만큼 +N 經驗이 1초 떠오르고, 레벨이 오르면 糰糰 한마디
@@ -3543,7 +3586,7 @@
   function lvPut(prev, lv) {
     var x = lvLaterGet() || { u: hash_(token || ''), from: null, band: null, q: [], all: false }, up = !!prev && typeof prev.lv === 'number' && lv.lv > prev.lv;
     if (up && x.from === null) { x.from = prev.lv; x.band = prev.band; }
-    if (lv.quest) { x.q = x.q.concat(lv.quest.done || []); x.all = x.all || !!lv.quest.all; }
+    if (lv.quest && nuOn('play')) { x.q = x.q.concat(lv.quest.done || []); x.all = x.all || !!lv.quest.all; }
     if (x.from === null && !x.q.length && !x.all) return;
     try { localStorage.setItem(LV_LATER_KEY, JSON.stringify(x)); } catch (e) {}
   }
@@ -3568,7 +3611,7 @@
     }, wait);
   }
   function questToast(q) {
-    if (!q || (!(q.done && q.done.length) && !q.all)) return;
+    if (!nuOn('play') || !q || (!(q.done && q.done.length) && !q.all)) return;
     var n = (q.done || []).length, msg = q.all
       ? fmt(TXT.lv.questAll, { xp: n * 15 + 30 })
       : fmt(TXT.lv.questDone, { name: q.done.join('、'), xp: n * 15 });
@@ -3650,7 +3693,7 @@
   }
   function renderProf() {
     var L = state.level, el = $('prof');
-    if (!token || isClinic()) { el.hidden = true; return; }
+    if (!token || isClinic() || !nuOn('lv')) { el.hidden = true; return; }
     el.hidden = false;
     if (fstOn() && fst.wait && !L) { el.innerHTML = '<span class="sk-p" aria-hidden="true"></span>'; return; }
     if (!L) {   // 등급을 못 받아도 我的糰糰으로 가는 길은 이것뿐이라 남긴다
@@ -3770,7 +3813,7 @@
 
   // 새 勳章 첫 해금 한마디: 서버가 준 「아직 안 본 勳章」을 한 번 보여 주고 바로 본 것으로 기록한다(다시 안 뜸).
   function showUnlock(list) {
-    if (state.unlockOpen || !list || !list.length) return;
+    if (state.unlockOpen || !list || !list.length || !nuOn('play')) return;   // 勳章이 아직 안 나온 계정: 본 것으로 적지 않아 나올 때 보인다
     if (lvBusy() || rcAsked || (rc.pm && rcShow(state.exp)) || (cel && cel.hold)) return;   // 고르는 중·막 정한 뒤·끼니를 물은 이번에는 안 띄운다. 본 것으로 적지 않아 다음에 열 때 나온다
     state.unlockOpen = true;
     var ids = list.map(function (b) { return b.id; });
@@ -3851,7 +3894,7 @@
     var o = $('celOv');
     if (!o || !token || isClinic()) return [];
     closeCel();
-    var L = state.level, cf = '', cols = ['#e4572e', '#f7b538', '#2f9e6b', '#5aa9e6', '#e87aa6'], say = TXT.cel.say, nw = dexTogether(ps) ? dexAdd(dexIdsOf(ps)) : [];
+    var L = nuOn('lv') ? state.level : null, cf = '', cols = ['#e4572e', '#f7b538', '#2f9e6b', '#5aa9e6', '#e87aa6'], say = TXT.cel.say, nw = dexTogether(ps) ? dexAdd(dexIdsOf(ps)) : [];
     if (!celReduce()) for (var i = 0; i < 16; i++) cf += '<i style="left:' + (4 + i * 6) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + ((i % 5) * 0.05) + 's;--dx:' + ((i % 2 ? 1 : -1) * (10 + (i % 4) * 6)) + 'px"></i>';
     var pid = (ps && (ps.face || dexIdsOf(ps)[0])) || picOf(menu);   // face: 카드에서 본 그림 그대로(이름으로 다시 고르면 다른 음식이 나온다)
     var solo = !!ps && ps.who === 'solo';   // 혼자 정한 창은 어디서 정했든 地圖·傳到 LINE 두 개만. 레벨·훈장·새 옷은 다음에 앱을 열 때(lvLater)
@@ -3863,7 +3906,7 @@
     }
     o.innerHTML = '<div class="cel-cf" aria-hidden="true">' + cf + '</div><div class="cel-box" role="status" aria-live="polite">' + (solo || (ps && ps.map) ? '<button type="button" class="cel-x" aria-label="' + esc(INSTALL_TXT.close) + '">' + chipIc('x') + '</button>' : '') + '<div class="cel-pic">' + expPhoto({ menu: menu, pic: pid, img: ps && ps.img }) + MASCOT.svg('happy', { size: 56 }) + '</div>' +
       '<div class="cel-t">' + esc(fmt(TXT.cel.t, { menu: menu })) + '</div><div class="cel-p">' + esc(say[Math.floor(Math.random() * say.length)]) + '</div>' +
-      (nw.length ? '<div class="cel-dex">' + esc(fmt(TXT.dex.plus, { name: nw.map(dexName).join('・') })) + '</div>' : '') +
+      (nw.length && nuOn('deco') ? '<div class="cel-dex">' + esc(fmt(TXT.dex.plus, { name: nw.map(dexName).join('・') })) + '</div>' : '') +
       (L ? '<div class="cel-lv"><span class="cel-lvn">' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</span><span class="cel-bar"><i style="transform:scaleX(' + celPct(L.pct) + ')"></i></span><span class="cel-xp"></span></div>' : '') +
       (ps ? '<div class="cel-act">' + (ps.map ? '<a class="cel-share map" href="' + esc(ps.map) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(TXT.nr.map) + '</a>' : '') + (ps.line ? '<a class="cel-share line" href="' + esc(ps.line) + '" target="_blank" rel="noopener">' + chipIc('share') + esc(TXT.want.line) + '</a>' : '') + (solo ? '' : psBtnHtml('cel-share')) + '</div>' : '') + '</div>';
     o.classList.add('on');
@@ -3927,6 +3970,7 @@
     }).withFailureHandler(function () { state.firstSent[kind] = 0; }).markFirst(token, kind);
   }
   function onFirstGot(kind, id, name) {
+    if (!nuOn('play')) return;
     if (state.level) { var fs = state.level.fs || []; if (fs.indexOf(kind) < 0) fs.push(kind); state.level.fs = fs; if (lvBusy()) return; state.level.pending = (state.level.pending || []).filter(function (b) { return b.id !== id; }); }
     toast(fmt(TXT.lv.firstGot, { name: name }));
     api.markBadgesSeen(token, [id]);
@@ -5543,7 +5587,7 @@
 
   $('setBtn').addEventListener('click', function () {
     var mem = !!token && !isClinic();
-    $('setLv').hidden = !mem || !state.level; $('historyBtn').hidden = !token; $('setInst').hidden = !instCan(instKind());
+    $('setLv').hidden = !mem || !state.level || !nuOn('play'); $('historyBtn').hidden = !token; $('setInst').hidden = !instCan(instKind());
     $('setModal').style.display = 'flex';
   });
   // ⚙ 안 食物紀錄·更新通知·我的等級: 설정 창을 닫고 그 창을 연다(창 두 개가 겹치지 않게)
@@ -5615,7 +5659,7 @@
       "<ol>",
       "<li>帳號資料：暱稱、帳號、密碼的雜湊值（我們不保存密碼本身）、註冊時間、維持登入用的登入憑證，以及你選的常吃地區、糰糰的打扮和名字。</li>",
       "<li>使用紀錄：用餐紀錄（日期、時段、選擇方式、菜單、備註）、固定菜單、考慮中的餐點、吃貨圖鑑、口袋名單（店名、類型、地圖連結）與「又去了」次數、吃貨等級、經驗值與勳章。</li>",
-      "<li>選卡紀錄：打開本服務的時間、看過的餐點卡片、選了「想吃」還是「略過」、順序、每張卡停留的時間、對決時的選擇，以及「今天想吃什麼」的回答。這些用來調整推薦與改善服務。</li>",
+      "<li>選卡紀錄：打開本服務的時間、看過的餐點卡片、選了「先留著」還是「略過」、順序、每張卡停留的時間、對決時的選擇，以及「今天想吃什麼」的回答。這些用來調整推薦與改善服務。</li>",
       "<li>互動資料：你加入或建立的飯團、成員關係、一起決定中的回答；「兩個人」「一群人」每一場的參加者、每張卡片的選擇與結果。</li>",
       "<li>意見回饋：你送出的內容、類型、當時的程式版本，以及你的使用者編號和暱稱（用來回覆與處理）。</li>",
       "<li>使用情形：最後開啟日期、累計開啟天數（每天最多記一次）。</li>",
@@ -5869,7 +5913,7 @@
   }
   // @openstat-end
   var OPEN_LABEL = { open: '營業中', soon: '快打烊', closed: '休息中' };
-  function twNow() { return taipeiNow(Date.now() + (state.skew || 0)); }
+  function twNow(at) { return taipeiNow((at || Date.now()) + (state.skew || 0)); }
   /** 「$$ · 營業中」(價位 빈칸이면 價位 없음, 營業時間 빈칸·형식 오류면 상태 없음) */
   function shopInfoHtml(r) {
     var out = [], st = openStatus(r && r.hours, twNow());
@@ -6732,16 +6776,17 @@
   function renderDexPage(force) {
     var L = state.level, D = (state.pics && state.pics.dex) || [], box = $('dexPage');
     if (!token || isClinic()) { dexPageKey = ''; box.innerHTML = '<div class="empty">' + esc(TXT.dex.login) + '</div>'; return; }
-    var k = D.join(',') + '|' + (L ? L.lv + ':' + L.xp : '') + '|' + ttMine() + '|' + ttMyName();
+    var k = D.join(',') + '|' + (L ? L.lv + ':' + L.xp : '') + '|' + ttMine() + '|' + ttMyName() + '|' + nuNow();
     if (!force && k === dexPageKey) return;
     dexPageKey = k;
-    box.innerHTML = (L ? meTopHtml(L) : meLinksHtml()) + '<h3>' + esc(TXT.dex.title) + '</h3>' + dexHtml();
+    box.innerHTML = (L ? meTopHtml(L) : meLinksHtml()) + (nuOn('deco') ? '<h3>' + esc(TXT.dex.title) + '</h3>' + dexHtml() : '');
   }
   function meTopHtml(L) {
-    return '<div class="me-top"><button type="button" class="me-tt" data-ttopen="1" aria-label="' + esc(TXT.tt.title) + '">' + ttHtml(ttMine(), 200) + '<span class="me-go">' + chipIc('edit') + esc(TXT.tt.open) + '</span></button>' +
+    var deco = nuOn('deco');
+    return '<div class="me-top">' + (deco ? '<button type="button" class="me-tt" data-ttopen="1" aria-label="' + esc(TXT.tt.title) + '">' + ttHtml(ttMine(), 200) + '<span class="me-go">' + chipIc('edit') + esc(TXT.tt.open) + '</span></button>' : '<div class="me-tt">' + ttHtml(ttMine(), 200) + '</div>') +
       '<div class="me-nm">' + esc(ttMyName()) + '</div><div class="me-lv"><b>' + esc(fmt(TXT.lv.lvLabel, { n: L.lv })) + '</b>' + esc(L.name) + '</div><div class="me-bar"><i style="width:' + L.pct + '%"></i></div>' +
-      '<div class="me-need">' + (L.nextMin != null ? esc(lvExpText(L)) + '　' + esc(fmt(TXT.lv.need, { n: L.nextMin - L.xp, lv: L.nextLv || (L.lv + 1) })) : esc(TXT.lv.max)) + '</div>' + meLinksHtml() + ttNextHtml(L.lv) +
-      '<button type="button" class="ichip me-lvgo" data-lvopen="1">' + chipIc('cup') + esc(TXT.lv.title) + chipIc('next') + '</button></div>';
+      '<div class="me-need">' + (L.nextMin != null ? esc(lvExpText(L)) + '　' + esc(fmt(TXT.lv.need, { n: L.nextMin - L.xp, lv: L.nextLv || (L.lv + 1) })) : esc(TXT.lv.max)) + '</div>' + meLinksHtml() + (deco ? ttNextHtml(L.lv) : '') +
+      (nuOn('play') ? '<button type="button" class="ichip me-lvgo" data-lvopen="1">' + chipIc('cup') + esc(TXT.lv.title) + chipIc('next') + '</button>' : '') + '</div>';
   }
   function meLinksHtml() { return '<div class="me-links">' + ['fixed', 'pocket'].map(function (p) { return '<button type="button" data-go="' + p + '">' + esc(TXT.me[p]) + chipIc('next') + '</button>'; }).join('') + '</div>'; }
   function dexPageTap(ev) {
@@ -7044,7 +7089,7 @@
     return '<div class="exp-wrap"><div class="exp-end td-box">' + MASCOT.svg('happy', { size: 72 }) + '<h3>' + esc(T.tdT) + '</h3><p>' + esc(m >= 0 ? fmt(wtPlace().id ? T.tdNear : T.tdHere, { a: wtPlace().name, n: nrWalk(m) }) : fmt(T.tdP, { n: t.pool.length })) + '</p>' +
       '<div class="exp-mini" data-k="' + t.cur + '-' + t.swaps + '">' + expCardBody(it) + '</div>' +
       (eat ? near : go) + '<div class="td-row"><button type="button" class="exp-big" data-td="swap"' + (canSwap ? '' : ' disabled') + '>' + chipIc('redo') + esc(left > 0 ? fmt(T.tdSwap, { n: left }) : T.tdNoSwap) + '</button>' + (eat ? go : near) + '</div>' +
-      '<div class="exp-sub"><button type="button" class="ichip mut" data-td="back">' + chipIc('x') + esc(T.tdBack) + '</button><button type="button" class="ichip mut" data-td="gacha">' + esc(TXT.mode.gacha) + '</button></div></div></div>';
+      '<div class="exp-sub"><button type="button" class="ichip mut" data-td="back">' + chipIc('x') + esc(T.tdBack) + '</button>' + (nuOn('play') ? '<button type="button" class="ichip mut" data-td="gacha">' + esc(TXT.mode.gacha) + '</button>' : '') + '</div></div></div>';
   }
   function tdClick(k) {
     var t = td;
@@ -7157,36 +7202,58 @@
       back(); expWait.splice(0).forEach(function (f) { f(); });
     }).expLog(token, { date: batch[0].date, slot: batch[0].slot, rows: batch.map(function (x) { return x.row; }) });
   }
-  // @again-begin 정한 끼니를 또 정하기(v2 블록 33): 換成這個 · 再加一樣 · 取消. 쓰기 전에 묻고, 처음 정하는 끼니는 안 묻는다.
+  // @again-begin 정한 끼니를 또 정하기(v2 블록 33·39): 換成這個 · 再加一樣 · 記到下一餐 · 取消. 쓰기 전에 묻고, 처음 정하는 끼니는 안 묻는다.
+  // 어느 길이든 먼저 지금 끼니를 본다: 이미 정했으면 말없이 다음 끼니에 적지 않는다.
   // state.had = getBootstrap had {'날짜|時段': {date, slot, label, menus, seen}}. 없거나 낡았으면 서버가 쓰지 않고 {ok:false, ask}로 같은 값을 준다.
-  // ag = 고른 답 {again:'swap'|'add', seen, date, slot, at}. seen이 그사이 달라졌으면 서버가 다시 묻는다.
+  // ag = 고른 답 {to: 적을 끼니 '날짜|時段', date, slot, at, again?: 'swap'|'add', seen?}. again이 없으면 비어 있는 다음 끼니에 적는 것. seen이 그사이 달라졌으면 서버가 다시 묻는다.
   var againQ = [];
   function hadDrop(date, slot) { if (state.had) delete state.had[date + '|' + slot]; }
+  function hadOf(m) { return (m && state.had && state.had[m.date + '|' + m.slot]) || null; }
+  /** 그 끼니 다음의 끼니(서버 resvTarget_와 같은 셈) */
+  function mealNext(m) {
+    if (m.slot === '午') return { date: m.date, slot: '晚' };
+    var d = new Date(m.date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1);
+    return { date: d.toISOString().slice(0, 10), slot: '午' };
+  }
+  function mealSame(a, b) { return !!a && !!b && a.date === b.date && a.slot === b.slot; }
+  /** 我的清單·幫我選: 카드 더미(state.exp)는 이미 다음 끼니 것일 수 있어 지금 끼니로 본다 */
   function againFirst(e, menu, go) {
-    var h = e && state.had && state.had[e.date + '|' + e.slot];
+    var m = mealOf(twNow()), h = hadOf(e === state.exp || e === fstGoal ? m : e);
     if (h && menu) againAsk(h, menu, go); else go(null);
   }
   /** srv = 서버가 물은 것(이 기기가 모르던 기록): 그만두면 서버 값을 다시 받는다. at = 처음 누른 시각 */
   function againAsk(h, menu, go, srv, at) {
     if (srv) { state.had = state.had || {}; state.had[h.date + '|' + h.slot] = h; }
+    if (againQ.some(function (x) { return x.tk === token && x.menu === menu && mealSame(x.h, h); })) return;   // 두 번 눌려 같은 물음이 둘 쌓이면 답한 뒤에 또 뜬다
     againQ.push({ h: h, menu: menu, go: go, srv: srv, at: at || Date.now(), tk: token });   // 묻는 사이 끼니 시각이 넘어가도 물은 그 끼니에 적히게 누른 시각을 보낸다
     againDraw();
   }
+  /** 「記到下一餐」을 보일 끼니: 누른 때의 지금 끼니를 물을 때만(다음 끼니를 물을 때는 더 뒤로 미루지 않는다) */
+  function againTo(q) { return mealSame(q.h, mealOf(twNow(q.at))) ? mealNext(q.h) : null; }
   function againDraw() {
-    var q = againQ[0];
+    var q = againQ[0], A = TXT.again, n;
     if (!q) { $('againModal').style.display = 'none'; return; }
+    n = againTo(q);
     $('againT').textContent = fmt(TXT.exp.decided, { label: q.h.label, menu: q.h.menus.join('、') });
-    $('againP').textContent = fmt(TXT.again.pick, { menu: q.menu });
-    $('againSwap').textContent = TXT.again.swap; $('againAdd').textContent = TXT.rc.add; $('againNo').textContent = TXT.again.cancel;
+    $('againP').textContent = q.menu ? fmt(A.pick, { menu: q.menu }) : A.room;
+    $('againSwap').textContent = q.menu ? A.swap : A.swapRoom; $('againAdd').textContent = TXT.rc.add; $('againNo').textContent = A.cancel;
+    $('againNext').hidden = !n;
+    if (n) $('againNext').textContent = fmt(A.next, { d: n.date === twNow(q.at).date ? A.today : A.tomorrow, m: n.slot === '午' ? A.lunch : A.dinner });
+    if (againOn.q !== q) againOn = { q: q, t: performance.now() };
     $('againModal').style.display = 'flex';
   }
+  var AGAIN_LOCK = 600, againOn = { q: null, t: 0 };   // 就這個을 연타한 손가락이 막 뜬 물음의 단추까지 눌러 묻지도 않고 적히던 것을 막음
   function againEnd(mode) {
-    var q = againQ.shift();
+    if (againQ[0] && againOn.q === againQ[0] && performance.now() - againOn.t < AGAIN_LOCK) return;
+    var q = againQ.shift(), n = q && mode === 'next' ? againTo(q) : null, h = n && hadOf(n), at = q && q.at;
+    if (h) { againQ.unshift({ h: h, menu: q.menu, go: q.go, srv: q.srv, at: at, tk: q.tk }); n = null; mode = 'wait'; }
     againDraw();
-    if (!q || q.tk !== token) return;
-    if (mode) q.go({ again: mode, seen: q.h.seen, date: q.h.date, slot: q.h.slot, at: q.at });
+    if (!q || q.tk !== token || mode === 'wait') return;
+    if (n) q.go({ to: n.date + '|' + n.slot, date: n.date, slot: n.slot, at: at });
+    else if (mode === 'swap' || mode === 'add') q.go({ to: q.h.date + '|' + q.h.slot, again: mode, seen: q.h.seen, date: q.h.date, slot: q.h.slot, at: at });
     else if (q.srv) refreshBoot(true);
   }
+  $('againNext').addEventListener('click', function () { againEnd('next'); });
   $('againSwap').addEventListener('click', function () { againEnd('swap'); });
   $('againAdd').addEventListener('click', function () { againEnd('add'); });
   ['againNo', 'againX'].forEach(function (id) { $(id).addEventListener('click', function () { againEnd(''); }); });
@@ -7203,15 +7270,16 @@
   function confirmSend(p, show, back) {
     function send(ag) {
       if (state.busy) return;
-      var rid = recRid(), q = JSON.parse(JSON.stringify(p));
-      q.token = token; q.rid = rid; q.ask = true;
-      if (ag) { q.again = ag.again; q.seen = ag.seen; q.at = ag.at; }
+      var rid = recRid(), q = JSON.parse(JSON.stringify(p)), at0 = Date.now();
+      q.token = token; q.rid = rid; q.ask = q.now = true;
+      if (ag) { q.to = ag.to; q.again = ag.again; q.seen = ag.seen; q.at = ag.at; }
+      else if (mealSame({ date: p.jointDate, slot: p.slot }, mealNext(mealOf(twNow())))) q.to = p.jointDate + '|' + p.slot;   // 考慮中은 다음 끼니 것일 수 있다: 그 날짜로 적히게
       state.busy = true; show(); toast(TXT.toast.recorded);
       api.withSuccessHandler(function (res) {
         state.busy = false;
-        if (res && res.ask) { back(); if (toast._cur && toast._cur.msg === TXT.toast.recorded) toastHide(); againAsk(res.ask, p.menu, send, true); return; }
+        if (res && res.ask) { back(); if (toast._cur && toast._cur.msg === TXT.toast.recorded) toastHide(); againAsk(res.ask, p.menu, send, true, ag && ag.at || at0); return; }
         if (res && res.lv) applyLevel(res.lv, false);
-        if (ag && res && res.date) { expUbarShow(p.menu, res.date, res.slot); expUbar.again = rid; expUbarReady(); }
+        if (ag && ag.again && res && res.date) { expUbarShow(p.menu, res.date, res.slot); expUbar.again = rid; expUbarReady(); }
         refreshBoot(true);   // 끼니를 기록하면 ＋考慮 대상이 다음 끼니로 바뀜(서버 resv.target)
       }).withFailureHandler(function (e) {
         state.busy = false; back(); toast((e && e.message) || TXT.toast.recordFail, true);
@@ -7222,20 +7290,22 @@
   // @again-end
   /** 기록: 보내던 묶음이 끝난 뒤, 그 끼니의 남은 행(방금 넘긴 카드 포함)과 함께 보낸다 → 實驗紀錄에서 「紀錄」이 마지막 */
   function expAccept(menu, via, snap, swaps, pk, shop, ag) {   // shop = 推薦店家에서 고른 가게(그 끼니 목록에 없는 이름이라 서버가 美食資料庫에서 확인). ag = 또 정하기의 답
-    var e = state.exp || fstGoal;
-    if (ag && !(e && e.date === ag.date && e.slot === ag.slot)) e = { date: ag.date, slot: ag.slot };   // 묻는 동안 화면이 다음 끼니로 넘어갔어도 물은 끼니에 쓴다
-    if (snap && !ag) expSnapPut(e, snap);
+    var e = state.exp || fstGoal, deck = { date: e.date, slot: e.slot }, cur = mealOf(twNow()), to = ag || (mealSame(deck, mealNext(cur)) ? cur : deck), re = !!(ag && ag.again);
+    if (!mealSame(e, to)) {   // 넘기던 더미는 다음 끼니 것인데 쓰는 것은 지금 끼니: 그 더미는 고르기 전 모습으로 남긴다
+      e = { date: to.date, slot: to.slot };
+      if (snap && expDeck && expDeck.key === snap.key) expDeck = JSON.parse(JSON.stringify(snap));
+    } else if (snap && !re) expSnapPut(e, snap);
     coachUse(COACH_N); decMapPut(e, menu, shop && shop.r && shop.r.link);
     boxChain = true; rcLock(RC_ACC_MS);  // 서버 답이 오면 같은 자리에 다음 끼니 더미가 바로 떠서, 이어진 연타가 그 첫 카드까지 기록하던 것을 막음
     expBusy = true; e.done = true; expUbarShow(menu, e.date, e.slot); renderExp(); celebrate(menu, expPs(menu, shop, e));
-    var shown = ag ? 0 : lvGuessFill();   // 바꾸기는 경험치가 거의 안 늘어 예상하지 않음
+    var shown = re ? 0 : lvGuessFill();   // 바꾸기는 경험치가 거의 안 늘어 예상하지 않음
     function mine() { return expUbar && expUbar.date === e.date && expUbar.slot === e.slot; }
     function go() {
-      var t = expTake(e.date, e.slot, 30);
+      var t = expTake(deck.date, deck.slot, 30);
       expQ = t.keep; expSaveQ();
       var rows = t.batch.map(function (x) { return x.row; });
       recPut('acc', { date: e.date, slot: e.slot, menu: menu, via: via, rows: rows, swaps: via === '糰糰選' ? swaps || 0 : undefined, pk: pk || undefined, shop: shop ? true : undefined, source: shop ? '推薦' : pk ? '卡包' : expSrc(menu),
-        ask: true, again: ag ? ag.again : undefined, seen: ag ? ag.seen : undefined }, {
+        ask: true, now: true, from: deck, to: ag ? ag.to : undefined, again: ag ? ag.again : undefined, seen: ag ? ag.seen : undefined }, {
         ok: function (res, it) {
           expBusy = false;
           if (res.ask) {   // 이 기기가 모르던 기록이 이미 있음(다른 기기 등): 서버는 아무것도 안 썼다 → 고르기 전으로 되돌리고 묻는다
@@ -7249,11 +7319,11 @@
           }
           if (e === fstGoal) e.gen = expGen;
           if (res.lv) applyLevel(res.lv, false, shown);
-          if (!ag) instLineArm();
+          if (!re) instLineArm();
           if (mine()) {
-            if (ag) expUbar.again = it.rid;
+            if (re) expUbar.again = it.rid;
             expUbarReady();
-            if (expUbar.want) { if (ag) againUndo(expUbar); else expUndoGo(e.date, e.slot, '復原'); return; }
+            if (expUbar.want) { if (re) againUndo(expUbar); else expUndoGo(e.date, e.slot, '復原'); return; }
             expUbarDraw();
           }
           refreshBoot(true);
@@ -7326,7 +7396,7 @@
       try {
         if (c) c.ok(res, it);
         else if (res.ask) {   // 지난 실행에서 못 보낸 기록인데 그 끼니를 이미 정했음
-          if (it.tk === token) againAsk(res.ask, it.p.menu, function (g) { var q = JSON.parse(JSON.stringify(it.p)); q.again = g.again; q.seen = g.seen; recPut(it.kind, q, null, it.at); }, true, it.at);
+          if (it.tk === token) againAsk(res.ask, it.p.menu, function (g) { var q = JSON.parse(JSON.stringify(it.p)); q.now = true; q.to = g.to; q.again = g.again; q.seen = g.seen; if (it.kind === 'acc') { q.from = q.from || { date: q.date, slot: q.slot }; q.date = g.date; q.slot = g.slot; } recPut(it.kind, q, null, it.at); }, true, it.at);
         } else if (it.tk === token) { if (res.lv) applyLevel(res.lv, false); var lm = rcLateMsg(it, res); if (lm) toast(lm); refreshBoot(true); }   // 다른 계정으로 만든 것은 그 계정 값이라 화면에 안 씀
       } finally { if (g === recGen) next(); }
     }).withFailureHandler(function (er) {
@@ -7347,8 +7417,7 @@
     });
     if (it.kind === 'acc') call.expAccept(it.tk, p);
     else if (it.kind === 'near') call.nearPick(it.tk, p);
-    else if (it.kind === 'duo') call.duoPick(it.tk, p.id, { stage: p.stage, menu: p.menu });
-    else if (it.kind === 'crowd') call.crowdPick(it.tk, p.id, { stage: p.stage, menu: p.menu });
+    else if (it.kind === 'duo' || it.kind === 'crowd') call[it.kind + 'Pick'](it.tk, p.id, { stage: p.stage, menu: p.menu, now: p.now, to: p.to, again: p.again, seen: p.seen });
     else if (it.kind === 'bfx') { p.token = it.tk; p.rid = p.of; p.op = it.rid; call.backfillFix(p); }
     else { p.token = it.tk; call.backfillRecord(p); }
   }
@@ -7877,7 +7946,7 @@
   function nrPick(it, ag) {
     var me = nr, goal, had;
     if (!me || me.busy || !me.res) return;
-    goal = nrGoal(); had = !ag && state.had && state.had[goal.date + '|' + goal.slot];
+    goal = ag || mealOf(twNow()); had = !ag && hadOf(goal);
     if (had) { againAsk(had, it.menu, function (g) { if (nr === me) nrPick(it, g); }); return; }
     var ps = psSolo(me.any ? it.menu : me.menu, it.s); if (me.any) ps.isShop = true;
     ps.map = safeUrl(it.s.map); ps.face = picOfItem(it); ps.img = it.img; ps.line = wtLineUrl(it, true);
@@ -7886,22 +7955,14 @@
     nrSend({ menu: it.menu, map: ps.map, ps: ps, p: { sid: me.res.sid, id: it.s.id, kind: it.s.kind, menu: it.menu } }, goal, ag, me.from !== 'rd');
     nrClose(true);
   }
-  /** 서버 nearPick이 적을 끼니와 같은 셈: 지금 끼니, 이미 정했으면 다음 끼니 */
-  function nrGoal() {
-    var m = mealOf(twNow()), H = state.had || {}, d;
-    if (!H[m.date + '|' + m.slot]) return m;
-    if (m.slot === '午') return { date: m.date, slot: '晚' };
-    d = new Date(m.date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1);
-    return { date: d.toISOString().slice(0, 10), slot: '午' };
-  }
   /** 화면은 바로 끝내고 기록은 보낼 것 줄로(rid 하나로 서버가 한 번만 쓴다). x = {menu, map, ps, p: nearPick에 줄 것} */
   function nrSend(x, goal, ag, exp) {
-    var at = ag ? ag.at : Date.now(), rid = recRid(), p = Object.assign({ late: true, ask: true }, x.p), u;
-    if (ag) { p.again = ag.again; p.seen = ag.seen; }
+    var at = ag ? ag.at : Date.now(), rid = recRid(), p = Object.assign({ late: true, ask: true, now: true }, x.p), u;
+    if (ag) { p.to = ag.to; p.again = ag.again; p.seen = ag.seen; }
     wtPickedPut(x.menu, x.map); $('pickBox').innerHTML = '';
     celebrate(x.menu, x.ps);
     expUbarShow(x.menu, goal.date, goal.slot); u = expUbar; u.near = true; u.rid = rid; expUbarDraw();
-    nrPut(x, p, at, rid, u, !!ag);
+    nrPut(x, p, at, rid, u, !!(ag && ag.again));
     if (exp && (expQ.length || expSending)) { expWait.push(recPump); expFlush(); } else recPump();
   }
   function nrPut(x, p, at, rid, u, ag) {
@@ -8321,16 +8382,19 @@
   }
   /** 다시 그려도 보던 자리 그대로 */
   function duoSetupDraw() { var b = $('duoBody'), y = b ? b.scrollTop : 0; duoRender(); if ($('duoBody')) $('duoBody').scrollTop = y; }
-  function duoStartGo(d) {
+  /** ag = 이미 정한 끼니일 때의 답(방을 만들기 전에 시작한 사람에게 묻는다). 就這個 때 시작한 사람의 기록에 그대로 쓰인다 */
+  function duoStartGo(d, ag) {
     var ks = (d.one ? d.two : d.sel).filter(function (k, i, a) { return k && a.indexOf(k) === i; }), pl = d.place;
     if (d.busy) return;
     if (!ks.length) { toast(duoTx(d).needK); return; }
     if (!pl) { d.go = true; duoPopOpen(d); duoRender(); return; }
     wt.last = ks.slice(); d.none = null;
     if (d.one) { duoClose(false, true); nrOpen('', '', 'home', { kinds: ks, more: false, place: pl, logged: true, two: twoNew() }); return; }   // logged: 둘이 한 폰으로 한 것은 주간 과제에 세지 않는다
+    function answered(g) { if (duo === d && d.stage === 'setup') duoStartGo(d, g); }
+    if (!ag && hadOf(mealOf(twNow()))) { againAsk(hadOf(mealOf(twNow())), '', answered); return; }
     function send(want) {
-      api.withSuccessHandler(function (v) { if (duo !== d) return; d.busy = false; if (v && v.empty) { d.none = v; duoRender(); return; } duoTake(v); })
-        .withFailureHandler(function (er) { if (duo !== d) return; d.busy = false; duoRender(); toast((er && er.message) || duoTx(d).fail, true); })[duoFn(d, 'Start')](token, d.mins, want);
+      api.withSuccessHandler(function (v) { if (duo !== d) return; d.busy = false; if (v && v.ask) { duoRender(); againAsk(v.ask, '', answered, true); return; } if (v && v.empty) { d.none = v; duoRender(); return; } duoTake(v); })
+        .withFailureHandler(function (er) { if (duo !== d) return; d.busy = false; duoRender(); toast((er && er.message) || duoTx(d).fail, true); })[duoFn(d, 'Start')](token, d.mins, want, { now: true, to: ag ? ag.to : undefined, again: ag ? ag.again : undefined, seen: ag ? ag.seen : undefined });
     }
     function noPos(er) { if (duo !== d) return; d.busy = false; duoPopOpen(d); duoRender(); toast(er && er.code === 1 ? TXT.nr.deniedT : TXT.nr.areasT, true); }
     d.busy = true; d.pop = false; duoRender();
@@ -8559,17 +8623,25 @@
   }
   // 兩個人·一群人 就吃這個(v2 블록 13): 로그인 멤버는 기록 즉시(축하·예상 +10 먼저, 서버엔 보낼 것 줄). 서버는 끝난 판이면 already라 다시 보내도 한 번만.
   // 過期·還沒有冠軍처럼 다시 보내도 안 될 오류는 줄에서 빼고 「沒有記到」 + 서버 값으로 되돌림. 손님은 기록·경험치가 없어 옛 길(답을 기다림)
-  function duoPickNow() {
+  function duoPickNow(ag) {
     var d = duo;
     if (d.busy || !d.v) return;
     if (d.gtok || d.v.step !== 'champ' || !d.v.champ) return duoPickWait();
-    var v = d.v, menu = duoName(v.champ), kind = duoCrowd(d) ? 'crowd' : 'duo';
-    d.pickSent = duoPickKey(v);
-    var ps = psDuo(d, v), got = celebrate(menu, ps), shown = lvGuessFill();
-    duoPicked(v, ps);
+    var v = d.v, menu = duoName(v.champ), kind = duoCrowd(d) ? 'crowd' : 'duo', key = duoPickKey(v);
+    function answered(g) { if (duo === d && d.v.step === 'champ' && d.v.champ && duoPickKey(d.v) === key) duoPickNow(g); else refreshBoot(true); }
+    // 시작한 사람은 방을 열 때 이미 답했을 수 있어 서버가 가린다
+    if (!ag && !v.isStarter && hadOf(v)) { againAsk(hadOf(v), menu, answered); return; }
+    d.pickSent = key;
+    var ps = psDuo(d, v), got = celebrate(menu, ps), shown = ag && ag.again ? 0 : lvGuessFill();
+    duoPicked(ag ? { date: ag.date, slot: ag.slot } : v, ps);
     duoTake(v);
-    recPut(kind, { id: v.id, menu: menu, stage: v.stage }, {
+    recPut(kind, { id: v.id, menu: menu, stage: v.stage, now: true, to: ag ? ag.to : undefined, again: ag ? ag.again : undefined, seen: ag ? ag.seen : undefined }, {
       ok: function (res) {
+        if (res.ask) {   // 이미 정한 끼니: 서버는 아무것도 안 썼고 방도 그대로다
+          if (duo === d) { d.pickSent = null; d.v = v; duoRender(); duoSchedule(); }
+          if (ps.map) { wtPickedPut(); wtRedraw(); }
+          dexDrop(got); closeCel(); againAsk(res.ask, menu, answered, true); return;
+        }
         if (res.lv) applyLevel(res.lv, false, shown);
         dexSet(res.dex);
         if (duo === d) { d.pickSent = null; duoTake(res); if (res.already && res.rec && !res.rec.byMe) toast(fmt(duoTx(d).already, { by: res.rec.by || '' })); }
@@ -9072,7 +9144,7 @@
   }
   /** Lv가 올라 새 아이템·색이 열렸으면 한 번만(계정별 기억) 수집 연출 + 토스트 */
   function ttUnlockCheck(prev, lv) {
-    if (!prev || !lv || !(lv.lv > prev.lv) || !token) return;
+    if (!prev || !lv || !(lv.lv > prev.lv) || !token || !nuOn('deco')) return;
     var k = 'ttwhat.ttSeen.' + (state.meId || hash_(token)), seen = 0;
     try { seen = Number(localStorage.getItem(k)) || prev.lv; } catch (e) { seen = prev.lv; }
     var got = [];
@@ -10219,7 +10291,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.26-l';
+  var APP_VERSION = '2026.12.26-m';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -10428,7 +10500,9 @@
     try { if (made) localStorage.setItem(NEW_KEY, String(COACH_N)); else localStorage.removeItem(NEW_KEY); } catch (e) {}
     var cb = pendingBootstrapCb; pendingBootstrapCb = null;
     gstSave(null); $('guestModal').style.display = 'none'; welClose();
-    userWipe(); applyIdentity(me.token, me); welPickGo(made);
+    userWipe(); applyIdentity(me.token, me);
+    if (made) { nuPut(0); nu.tk = null; }   // 서버 답 전에 다 보였다가 사라지지 않게
+    welPickGo(made);
     if (me.first) firstEarly = { tk: me.token, price: '', p: Promise.resolve({ ok: true, data: me.first }) };
     fstPaint(me.token);
     if (cb) cb(); else fetchBoot('');
