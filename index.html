@@ -155,7 +155,7 @@
     .wt-r { margin-top: 3px; font-size: 14px; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
     .wt-r b { font-weight: 800; }
     .wt-r .st { color: var(--accent); font-size: 16px; }
-    .exp-ph .wt-k { position: absolute; left: 8px; top: 8px; z-index: 2; padding: 3px 10px; border-radius: 999px; background: var(--card); color: var(--ink); font-size: 13px; font-weight: 800; box-shadow: 0 1px 4px rgba(0,0,0,.14); }
+    .exp-ph .wt-k { position: absolute; left: 8px; top: 8px; z-index: 2; padding: 3px 10px; border-radius: 999px; background: var(--card); color: var(--ink); font-size: 15px; font-weight: 800; box-shadow: 0 1px 4px rgba(0,0,0,.14); }
     .exp-ph img.wt-top { position: absolute; right: 8px; top: 6px; z-index: 2; width: 54px; height: 62px; object-fit: contain; }
     .exp-ph img[src$="bar.svg"] { object-fit: contain; }
     .wt-n { font-style: normal; }
@@ -439,6 +439,7 @@
     .duo-share.slim .exp-big { flex: 1; margin: 0; min-height: 46px; padding: 6px 10px; font-size: 16px; }
     .duo-share.slim .ichip { min-width: 48px; justify-content: center; }
     #duoBody.want .duo-bar { margin-bottom: 6px; }
+    .duo-inv { position: relative; min-height: 34px; padding: 0 12px; font-size: 14px; } .duo-inv::after { content: ''; position: absolute; inset: -5px 0; }
     #duoIn .want .exp-deck .exp-card { height: var(--exp-card-h, auto); }
     #duoIn .want .exp-deck .exp-ph { height: var(--exp-ph-h, auto); max-height: none; }
     #duoIn .exp-mini .wt-r.go { justify-content: flex-start; }
@@ -755,7 +756,7 @@
     #expBox .exp-deck .exp-txt, #recList .exp-deck .exp-txt, #nrIn .exp-deck .exp-txt { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
     /* 가게 이름은 메뉴보다 길다: 두 줄까지, 아래 ♡ 자리를 비움 */
     #recList .exp-deck .exp-txt { padding: 8px 56px 8px; }
-    #recList .exp-deck .exp-menu, #nrIn .exp-deck .exp-menu { font-size: 23px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; flex: none; }
+    #recList .exp-deck .exp-menu, #nrIn .exp-deck .exp-menu, #duoBody.want .exp-deck .exp-menu { font-size: 23px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; flex: none; }
     #recList .exp-deck .exp-src { flex: none; }
     #expBox .exp-deck .exp-menu { font-size: 26px; }
     #expBox .exp-sub { margin-top: 8px; }
@@ -1527,11 +1528,11 @@
     .exp-btns .ib-undo { flex: none; width: 40px; height: 40px; border-radius: 50%; color: var(--muted); box-shadow: none; }
     .ib-undo .ic { width: 18px; height: 18px; stroke-width: 2.4; }
     .ib-undo::after, .ib-fold::after { content: ""; position: absolute; inset: -4px; }
-    .exp-btns .ib-pass, .exp-btns .ib-like { flex-direction: column; gap: 1px; font-size: 13px; font-weight: 800; line-height: 1.2; }
+    .exp-btns .ib-pass, .exp-btns .ib-like { flex-direction: column; gap: 1px; font-size: 15px; font-weight: 800; line-height: 1.2; }
     .exp-btns .ib-pass .ic, .exp-btns .ib-like .ic { width: 23px; height: 23px; }
     .ib:not(.ib-go):not(.ib-pass):not(.ib-like) > .ib-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .ib-tip { position: fixed; z-index: 90; padding: 6px 12px; border-radius: 10px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
-    .ib-fold { width: 40px; height: 40px; margin: 10px auto 0; color: var(--muted); box-shadow: none; }
+    .ib-fold { width: auto; height: 44px; padding: 0 16px; gap: 6px; border-radius: 999px; margin: 10px auto 0; color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; box-shadow: none; }
     .ib-fold .ic { width: 18px; height: 18px; stroke-width: 2.4; transition: transform .2s; }
     .ib-fold.on { color: var(--accent); border-color: var(--accent); }
     .ib-fold.on .ic { transform: rotate(-120deg); }
@@ -2301,7 +2302,10 @@
       "farGo": "還是看看（{n} 家）",
       "otherP": "附近現在開著的：",
       "altP": "10 分內有：",
+      "altMore": "10 分內還有：",
       "alt": "{k}・{n} 分",
+      "altN": "・{n} 家",
+      "altUp": "起",
       "other": "{k}・走路 {n} 分",
       "tomorrow": "明天 {t}",
       "midnight": "凌晨 {t}",
@@ -2309,7 +2313,7 @@
       "phBy": "照片：{by}",
       "photoMore": "看更多照片",
       "lineMenu": "今天吃{menu}！\n{url}",
-      "top": "評價第 {n} 名",
+      "top": "附近評價第 {n}",
       "until": "營業到 {t}",
       "from": "離{a}走路 {n} 分",
       "short": "{k}只有 {n} 家開著",
@@ -2580,7 +2584,9 @@
       "farNone": "再遠一點也沒有更多了",
       "guess": "店名沒寫「{menu}」，先放類似的店",
       "band": "{d} 內",
+      "undoing": "正在取消…",
       "undoFail": "沒有復原成功，可以到「食物紀錄」刪掉",
+      "cheap": "只看 $・近的先",
       "deckAria": "附近的店第 {i} 張，共 {n} 張。往右滑想吃，往左滑略過，往上推到底就決定",
       "map": "地圖",
       "open": "營業中",
@@ -2604,6 +2610,7 @@
       "passT": "第 1 位選好了",
       "passP": "把手機交給第 2 位。選了什麼，等一下一起看",
       "passGo": "我是第 2 位，開始選",
+      "enough": "選好 {n} 家了，不看了",
       "both": "兩個人都想吃的有 {n} 家，一起選",
       "each": "沒有都想吃的，拿各自想吃的來比",
       "one": "兩個人都想吃這家！",
@@ -2680,6 +2687,7 @@
       "partner": "對方",
       "st": { "wait": "還沒加入", "swiping": "滑卡中", "done": "滑完了", "picking": "還在選", "picked": "選好了", "out": "在看", "in": "在線上" },
       "shareT": "把連結傳給對方",
+      "inviteS": "再邀人",
       "shareP": "對方打開連結，取個暱稱就能一起滑，不用註冊。連結要自己傳喔",
       "share": "分享連結",
       "copy": "複製連結",
@@ -3847,7 +3855,7 @@
       lvQuiet = true; rcHush = rcNowK(); L = null;
       if (!ps.map && picKind(pid) !== 'home') ps.map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(menu);
       if (!ps.line) ps.line = 'https://line.me/R/share?text=' + encodeURIComponent(fmt(TXT.want.lineMenu, { menu: menu, url: ps.map || '' }).trim());
-      wtPickedPut(menu, ps.map, 0, ps.at);
+      wtPickedPut(menu, ps.map, 0, ps.at); wtRedraw();
     }
     o.innerHTML = '<div class="cel-cf" aria-hidden="true">' + cf + '</div><div class="cel-box" role="status" aria-live="polite">' + (solo || (ps && ps.map) ? '<button type="button" class="cel-x" aria-label="' + esc(INSTALL_TXT.close) + '">' + chipIc('x') + '</button>' : '') + '<div class="cel-pic">' + expPhoto({ menu: menu, pic: pid, img: ps && ps.img }) + MASCOT.svg('happy', { size: 56 }) + '</div>' +
       '<div class="cel-t">' + esc(fmt(TXT.cel.t, { menu: menu })) + '</div><div class="cel-p">' + esc(say[Math.floor(Math.random() * say.length)]) + '</div>' +
@@ -4934,7 +4942,8 @@
   // 종류 칸·동네는 WT_SEED → 기기 저장본 → getBootstrap의 want 차례로 덮어, 서버를 안 기다리고 그린다. 장소는 동네 이름만 기억하고 좌표는 어디에도 두지 않는다.
   var WT_SEED = [['飯', '吃飽', 'braised_pork_rice'], ['麵', '吃飽', 'beef_noodle'], ['拉麵', '吃飽', 'ramen'], ['小吃', '吃飽', 'xiaochi'], ['台菜', '吃飽', 'goose'], ['咖哩', '吃飽', 'curry_rice'], ['火鍋', '吃飽', 'hot_pot'], ['燒肉', '吃飽', 'bbq'], ['壽司', '吃飽', 'sushi'], ['韓式', '吃飽', 'korean'], ['泰式', '吃飽', 'thai'], ['漢堡', '吃飽', 'burger'], ['義大利麵', '吃飽', 'pasta'],
     ['熱炒', '喝一杯', 'stir_fry'], ['居酒屋', '喝一杯', 'izakaya'], ['酒吧', '喝一杯', 'ic:bar'], ['餐酒館', '喝一杯', 'seafood'], ['咖啡', '坐一下', 'cafe'], ['早午餐', '坐一下', 'brunch'], ['甜點', '坐一下', 'dessert']];
-  var WT_ALT = { '飯': ['braised_pork_rice', 'bento', 'donburi', 'fried_rice', 'teishoku'], '麵': ['beef_noodle', 'udon', 'dry_noodle', 'pho'] };   // 이름으로 이 안의 그림이 맞을 때만 바꿔 씀
+  var WT_ALT = { '飯': ['braised_pork_rice', 'bento', 'donburi', 'fried_rice', 'teishoku'], '麵': ['beef_noodle', 'udon', 'dry_noodle', 'pho'], '小吃': ['fried_chicken', 'dumplings', 'xiaochi'] };   // 이름으로 이 안의 그림이 맞을 때만 바꿔 씀
+  var WT_BY_NAME = [[/豬排|豚屋|勝博殿/, 'teishoku'], [/排骨|燒臘|餐盒|自助餐|快餐/, 'bento'], [/蚵仔|蚵嗲/, 'xiaochi'], [/麵線|小吃/, 'store']];
   var WT_KEY = 'ttwhat.want', WT_PL_KEY = 'ttwhat.wantPlace', WT_PICK_MAX = 3, WT_TXT_MIN = 138, WT_H = [44, 112], wtMem = null, wt = wtNew('');
   /** last = 방금 찾은 종류: 정하고 나면 sel이 비므로 兩個人·一群人이 이것으로 칸을 채워 둔다 */
   function wtNew(tk) { return { tk: tk, sel: [], last: [], pop: false, go: false, asked: false }; }
@@ -4964,8 +4973,9 @@
   function wtPic(k, name) {
     var row = wtData().k.concat(WT_SEED).filter(function (x) { return x[0] === k; })[0], id = row ? String(row[2] || '') : 'store';
     if (id.indexOf('ic:') === 0) return { pic: 'izakaya', img: 'food/' + id.slice(3).replace(/\W/g, '') + '.svg' };
-    var alt = name && WT_ALT[k] ? picOf(name, '', true) : '';
-    return { pic: alt && WT_ALT[k].indexOf(alt) >= 0 ? alt : id };
+    if (!name || !WT_ALT[k]) return { pic: id };
+    var by = WT_BY_NAME.filter(function (x) { return x[0].test(name); })[0], alt = by ? by[1] : picOf(name, '', true);
+    return { pic: WT_ALT[k].indexOf(alt) >= 0 ? alt : k === '麵' ? id : 'store' };   // 파는 것을 모르는 밥집·간식집에 남의 음식 그림을 붙이지 않는다
   }
   /** 첫 화면 상자를 지금 상태에 맞춘다(homeSync가 부름) */
   function wtSync() {
@@ -5156,7 +5166,7 @@
     var eat = K.filter(function (x) { return x[1] === '吃飽' || own.indexOf(x[1]) >= 0; }).map(function (x) { return x[0]; });
     d.open.forEach(function (r) {
       if (r[8] && !(r[8] - el > WT_LEFT_MIN)) return;
-      r[2].forEach(function (i) { var k = d.kinds[i], x = by[k]; if (eat.indexOf(k) < 0 || no.indexOf(k) >= 0) return; if (!x) x = by[k] = { k: k, n: 0, dist: r[6] }; x.n++; x.dist = Math.min(x.dist, r[6]); });
+      r[2].forEach(function (i) { var k = d.kinds[i], x = by[k]; if (eat.indexOf(k) < 0 || no.indexOf(k) >= 0) return; if (!x) x = by[k] = { k: k, n: 0, dist: r[6], near: 0, p: '' }; x.n++; x.dist = Math.min(x.dist, r[6]); if (r[6] <= NR_W10) { x.near++; if (r[5] && (!x.p || r[5].length < x.p.length)) x.p = r[5]; } });
     });
     return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return far(a.k) - far(b.k) || a.dist - b.dist; }).slice(0, 3);
   }
@@ -6457,7 +6467,7 @@
       return '<div class="exp-end champ"><div class="champ-pic">' + (o.photo || expPhoto)(c.champ) + '</div>' + MASCOT.svg('happy', { size: 64 }) + (o.say ? '<p class="wt-say">' + esc(o.say) + '</p>' : '') + '<h3>' + esc(fmt(E.champ, { menu: c.champ.menu })) + '</h3><p>' + esc(o.info || E.champP) + '</p>' +
         '<button type="button" class="exp-big go" ' + A + '="champ"' + (o.goDis ? ' disabled' : '') + '>' + esc(E.go) + '</button>' + (o.out || '') +
         (o.near === false ? '' : '<button type="button" class="exp-big" ' + A + '="near">' + chipIc('pin') + esc(E.near) + '</button>') +
-        '<button type="button" class="ib ib-fold" data-cfold="1" aria-expanded="false" aria-label="' + esc(E.moreAria) + '">' + chipIc('redo') + '<span class="ib-l">' + esc(E.moreAria) + '</span></button>' +
+        '<button type="button" class="ib ib-fold" data-cfold="1" aria-expanded="false" aria-label="' + esc(E.moreAria) + '">' + chipIc('redo') + '<span class="ib-t">' + esc(E.rematch) + '</span></button>' +
         '<div class="exp-sub champ-more" hidden>' + chip('rematch', 'redo', E.rematch) + chip('restart', 'reset', E.restart) + chip('cupexit', 'x', o.exit, ' mut') + '</div></div>';
     }
     var p = c.pairs[c.game], left = c.games - c.game + c.games + c.byes.length - 1;   // 남은 고르기 수(이번 것까지)
@@ -7008,11 +7018,11 @@
   }
   function tdHtml(t) {
     var T = TXT.exp, it = t.pool[t.cur], left = TD_SWAPS - t.swaps, canSwap = left > 0 && t.pool.length > 1, fit = tdFit(), m = fit ? fit[String(it.menu).trim().slice(0, 60)] : -1;
+    var eat = picKind(picOfItem(it)) !== 'home';   // 밖에서 먹는 음식은 이름만 적고 끝나지 않게 가게 찾기를 큰 단추로
+    var go = '<button type="button" class="exp-big' + (eat ? '' : ' go') + '" data-td="go">' + esc(T.go) + '</button>', near = '<button type="button" class="exp-big' + (eat ? ' go' : '') + '" data-td="near">' + chipIc('pin') + esc(T.near) + '</button>';
     return '<div class="exp-wrap"><div class="exp-end td-box">' + MASCOT.svg('happy', { size: 72 }) + '<h3>' + esc(T.tdT) + '</h3><p>' + esc(m >= 0 ? fmt(T.tdNear, { a: wtPlace().name, n: nrWalk(m) }) : fmt(T.tdP, { n: t.pool.length })) + '</p>' +
       '<div class="exp-mini" data-k="' + t.cur + '-' + t.swaps + '">' + expCardBody(it) + '</div>' +
-      '<button type="button" class="exp-big go" data-td="go">' + esc(T.go) + '</button>' +
-      '<div class="td-row"><button type="button" class="exp-big" data-td="swap"' + (canSwap ? '' : ' disabled') + '>' + chipIc('redo') + esc(left > 0 ? fmt(T.tdSwap, { n: left }) : T.tdNoSwap) + '</button>' +
-      '<button type="button" class="exp-big" data-td="near">' + chipIc('pin') + esc(T.near) + '</button></div>' +
+      (eat ? near : go) + '<div class="td-row"><button type="button" class="exp-big" data-td="swap"' + (canSwap ? '' : ' disabled') + '>' + chipIc('redo') + esc(left > 0 ? fmt(T.tdSwap, { n: left }) : T.tdNoSwap) + '</button>' + (eat ? go : near) + '</div>' +
       '<div class="exp-sub"><button type="button" class="ichip mut" data-td="back">' + chipIc('x') + esc(T.tdBack) + '</button><button type="button" class="ichip mut" data-td="gacha">' + esc(TXT.mode.gacha) + '</button></div></div></div>';
   }
   function tdClick(k) {
@@ -7694,6 +7704,7 @@
     if (w) { wtGameDrop(); rcLock(RC_TAP_MS); if (!popped && history.state && history.state.nr) { wtBack = true; history.back(); } }   // 덮개 버튼을 연타하던 손가락이 밑의 종류 칸을 누르지 않게
     nr = null; nrDrag = null; nrAnim = false;
     $('nrOv').hidden = true; document.body.classList.remove('nr-on'); $('nrIn').innerHTML = '';
+    if (home && td) { td = null; renderExp(); }   // 幫我選에서 연 가게 화면의 首頁이 뽑은 음식 화면으로 되돌아가지 않게
     if (home) modeSet('pick');
     if (w) wtPackGet();
   }
@@ -7732,7 +7743,7 @@
     else ask().nearSearch(token, nrWhere({ menu: me.menu, type: me.type, any: me.any || undefined }));
   }
   /** 화면·LINE에 쓰는 가게 이름: 「丰明殿 …｜北投區必吃美食｜…」처럼 붙은 광고 말을 뺀다. 기록은 서버가 전체 이름으로 적는다 */
-  function shopNm(n) { var a = String(n || '').split(/\s*[|｜《【]\s*/)[0].trim(); return a.length >= 2 ? a : String(n || ''); }
+  function shopNm(n) { var a = String(n || '').split(/\s*[|｜《【]\s*/)[0].replace(/\s*[（(][^）)]{7,}([）)].*)?$/, '').trim(); return a.length >= 2 ? a : String(n || ''); }
   function nrItem(s) { if (nr && nr.want) return Object.assign({ menu: shopNm(s.name), type: '', source: '附近', s: s }, wtPic(s.kind, s.name)); if (s.g && nr && (nr.any || !nrHit(s, nr.menu))) return Object.assign({ menu: shopNm(s.name), type: '', source: '附近', s: s }, wtPic(s.g, s.name)); return { menu: shopNm(s.name), type: '', source: '附近', s: s, pic: nr && (nr.any || !nrHit(s, nr.menu)) ? picOf(s.name, '', true) : picOf(nr && nr.menu, nr && nr.type, true) }; }
   /** 넓게 찾았을 때 가게 이름에 그 메뉴가 있는가. 없으면 메뉴 그림을 붙이지 않는다(만두를 찾았는데 구이집에 만두 그림이 붙던 것) */
   function nrHit(s, menu) { return !!(nr && nr.res && nr.res.fit) || !nrBroad() || String(s.name).indexOf(menu || '') >= 0; }
@@ -7749,7 +7760,7 @@
     me.d = nrDeckNew();
     me.upto = -1;
     me.stage = 'deck';
-    me.w10 = false; me.res.bad = !me.L.length && !!r.msg && !r.capped;
+    me.w10 = me.cheap = false; me.res.bad =!me.L.length && !!r.msg && !r.capped;
     // 바로 옆에 몇 곳 없으면 처음부터 걸어서 10분까지 편다(한 집 넘기고 「這一圈都略過了」가 나오던 것). 점심은 서버가 10분 안을 한데 골라 줄 세워 보내므로 늘 편다
     if (!me.want && me.L.some(function (it) { return it.s.band === 1; }) && (r.noon || me.L.filter(function (it) { return !(it.s.band > 0); }).length < 5)) me.upto = 0;
     if (!(me.want ? wtDeck() : nrNextBand())) { me.stage = r.capped && !me.areaId && !(r.later && r.later.length) && !(r.other && r.other.length) ? 'capped' : 'empty'; }
@@ -7757,17 +7768,18 @@
     nrRender();
     if (me.want && me.stage === 'deck') wtLog();
   }
-  var NR_FAR = 1600, NR_W10 = 800;   // 걸어서 20분, 10분(서버 WT_FAR·WT_WALK10과 같게)
+  var NR_FAR = 1600, NR_W10 = 800, NR_FEW10 = 3;   // 걸어서 20분, 10분, 10분 안이 이보다 적으면 다른 종류도 권함(서버 WT_FAR·WT_WALK10·WT_FEW10과 같게)
   function nrNearest() { return nr.L.reduce(function (m, it) { return typeof it.s.dist === 'number' ? Math.min(m, it.s.dist) : m; }, Infinity); }
-  /** [走路 10 分內] 켜고 끄기: 받아 둔 가게를 거르기만 한다(서버·유료 호출 없음). 이미 고르고 넘긴 것은 그대로 */
-  function nrW10() {
+  /** [走路 10 分內]·[只看 $] 켜고 끄기: 받아 둔 가게를 거르기만 한다(서버·유료 호출 없음). 이미 고르고 넘긴 것은 그대로. cheap을 주면 값 쪽만 바꾼다 */
+  function nrW10(cheap) {
     var me = nr, old = me.d, was = me.L, by = {}, d;
     if (!old || old.phase !== 'deck' || me.busy) return;
-    if (!me.w10 && !(nrNearest() <= NR_W10)) return;
-    me.w10 = !me.w10;
+    if (cheap === undefined && !me.w10 && !(nrNearest() <= NR_W10)) return;
+    if (cheap === undefined) me.w10 = !me.w10; else me.cheap = cheap;
     if (!me.all) me.all = me.L;
-    me.L = me.w10 ? me.all.filter(function (it) { return it.s.dist <= NR_W10; }) : me.all;
-    if (!me.w10) me.all = null;
+    me.L = me.all.filter(function (it) { return (!me.w10 || it.s.dist <= NR_W10) && (!me.cheap || it.s.price === '$'); });
+    if (me.cheap) me.L.sort(function (a, b) { return a.s.dist - b.s.dist; });
+    if (!me.w10 && !me.cheap) { me.L = me.all; me.all = null; }
     d = me.d = nrDeckNew(); d.order = old.order;
     me.L.forEach(function (it, i) { by[it.s.id] = i; });
     d.liked = old.liked.slice();
@@ -7776,10 +7788,10 @@
     if (me.want) {
       var q = WT_QUOTA[me.want.kinds.length], n = {};
       me.want.more = false;
-      me.L.forEach(function (it, i) { if (d.seen[i]) return; var k = it.s.kind; n[k] = (n[k] || 0) + 1; if (me.w10 ? n[k] <= q : it.s.pick) { d.seen[i] = true; d.batch.push(i); } });
+      me.L.forEach(function (it, i) { if (d.seen[i]) return; var k = it.s.kind; n[k] = (n[k] || 0) + 1; if (me.w10 && !twoOn() ? n[k] <= q : it.s.pick) { d.seen[i] = true; d.batch.push(i); } });
       d.phase = d.batch.length ? 'deck' : 'pause';
-    } else if (me.w10) {
-      me.upto = 1; me.L.forEach(function (it, i) { if (!d.seen[i]) { d.seen[i] = true; d.batch.push(i); } });
+    } else if (me.w10 || me.cheap) {
+      me.upto = me.w10 ? 1 : 9; me.L.forEach(function (it, i) { if (!d.seen[i]) { d.seen[i] = true; d.batch.push(i); } });
       d.phase = d.batch.length ? 'deck' : 'pause';
     } else { me.upto = -1; if (!nrNextBand()) d.phase = 'pause'; }
     nrRender(); nrTop();
@@ -7802,6 +7814,7 @@
     var me = nr;
     if (!me || me.busy) return;
     if (me.w10) nrW10();
+    if (me.cheap) nrW10(false);
     var had = me.d.phase === 'deck' ? me.d.batch.length : 0;
     function got() { var n = me.d.batch.length - had; if (had && n > 0) toast(fmt(TXT.nr.farGot, { n: n })); }
     if (nrNextBand()) { got(); nrRender(); nrTop(); return; }
@@ -7891,6 +7904,8 @@
     var q = recQ.filter(function (x) { return x.rid === u.rid; })[0];
     if (q && !q.sent) { recDrop(u.rid); u.want = false; expUbarHide(); nrUndone(); return; }
     u.want = true; expUbarDraw();
+    if (cel && cel.hold) closeCel();
+    toast(TXT.nr.undoing);
     if (!q) nrUndoSend(u);
   }
   function nrUndoSend(u) {
@@ -7931,14 +7946,15 @@
   }
   /** 고른 종류가 걸어서 10분 안에 하나도 없을 때: 카드 위에 10분 안의 다른 종류 두 개까지 */
   function nrNearOther() {
-    var L = nrNearest() > NR_W10 && nr.res && !nr.late ? (nr.res.other || []).filter(function (x) { return x.dist <= NR_W10; }).slice(0, 2) : [];
-    return L.length ? '<div class="nr-alt"><span>' + esc(TXT.want.altP) + '</span>' + L.map(function (x) { return '<button type="button" data-nr="kind" data-k="' + esc(x.k) + '">' + esc(fmt(TXT.want.alt, { k: x.k, n: nrWalk(x.dist) })) + '</button>'; }).join('') + '</div>' : '';
+    var few = (nr.all || nr.L).filter(function (it) { return it.s.dist <= NR_W10; }).length < NR_FEW10;
+    var L = few && nr.res && !nr.late ? (nr.res.other || []).filter(function (x) { return x.dist <= NR_W10; }).slice(0, 2) : [];
+    return L.length ? '<div class="nr-alt"><span>' + esc(nrNearest() > NR_W10 ? TXT.want.altP : TXT.want.altMore) + '</span>' + L.map(function (x) { return '<button type="button" data-nr="kind" data-k="' + esc(x.k) + '">' + esc(fmt(TXT.want.alt, { k: x.k, n: nrWalk(x.dist) }) + (x.near ? fmt(TXT.want.altN, { n: x.near }) : '') + (x.p ? '・' + x.p + (x.near > 1 ? TXT.want.altUp : '') : '')) + '</button>'; }).join('') + '</div>' : '';
   }
   /** 권한 다른 종류로 같은 자리에서 다시 찾는다(위치는 이 화면의 메모리 것 그대로) */
   function nrKind(k) {
     var me = nr, two = twoOn();
     me.want = { kinds: [k], more: false, place: { id: me.areaId, name: '' }, logged: two, two: two ? twoNew() : undefined };
-    me.menu = ''; me.any = true; me.msg = ''; me.res = null; me.d = null; me.L = []; me.w10 = false; me.all = null; if (!two) wt.sel = [k];
+    me.menu = ''; me.any = true; me.msg = ''; me.res = null; me.d = null; me.L = []; me.w10 = me.cheap = false; me.all = null; if (!two) wt.sel = [k];
     if (me.pos || me.areaId) nrSearch(); else { me.stage = 'locating'; nrRender(); nrLocate(); }
   }
   var NR_BANDS_M = [300, 800, 1500, 3000];
@@ -7954,7 +7970,10 @@
     var W = me.want, two = W && W.two, short = W && me.res ? wtShort() : '';
     if (two && me.stage === 'deck' && two.step === 'pass') return twoPassHtml();
     // 거를 것이 있을 때만 단추. 10분 안에 하나도 없으면 누르게 하지 않고 먼저 말한다
-    var w10 = two || !d || d.phase !== 'deck' || !d.batch.length ? '' : !me.w10 && !(nrNearest() <= NR_W10) ? (nrNearest() < Infinity ? '<b class="nr-min">' + esc(fmt(TXT.want.walkMin, { n: nrWalk(nrNearest()) })) + '</b>' : '') : me.w10 || d.batch.some(function (i) { return me.L[i].s.dist > NR_W10; }) ? '<button type="button" class="nr-w10' + (me.w10 ? ' on' : '') + '" data-nr="w10" aria-pressed="' + !!me.w10 + '">' + (me.w10 ? chipIc('ok') : '') + esc(TXT.want.walk10) + '</button>' : '';
+    // 폰 하나로 둘이: 두 사람이 같은 더미를 봐야 하니 첫 사람이 한 장도 안 넘겼을 때만 거를 수 있다
+    var w10 = !d || (two && (two.step !== 'a' || d.order || me.L.filter(function (it) { return it.s.pick && it.s.dist <= NR_W10; }).length < 3)) || d.phase !== 'deck' || !d.batch.length ? '' : !me.w10 && !(nrNearest() <= NR_W10) ? (nrNearest() < Infinity ? '<b class="nr-min">' + esc(fmt(TXT.want.walkMin, { n: nrWalk(nrNearest()) })) + '</b>' : '') : me.w10 || d.batch.some(function (i) { return me.L[i].s.dist > NR_W10; }) ? '<button type="button" class="nr-w10' + (me.w10 ? ' on' : '') + '" data-nr="w10" aria-pressed="' + !!me.w10 + '">' + (me.w10 ? chipIc('ok') : '') + esc(TXT.want.walk10) + '</button>' : '';
+    var ch$ = (me.all || me.L || []).filter(function (it) { return it.s.price === '$'; }).length;
+    if (!W && me.any && d && d.phase === 'deck' && (me.cheap || (ch$ > 1 && ch$ < me.L.length))) w10 += '<button type="button" class="nr-w10' + (me.cheap ? ' on' : '') + '" data-nr="cheap" aria-pressed="' + !!me.cheap + '">' + (me.cheap ? chipIc('ok') : '') + esc(T.cheap) + '</button>';
     var srcLine = me.res && me.res.src !== 'none' ? '<div class="nr-src"><span>' + esc(me.res.area && me.res.picked ? fmt(T.fromArea, { a: me.res.area.name }) : T.fromHere) + ' · ' + esc(short || (me.res.src === 'live' ? T.srcLive : T.srcDb)) + '</span>' + w10 + '</div>' : '';
     var farTxt = me.busy ? T.farBusy : T.far, far = nrCanFar() ? '<button type="button" class="exp-big" data-nr="far"' + (me.busy ? ' disabled' : '') + '>' + chipIc('pin') + esc(farTxt) + '</button>' : '';
     if (two) far = '';
@@ -7984,7 +8003,7 @@
       h += '<div class="exp-card top" role="group" aria-label="' + esc(fmt(W ? TXT.want.deckAria : T.deckAria, { i: d.bi + 1, n: B.length })) + '">' + nrCardBody(cur, true) +
         '<i class="exp-glow yes"></i><i class="exp-glow no"></i><span class="exp-stamp yes">' + esc(E.like) + '</span><span class="exp-stamp no">' + esc(E.pass) + '</span>' + upStamp() + '</div></div>' +
         ibtns('data-nr', two ? ['pass', 'like'] : ['pass', 'go', 'like'], { undo: !!d.last, dis: { go: me.busy } }) +
-        (two ? '' : (W && N < 2 ? '' : '<div class="exp-sub">') + (N >= 2 ? '<button type="button" class="ichip acc" data-nr="cup">' + chipIc('cup') + esc(fmt(E.cupNow, { n: N })) + '</button>' : '') + (nrCanFar() ? '<button type="button" class="ichip" data-nr="far"' + (me.busy ? ' disabled' : '') + '>' + chipIc('pin') + esc(farTxt) + '</button>' : '') + (W && N < 2 ? '' : '</div>'));
+        (two ? (N >= 2 ? '<div class="exp-sub"><button type="button" class="ichip acc" data-nr="twoEnd">' + chipIc('ok') + esc(fmt(TXT.two.enough, { n: N })) + '</button></div>' : '') : (W && N < 2 ? '' : '<div class="exp-sub">') + (N >= 2 ? '<button type="button" class="ichip acc" data-nr="cup">' + chipIc('cup') + esc(fmt(E.cupNow, { n: N })) + '</button>' : '') + (nrCanFar() ? '<button type="button" class="ichip" data-nr="far"' + (me.busy ? ' disabled' : '') + '>' + chipIc('pin') + esc(farTxt) + '</button>' : '') + (W && N < 2 ? '' : '</div>'));
     } else if (two && d.phase === 'pause') {
       var t1 = d.liked[0];
       h += !t1 ? '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(TXT.two.none) + '</h3><button type="button" class="exp-big go" data-nr="twoRe">' + esc(TXT.two.re) + '</button><button type="button" class="exp-big" data-nr="close">' + esc(TXT.want.reKind) + '</button></div>'
@@ -8001,7 +8020,7 @@
       var ch = d.cup.champ;
       phAsk();
       if (two && !ch) h = twoNote();
-      h += cupHtml(d, { attr: 'data-nr', pick: 'data-nrc', body: phBody, exit: two ? TXT.two.re : E.cupExit, near: false, say: two ? '' : ch && W ? wtSay(ch.s.kind) : '', info: ch ? wtInfo(ch.s) : '', out: ch ? wtOutHtml(ch) : '', under: wtPhotoHtml });
+      h += cupHtml(d, { attr: 'data-nr', pick: 'data-nrc', body: phBody, exit: two ? TXT.two.re : E.cupExit, near: false, say: two ? '' : ch && W ? wtSay(ch.s.kind) : '', info: ch ? (typeof ch.s.dist !== 'number' ? '' : (W ? wtDist(ch.s) : nrDist(ch.s.dist) + ' ' + fmt(T.walk, { n: nrWalk(ch.s.dist) })) + '・') + wtInfo(ch.s) : '', out: ch ? wtOutHtml(ch) : '', under: wtPhotoHtml });
     }
     return h;
   }
@@ -8059,6 +8078,8 @@
     }
     if (k === 'farOk') { nr.stage = 'deck'; nrRender(); if (nr.want) wtLog(); return; }
     if (k === 'w10') return nrW10();
+    if (k === 'cheap') return nrW10(!nr.cheap);
+    if (k === 'twoEnd') { if (!twoOn() || !d || d.phase !== 'deck' || d.liked.length < 2 || nrAnim) return; d.phase = 'pause'; twoStep(); nrRender(); nrTop(); return; }
     if (b.hasAttribute('data-nrc')) {
       if (d.phase !== 'cup' || d.cup.champ) return;
       expCupPick(d.cup, Number(b.getAttribute('data-nrc')));
@@ -8363,6 +8384,7 @@
     if (d.pend && v.cup && v.cup.gk === d.pend.gk && v.cup.myPick === null) v.cup.myPick = d.pend.side;   // 보내는 중인 내 고르기는 조회 답이 지우지 않게
     else if (d.pend && !(v.cup && v.cup.gk === d.pend.gk)) duoCupForget(d);   // 경기가 넘어가면 옛 고르기 재시도 타이머까지 정리
     if (v.champ && typeof v.champ.dist === 'number') d.cd = { k: v.champ.k, dist: v.champ.dist };   // 끝난 판은 서버가 거리를 지우므로 冠軍 화면에서 본 값을 공유 카드용으로 둔다
+    if (d.v && d.v.id === v.id && d.v.members && v.members) v.members.forEach(function (x, i) { var o = d.v.members[i]; if (x.guest && o && o.guest && x.nickname === '訪客') x.nickname = o.nickname; });   // 판이 끝나면 서버는 손님 이름을 지운다. 이 화면이 이미 본 이름만 메모리에서 이어 쓴다
     d.v = v;
     if (d.gtok && !duoLive(v)) gstSave(null);   // 판이 끝나면 기기의 손님 토큰도 지운다(화면은 메모리 값으로 끝까지)
     if (d.stage === 'setup' || d.stage === 'loading' || d.stage === 'err') d.stage = 'live';
@@ -8652,7 +8674,7 @@
   function duoCrowdLine(v, bar) {
     var T = duoTx(duo), ms = v.members || [];
     var clock = v.step === 'cards' || v.step === 'cup' ? '<span class="duo-clock" id="duoClock">' + esc(fmt(T.left, { t: '' })) + '</span>' : '';
-    return '<div class="duo-bar" role="status"><span class="duo-who">' + esc(duoCrowd(duo) ? fmt(T.count, { n: ms.length, m: v.max || 8 }) : bar ? duoTwoLine(ms) : TXT.tt.rowLabel) + '</span>' + clock + '</div>' + (bar ? '' : ttRowHtml(v));
+    return '<div class="duo-bar" role="status"><span class="duo-who">' + esc(duoCrowd(duo) ? fmt(T.count, { n: ms.length, m: v.max || 8 }) : bar ? duoTwoLine(ms) : TXT.tt.rowLabel) + '</span>' + (bar && v.isStarter && v.round === 1 && ms.length > 1 && ms.length < (v.max || 8) ? '<button type="button" class="ichip duo-inv" data-duo="share">' + chipIc('share') + esc(T.inviteS) + '</button>' : '') + clock + '</div>' + (bar ? '' : ttRowHtml(v));
   }
   function duoTwoLine(ms) { var o = ms.filter(function (x) { return !x.me; })[0], T = TXT.duo; return o ? o.nickname + '：' + (T.st[o.state === 'entered' ? 'swiping' : o.state] || '') : T.partner + '：' + T.st.wait; }
   /** 一群人 밀기 다 한 뒤 기다리는 문구 */
@@ -8731,7 +8753,7 @@
       var doneP = v.guest ? (rec && rec.byMe ? G.doneP : fmt(G.doneBy, { by: rec ? rec.by : '' }))
         : hasGst ? (rec && rec.byMe ? G.accDoneP : fmt(G.accDoneBy, { by: rec ? rec.by : '' })) : rec && rec.byMe ? T.doneP : fmt(T.doneBy, { by: rec ? rec.by : '' });
       var top = v.step === 'done' ? '<h3>' + esc(fmt(v.guest ? G.doneT : T.doneT, { menu: duoName(ch) })) + '</h3><p>' + esc(doneP) + '</p>'
-        : '<h3>' + esc(fmt(E.champ, { menu: duoName(ch) })) + '</h3><p>' + esc(v.gacha ? T.gacha : v.msg === 'shopnone' ? T.shopnone : T.champP) + '</p>';
+        : '<h3>' + esc(fmt(E.champ, { menu: duoName(ch) })) + '</h3><p>' + esc(v.gacha ? T.gacha : v.msg === 'shopnone' ? T.shopnone : v.last && v.last.split ? (v.last.how === 'heart' ? T.byHeart : T.byRand) : T.champP) + '</p>';
       h += '<div class="exp-end champ">' + MASCOT.svg('happy', { size: 96 }) + top + '<div class="exp-mini">' + duoCardBody(ch) + '</div>';
       if (v.step === 'champ') {
         h += '<button type="button" class="exp-big go" data-duo="pick"' + (d.busy ? ' disabled' : '') + '>' + esc(E.go) + '</button>';
@@ -10156,7 +10178,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.26-i';
+  var APP_VERSION = '2026.12.26-j';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
