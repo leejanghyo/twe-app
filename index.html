@@ -453,7 +453,7 @@
     .duo-inv { position: relative; min-height: 34px; padding: 0 12px; font-size: 14px; } .duo-inv::after { content: ''; position: absolute; inset: -5px 0; }
     #duoIn .want .exp-deck .exp-card { height: var(--exp-card-h, auto); }
     #duoIn .want .exp-deck .exp-ph { height: var(--exp-ph-h, auto); max-height: none; }
-    #duoIn .exp-mini .wt-r.go { justify-content: flex-start; }
+    #duoIn .exp-mini .wt-r.go, #nrIn .two-one .wt-r.go { justify-content: flex-start; }
     #duoIn .exp-deck .wt-r { font-size: 16px; }
     #duoIn .exp-deck .wt-r.go { font-size: 18px; }
     #duoIn .exp-end:has(.wt-out) > svg { width: 64px; height: 64px; }
@@ -470,6 +470,7 @@
     .duo-rev p { margin-top: 10px; font-weight: 700; }
     @keyframes revPop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
     .duo-tally { margin: 14px auto 4px; max-width: 320px; border-top: 1.5px dashed var(--line); padding-top: 8px; }
+    .duo-tally.fin { margin: 4px auto 12px; border-top: 0; padding-top: 0; }
     .dt-t { font-size: 13px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
     .dt-r { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; font-size: 14px; padding: 3px 0; color: var(--muted); }
     .dt-r span:first-child { text-align: right; } .dt-r span:last-child { text-align: left; }
@@ -2562,6 +2563,9 @@
       "tdNear": "離{a}走路 {n} 分就有開著的店",
       "tdHere": "走路 {n} 分就有開著的店",
       "tdWait": "糰糰先看看附近哪些開著…",
+      "tdRec": "剛剛那筆還在記錄，好了馬上幫你選",
+      "tdLate": "還沒記錄完，等一下再按一次「幫我選」",
+      "tdNone": "你的清單裡，附近現在沒有開著的，先挑想吃的種類",
       "tdSwap": "換一個（剩 {n} 次）",
       "tdNoSwap": "不能再換了",
       "tdBack": "回卡片",
@@ -2692,6 +2696,12 @@
       "votes": "{x} 比 {y}",
       "revWin": "{w} 晉級",
       "tallyT": "這一場的票",
+      "finalT": "最後一場的票",
+      "sending": "送出中…",
+      "due": "時間到，正在算大家的票…",
+      "lateVote": "你這一票太晚送到，沒算到",
+      "lateCards": "時間到了，有幾張來不及送出，沒算到",
+      "otherVote": "你已經用另一支手機投過了，以先投的為準",
       "byHeart": "兩個人選的不一樣，♡ 多的晉級",
       "byRand": "兩個人選的不一樣，♡ 一樣多，糰糰抽一個",
       "notIn": "這一輪開始時你還沒加入，先看對方比",
@@ -2744,7 +2754,7 @@
     "tt": {
       "rowLabel": "房間裡的糰糰",
       "mine": "我的糰糰",
-      "st": { "door": "還沒加入", "entered": "進來了", "swiping": "挑選中", "picking": "投票中", "done": "投好了✓", "picked": "投好了✓", "in": "決定了", "out": "下一場再投", "none": "沒有結果" },
+      "st": { "door": "還沒加入", "entered": "進來了", "swiping": "挑選中", "picking": "投票中", "sending": "送出中…", "done": "投好了✓", "picked": "投好了✓", "in": "決定了", "out": "下一場再投", "none": "沒有結果" },
       "title": "打扮我的糰糰",
       "open": "打扮",
       "undo": "復原",
@@ -3444,7 +3454,7 @@
     var b = ev.target.closest('[data-foot]'); if (!b || slotSw) return;
     if (b.getAttribute('data-foot') === 'near') { nrOpen('', '', 'home'); return; }
     clearSelection();
-    if (expShow(state.exp)) tdOpen(); else showTab('gacha');
+    if (tdBusy()) tdLater(); else if (expShow(state.exp)) tdOpen(); else showTab('gacha');
   });
   // @kind-end
 
@@ -3978,7 +3988,8 @@
   $('celOv').addEventListener('click', function (ev) {
     var ps = cel && cel.ps;
     if (ev.target.closest('[data-ps]') && ps) { closeCel(); openPickShare(ps); return; }
-    if (cel && cel.hold ? ev.target.closest('.cel-x') : ev.target.closest('.cel-box')) closeCel();
+    // 창의 빈 곳을 눌러도 닫는다: 창에 덮인 단추를 누르려던 손가락이 아무 대답도 못 받던 것. 막 뜬 창은 연타에 안 닫히게 둔다
+    if (cel && cel.hold ? ev.target.closest('.cel-x') || (Date.now() - cel.at > 600 && ev.target.closest('.cel-box') && !ev.target.closest('a, button')) : ev.target.closest('.cel-box')) closeCel();
   });
   // 「처음 해 봄」: 서버가 5종류만 받는다. 이미 받은 종류·이번 실행에서 이미 보낸 종류는 다시 안 보냄.
   function firstOnce(kind) {
@@ -5170,7 +5181,7 @@
   }
   function wtPackAsk(id, f) {
     var m = tdMenus();
-    api.withSuccessHandler(function (r) { f(r && Array.isArray(r.open) && Array.isArray(r.sids) ? r : null); }).withFailureHandler(function () { f(null); }).wantPack(token, m.length ? { areaId: id, menus: m } : { areaId: id });
+    api.withSuccessHandler(function (r) { if (r && r.fit) r.fitFor = m.join('|'); f(r && Array.isArray(r.open) && Array.isArray(r.sids) ? r : null); }).withFailureHandler(function () { f(null); }).wantPack(token, m.length ? { areaId: id, menus: m } : { areaId: id });
   }
   // 동네를 처음 고르거나 바꾸는 사람은 동네를 누르기 전에 무엇도 받아 둘 수 없다 → 동네 판이 열릴 때 모든 동네를 한 번에 받는다(유료 호출 없음)
   var wtCt = null;   // {tk, at, busy, d, bad, fns}
@@ -5335,19 +5346,36 @@
   var TWO_EACH = 4;
   function twoNew() { return { step: 'a', a: [], how: '' }; }
   function twoOn() { return !!(nr && nr.want && nr.want.two); }
-  function twoReset() { nr.want.two = twoNew(); nr.d = nrDeckNew(); wtDeck(); }
+  function twoReset() { if (nr.all) { nr.L = nr.all; nr.all = null; } nr.w10 = false; nr.gone = []; nr.want.two = twoNew(); nr.d = nrDeckNew(); wtDeck(); }
   /** 카드를 다 넘겼으면 다음 차례로 */
   function twoStep() {
     var t = nr.want.two, d = nr.d, b, both, ids;
     if (d.phase !== 'pause') return;
     b = d.liked.map(function (it) { return it.s.id; });
-    if (t.step === 'a') { t.a = b; t.step = 'pass'; nr.d = nrDeckNew(); wtDeck(); return; }
+    if (t.step === 'a') {
+      t.a = b; t.step = 'pass';
+      if (nr.all) {   // 걸러 보기 전에 첫 사람이 이미 본 집은 남겼든 넘겼든 둘째에게도 보인다: 남긴 것만 보이면 무엇을 골랐는지 드러난다
+        var saw = b.concat(nr.gone || []);
+        nr.L = nr.all.filter(function (it) { return nr.L.indexOf(it) >= 0 || saw.indexOf(it.s.id) >= 0; });
+      }
+      nr.d = nrDeckNew(); wtDeck(); return;
+    }
     if (t.step !== 'b') return;
     both = t.a.filter(function (id) { return b.indexOf(id) >= 0; });
     t.how = both.length ? 'both' : 'each'; t.step = 'end';
     ids = both.length ? both : t.a.slice(0, TWO_EACH).concat(b.slice(0, TWO_EACH));
     d.liked = nr.L.filter(function (it) { return ids.indexOf(it.s.id) >= 0; });
     expStartCup(d);
+  }
+  /** 첫 사람 차례 내내 [只看走路 10 分內]. 남은 카드에 거를 것이 없으면 안 보이고, 둘째에게는 켜져 있다는 말만 */
+  function twoW10() {
+    var me = nr, d = me.d, T = TXT.want.walk10, all = me.all || me.L, rest;
+    if (d.phase !== 'deck') return '';
+    if (me.want.two.step !== 'a') return me.w10 && me.want.two.step === 'b' ? '<b class="nr-min">' + chipIc('ok') + esc(T) + '</b>' : '';
+    if (all.filter(function (it) { return it.s.pick && it.s.dist <= NR_W10; }).length < 3) return '';
+    rest = d.batch.slice(d.bi).map(function (i) { return me.L[i]; });
+    if (!me.w10 && !(rest.some(function (it) { return it.s.dist > NR_W10; }) && rest.some(function (it) { return it.s.dist <= NR_W10; }))) return '';
+    return '<button type="button" class="nr-w10' + (me.w10 ? ' on' : '') + '" data-nr="w10" aria-pressed="' + !!me.w10 + '">' + (me.w10 ? chipIc('ok') : '') + esc(T) + '</button>';
   }
   function twoPassHtml() {
     var T = TXT.two;
@@ -5454,6 +5482,22 @@
     setTimeout(function () { if (h.wait) none(); }, 8000);
     api.withSuccessHandler(function (r) { if (nr === me && me.ph === h) phLoad(r, h, show); }).withFailureHandler(none).wantPhotos(token, { sid: h.sid, ids: ids });
   }
+  /** 폰 하나로 둘이: 대결 없이 정해진 집 하나의 사진 1장(한 판 4장 안에서 셈) */
+  function phOne(it) {
+    var me = nr, id = it.s.id, h;
+    if (!me.res || !me.res.sid || !/^[\w-]+$/.test(id)) return;
+    h = me.ph && me.ph.sid === me.res.sid ? me.ph : (me.ph = phNew(me.res.sid));
+    if (h.wait || h.ask[id] || h.n >= PH_MAX) return;
+    h.ask[id] = 1; h.n++; h.wait = true;
+    function show() {
+      var c = nr === me && me.ph === h && !nrAnim && $('nrIn').querySelector('.two-one');
+      if (c && me.d.liked[0] === it) phSwap(c, it, phWon(it), function () { return phRow(it, phWon(it), h.wait); });
+    }
+    function none() { h.wait = false; show(); }
+    setTimeout(function () { if (h.wait) none(); }, 8000);
+    api.withSuccessHandler(function (r) { if (nr === me && me.ph === h) phLoad(r, h, show); }).withFailureHandler(none).wantPhotos(token, { sid: h.sid, ids: [id], one: true });
+  }
+  function phOneBody(it) { var x = phWon(it), h = nrCardBody(it); return x ? phPic(it, x) + h.slice(h.indexOf('<div class="exp-txt')) : h; }
   /** 답 r의 사진을 하나씩 내려받아 h.m에 넣고, 하나 끝날 때마다 show(두 집이 다 있는 대결만 바뀐다). 방(duoPhAsk)도 같이 쓴다 */
   function phLoad(r, h, show) {
     var L = (r && r.ok && Array.isArray(r.ph) ? r.ph : []).filter(function (x) { return x && x.id && safeUrl(x.u) && x.by; }), left = L.length;
@@ -7056,6 +7100,7 @@
     if (!expShow(e) && !rec && fstBare()) { renderMode(); box.innerHTML = dec + rcBarHtml() + skHtml(); expFit(); return; }
     if (!expShow(e)) { td = null; renderMode(); box.innerHTML = dec + rcBarHtml() + (rec ? '' : (expOffShow(e) ? expOffHtml(e) : '')) + (expOld && !rec ? '<p class="rc-wait" role="status">' + esc(TXT.home.stale) + '</p>' : ''); return; }
     if (!expDeck || expDeck.key !== expKey(e)) expDeck = expSnapTake(e) || expNewDeck(e, Date.now(), expDeck);
+    if (td && td.rec && td.key !== expKey(e)) tdMove(e);
     if (td && td.key !== expKey(e)) { td = null; renderMode(); }
     if (td) {
       if (homeMode !== 'solo') modeSet('solo', true); else renderMode();
@@ -7104,47 +7149,87 @@
   }
   /** 받아 둔 동네 묶음의 답 {메뉴: 가장 가까운 집까지 m | -1}. 동네를 안 골랐거나 아직 안 왔으면 null */
   var tdHere = null, TD_HERE_MS = 300000;   // 「我附近」의 답 {tk, at, fit}. 걸어 다니면 달라지므로 5분만, 위치 자체는 남기지 않는다
-  function tdFit() { var p = wtPlace(); if (p && !p.id) return tdHere && tdHere.tk === token && Date.now() - tdHere.at < TD_HERE_MS ? tdHere.fit : null; return p && p.id && wtPk && wtPk.tk === token && wtPk.id === p.id && wtPk.d && wtPk.d.fit && Date.now() - wtPk.at < WT_PACK_MS ? wtPk.d.fit : null; }
-  /** 걸어서 10분(둘이 안 되면 20분) 안에 연 집이 있는 음식만. 하나도 없으면 무엇을 파는 집인지 가릴 수 없는 것(집밥 등), 그것도 없으면 전부 */
+  function tdFit() {   // fitFor: 다음 끼니로 넘어가 목록이 바뀌었으면 앞 끼니 음식으로 받은 답은 쓰지 않는다
+    var p = wtPlace(), ms = tdMenus().join('|');
+    if (p && !p.id) return tdHere && tdHere.tk === token && tdHere.fitFor === ms && Date.now() - tdHere.at < TD_HERE_MS ? tdHere.fit : null;
+    return p && p.id && wtPk && wtPk.tk === token && wtPk.id === p.id && wtPk.d && wtPk.d.fit && wtPk.d.fitFor === ms && Date.now() - wtPk.at < WT_PACK_MS ? wtPk.d.fit : null;
+  }
+  /** 걸어서 10분(둘이 안 되면 20분) 안에 연 집이 있는 음식만. 하나도 없으면 집에서 먹는 것, 그것도 없으면 빈 목록(파는 집이 없는 음식은 뽑지 않는다) */
   function tdNear(list, fit) {
     if (!fit) return list;
     function m(it) { return fit[String(it.menu).trim().slice(0, 60)]; }
     function within(d) { return (list || []).filter(function (it) { return it && m(it) >= 0 && m(it) <= d; }); }
     var a = within(NR_W10);
     if (a.length < 2) a = within(NR_FAR);
-    if (!a.length) a = (list || []).filter(function (it) { return it && m(it) === undefined; });
-    return a.length ? a : list;
+    if (!a.length) a = (list || []).filter(function (it) { return it && m(it) === undefined && picKind(picOfItem(it)) === 'home'; });
+    return a;
+  }
+  /** 就這個를 기록하는 중이거나, 기록은 끝났는데 다음 끼니의 카드가 아직 안 온 때 */
+  function tdBusy() { return !!token && (expBusy || expUndoing || !!(state.exp && state.exp.done)); }
+  var TD_LATER_MS = 12000;
+  /** 기록하는 중에 누른 [幫我選]: 말해 두고 끝나면 이어서 연다. 그사이 다른 화면으로 갔으면 그만둔다 */
+  function tdLater() {
+    var tk = token, t0 = Date.now();
+    toast(TXT.exp.tdRec);
+    if (tdWaiting) return;
+    tdWaiting = true;
+    (function look() {
+      if (token !== tk || tab !== 'home' || nr || duo || td) { tdWaiting = false; return; }   // td: 그사이 이미 열림
+      if (tdBusy()) { if (Date.now() - t0 < TD_LATER_MS) { setTimeout(look, 200); return; } tdWaiting = false; toast(TXT.exp.tdLate, true); return; }
+      tdWaiting = false;
+      if (expShow(state.exp)) tdOpen(); else showTab('gacha');
+    })();
+  }
+  /** 뽑아 둔 사이 다음 끼니로 넘어감(앞 끼니의 기록이 끝난 답이 옴): 말없이 닫지 않는다. 그 음식이 새 목록에도 있으면 그대로, 없으면 새로 뽑는다 */
+  function tdMove(e) {
+    var it = td.pool[td.cur], L = (e.list || []).filter(function (x) { return x && x.menu === it.menu; }), t;
+    if (L.length) {
+      t = td.pool.map(function (x) { return (e.list || []).filter(function (y) { return y && y.menu === x.menu; })[0]; }).filter(Boolean);
+      td = tdLast = { key: expKey(e), pool: t, cur: t.indexOf(L[0]), seen: [t.indexOf(L[0])], swaps: td.swaps };
+      return;
+    }
+    td = tdLast = tdMake(e);   // rec는 한 번만 넘긴다: 그 뒤 끼니가 저절로 바뀌면 전처럼 닫힘
   }
   var TD_WAIT = 6000, tdWaiting = false;   // 我附近은 위치를 받은 뒤 서버에 묻느라 4초 가까이 걸린다
   /** 답이 없으면 잠깐만 기다린다. 못 받으면 전처럼 뽑는다 */
   function tdOpen() {
     var e = state.exp, p = wtPlace(), over = false;
-    if (!expShow(e) || expBusy || expUndoing || tdWaiting) return;
+    if (tdBusy()) { tdLater(); return; }
+    if (!expShow(e)) return;
+    if (tdWaiting) { toast(TXT.exp.tdWait); return; }
     if (tdFit() || !p || !tdMenus().length || (p.id ? wtPk && wtPk.bad && wtPk.id === p.id : !navigator.geolocation)) { tdShow(); return; }
     function go() { if (over) return; over = true; tdWaiting = false; if (token && tab === 'home' && !td && !nr && !duo) tdShow(); }
     tdWaiting = true; toast(TXT.exp.tdWait); setTimeout(go, TD_WAIT);
     var tk = token;
     if (!p.id) {
       navigator.geolocation.getCurrentPosition(function (g) {
-        api.withSuccessHandler(function (r) { if (r && r.fit && token === tk) tdHere = { tk: tk, at: Date.now(), fit: r.fit }; go(); }).withFailureHandler(go).wantFit(tk, { lat: g.coords.latitude, lng: g.coords.longitude, menus: tdMenus() });
+        var ms = tdMenus();
+        api.withSuccessHandler(function (r) { if (r && r.fit && token === tk) tdHere = { tk: tk, at: Date.now(), fit: r.fit, fitFor: ms.join('|') }; go(); }).withFailureHandler(go).wantFit(tk, { lat: g.coords.latitude, lng: g.coords.longitude, menus: ms });
       }, go, { enableHighAccuracy: false, timeout: TD_WAIT, maximumAge: 60000 });
       return;
     }
     if (wtPk && wtPk.busy && wtPk.tk === token && wtPk.id === p.id && !(wtCt && wtCt.busy)) { wtPk.fns.push(go); return; }
     wtPackAsk(p.id, function (r) { if (r && token === tk) wtPk = { tk: tk, id: p.id, at: Date.now(), busy: false, d: r, bad: false, fns: [] }; go(); });
   }
-  function tdShow() {
-    var e = state.exp;
-    if (!expShow(e) || expBusy || expUndoing) return;
-    var L = tdNear(e.list, tdFit()), no = mealOf(twNow()).slot === '晚' ? /^(sandwich|brunch|breakfast|cafe|dessert)$/ : /^(bbq|hot_pot|izakaya)$/;   // 저녁에 三明治, 점심 30분에 燒肉을 뽑던 것
+  /** 목록에서 후보를 추려 한 장을 뽑는다. 뽑을 것이 없으면 null */
+  function tdMake(e) {
+    var L =tdNear(e.list, tdFit()), no = mealOf(twNow()).slot === '晚' ? /^(sandwich|brunch|breakfast|cafe|dessert)$/ : /^(bbq|hot_pot|izakaya)$/;   // 저녁에 三明治, 점심 30분에 燒肉을 뽑던 것
     var meal = L.filter(function (it) { return !no.test(picOfItem(it)); });
     var pool = tdPool(meal.length ? meal : L);
-    if (!pool.length) return;
+    if (!pool.length) return null;
     var fit = tdFit() || {}, ids = pool.map(function (_, i) { return i; }), by = ids.filter(function (i) { return fit[String(pool[i].menu).trim().slice(0, 60)] <= NR_W10 && fit[String(pool[i].menu).trim().slice(0, 60)] >= 0; });
     if (by.length) ids = by;   // 첫 장은 10분 안의 것에서
     var cur = ids[Math.min(ids.length - 1, Math.floor(Math.random() * ids.length))];
-    td = tdLast && tdLast.key === expKey(e) && tdLast.pool.length === pool.length ? tdLast : { key: expKey(e), pool: pool, cur: cur, seen: [cur], swaps: 0 };
-    tdLast = td;
+    return { key: expKey(e), pool: pool, cur: cur, seen: [cur], swaps: 0 };
+  }
+  function tdShow() {
+    var e = state.exp, t;
+    if (tdBusy()) { tdLater(); return; }
+    if (!expShow(e)) return;
+    t = tdMake(e);
+    if (!t) { toast(TXT.exp.tdNone); goPick(); return; }
+    td = tdLast && tdLast.key === t.key && tdLast.pool.map(function (x) { return x.menu; }).join('|') === t.pool.map(function (x) { return x.menu; }).join('|') ? tdLast : t;
+    tdLast = td; td.rec = recQ.length > 0;   // 앞 끼니의 기록이 가는 중에 열렸으면 그 답이 목록을 바꿔도 닫지 않는다(expDraw)
     modeSet('solo', true); renderExp(); $('scroller').scrollTop = 0;
   }
   function tdHtml(t) {
@@ -7167,7 +7252,7 @@
       t.swaps++; t.cur = tdNext(t, Math.random()); if (t.seen.indexOf(t.cur) < 0) t.seen.push(t.cur);
       renderExp(); return;
     }
-    if (k === 'near') { nrOpen(it.menu, it.type, 'exp'); return; }
+    if (k === 'near') { nrOpen(it.menu, it.type, 'exp', null, wtPlace() || {}); return; }
     if (k === 'go') {
       var sn = expDeck ? JSON.parse(JSON.stringify(expDeck)) : null;
       againFirst(state.exp, it.menu, function (ag) {
@@ -7847,13 +7932,15 @@
   /** 덮개(가게 화면·방)마다 history 1칸: 폰의 뒤로 가기가 앱 밖으로 나가지 않고 덮개만 닫게. popped = 이미 한 칸 물러났거나 다음 덮개가 그 칸을 이어 씀 */
   function ovPush() { try { if (!(history.state && history.state.nr)) history.pushState({ nr: 1 }, ''); } catch (e) {} }
   function ovPop(popped) { try { if (!popped && history.state && history.state.nr) { wtBack = true; history.back(); } } catch (e) {} }
-  function nrOpen(menu, type, from, want) {
+  function nrOpen(menu, type, from, want, tdAt) {   // tdAt = 幫我選이 뽑을 때 본 동네(그 동네에 파는 집이 있어서 뽑은 음식이라 같은 데서 찾는다)
     if (!token) return;
     if (from !== 'rd' && expQ.length) expFlush();   // 이 끼니 넘기기·對決 행을 끼니가 바뀌기 전에 보낸다
     nr = nrNew(menu, type, from, want);
     $('nrOv').hidden = false; document.body.classList.add('nr-on');
     ovPush();
-    if (want && want.place.id) { nr.areaId = want.place.id; nrSearch(); return; }
+    nr.td = !!tdAt;
+    var at = want ? want.place.id : tdAt && tdAt.id;
+    if (at) { nr.areaId = at; nrSearch(); return; }
     nrRender(); nrLocate();
   }
   /** popped = 뒤로 가기로 이미 history가 한 칸 물러났음 */
@@ -7899,7 +7986,7 @@
     if (me.want && wtFast(g, wide)) { if (me.stage === 'loading') nrRender(); return; }
     nrRender();
     if (me.want) wide();
-    else ask().nearSearch(token, nrWhere({ menu: me.menu, type: me.type, any: me.any || undefined }));
+    else ask().nearSearch(token, nrWhere({ menu: me.menu, type: me.type, any: me.any || undefined, td: me.td || undefined }));
   }
   /** 화면·LINE에 쓰는 가게 이름: 「丰明殿 …｜北投區必吃美食｜…」처럼 붙은 광고 말을 뺀다. 기록은 서버가 전체 이름으로 적는다 */
   function shopNm(n) { var a = String(n || '').split(/\s*[|｜《【]\s*/)[0].replace(/\s*[（(][^）)]{7,}([）)].*)?$/, '').trim(); return a.length >= 2 ? a : String(n || ''); }
@@ -8060,9 +8147,11 @@
     var ps = psSolo(me.any ? it.menu : me.menu, it.s); if (me.any) ps.isShop = true;
     ps.map = safeUrl(it.s.map); ps.face = picOfItem(it); ps.img = it.img; ps.line = wtLineUrl(it, true);
     if (me.want) wt.sel = [];
+    var had2 = !!td;
     if (me.from !== 'rd') { td = null; tdLast = null; }   // 糰糰幫我選·冠軍에서 연 가게를 기록했으면 그 화면을 다시 누르지 않게
     nrSend({ menu: it.menu, map: ps.map, ps: ps, p: { sid: me.res.sid, id: it.s.id, kind: it.s.kind, menu: it.menu } }, goal, ag, me.from !== 'rd');
     nrClose(true);
+    if (had2) renderExp();   // 값만 비우면 「糰糰幫你選了這個」가 서버 답이 올 때까지 그려진 채로 남고, 그 단추는 안 먹는다
   }
   /** 화면은 바로 끝내고 기록은 보낼 것 줄로(rid 하나로 서버가 한 번만 쓴다). x = {menu, map, ps, p: nearPick에 줄 것} */
   function nrSend(x, goal, ag, exp) {
@@ -8176,8 +8265,7 @@
     var W = me.want, two = W && W.two, short = W && me.res ? wtShort() : '';
     if (two && me.stage === 'deck' && two.step === 'pass') return twoPassHtml();
     // 거를 것이 있을 때만 단추. 10분 안에 하나도 없으면 누르게 하지 않고 먼저 말한다
-    // 폰 하나로 둘이: 두 사람이 같은 더미를 봐야 하니 첫 사람이 한 장도 안 넘겼을 때만 거를 수 있다
-    var w10 = !d || (two && (two.step !== 'a' || d.order || me.L.filter(function (it) { return it.s.pick && it.s.dist <= NR_W10; }).length < 3)) || d.phase !== 'deck' || !d.batch.length ? '' : !me.w10 && !(nrNearest() <= NR_W10) ? (nrNearest() < Infinity ? '<b class="nr-min">' + esc(fmt(TXT.want.walkMin, { n: nrWalk(nrNearest()) })) + '</b>' : '') : me.w10 || d.batch.some(function (i) { return me.L[i].s.dist > NR_W10; }) ? '<button type="button" class="nr-w10' + (me.w10 ? ' on' : '') + '" data-nr="w10" aria-pressed="' + !!me.w10 + '">' + (me.w10 ? chipIc('ok') : '') + esc(TXT.want.walk10) + '</button>' : '';
+    var w10 = !d ? '' : two ? twoW10() : d.phase !== 'deck' || !d.batch.length ? '' : !me.w10 && !(nrNearest() <= NR_W10) ? (nrNearest() < Infinity ? '<b class="nr-min">' + esc(fmt(TXT.want.walkMin, { n: nrWalk(nrNearest()) })) + '</b>' : '') : me.w10 || d.batch.some(function (i) { return me.L[i].s.dist > NR_W10; }) ? '<button type="button" class="nr-w10' + (me.w10 ? ' on' : '') + '" data-nr="w10" aria-pressed="' + !!me.w10 + '">' + (me.w10 ? chipIc('ok') : '') + esc(TXT.want.walk10) + '</button>' : '';
     var ch$ = (me.L || []).filter(function (it) { return it.s.price === '$'; }).length;
     if (!W && me.any && d && d.phase === 'deck' && (me.cheap || (ch$ > 1 && ch$ < me.L.length))) w10 += '<button type="button" class="nr-w10' + (me.cheap ? ' on' : '') + '" data-nr="cheap" aria-pressed="' + !!me.cheap + '">' + (me.cheap ? chipIc('ok') : '') + esc(T.cheap) + '</button>';
     if (!W && me.any && d && (d.phase === 'deck' || d.phase === 'pause')) w10 = nrKindBtn() + w10;
@@ -8215,8 +8303,9 @@
         (two ? (N >= 2 ? '<div class="exp-sub"><button type="button" class="ichip acc" data-nr="twoEnd">' + chipIc('ok') + esc(fmt(TXT.two.enough, { n: N })) + '</button></div>' : '') : (W && N < 2 ? '' : '<div class="exp-sub">') + (N >= 2 ? '<button type="button" class="ichip acc" data-nr="cup">' + chipIc('cup') + esc(fmt(E.cupNow, { n: N })) + '</button>' : '') + (nrCanFar() ? '<button type="button" class="ichip" data-nr="far"' + (me.busy ? ' disabled' : '') + '>' + chipIc('pin') + esc(farTxt) + '</button>' : '') + (W && N < 2 ? '' : '</div>'));
     } else if (two && d.phase === 'pause') {
       var t1 = d.liked[0];
+      if (t1) phOne(t1);
       h += !t1 ? '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(TXT.two.none) + '</h3><button type="button" class="exp-big go" data-nr="twoRe">' + esc(TXT.two.re) + '</button><button type="button" class="exp-big" data-nr="close">' + esc(TXT.want.reKind) + '</button></div>'
-        : '<div class="exp-end"><p class="wt-say">' + esc(two.how === 'both' ? TXT.two.one : TXT.two.oneEach) + '</p><h3>' + esc(E.oneT) + '</h3><div class="exp-mini">' + nrCardBody(t1) + '</div><button type="button" class="exp-big go" data-nr="one"' + (me.busy ? ' disabled' : '') + '>' + esc(E.go) + '</button>' + wtOutHtml(t1) + twoAgain() + '</div>';
+        : '<div class="exp-end"><p class="wt-say">' + esc(two.how === 'both' ? TXT.two.one : TXT.two.oneEach) + '</p><h3>' + esc(E.oneT) + '</h3><div class="exp-mini two-one">' + phOneBody(t1) + '</div>' + phRow(t1, phWon(t1), !!(me.ph && me.ph.wait)) + '<button type="button" class="exp-big go" data-nr="one"' + (me.busy ? ' disabled' : '') + '>' + esc(E.go) + '</button>' + wtOutHtml(t1) + twoAgain() + '</div>';
     } else if (d.phase === 'pause' && N === 0) {
       h += '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(T.noneT) + '</h3>' + far.replace('class="exp-big"', 'class="exp-big go"') + '<div class="exp-sub">' + undo + again + areaChip + '</div></div>';
     } else if (d.phase === 'pause' && N === 1) {
@@ -8598,15 +8687,22 @@
     if (!d || !v) return;
     if (d.v && d.v.id === v.id && typeof v.ver === 'number' && typeof d.v.ver === 'number' && v.ver < d.v.ver) { duoRender(); duoSchedule(); return; }   // 저장 전 행을 읽은 늦은 답: 단계·참여자 줄·결과 연출 기억 모두 건드리지 않게 통째로 버림
     d.skew = (v.serverNowMs || Date.now()) - Date.now();
-    if (!d.v || d.v.endMs !== v.endMs || v.sk !== d.sk) d.dueAsked = false;
+    if (!d.v || d.v.endMs !== v.endMs || v.sk !== d.sk || v.serverNowMs < v.endMs) d.dueAsked = false;   // 마지막 것: 폰 시계가 앞서 너무 일찍 알린 것은 서버가 무시하므로 다시 알리게
     duoRevealCheck(d, v);
     if (d.pickSent && d.pickSent === duoPickKey(v) && v.step === 'champ') v = Object.assign({}, v, { step: 'done', rec: { byMe: true, by: '', menu: duoName(v.champ) } });   // 就這個를 줄에 넣은 뒤 서버가 받기 전 조회 답
     var was = d.v && d.v.step;
+    if (was === 'cards' && v.sk !== d.sk && v.got && v.got[0] === d.sk && v.got[1] < Object.keys(d.local).length) toast(duoTx(d).lateCards, true);
     if (v.sk !== d.sk) { d.sk = v.sk; d.hist = []; d.queue = []; d.local = {}; d.cleared = {}; d.picking = false; d.netTry = 0; }
     // 上一張로 지운 표는 지우기가 서버에 닿기 전 늦게 온 옛 답으로 되살리지 않는다
     if (v.step === 'cards' && v.mine) Object.keys(v.mine.votes || {}).forEach(function (k) { if (!d.local.hasOwnProperty(k) && !d.cleared[k]) d.local[k] = v.mine.votes[k] ? '想吃' : '略過'; });
-    if (d.pend && v.cup && v.cup.gk === d.pend.gk && v.cup.myPick === null) v.cup.myPick = d.pend.side;   // 보내는 중인 내 고르기는 조회 답이 지우지 않게
-    else if (d.pend && !(v.cup && v.cup.gk === d.pend.gk)) duoCupForget(d);   // 경기가 넘어가면 옛 고르기 재시도 타이머까지 정리
+    if (d.pend) {
+      var pd = d.pend, got = v.cup && v.cup.gk === pd.gk ? v.cup.myPick : ((v.voted || []).filter(function (x) { return x[0] === pd.gk; })[0] || [0, undefined])[1];   // 숫자 = 서버가 센 쪽, null = 아직 또는 못 셈
+      if (v.cup && v.cup.gk === pd.gk && got === null) v.cup.myPick = pd.side;   // 보내는 중인 내 고르기는 조회 답이 지우지 않게
+      else {   // 셌거나 경기가 넘어감: 재시도 타이머까지 정리
+        duoCupForget(d);
+        if (got === null) toast(duoTx(d).lateVote, true); else if (typeof got === 'number' && got !== pd.side) toast(duoTx(d).otherVote, true);
+      }
+    }
     if (v.champ && typeof v.champ.dist === 'number') d.cd = { k: v.champ.k, dist: v.champ.dist };   // 끝난 판은 서버가 거리를 지우므로 冠軍 화면에서 본 값을 공유 카드용으로 둔다
     if (d.v && d.v.id === v.id && d.v.members && v.members) v.members.forEach(function (x, i) { var o = d.v.members[i]; if (x.guest && o && o.guest && x.nickname === '訪客') x.nickname = o.nickname; });   // 판이 끝나면 서버는 손님 이름을 지운다. 이 화면이 이미 본 이름만 메모리에서 이어 쓴다
     d.v = v;
@@ -8629,7 +8725,7 @@
     var first = d.revKey === undefined && !d.v;
     d.revKey = key;
     if (first || !l.n) return;
-    var r = { am: shopNm(l.am || duoKeyName(d.v || v, l.a)), bm: shopNm(l.bm || duoKeyName(d.v || v, l.b)), wm: shopNm(l.wm), aw: l.w === l.a, n: l.n, how: l.how, split: l.split };
+    var r = { am: shopNm(l.am || duoKeyName(d.v || v, l.a)), bm: shopNm(l.bm || duoKeyName(d.v || v, l.b)), wm: shopNm(l.wm), aw: l.w === l.a, n: l.n, how: l.how, split: l.split, mine: ((v.voted || []).slice(-1)[0] || [0, null])[1] !== null };   // mine: 마지막에 누른 사람은 경기가 바로 끝나 참여자 줄의 ✓를 못 본다
     d.rev = r;
     clearTimeout(d.revT);
     d.revT = setTimeout(function () { if (duo === d && d.rev === r) { d.rev = null; duoRender(); } }, DUO_REV_MS);
@@ -8638,12 +8734,12 @@
     var T = duoTx(duo);
     return '<div class="exp-end duo-rev" role="status" aria-live="polite"><div class="rev-row"><span class="rev-m' + (r.aw ? ' win' : '') + '">' + esc(r.am) + '</span>' +
       '<span class="rev-n">' + esc(r.n[0] + ' : ' + r.n[1]) + '</span><span class="rev-m' + (r.aw ? '' : ' win') + '">' + esc(r.bm) + '</span></div>' +
-      '<p>' + esc(fmt(T.revWin, { w: r.wm })) + (r.split ? '・' + esc(r.how === 'heart' ? T.byHeart : T.byRand) : '') + '</p></div>';
+      '<p>' + esc(fmt(T.revWin, { w: r.wm })) + (r.split ? '・' + esc(r.how === 'heart' ? T.byHeart : T.byRand) : '') + '</p>' + (r.mine ? '<p class="rev-me">' + esc(TXT.tt.st.picked) + '</p>' : '') + '</div>';
   }
   /** 冠軍 화면 이번 판 표 요약(메뉴 이름·표 수만) */
-  function duoTallyHtml(L) {
+  function duoTallyHtml(L, fin) {   // fin = 마지막 경기만(就這個 위)
     if (!L || !L.length) return '';
-    return '<div class="duo-tally"><div class="dt-t">' + esc(duoTx(duo).tallyT) + '</div>' + L.map(function (t) {
+    return '<div class="duo-tally' + (fin ? ' fin' : '') + '"><div class="dt-t">' + esc(fin ? duoTx(duo).finalT : duoTx(duo).tallyT) + '</div>' + (fin ? L.slice(-1) : L).map(function (t) {
       var n = t.n || [0, 0], aw = typeof t.aw === 'boolean' ? t.aw : t.wm === t.am;
       return '<div class="dt-r"><span' + (aw ? ' class="w"' : '') + '>' + esc(shopNm(t.am)) + '</span><b>' + esc(n[0] + ' : ' + n[1]) + '</b><span' + (aw ? '' : ' class="w"') + '>' + esc(shopNm(t.bm)) + '</span></div>';
     }).join('') + '</div>';
@@ -8653,7 +8749,9 @@
     if (!d) return;
     duoStopPoll(d);
     if (!duoLive(d.v)) return;
-    d.poll = setTimeout(function () { duoPoll(d); }, DUO_POLL_MS);
+    var ms = DUO_POLL_MS, end = d.v.lateMs && (d.v.step === 'cards' || d.v.step === 'cup') ? d.v.endMs - Date.now() - d.skew : 1;
+    if (end <= 0) ms = Math.max(500, Math.min(2000, end + d.v.lateMs + 300));   // 마감 뒤: 서버가 늦은 표를 기다렸다 닫는 때를 놓치지 않게
+    d.poll = setTimeout(function () { duoPoll(d); }, ms);
     d.tick = setInterval(function () { duoTickClock(d); }, 1000);
   }
   function duoPoll(d) {
@@ -8672,34 +8770,46 @@
     if (duo !== d || !d.v) return;
     var el = $('duoClock'), s = duoLeft(d);
     if (el) el.textContent = fmt(duoTx(duo).left, { t: Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2) });
-    if (s <= 0 && (d.v.step === 'cards' || d.v.step === 'cup') && !d.sending && !d.dueAsked) { d.dueAsked = true; duoStopPoll(d); duoPoll(d); }
+    if (s <= 0 && (d.v.step === 'cards' || d.v.step === 'cup') && !d.sending && !d.dueAsked) { d.dueAsked = true; duoStopPoll(d); duoDue(d); }
   }
+  /** 시계가 0: 더 보낼 것이 없다고 서버에 알린다(모두 알리면 늦은 표를 안 기다리고 바로 닫음). 보내는 중인 표가 있으면 알리지 않는다 */
+  function duoDue(d) {
+    var c = d.v.cup;
+    if (!d.v.lateMs || document.visibilityState !== 'visible' || duoDrag || duoAnim) { duoPoll(d); return; }
+    if (d.v.step === 'cards') { duoFlush(true); return; }
+    duoRender();
+    if (!c || !c.inGame || c.myPick !== null || d.pend) { duoPoll(d); return; }
+    api.withSuccessHandler(function (v) { if (duo === d) duoTake(v); }).withFailureHandler(function () { if (duo === d) duoSchedule(); })[duoFn(d, 'CupPick')](duoTok(d), d.v.id, { gk: c.gk, side: -1 });
+  }
+  function duoShut(d) { return !!d.v.lateMs && duoLeft(d) <= 0; }
   // ----- 카드 -----
   function duoQueue(d) { return (d.v && d.v.cards || []).filter(function (c) { return !d.local.hasOwnProperty(c.k); }); }
   function duoVoteCard(c, res) {
     var d = duo;
+    if (duoShut(d)) { duoRender(); toast(duoTx(d).due); return; }
     d.local[c.k] = res; delete d.cleared[c.k]; d.hist.push(c.k); d.queue.push({ k: c.k, r: res });
     duoRender(); duoFlushSoon();
   }
   var duoFlushT = null;
   function duoFlushSoon() { if (duoFlushT) clearTimeout(duoFlushT); duoFlushT = setTimeout(duoFlush, duoQueue(duo || {}).length ? 700 : 0); }
   /** 모아 둔 표 보내기(실패하면 다시 넣어 두고 다음 조회 때) */
-  function duoFlush() {
+  function duoFlush(fin) {   // fin = 시계가 끝나 이것이 마지막(표가 없어도 보냄)
     var d = duo;
+    fin = fin === true;
     if (duoFlushT) { clearTimeout(duoFlushT); duoFlushT = null; }
-    if (!d || !d.v || d.sending || !d.queue.length) return;
+    if (!d || !d.v || d.sending || (!d.queue.length && !fin)) return;
     var batch = d.queue.splice(0), sk = d.sk;
     d.sending = true;
     api.withSuccessHandler(function (v) {
       d.sending = false; d.netTry = 0; if (duo !== d) return;
-      d.dueAsked = false; duoTake(v); if (d.queue.length) duoFlushSoon();
+      if (!fin) d.dueAsked = false; duoTake(v); if (d.queue.length) duoFlushSoon();
     })
       .withFailureHandler(function (er) {
         d.sending = false; if (duo !== d) return;
         if (d.sk === sk) d.queue = batch.concat(d.queue);
-        if (er && er.code === 'NETWORK' && d.sk === sk) { duoNetRetry(d, duoFlush); return; }
+        if (recRetryable(er) && d.sk === sk) { duoNetRetry(d, function () { duoFlush(fin); }); return; }
         toast((er && er.message) || duoTx(duo).fail, true); duoSchedule();
-      })[duoFn(duo, 'Vote')](duoTok(d), d.v.id, { sk: sk, votes: batch });
+      })[duoFn(duo, 'Vote')](duoTok(d), d.v.id, { sk: sk, votes: batch, fin: fin || undefined });
   }
   /** 통신이 끊겨 못 보낸 표·경기 고르기는 알림 없이 1→2→4→8→15초 뒤 다시(같은 카드 표·같은 경기 고르기는 서버가 덮어써서 한 번만 셈) */
   var DUO_RETRY_MS = [1000, 2000, 4000, 8000, 15000];
@@ -8723,17 +8833,18 @@
   function duoCupPick(side) {
     var d = duo, c = d.v.cup;
     if (d.picking || !c || c.myPick !== null || !c.inGame) return;
+    if (duoShut(d)) { duoRender(); toast(duoTx(d).due); return; }
     d.picking = true; c.myPick = side; d.pend = { gk: c.gk, side: side }; duoRender();
     duoCupSend(d, c.gk, side);
   }
   /** 내 고르기 보내기. d.pend(보내는 중인 경기·쪽)는 첫 전송부터 두어 그 사이 4초 조회 답이 고르기를 지우지 않게 한다 */
   function duoCupSend(d, gk, side) {
     var mine = function () { return !!d.pend && d.pend.gk === gk; };
-    api.withSuccessHandler(function (v) { if (duo !== d) return; if (mine()) duoCupForget(d); duoTake(v); })
+    api.withSuccessHandler(function (v) { if (duo !== d) return; duoTake(v); if (mine()) { duoCupForget(d); duoRender(); } })   // 세어졌는지는 duoTake가 서버 값으로 가린다. 그래도 남았으면 더 새 답을 이미 본 것
       .withFailureHandler(function (er) {
         if (duo !== d || !mine()) return;
         var c = d.v && d.v.cup;
-        if (er && er.code === 'NETWORK' && c && c.gk === gk) {
+        if (recRetryable(er) && c && c.gk === gk) {
           duoNetRetry(d, function () { var c2 = d.v && d.v.cup; if (mine() && c2 && c2.gk === gk) duoCupSend(d, gk, side); else if (mine()) duoCupForget(d); }, true);
           return;
         }
@@ -8777,7 +8888,7 @@
     });
   }
   /** 방에서 정한 가게도 첫 화면의 「今天選了」에 남겨 지도를 다시 열 수 있게 */
-  function duoPicked(v, ps) { if (ps.map && token) { wtPickedPut(ps.menu, ps.map, 0, v.date + '|' + v.slot); wt.sel = []; $('pickBox').innerHTML = ''; } }
+  function duoPicked(v, ps) { if (td) { td = tdLast = null; renderExp(); } if (ps.map && token) { wtPickedPut(ps.menu, ps.map, 0, v.date + '|' + v.slot); wt.sel = []; $('pickBox').innerHTML = ''; } }
   /** 就這個를 줄에 넣은 그 冠軍(같은 판·단계·열쇠)만 완료로 덮어 보임 — 같은 판 가게 단계의 새 冠軍은 해당 없음 */
   function duoPickKey(v) { return v.id + '|' + v.stage + '|' + v.sk + '|' + duoName(v.champ); }
   function duoPickWait() {
@@ -8870,9 +8981,9 @@
     if (v.step === 'none') return 'none';
     if (v.step === 'champ' || v.step === 'done') return 'in';
     if (!x.me) return x.state;
-    var d = duo;   // 내 줄만 낙관: 지금 단계·라운드·경기(gk) 그대로일 때 화면이 아는 내 값
-    if (v.step === 'cards' && v.cards) { var n = Object.keys(d.local || {}).length; return n >= v.cards.length ? 'done' : n > 0 ? 'swiping' : 'entered'; }
-    if (v.step === 'cup' && v.cup) { if (x.state === 'out') return 'out'; return v.cup.myPick != null || (d.pend && d.pend.gk === v.cup.gk) ? 'picked' : 'picking'; }
+    var d = duo;   // 내 줄은 화면이 아는 값으로 바로 바꾸되, ✓는 서버가 셌다고 답한 뒤에만
+    if (v.step === 'cards' && v.cards) { var n = Object.keys(d.local || {}).length; return n >= v.cards.length ? (d.queue.length || d.sending ? 'sending' : x.state === 'done' ? 'done' : 'swiping') : n > 0 ? 'swiping' : 'entered'; }
+    if (v.step === 'cup' && v.cup) { if (x.state === 'out') return 'out'; return d.pend && d.pend.gk === v.cup.gk ? 'sending' : v.cup.myPick != null ? 'picked' : 'picking'; }
     return x.state;
   }
   function ttMemKey(x, i) { return (x.me ? 'me' : x.starter ? 'a' : 'm') + '|' + x.nickname + '|' + (x.guest ? 'g' : '') + (x.me || x.starter ? '' : '|' + i); }
@@ -8967,14 +9078,14 @@
       var c = v.cup, last = c.last;
       if (last) h += '<div class="duo-last">' + esc(fmt(T.lastWin, { w: shopNm(last.wm || duoKeyName(v, last.w)) })) + (last.n ? '（' + esc(fmt(T.votes, { x: Math.max(last.n[0], last.n[1]), y: Math.min(last.n[0], last.n[1]) })) + '）' : '') + (last.split ? '・' + esc(last.how === 'heart' ? T.byHeart : T.byRand) : '') + '</div>';
       else if (v.members && v.stage === 'shop') h += '<div class="duo-last">' + esc(fmt(T.cupN, { n: c.games * 2 + (c.byes || 0) })) + '</div>';   // 내가 ♡한 집이 말없이 빠져 보이던 것
-      var note = !c.inGame ? T.notIn : c.myPick !== null ? T.waitPick : fmt(T.pickP, { s: c.sec || 60 });
+      var note = !c.inGame ? T.notIn : d.pend ? T.sending : c.myPick !== null ? T.waitPick : duoShut(d) ? T.due : fmt(T.pickP, { s: c.sec || 60 });
       h += '<div class="cup-lock duo-cup"><div class="exp-cuphead"><div class="exp-round">' + esc(c.round) + '</div><div class="exp-game">' + esc(fmt(E.game, { n: c.game, m: c.games })) +
         (c.byes ? '・' + esc(fmt(E.bye, { n: c.byes })) : '') + '</div></div><p class="duo-note' + (c.inGame && c.myPick !== null ? ' duo-waitp' : '') + '">' +
         (c.inGame && c.myPick !== null ? MASCOT.svg('base', { size: 34, anim: true }) : '') + esc(note) + '</p>';
       duoPhAsk(d);
       var fin = duoFinal(v);
       [0, 1].forEach(function (i) {
-        var dis = !c.inGame || c.myPick !== null || d.picking;
+        var dis = !c.inGame || c.myPick !== null || d.picking || duoShut(d);
         h += (i === 1 ? '<div class="exp-vs" aria-hidden="true">' + esc(E.vs) + '</div>' : '') +
           '<button type="button" class="exp-vsc' + (c.myPick === i ? ' picked' : '') + '" data-duoc="' + i + '"' + (dis ? ' disabled' : '') + ' aria-label="' + esc(fmt(E.pickAria, { menu: c.pair[i].m })) + '">' + duoCardBody(c.pair[i]) + '</button>' + (fin && c.pair[i].kind ? duoPhRow(c.pair[i]) : '');
       });
@@ -8989,13 +9100,13 @@
         : '<h3>' + esc(fmt(E.champ, { menu: shopNm(duoName(ch)) })) + '</h3><p>' + esc(v.gacha ? T.gacha : v.msg === 'shopnone' ? T.shopnone : v.last && v.last.split ? (v.last.how === 'heart' ? T.byHeart : T.byRand) : T.champP) + '</p>';
       h += '<div class="exp-end champ">' + MASCOT.svg('happy', { size: 96 }) + top + '<div class="exp-mini">' + duoCardBody(ch) + '</div>' + (ch.kind && duoPhOf(ch) ? duoPhRow(ch) : '');
       if (v.step === 'champ') {
-        h += '<button type="button" class="exp-big go" data-duo="pick"' + (d.busy ? ' disabled' : '') + '>' + esc(E.go) + '</button>';
+        h += duoTallyHtml(v.tally, true) + '<button type="button" class="exp-big go" data-duo="pick"' + (d.busy ? ' disabled' : '') + '>' + esc(E.go) + '</button>';
         if (v.stage === 'menu' && v.isStarter && v.near.left > 0) h += '<button type="button" class="exp-big" data-duo="near">' + chipIc('pin') + esc(E.near) + '</button>';
         if (v.stage === 'menu' && !v.isStarter) h += '<p class="duo-note">' + esc(fmt(T.nearByA, { a: v.members ? v.starterNick : v.partner.nickname })) + '</p>';
         if (d.nearMsg) h += '<div class="nr-cap" role="status">' + esc(d.nearMsg) + '</div>';
       }
       if (ch.kind && safeUrl(ch.map)) h += wtOutHtml(duoItem(ch), v.step === 'done');
-      h += duoTallyHtml(v.tally);
+      if (v.step === 'done' || (v.tally || []).length > 1) h += duoTallyHtml(v.tally);
       if (v.guest) h += gstCtaHtml(v.step === 'done');
       h += '<div class="exp-sub">' + (shop && !ch.kind ? duoMapChip(ch) : '') + (v.step === 'done' ? psBtnHtml('ichip', 'data-duo="shareRes"') + '<button type="button" class="ichip home" data-duo="home">' + esc(T.home) + '</button>' : '') + '</div></div>';
       return h;
@@ -10427,7 +10538,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.26-o';
+  var APP_VERSION = '2026.12.27-a';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
