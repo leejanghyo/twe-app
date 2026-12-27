@@ -140,6 +140,20 @@
     .wt-c img { flex: 1; min-height: 0; max-width: 92%; object-fit: contain; pointer-events: none; }
     .wt-c.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
     .wt-c.on::after { content: '✓'; position: absolute; right: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; line-height: 20px; text-align: center; }
+    .wt-bs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .wt-bs button { min-height: 44px; min-width: 0; padding: 0; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; font-weight: 800; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+    .wt-bs i { font-style: normal; }
+    .wt-bs button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .nu-soft .wt-bs button:not(.on) { background: transparent; color: var(--muted); font-weight: 700; }
+    .wt-m { white-space: nowrap; }
+    .nr-src .nr-bg { flex: 0 0 100%; margin: 0; max-width: none; }
+    .nr-bg { margin: 0 auto 8px; max-width: 350px; font-size: 14px; line-height: 1.35; text-align: center; text-wrap: balance; color: var(--ink); }
+    .duo-want + .nr-bg { margin: -2px auto 8px; }
+    .nr-alt.bg { margin: 0 0 12px; }
+    .exp-end .nr-alt.bg { margin: 12px 0; }
+    .duo-setup .wt-bs { grid-template-columns: 1fr 1fr; }
+    @media (max-width: 374px) { #pickBox .wt-cs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; } #pickBox .wt-c.lg { font-size: 12px; letter-spacing: -.5px; }
+      #pickBox .wt-bs { gap: 4px; } #pickBox .wt-bs i { display: none; } #pickBox .wt-bs button { font-size: 12.5px; letter-spacing: -.3px; } }
     .wt-act { display: flex; gap: 8px; margin-top: 8px; }
     .wt-act button { min-height: 48px; border-radius: 16px; font: inherit; font-weight: 800; cursor: pointer; touch-action: manipulation; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
     .wt-pl { flex: 1 1 0; min-width: 0; padding: 0 8px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); font-size: 15px; }
@@ -178,6 +192,8 @@
     .ph-by + .exp-vs { margin: 0 0 4px; line-height: 1; }
     .ph-by .gm { font-family: Roboto, Arial, sans-serif; font-size: 14px; font-weight: 400; color: #5e5e5e; white-space: nowrap; }
     [data-theme="dark"] .ph-by, [data-theme="dark"] .ph-by > a:first-child, [data-theme="dark"] .ph-by .gm { color: #fff; }
+    /* 작은 폰은 그림이 낮아 [Google 照片]이 메달을 덮는다. 순위는 왼쪽 위 글(附近評價第 n)에도 있다 */
+    @media (max-width: 374px) { .exp-card .exp-ph img.wt-top { right: 4px; top: 2px; width: 34px; height: 39px; } .nr-alt.bg ~ .exp-deck img.wt-top { display: none; } }
     .exp-vsc .wt-n, .exp-mini .wt-n { display: none; }
     .exp-vsc .exp-ph .wt-k, .exp-mini .exp-ph .wt-k { left: 4px; top: auto; bottom: 4px; padding: 1px 7px; font-size: 12px; }
     .exp-vsc .exp-ph img.wt-top, .exp-mini .exp-ph img.wt-top { right: 2px; top: 2px; width: 34px; height: 39px; }
@@ -2297,6 +2313,25 @@
       "sub": "最多選 3 種",
       "max": "最多選 3 種",
       "need": "先選想吃的",
+      "bg": "每人",
+      "bgAria": "一個人的預算，不選就全部都看",
+      "bgs": ["200元以下", "200–500", "500–1000", "1000元以上"],
+      "bgFull": ["200元以下", "200–500元", "500–1000元", "1000元以上"],
+      "bgT": "每人 {b}",
+      "bgOut": "另有 {t}",
+      "bgOff": "{n} 家別的價位",
+      "bgNone": "{n} 家沒標價格",
+      "bgShort": "這個預算的{k}只有 {n} 家",
+      "bgZero": "這個預算沒有{k}",
+      "bgEmpty": "附近開著的{k}，沒有{b}的",
+      "bgEmptyL": "晚點開的{k}，沒有{b}的",
+      "bgGo": "{b}（{n} 家）",
+      "bgAny": "不限預算（{n} 家）",
+      "bgAnyT": "不限預算",
+      "amt": "一個人約 {a}–{b}元",
+      "amtTo": "一個人約 {n}元以下",
+      "amtUp": "一個人 {n}元以上",
+      "amtNo": "{p}・金額不明",
       "go": "找店",
       "goN": "找店（{n} 種）",
       "here": "我附近",
@@ -5052,6 +5087,46 @@
     return s && s.mode === 'custom' && s.ids && s.ids[0] ? { id: s.ids[0], name: s.names[0] } : null;
   }
   function wtPlaceSet(id, name) { try { localStorage.setItem(WT_PL_KEY, [hash_(token || ''), id, id ? name : ''].join('|')); localStorage.removeItem(REC_MINE_KEY); } catch (e) {} recPlaceSync(); }
+  // ----- 한 사람 예산(v2 블록 44, PRD D46): 네 길(自己決定·兩個人·一群人·폰 하나)이 같은 값을 읽는다. 이 폰에 계정마다 -----
+  var WT_BG_KEY = 'ttwhat.wantBudget';
+  /** 고른 예산 0~3, 안 골랐으면 -1(不限) */
+  function wtBudget() {
+    var a = []; try { a = (localStorage.getItem(WT_BG_KEY) || '').split('|'); } catch (e) {}
+    return a[0] === hash_(token || '') && /^[0-3]$/.test(a[1] || '') ? Number(a[1]) : -1;
+  }
+  function wtBudgetSet(b) {
+    try { if (b >= 0) localStorage.setItem(WT_BG_KEY, hash_(token || '') + '|' + b); else localStorage.removeItem(WT_BG_KEY); } catch (e) {}
+    var x = $('pickBox').querySelector('.wt-bg');
+    if (x) x.outerHTML = wtBudgetHtml('data-wt-b');
+  }
+  function wtBudgetHtml(attr) {
+    var T = TXT.want, b = wtBudget();
+    return '<div class="wt-g wt-bg"><div class="wt-gl">' + esc(T.bg) + '</div><div class="wt-bs" role="group" aria-label="' + esc(T.bgAria) + '">' + T.bgs.map(function (t, i) {
+      return '<button type="button"' + (b === i ? ' class="on"' : '') + ' ' + attr + '="' + i + '" aria-pressed="' + (b === i) + '" aria-label="' + esc(wtBgTxt(i)) + '">' + esc(t).replace('元', '<i>元</i>') + '</button>';
+    }).join('') + '</div></div>';
+  }
+  /** 「每人 200–500元」 */
+  function wtBgTxt(b) { return fmt(TXT.want.bgT, { b: TXT.want.bgFull[b] }); }
+  /** 예산 때문에 안 보이는 수(말없이 빼지 않는다). d = 찾은 답의 bd나 방의 want */
+  function wtBgOut(d) {
+    var T = TXT.want, a = d ? [d.off ? fmt(T.bgOff, { n: d.off }) : '', d.none ? fmt(T.bgNone, { n: d.none }) : ''].filter(Boolean) : [];
+    return a.length ? fmt(T.bgOut, { t: a.join('、') }) : '';
+  }
+  /** 푸는 단추: 양옆에서 집이 있는 가장 가까운 구간과 不限. go = 누르면 바로 다시 찾는 속성, now = 지금 보이는 수(풀어도 늘지 않으면 ''), bare = 수를 안 적음(방·폰 하나는 看更多가 없어 적힌 수만큼 못 보인다) */
+  function wtBgAlt(d, go, now, bare) {
+    var T = TXT.want, L = [], i;
+    if (!(d.all > now)) return '';
+    for (i = d.b - 1; i >= 0; i--) if (d.by[i]) { L.push(i); break; }
+    for (i = d.b + 1; i < 4; i++) if (d.by[i]) { L.push(i); break; }
+    return '<div class="nr-alt bg">' + L.map(function (x) { return '<button type="button" ' + go + '="bg" data-n="' + x + '">' + esc(bare ? T.bgFull[x] : fmt(T.bgGo, { b: T.bgFull[x], n: d.by[x] })) + '</button>'; }).join('') +
+      '<button type="button" ' + go + '="bg" data-n="-1">' + esc(bare ? T.bgAnyT : fmt(T.bgAny, { n: d.all })) + '</button></div>';
+  }
+  /** 카드의 값: 구글 금액은 범위 그대로, 예산을 골랐는데 價位만 있으면 모른다고 말한다 */
+  function wtPrice(s) {
+    var T = TXT.want, m = /^(\d+)-(\d*)$/.exec(s.amt || '');
+    if (!m) return s.unk ? fmt(T.amtNo, { p: s.price }) : s.price || '';
+    return !m[2] ? fmt(T.amtUp, { n: m[1] }) : Number(m[1]) <= 1 ? fmt(T.amtTo, { n: m[2] }) : fmt(T.amt, { a: m[1], b: m[2] });
+  }
   function wtPic(k, name) {
     var row = wtData().k.concat(WT_SEED).filter(function (x) { return x[0] === k; })[0], id = row ? String(row[2] || '') : 'store';
     if (id.indexOf('ic:') === 0) return { pic: 'izakaya', img: 'food/' + id.slice(3).replace(/\W/g, '') + '.svg' };
@@ -5075,9 +5150,9 @@
     var h = '<h2 class="wt-t">' + esc(T.t) + '<small>' + esc(T.sub) + '</small></h2>' + gs.map(function (g) {
       return '<div class="wt-g"><div class="wt-gl">' + esc(g.g) + '</div><div class="wt-cs" role="group" aria-label="' + esc(g.g) + '">' + g.L.map(function (k) {
         var p = wtPic(k), on = wt.sel.indexOf(k) >= 0;
-        return '<button type="button" class="wt-c' + (on ? ' on' : '') + '" data-wt-k="' + esc(k) + '" aria-pressed="' + on + '"><img src="' + esc(p.img || picSrc(p.pic, true)) + '" alt="" decoding="async">' + esc(k) + '</button>';
+        return '<button type="button" class="wt-c' + (on ? ' on' : '') + (k.length > 3 ? ' lg' : '') + '" data-wt-k="' + esc(k) + '" aria-pressed="' + on + '"><img src="' + esc(p.img || picSrc(p.pic, true)) + '" alt="" decoding="async">' + esc(k) + '</button>';
       }).join('') + '</div></div>';
-    }).join('') + '<div class="wt-act"></div>' + wtPickedHtml();
+    }).join('') + wtBudgetHtml('data-wt-b') + '<div class="wt-act"></div>' + wtPickedHtml();
     b.innerHTML = h; wtAct(); wtFit(); wtGameBack();
   }
   // 가게로 정한 오늘 한 곳(이 폰에만, 가게 이름과 지도 주소뿐). 정한 창을 닫은 뒤에도 길을 다시 찾게
@@ -5138,7 +5213,7 @@
     if (!wt.sel.length) { toast(TXT.want.need); return; }
     if (!p) { wt.pop = wt.go = true; wtAct(); return; }
     wt.last = wt.sel.slice();
-    nrOpen('', '', 'home', { kinds: wt.sel.slice(), more: false, place: p, logged: false });
+    nrOpen('', '', 'home', { kinds: wt.sel.slice(), more: false, place: p, logged: false, b: wtBudget() });
   }
   $('pickBox').addEventListener('click', function (ev) {
     var c = ev.target.closest('[data-wt-k]'), a = ev.target.closest('[data-wt-a]'), b = ev.target.closest('[data-wt]');
@@ -5155,6 +5230,8 @@
       wt.pop = !wt.pop; wt.go = false; wtAct(); return;
     }
     if (wt.pop) { if (!ev.target.closest('.wt-pop')) { wt.pop = wt.go = false; wtAct(); } return; }
+    var bg = ev.target.closest('[data-wt-b]'), bn = bg ? Number(bg.getAttribute('data-wt-b')) : -1;
+    if (bg) { wtBudgetSet(bn === wtBudget() ? -1 : bn); return; }
     if (!c) return;
     var k = c.getAttribute('data-wt-k'), i = wt.sel.indexOf(k);
     if (i < 0 && wt.sel.length >= WT_PICK_MAX) { toast(TXT.want.max); return; }
@@ -5265,44 +5342,74 @@
     for (var j = 0; j < WT_MORE_MAX; j++) kinds.forEach(function (k) { if (by[k][j]) (j < quota ? picks : rest).push(by[k][j]); });
     return { picks: picks, rest: rest, count: count };
   }
+  var WT_MARK = { '$': [0], '$$': [1, 2], '$$$': [2, 3] };   // 금액 없이 價位만 있는 집이 들 수 있는 구간(블록 43에서 잰 값)
+  /** 금액 「200-400」「2000-」의 가운데 값이 든 구간 0~3(200·500·1000에서 나뉨, 경계 값은 위 구간). 모르면 -1 */
+  function wtTier_(amt) {
+    var m = /^(\d+)-(\d*)$/.exec(String(amt || '')), v = !m ? -1 : m[2] ? (Number(m[1]) + Number(m[2])) / 2 : Number(m[1]);
+    return v < 0 ? -1 : v < 200 ? 0 : v < 500 ? 1 : v < 1000 ? 2 : 3;
+  }
+  /** 예산 b에서 이 가게는: hit 든다 | unk 價位만 있어 들 수도 있다 | off 다른 구간 | none 금액도 價位도 없다 */
+  function wtFitB_(s, b) {
+    var t = wtTier_(s.amt), w = WT_MARK[s.price];
+    return t >= 0 ? (t === b ? 'hit' : 'off') : !w ? 'none' : w.indexOf(b) >= 0 ? 'unk' : 'off';
+  }
+  function wtInB_(s, b) { return !(b >= 0) || ['hit', 'unk'].indexOf(wtFitB_(s, b)) >= 0; }
+  /** 예산 b로 거른 wtMix_(뜻은 서버 Wants.gs에). 금액을 아는 집이 늘 앞, hit+unk+off+none = L의 수 */
+  function wtMixB_(L, kinds, noon, late, b) {
+    function put(a, pick, unk) { a.forEach(function (s) { s.pick = pick; if (unk) { s.unk = true; s.rank = 0; } }); return a; }
+    function key(s) { return s.name.replace(/\s+/g, '').toLowerCase(); }
+    function free() { var m = wtMix_(L, kinds, noon, late); return { list: put(m.picks, true).concat(put(m.rest, false)), count: m.count, bd: null }; }
+    function tier(i) {
+      var m, u, have = {}, need = {}, first = [], more = [], count = {};
+      function only(f) { return L.filter(function (s) { return wtFitB_(s, i) === f; }); }
+      m = wtMix_(only('hit'), kinds, noon, late);
+      m.picks.concat(m.rest).forEach(function (s) { have[key(s)] = true; });
+      u = wtMix_(only('unk').filter(function (s) { return !have[key(s)]; }), kinds, noon, late);
+      kinds.forEach(function (k) { need[k] = WT_QUOTA[kinds.length] - m.count[k]; });
+      u.picks.concat(u.rest).forEach(function (s) { if (need[s.kind] > 0) { need[s.kind]--; first.push(s); } else more.push(s); });
+      kinds.forEach(function (k) { count[k] = WT_QUOTA[kinds.length] - need[k]; });
+      return { list: put(m.picks, true).concat(put(m.rest, false), put(first, true, true), put(more, false, true)), count: count };
+    }
+    if ([0, 1, 2, 3].indexOf(b) < 0) return free();
+    var r = tier(b), bd = { b: b, hit: 0, unk: 0, off: 0, none: 0, by: [0, 1, 2, 3].map(function (i) { return tier(i).list.length; }), all: free().list.length };
+    L.forEach(function (s) { bd[wtFitB_(s, b)]++; });
+    return { list: r.list, count: r.count, bd: bd };
+  }
   // @wtmix-end
   /** 지금 열린 다른 종류 3개 [{k, n, dist}](서버 nrOther_와 같은 뜻): 고른 것과 같은 묶음 먼저, 그다음 끼니, 같으면 가까운 차례 */
-  function wtOther(pk, no) {
+  function wtOther(pk, no, b) {
     var d = pk.d, el = (Date.now() - pk.at) / 60000, by = {}, K = wtData().k, own = K.filter(function (x) { return no.indexOf(x[0]) >= 0; }).map(function (x) { return x[1]; });
     function far(k) { var x = K.filter(function (y) { return y[0] === k; })[0]; return x && own.indexOf(x[1]) >= 0 ? 0 : 1; }
     var eat = K.filter(function (x) { return x[1] === '吃飽' || own.indexOf(x[1]) >= 0; }).map(function (x) { return x[0]; });
     d.open.forEach(function (r) {
-      if (r[8] && !(r[8] - el > WT_LEFT_MIN)) return;
+      if ((r[8] && !(r[8] - el > WT_LEFT_MIN)) || !wtInB_({ price: r[5], amt: r[9] }, b)) return;
       r[2].forEach(function (i) { var k = d.kinds[i], x = by[k]; if (eat.indexOf(k) < 0 || no.indexOf(k) >= 0) return; if (!x) x = by[k] = { k: k, n: 0, dist: r[6], near: 0, p: '' }; x.n++; x.dist = Math.min(x.dist, r[6]); if (r[6] <= NR_W10) { x.near++; if (r[5] && (!x.p || r[5].length < x.p.length)) x.p = r[5]; } });
     });
     function dear(x) { return d.noon && x.p !== '$' ? 1 : 0; }   // 점심에는 10분 안에 $ 집이 있는 종류 먼저(서버 nrOther_와 같게)
     return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return far(a.k) - far(b.k) || dear(a) - dear(b) || a.dist - b.dist; }).slice(0, 3);
   }
   /** 받아 둔 묶음에서 wantShops와 같은 꼴의 답을 만든다. 실시간이 필요하거나(둘레 3곳 미만) 그사이 연 가게가 있으면 null → 서버에 묻는다 */
-  function wtLocal(pk, kinds, any) {   // any = 가입 전 한 판: 적거나 낡아도 서버에 다시 묻지 않는다
+  function wtLocal(pk, kinds, any, b) {   // any = 가입 전 한 판: 적거나 낡아도 서버에 다시 묻지 않는다
     var d = pk.d, el = Math.ceil((Date.now() - pk.at) / 60000), stale = false, closed = 0;
     if (!any && !kinds.every(function (k) { return d.kinds.indexOf(k) >= 0 && d.around[k] >= WT_LIVE_MIN; })) return null;
     function ks(a) { return a.map(function (i) { return d.kinds[i]; }).filter(function (k) { return kinds.indexOf(k) >= 0; }); }
     function shop(r, open) {
       var k = ks(r[2]);
-      return k.length ? { id: r[0], name: r[1], ks: k, score: wtScore_(r[3], r[4]), rating: r[3], reviews: r[4], price: r[5], dist: r[6], until: open ? r[7] : '', opens: open ? '' : r[7], open: open ? 'open' : 'later', left: open && r[8] ? Math.max(1, r[8] - el) : 0, src: 'db', min: r[8] } : null;
+      return k.length ? { id: r[0], name: r[1], ks: k, score: wtScore_(r[3], r[4]), rating: r[3], reviews: r[4], price: r[5], amt: r[9] || '', dist: r[6], until: open ? r[7] : '', opens: open ? '' : r[7], open: open ? 'open' : 'later', left: open && r[8] ? Math.max(1, r[8] - el) : 0, src: 'db', min: r[8] } : null;
     }
     var O = d.open.map(function (r) { return shop(r, true); }).filter(function (s) { if (!s) return false; if (!s.min || s.min - el > WT_LEFT_MIN) return true; closed++; return false; });
     var A = d.later.map(function (r) { return shop(r, false); }).filter(function (s) { if (!s) return false; closed++; if (s.min <= el) stale = true; return true; });
     d.rest.forEach(function (r) { if (ks(r).length) closed++; });
     if (stale && !any) return null;
-    function flat(m) {
-      function out(pick) { return function (s) { s.pick = pick; s.band = 0; s.map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.name) + '&query_place_id=' + encodeURIComponent(s.id); return s; }; }
-      return m.picks.map(out(true)).concat(m.rest.map(out(false)));
-    }
-    var mix = wtMix_(O, kinds, d.noon, d.late), shops = flat(mix);
-    return { sid: d.sids.shift(), kinds: kinds, noon: d.noon, other: wtOther(pk, kinds), count: mix.count, shops: shops, later: flat(wtMix_(A, kinds, d.noon)), src: shops.length ? 'db' : 'none', area: d.area, picked: !d.here, closed: closed, more: false, capped: '', msg: '', areas: d.areas };
+    function out(s) { s.band = 0; s.map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.name) + '&query_place_id=' + encodeURIComponent(s.id); return s; }
+    var mix = wtMixB_(O, kinds, d.noon, d.late, b), lmix = wtMixB_(A, kinds, d.noon, false, b), shops = mix.list.map(out);
+    return { bd: mix.bd, lbd: lmix.bd, sid: d.sids.shift(), kinds: kinds, noon: d.noon, other: wtOther(pk, kinds, b), count: mix.count, shops: shops, later: lmix.list.map(out), src: shops.length ? 'db' : 'none', area: d.area, picked: !d.here, closed: closed, more: false, capped: '', msg: '', areas: d.areas };
   }
   /** 묶음으로 바로 보이면 true. 아직 받는 중이면 잠깐 기다린다. 못 쓰면 false나 miss() → 서버 */
   function wtFast(g, miss) {
     var me = nr, here = !me.areaId, pk = here ? wtHr : wtPk;
     if (here ? !me.pos || !wtHereOk() : !wtPackOk(me.areaId)) return false;
-    function go() { var r = wtLocal(here ? { at: pk.at, d: wtHerePack(pk.d, me.pos) } : pk, me.want.kinds); if (r) nrGot(r); return !!r; }
+    function go() { var r = wtLocal(here ? { at: pk.at, d: wtHerePack(pk.d, me.pos) } : pk, me.want.kinds, false, me.want.b); if (r) nrGot(r); return !!r; }
     if (!pk.busy) return go();
     var over = false;
     function done() { if (over) return; over = true; if (nr === me && me.gen === g && !(pk.d && go())) miss(); }
@@ -5318,7 +5425,7 @@
     if (!me || !me.want || !me.d || !me.res || me.stage !== 'deck') return;
     try {
       localStorage.setItem(WT_GAME_KEY, JSON.stringify({ u: hash_(token), at: Date.now(), want: me.want, areaId: me.areaId, late: !!me.late,
-        res: { sid: me.res.sid, kinds: me.res.kinds, count: me.res.count, area: me.res.area, picked: me.res.picked, src: me.res.src, closed: me.res.closed }, L: me.L, d: me.d },
+        res: { sid: me.res.sid, kinds: me.res.kinds, count: me.res.count, area: me.res.area, picked: me.res.picked, src: me.res.src, closed: me.res.closed, bd: me.res.bd, lbd: me.res.lbd }, L: me.L, d: me.d },
         function (k, v) { return k === 'dist' && !me.areaId ? undefined : v; }));
     } catch (e) {}
   }
@@ -5392,7 +5499,7 @@
     if (m > now) return t;
     return fmt(m < 300 ? TXT.want.midnight : TXT.want.tomorrow, { t: t });
   }
-  function wtInfo(s) { return [s.rating ? '★' + s.rating + '（' + Number(s.reviews || 0).toLocaleString('en-US') + '）' : '', s.price, wtHour(s)].filter(Boolean).join('・'); }
+  function wtInfo(s) { return [s.rating ? '★' + s.rating + '（' + Number(s.reviews || 0).toLocaleString('en-US') + '）' : '', wtPrice(s), wtHour(s)].filter(Boolean).join('・'); }
   function wtDist(s) {
     var r = nr && nr.res, a = r && r.picked && r.area ? r.area.name : '';
     if (typeof s.dist !== 'number') return TXT.want.here;
@@ -5406,7 +5513,7 @@
   /** 가게 카드 두 줄: 이름 다음에 걷는 시간·닫는 시각, 그다음 별점·값 */
   function wtRows(s, dist, hour) {
     return '<div class="wt-r go"><span class="wt-d">' + esc(dist) + '</span><b>' + esc(hour) + '</b></div>' +
-      '<div class="wt-r">' + (s.rating ? '<b class="st">★' + esc(s.rating) + '</b>（' + esc(Number(s.reviews || 0).toLocaleString('en-US')) + '）' : '') + (s.price ? '・<b>' + esc(s.price) + '</b>' : '') + '</div>';
+      '<div class="wt-r">' + (s.rating ? '<span class="wt-m"><b class="st">★' + esc(s.rating) + '</b>（' + esc(Number(s.reviews || 0).toLocaleString('en-US')) + '）' + (wtPrice(s) ? '・' : '') + '</span>' : '') + (wtPrice(s) ? '<wbr><b class="wt-m">' + esc(wtPrice(s)) + '</b>' : '') + '</div>';
   }
   /** 맨 위 카드 그림 위의 [Google 照片](구글 지도로 나감, 요금 없음) */
   function wtCardPh(it) { var u = safeUrl(it.s.map); return u ? '<a class="wt-cph" href="' + esc(u) + '" target="_blank" rel="noopener" aria-label="' + esc(fmt(TXT.want.photoAria, { menu: it.menu })) + '">' + chipIc('pin') + esc(TXT.want.photoS) + '</a>' : ''; }
@@ -5425,7 +5532,8 @@
     W.more = on;
     if (on) {
       nr.L.forEach(function (it, i) { if (!d.seen[i]) { d.seen[i] = true; add.push(i); } });
-      if (d.phase === 'deck') d.batch = d.batch.concat(add);
+      if (d.phase === 'deck' && nrBd()) d.batch = d.batch.slice(0, d.bi + 1).concat(d.batch.slice(d.bi + 1).concat(add).sort(function (a, b) { return a - b; }));   // nr.L의 차례 = 금액 모르는 집이 맨 뒤
+      else if (d.phase === 'deck') d.batch = d.batch.concat(add);
       else if (add.length) { d.batch = add; d.bi = 0; d.n++; d.phase = 'deck'; d.last = null; }
     } else {
       d.batch = d.batch.filter(function (ix, i) { if (i < d.bi || nr.L[ix].s.pick) return true; delete d.seen[ix]; return false; });
@@ -5437,10 +5545,31 @@
     if (!n && !W.more) return '<span></span>';
     return '<div class="seg kind-seg wt-seg" role="group"><button type="button" data-nr="few"' + (W.more ? '' : ' class="active"') + ' aria-pressed="' + !W.more + '">' + esc(T.few) + '</button><button type="button" data-nr="more"' + (W.more ? ' class="active"' : '') + ' aria-pressed="' + W.more + '">' + esc(n ? fmt(T.moreN, { n: nr.L.length }) : T.more) + '</button></div>';
   }
+  /** 지금 보는 더미의 예산 셈(不限이면 null) */
+  function nrBd() { return (nr.want && nr.res && (nr.late ? nr.res.lbd : nr.res.bd)) || null; }
+  function wtBdN(d) { return d ? d.hit + d.unk + d.off + d.none : 0; }
+  /** 지금 보는 더미의 푸는 단추. 단추는 지금 연 집부터 다시 찾으므로, 晚點開 더미에서도 연 집이 있으면 연 집의 수를 적는다 */
+  function nrBgAlt() {
+    var open = nr.late && wtBdN(nr.res.bd), d = open ? nr.res.bd : nrBd();
+    return d ? wtBgAlt(d, 'data-nr', open ? 0 : (nr.all || nr.L).length, twoOn()) : '';
+  }
+  function nrBgHtml() {
+    var d = nrBd(), out = wtBgOut(d);
+    return d ? '<div class="nr-bg"><b>' + esc(wtBgTxt(d.b)) + '</b>' + (out ? '・' + esc(out) : '') + '</div>' : '';
+  }
+  /** 예산을 바꿔 같은 자리에서 다시 찾는다. 이번 찾기는 이미 적었으므로 想吃紀錄에 또 적지 않는다 */
+  function nrBudget(b) {
+    var me = nr, W = me.want;
+    wtBudgetSet(b);
+    W.b = b; W.more = false; if (twoOn()) W.two = twoNew();
+    me.msg = ''; me.res = null; me.d = null; me.L = []; me.w10 = me.cheap = false; me.all = null;
+    if (me.pos || me.areaId) nrSearch(); else { me.stage = 'locating'; nrRender(); nrLocate(); }
+  }
   /** 모자란 종류를 말한다: 咖哩只有 2 家開著 */
   function wtShort() {
     var r = nr.res, q = WT_QUOTA[r.kinds.length] || 3;
     if (nr.late) return TXT.want.laterSrc;
+    if (r.bd && r.bd.off + r.bd.none) return r.kinds.filter(function (k) { return (r.count[k] || 0) < q; }).map(function (k) { return fmt(r.count[k] ? TXT.want.bgShort : TXT.want.bgZero, { k: k, n: r.count[k] || 0 }); }).join('、');
     return r.kinds.filter(function (k) { return (r.count[k] || 0) < q; }).map(function (k) { var n = r.count[k] || 0, t = n ? '' : wtFirstAt(k); return fmt(n ? TXT.want.short : t ? TXT.want.laterK : TXT.want.zero, { k: k, n: n, t: t }); }).join('、');
   }
   /** 오늘 늦게 여는 가게 중 가장 이른 시각 'HH:MM'(k를 주면 그 종류만). 모두 같은 날이라 글자 순서 = 시각 순서 */
@@ -5453,7 +5582,10 @@
     wtDeck(); nrRender(); nrTop(); wtLog();
   }
   function wtEmptyHtml(chip) {
-    var T = TXT.want, r = nr.res || {}, n = (r.later || []).length;
+    var T = TXT.want, r = nr.res || {}, n = (r.later || []).length, now = wtBdN(r.bd), bd = now ? r.bd : !n && wtBdN(r.lbd) ? r.lbd : null;
+    // 종류는 있는데 예산에 드는 집이 없다: 왜 없는지와 푸는 길
+    if (bd) return '<div class="exp-end">' + MASCOT.svg('sulk', { size: 72 }) + '<h3>' + esc(fmt(now ? T.bgEmpty : T.bgEmptyL, { k: nr.want.kinds.join('、'), b: wtBgTxt(bd.b) })) + '</h3><p>' + esc(wtBgOut(bd)) + '</p>' + (nr.msg ? '<div class="nr-cap" role="status">' + esc(nr.msg) + '</div>' : '') + (r.bad ? '<button type="button" class="exp-big go" data-nr="retry">' + chipIc('redo') + esc(TXT.nr.retry) + '</button>' : '') + wtBgAlt(bd, 'data-nr', 0, twoOn()) +
+      (n ? '<button type="button" class="exp-big" data-nr="later">' + esc(fmt(T.laterGo, { n: n })) + '</button>' : '') + nrOtherHtml() + '<button type="button" class="exp-big" data-nr="close">' + esc(T.reKind) + '</button><div class="exp-sub">' + chip + '</div></div>';
     if (n) return '<div class="exp-end">' + MASCOT.svg('base', { size: 80 }) + '<h3>' + esc(fmt(T.laterT, { k: nr.want.kinds.join('、') })) + '</h3><p>' + esc(fmt(T.laterP, { t: wtFirstAt() })) + '</p>' +
       '<button type="button" class="exp-big go" data-nr="later">' + esc(fmt(T.laterGo, { n: n })) + '</button>' + nrOtherHtml() + '<button type="button" class="exp-big" data-nr="close">' + esc(T.reKind) + '</button><div class="exp-sub">' + chip + '</div></div>';
     return '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(r.bad ? TXT.nr.failT : fmt(T.empty, { k: nr.want.kinds.join('、') })) + '</h3>' + (r.bad ? '<button type="button" class="exp-big go" data-nr="retry">' + chipIc('redo') + esc(TXT.nr.retry) + '</button>' : '') + '<p>' + esc(r.closed ? fmt(T.closed, { n: r.closed }) : T.emptyP) + '</p>' + (nr.msg ? '<div class="nr-cap" role="status">' + esc(nr.msg) + '</div>' : '') + nrOtherHtml() +
@@ -7982,7 +8114,7 @@
       return api.withSuccessHandler(function (r) { if (nr === me && me.gen === g) nrGot(r); })
         .withFailureHandler(function (er) { if (nr !== me || me.gen !== g) return; me.stage = 'err'; me.msg = (er && er.message) || TXT.nr.fail; nrRender(); });
     }
-    function wide() { ask().wantShops(token, nrWhere({ kinds: me.want.kinds })); }
+    function wide() { ask().wantShops(token, nrWhere({ kinds: me.want.kinds, budget: me.want.b >= 0 ? me.want.b : undefined })); }
     if (me.want && wtFast(g, wide)) { if (me.stage === 'loading') nrRender(); return; }
     nrRender();
     if (me.want) wide();
@@ -8013,7 +8145,7 @@
     me.w10 = me.cheap = false; me.ks = []; me.kp = null; me.all = null; me.gone = []; me.res.bad =!me.L.length && !!r.msg && !r.capped;
     // 바로 옆에 몇 곳 없으면 처음부터 걸어서 10분까지 편다(한 집 넘기고 「這一圈都略過了」가 나오던 것). 점심은 서버가 10분 안을 한데 골라 줄 세워 보내므로 늘 편다
     if (!me.want && me.L.some(function (it) { return it.s.band === 1; }) && (r.noon || me.L.filter(function (it) { return !(it.s.band > 0); }).length < 5)) me.upto = 0;
-    if (!(me.want ? wtDeck() : nrNextBand())) { me.stage = r.capped && !me.areaId && !(r.later && r.later.length) && !(r.other && r.other.length) ? 'capped' : 'empty'; }
+    if (!(me.want ? wtDeck() : nrNextBand())) { me.stage = r.capped && !me.areaId && !wtBdN(r.bd) && !wtBdN(r.lbd) && !(r.later && r.later.length) && !(r.other && r.other.length) ? 'capped' : 'empty'; }
     else if (nrNearest() > NR_FAR && r.other && r.other.length) me.stage = 'far';   // 20분 넘게 걸어야 하는 집뿐이면 카드보다 먼저 말한다
     nrRender();
     if (me.want && me.stage === 'deck') wtLog();
@@ -8248,7 +8380,7 @@
   /** 권한 다른 종류로 같은 자리에서 다시 찾는다(위치는 이 화면의 메모리 것 그대로) */
   function nrKind(k) {
     var me = nr, two = twoOn();
-    me.want = { kinds: [k], more: false, place: { id: me.areaId, name: '' }, logged: two, two: two ? twoNew() : undefined };
+    me.want = { kinds: [k], more: false, place: { id: me.areaId, name: '' }, logged: two, b: me.want ? me.want.b : wtBudget(), two: two ? twoNew() : undefined };
     me.menu = ''; me.any = true; me.msg = ''; me.res = null; me.d = null; me.L = []; me.w10 = me.cheap = false; me.ks = []; me.kp = null; me.all = null; if (!two) wt.sel = [k];
     if (me.pos || me.areaId) nrSearch(); else { me.stage = 'locating'; nrRender(); nrLocate(); }
   }
@@ -8262,14 +8394,15 @@
   }
   function nrBodyHtml() {
     var me = nr, T = TXT.nr, E = TXT.exp, d = me.d;
-    var W = me.want, two = W && W.two, short = W && me.res ? wtShort() : '';
+    var W = me.want, two = W && W.two, short = W && me.res ? wtShort() : '', L0 = me.all || me.L || [];
     if (two && me.stage === 'deck' && two.step === 'pass') return twoPassHtml();
     // 거를 것이 있을 때만 단추. 10분 안에 하나도 없으면 누르게 하지 않고 먼저 말한다
     var w10 = !d ? '' : two ? twoW10() : d.phase !== 'deck' || !d.batch.length ? '' : !me.w10 && !(nrNearest() <= NR_W10) ? (nrNearest() < Infinity ? '<b class="nr-min">' + esc(fmt(TXT.want.walkMin, { n: nrWalk(nrNearest()) })) + '</b>' : '') : me.w10 || d.batch.some(function (i) { return me.L[i].s.dist > NR_W10; }) ? '<button type="button" class="nr-w10' + (me.w10 ? ' on' : '') + '" data-nr="w10" aria-pressed="' + !!me.w10 + '">' + (me.w10 ? chipIc('ok') : '') + esc(TXT.want.walk10) + '</button>' : '';
     var ch$ = (me.L || []).filter(function (it) { return it.s.price === '$'; }).length;
     if (!W && me.any && d && d.phase === 'deck' && (me.cheap || (ch$ > 1 && ch$ < me.L.length))) w10 += '<button type="button" class="nr-w10' + (me.cheap ? ' on' : '') + '" data-nr="cheap" aria-pressed="' + !!me.cheap + '">' + (me.cheap ? chipIc('ok') : '') + esc(T.cheap) + '</button>';
     if (!W && me.any && d && (d.phase === 'deck' || d.phase === 'pause')) w10 = nrKindBtn() + w10;
-    var srcLine = me.res && me.res.src !== 'none' ? '<div class="nr-src"><span>' + esc(me.res.area && me.res.picked ? fmt(T.fromArea, { a: me.res.area.name }) : T.fromHere) + ' · ' + esc(short || (me.res.src === 'live' ? T.srcLive : T.srcDb)) + '</span>' + w10 + '</div>' : '';
+    var srcLine = me.res && me.res.src !== 'none' ? '<div class="nr-src"><span>' + esc(me.res.area && me.res.picked ? fmt(T.fromArea, { a: me.res.area.name }) : T.fromHere) + ' · ' + esc(short || (me.res.src === 'live' ? T.srcLive : T.srcDb)) + '</span>' + w10 + (W && d && (d.phase === 'deck' || d.phase === 'pause') ? nrBgHtml() : '') + '</div>' : '';
+    var few = W && nrBd() && d && L0.length < NR_FEW10 && !(two && (two.step !== 'a' || d.order)) ? nrBgAlt() : '';
     var farTxt = me.busy ? T.farBusy : me.ks.length ? T.kAll : T.far, far = nrCanFar() ? '<button type="button" class="exp-big" data-nr="far"' + (me.busy ? ' disabled' : '') + '>' + chipIc('pin') + esc(farTxt) + '</button>' : '';
     if (two) far = '';
     else if (W && d && wtLeft()) far ='<button type="button" class="exp-big" data-nr="more">' + chipIc('redo') + esc(fmt(TXT.want.moreBig, { n: wtLeft() })) + '</button>';
@@ -8279,7 +8412,7 @@
     if (me.stage === 'locating') return '<div class="exp-end nr-wait">' + MASCOT.svg('base', { size: 88, anim: true }) + '<h3>' + esc(T.locating) + '</h3><p>' + esc(T.locP) + '</p></div>';
     if (me.stage === 'loading') return '<div class="exp-end nr-wait">' + MASCOT.svg('base', { size: 88, anim: true }) + '<h3>' + esc(T.loading) + '</h3></div>';
     if (me.stage === 'empty' && W) return wtEmptyHtml(areaChip);
-    if (me.stage === 'far') return '<div class="exp-end">' + MASCOT.svg('surprise', { size: 72 }) + '<h3>' + esc(fmt(TXT.want.farT, { k: W ? W.kinds.join('、') : '「' + me.menu + '」', n: nrWalk(nrNearest()) })) + '</h3>' + nrOtherHtml() +
+    if (me.stage === 'far') return '<div class="exp-end">' + MASCOT.svg('surprise', { size: 72 }) + '<h3>' + esc(fmt(TXT.want.farT, { k: W ? W.kinds.join('、') : '「' + me.menu + '」', n: nrWalk(nrNearest()) })) + '</h3>' + (W && nrBd() ? nrBgHtml() + nrBgAlt() : '') + nrOtherHtml() +
       '<button type="button" class="exp-big" data-nr="farOk">' + esc(fmt(TXT.want.farGo, { n: me.L.length })) + '</button><div class="exp-sub">' + areaChip + '</div></div>';
     if (me.stage === 'areas') return '<div class="exp-end"><h3>' + esc(!me.why ? (W ? TXT.want.where : T.pickT) : me.why === 'denied' ? T.deniedT : me.why === 'cap' ? T.cappedAreaT : T.areasT) + '</h3><p>' + esc(T.areasP) + '</p>' + nrAreasHtml() + '</div>';
     if (me.stage === 'skip') return '<div class="exp-end">' + MASCOT.svg('surprise', { size: 80 }) + '<h3>' + esc(T.skipT) + '</h3><p>' + esc(T.skipP) + '</p></div>';
@@ -8294,7 +8427,7 @@
     var again = d.passed.length ? '<button type="button" class="ichip" data-nr="again">' + chipIc('redo') + esc(fmt(T.again, { n: d.passed.length })) + '</button>' : '';
     if (d.phase === 'deck') {
       var B = d.batch, cur = L[B[d.bi]];
-      if (W && !(two && (two.step !== 'a' || d.order))) h += nrNearOther();
+      if (W && !(two && (two.step !== 'a' || d.order))) h += few || nrNearOther();
       h += '<div class="exp-head">' + (two ? '<b class="two-who">' + esc(two.step === 'b' ? TXT.two.w2 : TXT.two.w1) + '</b>' : W ? wtSeg() : '<span class="exp-lbl">' + esc(nrBandLbl(nrBandMax())) + '</span>') + '<span class="exp-hr"><span class="exp-prog">' + esc(fmt(E.prog, { k: N, i: d.bi + 1, n: B.length })) + '</span>' + nrMap(cur, 'exp-hskip rd-map') + '</span></div><div class="exp-deck">';
       for (var b = Math.min(B.length - 1, d.bi + 2); b > d.bi; b--) h += '<div class="exp-card back' + (b === d.bi + 2 ? ' back2' : '') + '" aria-hidden="true">' + nrCardBody(L[B[b]]) + '</div>';
       h += '<div class="exp-card top" role="group" aria-label="' + esc(fmt(W ? TXT.want.deckAria : T.deckAria, { i: d.bi + 1, n: B.length })) + '">' + nrCardBody(cur, true) +
@@ -8307,7 +8440,7 @@
       h += !t1 ? '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(TXT.two.none) + '</h3><button type="button" class="exp-big go" data-nr="twoRe">' + esc(TXT.two.re) + '</button><button type="button" class="exp-big" data-nr="close">' + esc(TXT.want.reKind) + '</button></div>'
         : '<div class="exp-end"><p class="wt-say">' + esc(two.how === 'both' ? TXT.two.one : TXT.two.oneEach) + '</p><h3>' + esc(E.oneT) + '</h3><div class="exp-mini two-one">' + phOneBody(t1) + '</div>' + phRow(t1, phWon(t1), !!(me.ph && me.ph.wait)) + '<button type="button" class="exp-big go" data-nr="one"' + (me.busy ? ' disabled' : '') + '>' + esc(E.go) + '</button>' + wtOutHtml(t1) + twoAgain() + '</div>';
     } else if (d.phase === 'pause' && N === 0) {
-      h += '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(T.noneT) + '</h3>' + far.replace('class="exp-big"', 'class="exp-big go"') + '<div class="exp-sub">' + undo + again + areaChip + '</div></div>';
+      h += '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(T.noneT) + '</h3>' + few + far.replace('class="exp-big"', 'class="exp-big go"') + '<div class="exp-sub">' + undo + again + areaChip + '</div></div>';
     } else if (d.phase === 'pause' && N === 1) {
       var one = d.liked[0];
       h += '<div class="exp-end"><h3>' + esc(W ? wtSay(one.s.kind) : E.oneT) + '</h3><div class="exp-mini">' + nrCardBody(one) + '</div><button type="button" class="exp-big go" data-nr="one"' + (me.busy ? ' disabled' : '') + '>' + esc(E.go) + '</button>' + wtOutHtml(one) + far +
@@ -8369,6 +8502,7 @@
     if (k === 'areasRetry') { nr.areas = null; return nrAreas(nr.why); }
     if (k === 'far') return nrFar();
     if (k === 'kind') return nrKind(b.getAttribute('data-k'));
+    if (k === 'bg') { if (nr.want && !nrAnim) nrBudget(Number(b.getAttribute('data-n'))); return; }
     if (!d || nrAnim) return;
     if (twoOn()) {
       if (k === 'twoGo') { if (nr.want.two.step === 'pass') { nr.want.two.step = 'b'; nrRender(); nrTop(); } return; }
@@ -8563,13 +8697,13 @@
     if (i >= 0) d.sel.splice(i, 1); else if (d.sel.length >= WT_PICK_MAX) toast(TXT.want.max); else d.sel.push(k);
   }
   function duoSetupHtml(d) {
-    var T = duoTx(d), W = TXT.want, m = d.mine, gs = [], p = d.place, A = wtData().a, r = d.none;
+    var T = duoTx(d), W = TXT.want, m = d.mine, gs = [], p = d.place, A = wtData().a, r = d.none, out = r ? wtBgOut(r.bd) : '';
     wtData().k.forEach(function (x) { var g = gs.filter(function (y) { return y.g === x[1]; })[0]; if (!g) gs.push(g = { g: x[1], L: [] }); g.L.push(x[0]); });
     function mark(k) { return d.one ? [0, 1].filter(function (i) { return d.two[i] === k; }).map(function (i) { return i + 1; }).join('·') : ''; }
     return '<div class="exp-end duo-setup">' + (m ? '<button type="button" class="exp-big" data-duo="resume" data-id="' + esc(m.id) + '">' + chipIc('back') + esc(fmt(T.resume, { label: m.label })) + '</button>' : '') +
       (duoCrowd(d) ? '' : '<div class="duo-way" role="radiogroup" aria-label="' + esc(T.setupT) + '">' + [['one', true], ['link', false]].map(function (x) { return '<button type="button" role="radio" aria-checked="' + (d.one === x[1]) + '"' + (d.one === x[1] ? ' class="on"' : '') + ' data-duo="' + x[0] + '">' + esc(T[x[0]]) + '</button>'; }).join('') + '</div>') +
       '<p>' + esc(d.one ? T.oneP : T.setupP) + '</p>' +
-      (r ? '<div class="nr-cap" role="status">' + esc(r.msg || fmt(T.emptyK, { a: r.want.area || TXT.want.here, k: r.want.k.join('、') })) + '</div>' + ((r.other || []).length ? '<div class="nr-os">' + r.other.map(function (x) { return '<button type="button" class="nr-area" data-duo="alt" data-k="' + esc(x.k) + '">' + esc(fmt(W.other, { k: x.k, n: nrWalk(x.dist) })) + '</button>'; }).join('') + '</div>' : '') : '') +
+      (r ? '<div class="nr-cap" role="status">' + esc(out ? (r.msg ? r.msg + '。' : '') + fmt(W.bgEmpty, { k: r.want.k.join('、'), b: wtBgTxt(r.bd.b) }) + '。' + out : r.msg || fmt(T.emptyK, { a: r.want.area || TXT.want.here, k: r.want.k.join('、') })) + '</div>' + (out ? wtBgAlt(r.bd, 'data-duo', 0, true) : '') + ((r.other || []).length ? '<div class="nr-os">' + r.other.map(function (x) { return '<button type="button" class="nr-area" data-duo="alt" data-k="' + esc(x.k) + '">' + esc(fmt(W.other, { k: x.k, n: nrWalk(x.dist) })) + '</button>'; }).join('') + '</div>' : '') : '') +
       '<h4>' + esc(T.areaT) + '</h4><button type="button" class="nr-area duo-pl" data-duo="place" aria-expanded="' + d.pop + '">' + chipIc('pin') + esc(p ? p.name : W.where) + chipIc('down') + '</button>' +
       (d.pop ? '<div class="wt-ps duo-ps"><button type="button" class="here' + (p && !p.id ? ' on' : '') + '" data-duo="setArea" data-id="">' + esc(W.here) + ' · ' + esc(W.hereP) + '</button>' + (A.length ? '' : '<p>' + esc(W.loading) + '</p>') +
         A.map(function (a) { return '<button type="button"' + (p && p.id === a.id ? ' class="on"' : '') + ' data-duo="setArea" data-id="' + esc(a.id) + '">' + esc(a.name) + '</button>'; }).join('') + '</div>' : '') +
@@ -8580,6 +8714,7 @@
           return '<button type="button" class="wt-c' + (on ? ' on' : '') + '" data-duo="kind" data-k="' + esc(k) + '"' + (n ? ' data-n="' + n + '"' : '') + ' aria-pressed="' + on + '"><img src="' + esc(pc.img || picSrc(pc.pic, true)) + '" alt="" decoding="async">' + esc(k) + '</button>';
         }).join('') + '</div></div>';
       }).join('') +
+      wtBudgetHtml('data-duo="bgt" data-n') +
       (d.one ? '' : '<h4>' + esc(T.minsT) + '<small>' + esc(T.minsP) + '</small></h4><div class="duo-mins" role="radiogroup" aria-label="' + esc(T.minsAria) + '">' + [5, 10, 20].map(function (n) {
         return '<button type="button" class="nr-area' + (d.mins === n ? ' on' : '') + '" role="radio" aria-checked="' + (d.mins === n) + '" data-duo="mins" data-n="' + n + '">' + esc(fmt(T.mins, { n: n })) + '</button>';
       }).join('') + '</div>') +
@@ -8600,7 +8735,7 @@
     if (!ks.length) { toast(duoTx(d).needK); return; }
     if (!pl) { d.go = true; duoPopOpen(d); duoRender(); return; }
     wt.last = ks.slice(); d.none = null;
-    if (d.one) { duoClose(false, true); nrOpen('', '', 'home', { kinds: ks, more: false, place: pl, logged: true, two: twoNew() }); return; }   // logged: 둘이 한 폰으로 한 것은 주간 과제에 세지 않는다
+    if (d.one) { duoClose(false, true); nrOpen('', '', 'home', { kinds: ks, more: false, place: pl, logged: true, b: wtBudget(), two: twoNew() }); return; }   // logged: 둘이 한 폰으로 한 것은 주간 과제에 세지 않는다
     function answered(g) { if (duo === d && d.stage === 'setup') duoStartGo(d, g); }
     if (!ag && hadOf(mealOf(twNow()))) { againAsk(hadOf(mealOf(twNow())), '', answered); return; }
     function send(want) {
@@ -8609,13 +8744,17 @@
     }
     function noPos(er) { if (duo !== d) return; d.busy = false; duoPopOpen(d); duoRender(); toast(er && er.code === 1 ? TXT.nr.deniedT : TXT.nr.areasT, true); }
     d.busy = true; d.pop = false; duoRender();
-    if (pl.id) { send({ kinds: ks, areaId: pl.id }); return; }
+    var bg = wtBudget() < 0 ? undefined : wtBudget();
+    if (pl.id) { send({ kinds: ks, areaId: pl.id, budget: bg }); return; }
     if (!navigator.geolocation) { noPos(); return; }
-    navigator.geolocation.getCurrentPosition(function (p) { if (duo === d) send({ kinds: ks, lat: p.coords.latitude, lng: p.coords.longitude }); }, noPos, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
+    navigator.geolocation.getCurrentPosition(function (p) { if (duo === d) send({ kinds: ks, lat: p.coords.latitude, lng: p.coords.longitude, budget: bg }); }, noPos, { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 });
   }
-  /** 「中山・火鍋、居酒屋」. 시작한 사람의 위치로 찾은 방은 동네 이름을 서버도 주지 않는다 */
-  function duoWantTxt(w) { return (w.here ? TXT.duo.wantHere : w.area) + '・' + w.k.join('、'); }
-  function duoWantHtml(v) { return v.want ? '<div class="duo-want">' + chipIc('pin') + esc(duoWantTxt(v.want)) + '</div>' : ''; }
+  /** 「中山・火鍋、居酒屋・每人 200–500元」. 시작한 사람의 위치로 찾은 방은 동네 이름을 서버도 주지 않는다 */
+  function duoWantTxt(w) { return (w.here ? TXT.duo.wantHere : w.area) + '・' + w.k.join('、') + (w.b >= 0 ? '・' + wtBgTxt(w.b) : ''); }
+  function duoWantHtml(v) {
+    var out = v.want && v.step === 'cards' ? wtBgOut(v.want) : '';
+    return v.want ? '<div class="duo-want">' + chipIc('pin') + esc(duoWantTxt(v.want)) + '</div>' + (out ? '<div class="nr-bg">' + esc(out) + '</div>' : '') : '';
+  }
   function duoItem(c) { return Object.assign({ menu: shopNm(c.m), type: '', s: c }, wtPic(c.kind, c.m)); }
   function duoDistTxt(c) {
     var w = duo && duo.v && duo.v.want, n = typeof c.dist === 'number' ? nrWalk(c.dist) : 0;
@@ -9179,6 +9318,11 @@
       return duoSetupDraw();
     }
     if (k === 'alt') { d.sel = [b.getAttribute('data-k')]; return duoStartGo(d); }
+    if (k === 'bgt' || k === 'bg') {
+      var bn = Number(b.getAttribute('data-n'));
+      wtBudgetSet(k === 'bgt' && bn === wtBudget() ? -1 : bn); d.none = null;
+      return k === 'bg' ? duoStartGo(d) : duoSetupDraw();
+    }
     if (k === 'start') return duoStartGo(d);
     if (k === 'resume') {
       d.stage = 'loading'; duoRender();
@@ -10538,7 +10682,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.27-a';
+  var APP_VERSION = '2026.12.27-b';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
