@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fffdf7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17130f" media="(prefers-color-scheme: dark)">
+  <title>幫我選一家</title>
+  <meta name="description" content="點一家就好，不用登入">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="今天又吃什麼">
+  <meta property="og:title" content="幫我選一家">
+  <meta property="og:description" content="點一家就好，不用登入">
+  <meta property="og:image" content="https://leejanghyo.github.io/twe-app/icon-512.png">
+  <meta property="og:locale" content="zh_TW">
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <style>
+    :root { --bg: #fffdf7; --card: #fff; --ink: #2b2420; --muted: #75695f; --accent: #d2481f; --soft: #ffe8de; --line: #ecdcc6; --go: #d2481f; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #17130f; --card: #26211c; --ink: #f2ebe4; --muted: #b5aaa0; --accent: #ff9160; --soft: #3d2619; --line: #4a4038; --go: #c94a20; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+    main { max-width: 460px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 16px calc(132px + env(safe-area-inset-bottom)); }
+    h1 { margin: 0; font-size: 26px; font-weight: 900; text-align: center; line-height: 1.3; overflow-wrap: anywhere; }
+    .sub { margin: 4px 0 16px; font-size: 16px; text-align: center; color: var(--muted); }
+    .shop { position: relative; display: flex; align-items: stretch; margin: 0 0 10px; border: 2px solid var(--line); border-radius: 18px; background: var(--card); }
+    .shop.on { border-color: var(--accent); background: var(--soft); }
+    .shop button { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 88px; padding: 10px 4px 10px 12px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
+    .shop button:disabled { cursor: default; }
+    .shop img { flex: none; width: 56px; height: 56px; object-fit: contain; }
+    .shop span { min-width: 0; }
+    .shop b { display: block; font-size: 18px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+    .shop small { display: block; margin-top: 2px; font-size: 15px; color: var(--muted); }
+    .shop.shut b, .shop.shut img { opacity: .5; }
+    .map { flex: none; align-self: center; display: inline-flex; align-items: center; justify-content: center; min-width: 56px; min-height: 48px; margin-right: 6px; padding: 0 8px; color: var(--accent); font-size: 15px; font-weight: 800; }
+    .tick { position: absolute; left: -6px; top: -6px; width: 26px; height: 26px; border-radius: 50%; background: var(--go); color: #fff; font-size: 16px; font-weight: 900; line-height: 26px; text-align: center; }
+    .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+    .big { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 428px; min-height: 56px; margin: 0 auto; padding: 8px 14px; border: 0; border-radius: 18px; background: var(--go); color: #fff; font: inherit; font-size: 19px; font-weight: 900; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+    .big:disabled { background: var(--line); color: var(--muted); cursor: default; }
+    .big.line { background: #06803a; }
+    .end { padding-top: 9vh; text-align: center; }
+    .end img { width: 104px; height: 104px; object-fit: contain; }
+    .end img[src="icon-192.png"] { border-radius: 24px; }
+    .end h1 { margin: 10px 0 6px; }
+    .end p { margin: 0 auto 20px; max-width: 320px; font-size: 16px; color: var(--muted); }
+    .end .map { margin: 10px auto 0; font-size: 16px; }
+    .note { margin: 0 auto 8px; max-width: 428px; font-size: 15px; font-weight: 700; text-align: center; color: var(--accent); }
+    .note.calm { color: var(--muted); }
+    .ghost { height: 88px; margin: 0 0 10px; border: 2px solid var(--line); border-radius: 18px; background: var(--card); animation: g 1.2s ease-in-out infinite alternate; }
+    @keyframes g { to { opacity: .45; } }
+    @media (prefers-reduced-motion: reduce) { .ghost { animation: none; } }
+  </style>
+</head>
+<body>
+<main id="m" aria-live="polite"></main>
+<noscript><p style="text-align:center">請開啟 JavaScript 再試一次</p></noscript>
+<script>
+(function () {
+  // 주소는 index.html의 CONFIG.API_URL과 같아야 한다. 이 화면은 저장소·쿠키·로그인 토큰을 읽지도 쓰지도 않는다: 받은 사람의 것은 아무것도 남기지 않는다
+  var API = 'https://script.google.com/macros/s/AKfycbzGFBPWChDqnWjOxScd4nokTNvxaQvdHm3M8yzeR6EUvnx-NrTCrsCzKJ9V3bhyl76p/exec';
+  var T = {
+    t: '幫我選一家', sub: '點一家就好，不用登入', subN: '{n} 家裡點一家，不用登入', once: '送出後就不能改了', wait: '載入中…', go: '確定選這家', goOff: '先點一家', busy: '送出中…', map: '地圖', until: '營業到 {t}', opens: '{t} 開門', shut: '已打烊', midnight: '凌晨 {t}',
+    per: '每人 {p}', amt: '{a}–{b}元', amtTo: '{b}元以下', amtUp: '{a}元以上',
+    doneT: '就選{n}！', doneP: '已經送出了，也可以用 LINE 告訴對方', reply: '用 LINE 回覆', replyText: '就吃 {n} 吧！\n{u}',
+    takenT: '已經有人選好了：{n}', takenP: '每個連結只能選一次',
+    goneT: '這個連結已經失效了', goneP: '可能過了用餐時間，或對方又傳了新的連結。請對方再傳一次就好。',
+    shutNow: '這家剛打烊了，換一家吧', badT: '連不上，再試一次', retry: '再試一次', sendBad: '沒送出去，再按一次'
+  };
+  var m = document.getElementById('m'), code = (/[?&]c=([^&#]*)/.exec(location.search) || [])[1] || '';
+  var shops = [], sel = '', busy = false, tried = {}, note = '', view = '';
+  function f(t, o) { return t.replace(/\{(\w+)\}/g, function (_, k) { return o[k]; }); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(arguments[i]); return p; }
+  function call(action, args, ok, bad) {
+    var done = false, t = setTimeout(function () { end(null); }, 25000);
+    function end(r) { if (done) return; done = true; clearTimeout(t); if (r && r.ok) ok(r.data || {}); else bad(); }
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, args: args }), redirect: 'follow', credentials: 'omit' })
+      .then(function (r) { return r.json(); }).then(end, function () { end(null); });
+  }
+  /** 대만 시각 HH:MM. 받은 사람의 폰이 다른 시간대여도 가게의 시각으로 */
+  function hm(ms) { var d = new Date(ms + 8 * 3600000), h = d.getUTCHours(), t = ('0' + h).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2); return h < 5 ? f(T.midnight, { t: t }) : t; }
+  function isShut(s) { return !!s.end && s.end <= Date.now(); }
+  function money(s) { var x = /^(\d+)-(\d*)$/.exec(s.amt || ''); return !x ? s.price || '' : f(T.per, { p: !x[2] ? f(T.amtUp, { a: x[1] }) : Number(x[1]) <= 1 ? f(T.amtTo, { b: x[2] }) : f(T.amt, { a: x[1], b: x[2] }) }); }
+  function hours(s) { return isShut(s) ? T.shut : s.opens > Date.now() ? f(T.opens, { t: hm(s.opens) }) : s.end ? f(T.until, { t: hm(s.end) }) : ''; }
+  function img(s) {
+    var i = el('img'), p = String(s.pic || 'store');
+    i.alt = ''; i.src = p.indexOf('ic:') === 0 ? 'food/' + p.slice(3).replace(/\W/g, '') + '.svg' : 'food/s/' + p.replace(/\W/g, '') + '.webp';
+    i.onerror = function () { i.onerror = null; i.src = 'food/s/store.webp'; };
+    return i;
+  }
+  function map(s) { if (!/^https:\/\//.test(s.map || '')) return null; var a = el('a', 'map', T.map); a.href = s.map; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('aria-label', s.name + ' ' + T.map); return a; }
+  function of(id) { return shops.filter(function (s) { return s.id === id; })[0]; }
+  function head() { add(m, el('h1', '', T.t), el('p', 'sub', shops.length ? f(T.subN, { n: shops.length }) : T.sub)); }
+
+  function wait() { view = 'wait'; m.textContent = ''; head(); add(m, el('div', 'ghost'), el('div', 'ghost')); m.setAttribute('aria-busy', 'true'); }
+  function end(title, text, s, extra) {
+    m.textContent = ''; m.removeAttribute('aria-busy');
+    var i = s ? img(s) : el('img'); if (!s) { i.alt = ''; i.src = 'icon-192.png'; }
+    add(m, add(el('div', 'end'), i, el('h1', '', title), text ? el('p', '', text) : null, extra, s ? map(s) : null));
+    scrollTo(0, 0);
+  }
+  function gone() { view = 'gone'; end(T.goneT, T.goneP); }
+  function taken(id) { var s = of(id); view = 'taken'; if (!s) return gone(); end(f(T.takenT, { n: s.name }), T.takenP, s); }
+  function done(id) {
+    var s = of(id), a = el('a', 'big line', T.reply); view = 'done';
+    a.href = 'https://line.me/R/share?text=' + encodeURIComponent(f(T.replyText, { n: s.name, u: s.map }));
+    end(f(T.doneT, { n: s.name }), T.doneP, s, a);
+  }
+  function list() {
+    var top = window.pageYOffset, act = document.activeElement && document.activeElement.getAttribute('data-id');
+    view = 'list'; m.textContent = ''; m.removeAttribute('aria-busy'); head();
+    if (sel && isShut(of(sel))) sel = '';
+    shops.forEach(function (s) {
+      var off = isShut(s), on = s.id === sel, box = el('div', 'shop' + (on ? ' on' : '') + (off ? ' shut' : '')), b = el('button'), t = el('span');
+      b.type = 'button'; b.disabled = off || busy; b.setAttribute('aria-pressed', on); b.setAttribute('data-id', s.id);
+      add(t, el('b', '', s.name), el('small', '', [s.kind, money(s)].filter(Boolean).join('・')), hours(s) ? el('small', '', hours(s)) : null);
+      add(b, img(s), t);
+      b.onclick = function () { if (busy) return; sel = s.id; note = ''; list(); };
+      add(box, b, map(s), on ? el('i', 'tick', '✓') : null); add(m, box);
+      if (act === s.id) b.focus({ preventScroll: true });
+    });
+    var bar = el('div', 'bar'), go = el('button', 'big', busy ? T.busy : sel ? T.go : T.goOff);
+    go.type = 'button'; go.disabled = !sel || busy; go.onclick = send;
+    add(bar, note ? el('p', 'note', note) : sel && !busy ? el('p', 'note calm', T.once) : null, go); add(m, bar);
+    scrollTo(0, top);
+  }
+  function send() {
+    if (busy || !sel) return;
+    var id = sel; busy = true; note = ''; list();
+    call('onePick', [code, id], function (r) {
+      busy = false;
+      if (r.gone) return gone();
+      if (r.shut) { var s = of(id); s.end = 1; sel = ''; note = T.shutNow; return list(); }
+      if (r.mine || tried[r.ans]) return done(r.ans);  // 앞서 보낸 것이 적혔는데 답만 끊긴 경우
+      taken(r.ans);
+    }, function () { busy = false; tried[id] = true; note = T.sendBad; list(); });
+  }
+  function load() {
+    wait();
+    if (!/^[0-9a-f]{40}$/.test(code)) return gone();
+    call('onePeek', [code], function (r) {
+      if (r.gone || !r.shops || !r.shops.length) return gone();
+      shops = r.shops;
+      if (r.ans) taken(r.ans); else list();
+    }, function () {
+      var b = el('button', 'big', T.retry); b.type = 'button'; b.onclick = load; view = 'bad'; end(T.badT, '', null, b);
+    });
+  }
+  setInterval(function () { if (view === 'list' && !busy && !document.hidden) list(); }, 60000);   // 보고 있는 사이 닫는 집
+  load();
+})();
+</script>
+</body>
+</html>

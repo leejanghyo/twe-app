@@ -1500,6 +1500,26 @@
     .mcard.wt-done .mc-l { flex: 1 1 0; min-width: 0; }
     .mcard.wt-done .mc-m { order: 9; flex: 0 0 100%; line-height: 1.3; }
     .wt-done.top { margin: 4px 0 6px; }
+    .mcard.one-c { max-width: none; margin: 4px 0 8px; }
+    .mcard.one-c:not(.yes) .mc-l { font-size: 16px; font-weight: 800; color: var(--ink); }
+    .mcard.one-c:not(.yes) .mc-m { font-size: 14px; font-weight: 700; }
+    .mcard.one-c .ichip.acc { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .mcard.one-c.yes { border-color: var(--accent); background: var(--accent-soft); }
+    .mcard.one-c.yes .mc-i { background: var(--accent); color: #fff; }
+    .mcard.one-c.yes .mc-m { font-size: 18px; }
+    .exp-end .ask-p { margin-top: 12px; color: var(--ink); }
+    .nr-ask h3 { margin: 0 0 8px; font-size: 20px; text-align: center; color: var(--ink); }
+    .nr-ask h3 small { margin-left: 6px; font-size: 15px; font-weight: 700; }
+    .nr-ask p { margin: 8px auto 0; max-width: 320px; font-size: 14px; text-align: center; color: var(--ink); }
+    .ask-r { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 340px; min-height: 64px; margin: 0 auto 8px; padding: 6px 10px; border: 2px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
+    .ask-r.on { border-color: var(--accent); background: var(--accent-soft); }
+    .ask-r img { flex: none; width: 44px; height: 44px; object-fit: contain; }
+    .ask-r span { flex: 1; min-width: 0; }
+    .ask-r b { display: block; font-size: 16px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+    .ask-r small { display: block; font-size: 14px; }
+    .ask-r i { flex: none; width: 26px; height: 26px; border: 2px solid var(--line); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .ask-r.on i { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .ask-r i .ic { width: 16px; height: 16px; }
     #nrIn .exp-hskip { color: var(--ink); }
     .exp-dec .dec-map { padding: 0; width: 44px; min-height: 44px; justify-content: center; }
     .rcp-card { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 8px 10px; margin: 4px 0 10px; }
@@ -1729,6 +1749,7 @@
     </div>
     <div class="pg on" id="pgHome">
       <div id="recapBox"></div>
+      <div id="oneBox"></div>
       <div id="modeBox"></div>
       <div class="seg kind-seg" id="kindBox" role="group" aria-label="卡片種類" hidden><button type="button" data-kind="pick">想吃什麼</button><button type="button" data-kind="rec">推薦店家</button><button type="button" data-kind="mine">我的清單</button></div>
       <div id="expBox"></div>
@@ -2094,14 +2115,14 @@
   // ===== GAS 데이터 API 호출 (google.script.run 과 같은 모양) =====
   // 실험 카드 저장본(@exp expSave*): 기록·설정을 바꾸는 요청을 보내는 순간 버린다. 그 전에 출발한 getBootstrap 답은 저장하지 않는다(expGen 비교)
   var expGen = 0, expBootGen = -1, expLocalGen = 0, EXP_SAVE_KEY = 'ttwhat.expSave', RC_SAVE_KEY = 'ttwhat.rcSave';   // rcSave = 기록 카드 저장본(@rc rcSave*), expSave와 함께 버림
-  var EXP_SAVE_KEEP = ['expLog', 'expOpen', 'previewInvite', 'invitePeek','saveNotifySettings', 'markFirst', 'submitFeedback', 'toggleConsider', 'wantShops', 'wantPack', 'wantLog', 'nearSearch', 'nearMore', 'nearAreas', 'markBadgesSeen'];   // 카드 더미(대상 끼니·목록)를 안 바꾸는 요청
+  var EXP_SAVE_KEEP = ['expLog', 'expOpen', 'previewInvite', 'invitePeek','saveNotifySettings', 'markFirst', 'submitFeedback', 'toggleConsider', 'wantShops', 'wantPack', 'wantLog', 'nearSearch', 'nearMore', 'nearAreas', 'markBadgesSeen', 'oneSend', 'oneMine'];   // 카드 더미(대상 끼니·목록)를 안 바꾸는 요청
   function expReadOnlyApi(name) { return /^get/.test(name) || EXP_SAVE_KEEP.indexOf(name) >= 0; }
   var apiKeep = false;   // 앱을 숨기거나 닫는 순간 보내는 요청(지우기 5초 기다림 중)은 페이지가 사라져도 끝까지 가게
   var delGone = {};      // 지우기 5초 기다림·보내는 중인 것(常備 id · 紀錄 'r:'열쇠): 그 사이 서버 목록을 다시 받아도 화면에 안 되살림
   // @apito-begin 화면 잠금 뒤에 있는 요청만 시간 제한(아이폰은 앱을 내렸다 올리면 답이 영영 안 올 때가 있음). 넘으면 TIMEOUT 실패, 늦은 답은 버림.
   // 기록은 rid(서버 잠금 안 6시간 캐시·시트 지문)로 한 번만 쓰인다. expLog의 cid 거르기는 잠금 밖이라, 첫 요청이 서버에서 아직 도는 중에 다시 보낸 것이 겹치면
   // 實驗紀錄 看過·對決 행이 두 번 들어갈 수 있다(식사 紀錄은 아님). expUndo는 rid가 없어 넣지 않는다. 쓰기 요청을 여기 더할 땐 서버 중복 막기부터 확인.
-  var API_TO = { getBootstrap: 20000, expAccept: 30000, duoPick: 30000, crowdPick: 30000, backfillRecord: 30000, backfillFix: 30000, expLog: 30000, ttSave: 25000, claimAccount: 30000, setUserNickname: 30000, mealUndo: 30000, nearPick: 30000 };
+  var API_TO = { getBootstrap: 20000, expAccept: 30000, duoPick: 30000, crowdPick: 30000, backfillRecord: 30000, backfillFix: 30000, expLog: 30000, ttSave: 25000, claimAccount: 30000, setUserNickname: 30000, mealUndo: 30000, nearPick: 30000, oneSend: 25000, oneMine: 20000 };
   var api = (function () {
     function make(onOk, onFail) {
       return new Proxy({}, {
@@ -2394,6 +2415,32 @@
       "lineText": "去這間好嗎？\n{name}\n{info}\n{url}",
       "lineDone": "就去這間！\n{name}\n{info}\n{url}",
       "deckAria": "第 {i} 張，共 {n} 張。往右滑先留著，往左滑略過，往上推到底就決定"
+    },
+    "one": {
+      "btn": "傳給對方選",
+      "t": "傳給對方選",
+      "max": "選 2～4 家",
+      "need": "至少選 2 家",
+      "make": "用這 {n} 家做連結",
+      "making": "製作中…",
+      "priv": "對方只會看到這幾家店，不會看到你的名字和位置",
+      "old": "做新的連結後，上一個連結就會失效",
+      "fail": "沒做成，再試一次",
+      "madeT": "連結做好了",
+      "madeP": "{t} 前有效，選一次就結束",
+      "madeP2": "對方選好後，會出現在首頁",
+      "share": "傳給對方",
+      "copy": "複製連結",
+      "copied": "複製好了",
+      "shareText": "幫我選一家吧！點開選一家就好，不用登入",
+      "wait": "還在等對方選",
+      "waitP": "{n} 家・{t} 前有效",
+      "again": "再傳一次",
+      "got": "對方選了",
+      "hadT": "對方選了 {n}",
+      "hadP": "上一個連結已經有答案了",
+      "hadGo": "回首頁看",
+      "hadNew": "不用了，傳新的"
     },
     "gacha": {
       "title": "不知道吃什麼？|糰糰扭給你",
@@ -3122,6 +3169,7 @@
     nuTake(boot.me);
     if (boot.area && !(areaKept && areaKept.tok === token && Date.now() - areaKept.at < 25000)) state.area = boot.area;
     wtTake(boot.want);
+    if (boot.one !== undefined && oneBootGen === oneGen) onePut(boot.one);
     homeSync();
     recKick();   // 지난번에 못 보낸 기록(v2 블록 9)
     if (boot.level) applyLevel(boot.level, true);   // 서버가 준 요약 1칸(프로필 줄). 새 勳章 한마디는 서버 응답일 때만
@@ -3256,6 +3304,7 @@
     state.exp = state.resv = state.had = state.level = state.area = state.recap = state.pics = state.ctx = state.groups = null; areaKept = null;
     state.fixed = []; state.fixedCategories = []; state.promotionCandidates = []; state.fixedStale = false; state.appSig = ''; state.meId = ''; state.bootAt = 0;
     state.pockets = { items: [] }; state.pkSet = {}; state.pkFetched = false; state.pkErr = '';
+    try { localStorage.removeItem(ONE_KEY); } catch (e) {} one = { tk: '', v: null, sid: '', at: 0, n: 0 }; oneGen++;
     expDeck = expPend = td = tdLast = null; expOld = bootNow = false; rcSeen = '';
     renderResv(); renderRecap(); renderExp();
   }
@@ -3265,14 +3314,14 @@
   function fetchBoot(slot, opts) {
     opts = opts || {};
     if (!token) return;
-    var seq = ++bootSeq, g0 = expGen;
+    var seq = ++bootSeq, g0 = expGen, g1 = oneGen;
     fstWith(token, function () { fetchBoot(slot, opts); });
     api
       .withSuccessHandler(function (b) {
         fstBoot(seq, function () {
           if (seq !== bootSeq) return;
           state.bootAt = Date.now();
-          expBootGen = g0;
+          expBootGen = g0; oneBootGen = g1;
           try {
             applyIdentity(token, b.me);
             applyBoot(b);
@@ -3489,7 +3538,7 @@
     Array.prototype.forEach.call($('kindBox').children, function (b) { var a = b.getAttribute('data-kind') === k; b.classList.toggle('active', a); b.setAttribute('aria-pressed', a); });
     $('foot').classList.toggle('on', foot); document.body.classList.toggle('has-foot', foot);
     $('foot').querySelector('[data-foot="td"]').classList.toggle('on', !!td);
-    wtSync();
+    wtSync(); oneDraw();
     if (box.hidden === on) {
       box.hidden = !on;
       if (on) { rcLock(RC_IN_MS); renderRec(); homeRefit(); }
@@ -5704,11 +5753,128 @@
   var wtBack = false;
   window.addEventListener('popstate', function () {
     if (wtBack) { wtBack = false; return; }
-    if (nr && nr.kp) { nr.kp = null; ovPush(); nrRender(); }   // 종류 판만 닫고 가게 카드로
+    if (nr && (nr.kp || nr.ask)) { nr.kp = nr.ask = null; ovPush(); nrRender(); }   // 위에 뜬 판만 닫고 가게 카드로
     else if (nr) nrClose(false, true);
     else if (duo) duoClose(false, true);
   });
   // @want-end
+
+  // @one-begin LINE 「幫我選一家」 링크(PRD D47). 앱은 보내지 않는다: 링크를 만들고 폰의 공유 창을 열 뿐이다
+  // nr.ask = 고르는 판 {L: 고를 수 있는 가게, on: 켠 가게 번호, busy, v: 만든 링크, had: 앞 링크에 와 있던 답}
+  var ONE_LINK = 'https://leejanghyo.github.io/twe-app/pick.html?c=', ONE_KEY = 'ttwhat.one', ONE_MIN = 2, ONE_MAX = 4, ONE_POLL_MS = 30000, ONE_POLL_MAX = 60;
+  var one = { tk: '', v: null, sid: '', at: 0, n: 0 };   // v = 서버 oneMine의 답. sid = 링크를 만든 찾기(링크가 지워진 뒤 닿은 기록이 쓴다). n = 다시 보인 뒤 물어본 횟수
+  var oneGen = 0, oneBootGen = 0;   // 이 기기에서 링크를 만들거나 답을 기록하면 oneGen이 오른다. 그 전에 떠난 서버 답은 옛 상태라 버린다
+  /** 저장본부터 그려 서버 답이 온 뒤 첫 화면이 밀리지 않게 */
+  function oneNow() {
+    if (one.tk !== token) {
+      one = { tk: token, v: null, sid: '', at: 0, n: 0 };
+      try { var x = JSON.parse(localStorage.getItem(ONE_KEY) || 'null'); if (x && x.u === hash_(token || '')) { one.v = x.v; one.sid = x.s || ''; } } catch (e) {}
+    }
+    var v = one.v;
+    return token && v && v.end > Date.now() + (state.skew || 0) ? v : null;
+  }
+  function onePut(v) {
+    oneNow(); one.v = v || null;
+    if (v && v.ans && !v.done && recQ.some(function (x) { return x.tk === token && x.p && x.p.one && x.p.id === v.ans.id; })) v.done = true;   // 보낼 것 줄에 그 기록이 남아 있음
+    try { if (v) localStorage.setItem(ONE_KEY, JSON.stringify({ u: hash_(token || ''), v: v, s: one.sid })); else localStorage.removeItem(ONE_KEY); } catch (e) {}
+    oneDraw();
+  }
+  function oneHm(ms) { var m = twNow(ms - (state.skew || 0)).min; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+  function oneDraw() {
+    var box = $('oneBox'), T = TXT.one, v = isClinic() ? null : oneNow(), a = v && v.ans, h = '';
+    if (v && !v.done) h = '<div class="mcard one-c' + (a ? ' exp-dec wt-done yes' : '') + '" role="status"><span class="mc-i">' + chipIc(a ? 'ok' : 'clock') + '</span><span class="mc-t"><span class="mc-l">' + esc(a ? T.got : T.wait) + '</span><span class="mc-m">' + esc(a ? a.name : fmt(T.waitP, { n: v.n, t: hhNext(oneHm(v.end)) })) + '</span></span>' +
+      (a ? (safeUrl(a.map) ? '<a class="ichip" href="' + esc(safeUrl(a.map)) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(TXT.nr.map) + '</a>' : '') + '<button type="button" class="ichip acc" data-one="go">' + esc(TXT.exp.go) + '</button>' : '<button type="button" class="ichip" data-one="share">' + chipIc('share') + esc(T.again) + '</button>') + '</div>';
+    if (box._h === h) return;
+    box._h = h; box.innerHTML = h;
+    if (pickOn()) wtFit(); else homeRefit();
+  }
+  /** 답이 왔는지 묻는다. 새 답을 기다리는 링크가 있을 때만 */
+  function oneAsk() {
+    var v = oneNow(), g = oneGen;
+    if (!v || v.ans || document.hidden || tab !== 'home' || Date.now() - one.at < 5000) return;
+    one.at = Date.now();
+    api.withSuccessHandler(function (r) { if (g === oneGen && oneNow() && one.v.code === v.code) onePut(r); }).withFailureHandler(function () {}).oneMine(token);
+  }
+  setInterval(function () { oneDraw(); if (one.n < ONE_POLL_MAX && !document.hidden) { one.n++; oneAsk(); } }, ONE_POLL_MS);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { one.n = 0; oneAsk(); } });
+  function oneShare(v) {
+    var url = ONE_LINK + v.code, text = TXT.one.shareText;
+    if (navigator.share) { navigator.share({ text: text, url: url }).catch(function () {}); return; }
+    window.open('https://line.me/R/share?text=' + encodeURIComponent(text + '\n' + url), '_blank', 'noopener');
+  }
+  function oneCopy(v) {
+    var url = ONE_LINK + v.code, bad = function () { window.prompt(TXT.one.copy, url); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { toast(TXT.one.copied); }, bad); else bad();
+  }
+  /** 답으로 온 가게를 紀錄에: 紀錄의 다른 就這個와 같은 길(이미 정한 끼니면 묻고, 끊기면 줄에 남는다) */
+  function oneGo(ag) {
+    var v = oneNow(), a = v && v.ans, goal, had, it, ps;
+    if (!a || v.done) return;
+    goal = ag || mealOf(twNow()); had = !ag && hadOf(goal);
+    if (had) { againAsk(had, a.name, oneGo); return; }
+    it = Object.assign({ menu: a.name, type: '', source: '附近', s: { id: a.id, name: a.name, map: a.map, kind: a.kind, price: a.price, amt: a.amt, until: a.end > 1 ? oneHm(a.end) : '' } }, wtPic(a.kind, a.name));
+    ps = psSolo(it.menu, it.s); ps.isShop = true; ps.map = safeUrl(a.map); ps.face = picOfItem(it); ps.img = it.img; ps.line = wtLineUrl(it, true);
+    oneGen++; onePut(Object.assign({}, v, { done: true }));
+    nrSend({ menu: it.menu, map: ps.map, ps: ps, p: { one: true, sid: one.sid, id: a.id, kind: a.kind, menu: it.menu } }, goal, ag, true);
+  }
+  $('oneBox').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-one]'), v = oneNow();
+    if (!b || !v) return;
+    if (b.getAttribute('data-one') === 'go') oneGo(); else oneShare(v);
+  });
+
+  function oneCan() { var d = nr && nr.d; return d && !twoOn() ? d.liked.filter(function (it) { return /^[\w-]{1,200}$/.test(it.s.id || ''); }) : []; }
+  /** 고르는 판을 연다. 대결 중이고 다섯 곳이 넘으면 지금 붙은 둘만 켜 둔다 */
+  function oneOpen() {
+    var d = nr.d, L = oneCan(), c = d.phase === 'cup' && d.cup, on = L.length > ONE_MAX && c && !c.champ ? c.pairs[c.game] : L.slice(0, ONE_MAX);
+    if (L.length < ONE_MIN || nr.busy) return;
+    nr.ask = { L: L, on: on.map(function (it) { return it.s.id; }), busy: false, v: null, had: null };
+    nrRender(); nrTop();
+  }
+  function oneHtml() {
+    var T = TXT.one, k = nr.ask, was = oneNow(), n = k.on.length;
+    if (k.had) return '<div class="exp-end">' + MASCOT.svg('happy', { size: 72 }) + '<h3>' + esc(fmt(T.hadT, { n: k.had.ans.name })) + '</h3><p>' + esc(T.hadP) + '</p><button type="button" class="exp-big go" data-nr="home">' + esc(T.hadGo) + '</button><button type="button" class="exp-big" data-nr="askNew"' + (k.busy ? ' disabled' : '') + '>' + esc(T.hadNew) + '</button></div>';
+    if (k.v) return '<div class="exp-end">' + MASCOT.svg('happy', { size: 72 }) + '<h3>' + esc(T.madeT) + '</h3><p>' + esc(fmt(T.madeP, { t: hhNext(oneHm(k.v.end)) })) + '</p><button type="button" class="exp-big go" data-nr="askShare">' + chipIc('share') + esc(T.share) + '</button><button type="button" class="exp-big" data-nr="askCopy">' + esc(T.copy) + '</button><p class="ask-p">' + esc(T.madeP2) + '</p></div>';
+    return '<div class="nr-ask"><h3>' + esc(T.t) + '<small>' + esc(T.max) + '</small></h3>' + k.L.map(function (it) {
+      var on = k.on.indexOf(it.s.id) >= 0, p = it.img || picSrc(picOfItem(it), true);
+      return '<button type="button" class="ask-r' + (on ? ' on' : '') + '" data-nr="askPick" data-id="' + esc(it.s.id) + '" aria-pressed="' + on + '"' + (k.busy ? ' disabled' : '') + '><img src="' + esc(p) + '" alt="" decoding="async"><span><b>' + esc(it.menu) + '</b><small>' + esc([wtPrice(it.s), wtHour(it.s)].filter(Boolean).join('・')) + '</small></span><i aria-hidden="true">' + (on ? chipIc('ok') : '') + '</i></button>';
+    }).join('') + '<button type="button" class="exp-big go" data-nr="askGo"' + (n < ONE_MIN || k.busy ? ' disabled' : '') + '>' + esc(k.busy ? T.making : n < ONE_MIN ? T.need : fmt(T.make, { n: n })) + '</button><p>' + esc(was && !was.done && !was.ans ? T.old : T.priv) + '</p></div>';
+  }
+  function oneMake(seen) {
+    var me = nr, k = me.ask, was = oneNow(), tk = token, sid = (me.res && me.res.sid) || '', L = k.L.filter(function (it) { return k.on.indexOf(it.s.id) >= 0; });
+    if (k.busy || L.length < ONE_MIN) return;
+    k.busy = true; nrRender();
+    api.withSuccessHandler(function (r) {
+      if (token !== tk) return;
+      oneNow(); oneGen++; if (!r.had) one.sid = sid;
+      onePut(r);
+      if (nr !== me || me.ask !== k) return;
+      k.busy = false; if (r.had) k.had = r; else { k.had = null; k.v = r; }
+      nrRender(); nrTop();
+    }).withFailureHandler(function (er) {
+      k.busy = false; toast((er && er.message) || TXT.one.fail, true);
+      if (nr === me && me.ask === k) nrRender();
+    }).oneSend(token, { sid: sid, ids: L.map(function (it) { return it.s.id; }), kinds: L.map(function (it) { return it.s.kind || it.s.g || ''; }), seen: seen || (was && was.ans ? was.code : '') });
+  }
+  /** 덮개 안의 누름. 이 판의 것이면 true */
+  function oneTap(b, k) {
+    var a = nr.ask, id;
+    if (k === 'ask') { oneOpen(); return true; }
+    if (!a || !/^ask/.test(k || '')) return false;
+    if (k === 'askGo') oneMake();
+    if (k === 'askNew') oneMake(a.had.code);
+    if (k === 'askShare') oneShare(a.v);
+    if (k === 'askCopy') oneCopy(a.v);
+    if (k === 'askPick') {
+      id = b.getAttribute('data-id');
+      if (a.on.indexOf(id) >= 0) a.on.splice(a.on.indexOf(id), 1);
+      else if (a.on.length >= ONE_MAX) { toast(TXT.one.max); return true; }
+      else a.on.push(id);
+      var top = $('nrBody').scrollTop; nrRender(); $('nrBody').scrollTop = top;
+    }
+    return true;
+  }
+  // @one-end
   /** 價格帶 칩 바꾸기: 기억하고, 그 조건으로 30개를 새로 받는다(換一批·扭蛋도 이 목록) */
   function setRecPrice(v) {
     if (v === recPriceGet()) return;
@@ -5901,7 +6067,7 @@
       "<p>請於本服務「設定 → 意見回饋」留言，我們會盡快回覆。</p>"
     ].join('') },
     privacy: { title: '隱私權政策', html: [
-      "<p class=\"lg-note\">測試版 v3 · 最後更新：2026年12月25日</p>",
+      "<p class=\"lg-note\">測試版 v4 · 最後更新：2026年12月28日</p>",
       "<p>依《個人資料保護法》第8條，我們在蒐集你的個人資料前，向你說明以下事項。</p>",
       "<h3>一、蒐集者</h3>",
       "<p>「今天又吃什麼」營運團隊。聯絡方式：本服務「設定 → 意見回饋」。</p>",
@@ -5921,6 +6087,7 @@
       "<p><b>位置資訊</b>：只有在你按「找附近的店」，而且瀏覽器已得到你的同意時，我們才會讀取一次你的位置，平常不會追蹤。位置座標會傳到我們的伺服器，用來計算店家距離；我們的店家資料不夠時，也會把座標傳給 Google 的店家搜尋服務（Google Places），但不會附上你的帳號資料。座標不會存進我們的資料庫，也不會存在你的裝置上。你也可以不同意，改用選地區的方式找店。</p>",
       "<p>在「兩個人」「一群人」一起找店時，由開始的人的位置計算。店家距離會暫存在那一場的資料裡，其他人看到的距離以100公尺為單位；這一場結束時，或開始約6小時逾時後，距離就會刪除。地區名稱會留到那一場的資料刪除為止。</p>",
       "<p><b>訪客</b>：用邀請連結以訪客身分加入時，我們只請你填暱稱。暱稱和訪客憑證只用在那一場，這一場結束時就會刪除；如果那一場沒有結束，暱稱和訪客憑證會在開始約6小時逾時後刪除。你的選擇會以隨機編號留在那一場的資料裡，不含暱稱。</p>",
+      "<p><b>「傳給對方選」的連結</b>：你選的 2～4 家店和對方的答案，只會保留到這一餐結束（午餐到 15:00，晚餐到隔天凌晨 03:00），之後就會失效並從伺服器刪除，也不會放進備份。拿到連結的人只看得到這幾家店和選出的結果，看不到你的名字、帳號、位置或距離。對方不用登入，我們也不會記錄是誰選的。連結由你自己傳送，本服務不會替你傳訊息。</p>",
       "<p>「兩個人」「一群人」的場次資料至少保留2天，滿2天後，會在下一次有人開新場次時刪除；一直沒有人開新場次，就會留得更久。</p>",
       "<p>我們目前<b>不蒐集</b>你的通訊錄、照片、電話號碼或身分證字號。</p>",
       "<h3>四、利用期間、地區、對象及方式</h3>",
@@ -6778,7 +6945,7 @@
         '<div class="exp-sub champ-more" hidden>' + chip('rematch', 'redo', E.rematch) + chip('restart', 'reset', E.restart) + chip('cupexit', 'x', o.exit === E.cupExit ? E.champExit : o.exit, ' mut') + '</div></div>';
     }
     var p = c.pairs[c.game], left = c.games - c.game + c.games + c.byes.length - 1;   // 남은 고르기 수(이번 것까지)
-    return '<div class="cup-lock"><div class="exp-sub cup-nav">' + (c.hist && c.hist.length ? chip('cupback', 'back', E.cupBack) : '<span></span>') + chip('cupexit', 'x', o.exit, ' mut') + '</div>' +
+    return '<div class="cup-lock"><div class="exp-sub cup-nav">' + (c.hist && c.hist.length ? chip('cupback', 'back', E.cupBack) : o.ask ? '' : '<span></span>') + (o.ask ? chip('ask', 'share', TXT.one.btn) : '') + chip('cupexit', 'x', o.exit, ' mut') + '</div>' +
       '<div class="exp-cuphead"><div class="exp-round">' + esc(left > 1 ? E.cupT : E.cupLast) + '</div><div class="exp-game">' + esc(left > 1 ? fmt(E.cupN, { n: left }) : E.cupT) + '</div></div>' +
       '<button type="button" class="exp-vsc" ' + o.pick + '="0" aria-label="' + esc(fmt(E.pickAria, { menu: p[0].menu })) + '">' + o.body(p[0]) + '</button>' + (o.under ? o.under(p[0]) : '') +
       '<div class="exp-vs" aria-hidden="true">' + esc(E.vs) + '</div>' +
@@ -8161,7 +8328,7 @@
     me.d = nrDeckNew();
     me.upto = -1;
     me.stage = 'deck';
-    me.w10 = me.cheap = false; me.ks = []; me.kp = null; me.all = null; me.gone = []; me.res.bad =!me.L.length && !!r.msg && !r.capped;
+    me.w10 = me.cheap = false; me.ks = []; me.kp = me.ask = null; me.all = null; me.gone = []; me.res.bad =!me.L.length && !!r.msg && !r.capped;
     if (!me.want) nrUpto();
     if (!(me.want ? wtDeck() : nrNextBand())) { me.stage = r.capped && !me.areaId && !wtBdN(r.bd) && !wtBdN(r.lbd) && !(r.later && r.later.length) && !(r.other && r.other.length) ? 'capped' : 'empty'; }
     else if (nrNearest() > NR_FAR && r.other && r.other.length) me.stage = 'far';   // 20분 넘게 걸어야 하는 집뿐이면 카드보다 먼저 말한다
@@ -8401,7 +8568,7 @@
   function nrKind(k) {
     var me = nr, two = twoOn();
     me.want = { kinds: [k], more: false, place: { id: me.areaId, name: '' }, logged: two, b: me.want ? me.want.b : wtBudget(), two: two ? twoNew() : undefined };
-    me.menu = ''; me.any = true; me.msg = ''; me.res = null; me.d = null; me.L = []; me.w10 = me.cheap = false; me.ks = []; me.kp = null; me.all = null; if (!two) wt.sel = [k];
+    me.menu = ''; me.any = true; me.msg = ''; me.res = null; me.d = null; me.L = []; me.w10 = me.cheap = false; me.ks = []; me.kp = me.ask = null; me.all = null; if (!two) wt.sel = [k];
     if (me.pos || me.areaId) nrSearch(); else { me.stage = 'locating'; nrRender(); nrLocate(); }
   }
   var NR_BANDS_M = [300, 800, 1500, 3000];
@@ -8442,6 +8609,8 @@
     var bad = me.res && me.res.bad ? '<button type="button" class="exp-big go" data-nr="retry">' + chipIc('redo') + esc(T.retry) + '</button>' : '';   // 못 찾은 것이 아니라 못 물어본 것: 말을 나누고 다시 하게
     if (me.stage === 'empty') return '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(bad ? T.failT : me.menu ? fmt(T.emptyM, { menu: me.menu }) : T.emptyT) + '</h3>' + (bad ? '' : capLine) + nrOtherHtml() + bad + far + '<div class="exp-sub">' + areaChip + '</div></div>';
     if (me.kp) return nrKpHtml();
+    if (me.ask) return oneHtml();
+    var askBtn = oneCan().length >= ONE_MIN ? '<button type="button" class="exp-big" data-nr="ask">' + chipIc('share') + esc(TXT.one.btn) + '</button>' : '';
     var L = me.L, N = d.liked.length, h = srcLine + guess + capLine;
     if (me.ks.length && !L.length && d.phase !== 'cup') return h + nrKnoneHtml();
     var undo = '<button type="button" class="ichip" data-nr="undo"' + (d.last ? '' : ' disabled') + '>' + chipIc('back') + esc(E.undo) + '</button>';
@@ -8467,12 +8636,12 @@
       h += '<div class="exp-end"><h3>' + esc(W ? wtSay(one.s.kind) : E.oneT) + '</h3><div class="exp-mini">' + nrCardBody(one) + '</div><button type="button" class="exp-big go" data-nr="one"' + (me.busy ? ' disabled' : '') + '>' + esc(E.go) + '</button>' + wtOutHtml(one) + far +
         '<div class="exp-sub">' + undo + again + '</div></div>';
     } else if (d.phase === 'pause') {
-      h += '<div class="exp-end"><h3>' + esc(fmt(E.pauseT, { n: N })) + '</h3><button type="button" class="exp-big go" data-nr="cup">' + esc(E.cup) + '</button>' + far + '<div class="exp-sub">' + undo + again + '</div></div>';
+      h += '<div class="exp-end"><h3>' + esc(fmt(E.pauseT, { n: N })) + '</h3><button type="button" class="exp-big go" data-nr="cup">' + esc(E.cup) + '</button>' + askBtn + far + '<div class="exp-sub">' + undo + again + '</div></div>';
     } else if (d.phase === 'cup') {
       var ch = d.cup.champ;
       phAsk();
       if (two && !ch) h = twoNote();
-      h += cupHtml(d, { attr: 'data-nr', pick: 'data-nrc', body: phBody, exit: two ? TXT.two.re : E.cupExit, near: false, say: two ? '' : ch && W ? wtSay(ch.s.kind) : '', info: ch ? (typeof ch.s.dist !== 'number' ? '' : (W ? wtDist(ch.s) : nrDist(ch.s.dist) + ' ' + fmt(T.walk, { n: nrWalk(ch.s.dist) })) + '・') + wtInfo(ch.s) : '', out: ch ? wtOutHtml(ch) : '', under: wtPhotoHtml, photo: phWonPic, cap: phWonRow });
+      h += cupHtml(d, { attr: 'data-nr', pick: 'data-nrc', body: phBody, ask: !!askBtn, exit: two ? TXT.two.re : E.cupExit, near: false, say: two ? '' : ch && W ? wtSay(ch.s.kind) : '', info: ch ? (typeof ch.s.dist !== 'number' ? '' : (W ? wtDist(ch.s) : nrDist(ch.s.dist) + ' ' + fmt(T.walk, { n: nrWalk(ch.s.dist) })) + '・') + wtInfo(ch.s) : '', out: ch ? wtOutHtml(ch) : '', under: wtPhotoHtml, photo: phWonPic, cap: phWonRow });
     }
     return h;
   }
@@ -8485,7 +8654,7 @@
       '<div class="nr-title">' + esc(nr.want ? nr.want.kinds.join('・') : nr.any ? T.titleAny : fmt(T.title, { menu: nr.menu })) + '</div><button type="button" class="ichip home" data-nr="home">' + esc(T.home) + '</button></div>' +
       '<div class="nr-body" id="nrBody"><div class="exp-wrap nr-wrap">' + nrBodyHtml() + '</div></div>';
     nrFit();
-    var c = nr.d && nr.d.phase === 'cup' && nr.d.cup;
+    var c = !nr.ask && nr.d && nr.d.phase === 'cup' && nr.d.cup;
     fxCup($('nrIn'), c ? 'nr|' + nr.d.key + '|' + c.round + '|' + c.game + '|' + (c.champ ? 'C' : '') : '', !!c && c.round === '決賽', !!(c && c.champ));
     stkPre();
     var w = $('nrIn').querySelector('.nr-wait'), wk = nr.any ? 'any' : nr.menu;
@@ -8512,7 +8681,7 @@
     var b = ev.target.closest('[data-nr],[data-nrc]');
     if (!b || !nr || b.disabled) return;
     var k = b.getAttribute('data-nr'), d = nr.d;
-    if (k === 'close') { if (nr.kp) { nr.kp = null; nrRender(); return; } return nrClose(false); }
+    if (k === 'close') { if (nr.kp || nr.ask) { nr.kp = nr.ask = null; nrRender(); return; } return nrClose(false); }
     if (k === 'home') return nrClose(true);
     if (k === 'area') { nr.pos = null; nr.areaId = b.getAttribute('data-id'); nr.msg = ''; if (nr.want) { wtPlaceSet(nr.areaId, b.textContent); wtAct(); } return nrSearch(); }
     if (k === 'here') { nr.areaId = ''; nr.msg = ''; wtPlaceSet('', ''); wtAct(); nr.stage = 'locating'; nrRender(); return nrLocate(); }
@@ -8525,6 +8694,7 @@
     if (k === 'kind') return nrKind(b.getAttribute('data-k'));
     if (k === 'bg') { if (nr.want && !nrAnim) nrBudget(Number(b.getAttribute('data-n'))); return; }
     if (!d || nrAnim) return;
+    if (oneTap(b, k)) return;
     if (twoOn()) {
       if (k === 'twoGo') { if (nr.want.two.step === 'pass') { nr.want.two.step = 'b'; nrRender(); nrTop(); } return; }
       if (k === 'twoRe' || k === 'cupexit' || k === 'restart') { twoReset(); nrRender(); nrTop(); return; }
@@ -10622,14 +10792,14 @@
     if (saved) {
       if (!lsGet(SEEN_KEY)) lsSet(SEEN_KEY, '1');   // 토큰이 무효로 밝혀져도 쓰던 기기이니 로그인 창으로
       // 토큰 확인과 첫 화면 데이터를 한 번에: getBootstrap 이 getMyIdentity 역할(NO_USER 포함)을 겸한다
-      var seq = ++bootSeq, g0 = expGen;
+      var seq = ++bootSeq, g0 = expGen, g1 = oneGen;
       identSeq = seq; clearTimeout(identT);
       fstWith(saved, function () { bootstrapIdentity(cb); });
       api
         .withSuccessHandler(function (b) {
           fstBoot(seq, function () {
             if (seq !== bootSeq) { identEnd(seq); return; }
-            identityRetryCb = null; state.bootAt = Date.now(); expBootGen = g0;
+            identityRetryCb = null; state.bootAt = Date.now(); expBootGen = g0; oneBootGen = g1;
             setDiag_('OK (확인 성공' + (attempt ? ', 재시도 ' + attempt + '회째' : '') + ')');
             try { applyIdentity(saved, b.me); cb(b); } finally { identEnd(seq); }
           });
@@ -10728,7 +10898,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.27-d';
+  var APP_VERSION = '2026.12.28-a';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
