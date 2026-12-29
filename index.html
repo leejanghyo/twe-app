@@ -1580,9 +1580,16 @@
     .exp-btns .ib-pass { color: var(--ink); }
     .exp-btns .ib-like { background: var(--ok); border-color: var(--ok); color: #fff; }
     .exp-btns .ib-go { flex-grow: 1.6; gap: 4px; background: var(--accent); border-color: var(--accent); color: #fff; font-size: 17px; font-weight: 800; white-space: nowrap; }
-    .exp-btns .ib-undo { flex: none; width: 40px; height: 40px; border-radius: 50%; color: var(--muted); box-shadow: none; }
+    /* 그림은 작게(32×28), 누르는 칸은 44px. 옆 칸과 겹치지 않게 좌우 6px을 비운다 */
+    .ib-undo { pointer-events: auto; width: 32px; height: 28px; margin: 0 6px; border: 0; border-radius: 999px; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.14); }
     .ib-undo .ic { width: 18px; height: 18px; stroke-width: 2.4; }
-    .ib-undo::after, .ib-fold::after { content: ""; position: absolute; inset: -4px; }
+    .ib-undo::after { content: ""; position: absolute; inset: -8px -6px; }
+    .exp-hr .ib-undo { z-index: 4; align-self: center; margin: -4px 4px; border: 1.5px solid var(--line); box-shadow: none; }
+    .exp-hr .ib-undo::after { inset: -10px -8px; }   /* 테두리 안쪽부터 재므로 그만큼 더 */
+    .ib-fold::after { content: ""; position: absolute; inset: -4px; }
+    .exp-now { display: inline-flex; align-items: center; justify-content: center; gap: 4px; margin-top: 4px; font-size: 15px; font-weight: 800; color: var(--ok); }
+    .exp-now.off { color: var(--accent); }
+    .exp-now .ic { width: 16px; height: 16px; }
     .exp-btns .ib-pass, .exp-btns .ib-like { flex-direction: column; gap: 1px; font-size: 15px; font-weight: 800; line-height: 1.2; }
     .exp-btns .ib-pass .ic, .exp-btns .ib-like .ic { width: 23px; height: 23px; }
     .ib:not(.ib-go):not(.ib-pass):not(.ib-like) > .ib-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -2317,6 +2324,9 @@
       "nightFew": "宵夜能吃的店不多，糰糰盡力了",
       "nightEmpty": "這個時間還開著的店，糰糰找不到…先喝杯水，明天再一起吃好吃的",
       "nightArea": "地區選大一點，宵夜選擇更多",
+      "liveFew": "現在還開著的店就這些了",
+      "liveEmpty": "你的地區裡，現在沒有還開著的店",
+      "liveArea": "地區選大一點，開著的店更多",
       "nightAreaBtn": "我的地區",
       "hoursNote": "營業時間可能變動，僅供參考，出發前請確認",
       "price": ["全部", "$ 平價", "$$ 中價", "$$$ 高價"],
@@ -2649,6 +2659,13 @@
       "undone": "復原了，回到剛才的卡片",
       "decided": "{label}已決定：{menu}",
       "change": "改一下",
+      "shutAt": "{t} 開",
+      "shutRest": "今天休息",
+      "shutDone": "已打烊",
+      "shutMeal": "這一餐沒開",
+      "shutT": "{menu}：{why}",
+      "shutP": "這家現在沒開，還是要選嗎？",
+      "shutGo": "還是選這個",
       "tdT": "糰糰幫你選了這個",
       "tdP": "從你可能想吃的 {n} 種裡抽的",
       "tdNear": "離{a}走路 {n} 分就有開著的店",
@@ -3078,6 +3095,12 @@
   /** 화면 표시만: 시트 값 「固定」은 「常備」로 보여 준다(시트·서버 값은 그대로) */
   function methodLabel(m) { return m === '固定' ? '常備' : m; }
   function safeUrl(u) { return /^https?:\/\//i.test(u || '') ? u : ''; }
+  /** 地圖 링크는 모두 이 꼴(서버 mapLink_와 같음). 店ID가 있으면 그 집으로, 없으면 이름과 주소로. cid= 링크는 지도 앱에서 안 열리는 일이 있어, 이 폰에 남은 옛것도 그릴 때 바꾼다 */
+  function mapUrl(u, name, id, addr) {
+    if (id && name) return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(name) + '&query_place_id=' + encodeURIComponent(id);
+    u = safeUrl(u);
+    return name && /[?&]cid=/.test(u) ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([name, addr].filter(Boolean).join(' ')) : u;
+  }
 
   // @toast-begin
   /** 토스트 표시 시간(ms): 3초 고정(누르면 바로 닫힘) */
@@ -3291,7 +3314,7 @@
     var f = fst, T = TXT.home, m = f.stuck ? T.skStuck : f.slow ? T.skSlow : '', i = '<i class="ib sk-i"></i>';
     return '<div class="exp-wrap rd-wrap' + (f.stuck ? '' : ' sk-wait') + '"><div class="exp-deck"><div class="exp-card back" aria-hidden="true"></div><div class="exp-card top sk"><div class="exp-ph"></div><div class="exp-txt"><i class="sk-l"></i><i class="sk-l s"></i></div>' +
       '<div class="sk-msg" role="status"><span' + (m ? '' : ' class="sr-only"') + '>' + esc(m || T.skWait) + '</span>' + (f.stuck ? '<button type="button" class="exp-big go" data-sk="retry">' + esc(T.skRetry) + '</button>' : '') + '</div></div></div>' +
-      '<div class="exp-btns" aria-hidden="true"><i class="ib ib-undo sk-i"></i>' + i + '<i class="ib ib-go sk-i"></i>' + i + '</div><div class="exp-sub rd-tools"></div></div>';
+      '<div class="exp-btns" aria-hidden="true">' + i + '<i class="ib ib-go sk-i"></i>' + i + '</div><div class="exp-sub rd-tools"></div></div>';
   }
   document.addEventListener('pointerdown', function () { if (fst) fst.tap = performance.now(); }, true);
   document.addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('[data-sk="retry"]')) fstRetry(); });
@@ -4489,7 +4512,7 @@
     state.pkBusy[key] = true;
     if (on) {
       if (it) it._gone = false;
-      else { it = { name: r.name, type: r.type || '', link: r.link || '', added: todayLocal_(), count: 0, last: '' }; state.pockets.items.unshift(it); created = true; }
+      else { it = { name: r.name, type: r.type || '', link: mapUrl(r.link, r.name, r.sid, r.address), added: todayLocal_(), count: 0, last: '' }; state.pockets.items.unshift(it); created = true; }
     } else if (it) it._gone = true;
     pkRebuildSet(); pkSyncHearts(); renderPocket();
     function revert() {
@@ -4504,7 +4527,7 @@
     }).withFailureHandler(function (e) {
       state.pkBusy[key] = false; revert(); toast((e && e.message) || TXT.pocket.fail, true);
     });
-    if (on) h.pocketAdd(token, r.name, r.type || '', r.link || ''); else h.pocketRemove(token, r.name);
+    if (on) h.pocketAdd(token, r.name, r.type || '', mapUrl(r.link, r.name, r.sid, r.address)); else h.pocketRemove(token, r.name);
   }
   $('gHeart').addEventListener('click', function (ev) { ev.stopPropagation(); if (state.gachaResult) togglePocket(state.gachaResult); });
 
@@ -4529,7 +4552,7 @@
     }).join('') + '</ol>' : '<div class="none">' + esc(TXT.pocket.topNone) + '</div>') + shareBtnHtml('top5') + '</div>';
     var now = Date.now();
     var cards = P.map(function (i) {
-      var link = safeUrl(i.link) ? ' · <a href="' + esc(i.link) + '" target="_blank" rel="noopener">地圖</a>' : '';
+      var link = safeUrl(i.link) ? ' · <a href="' + esc(mapUrl(i.link, i.name)) + '" target="_blank" rel="noopener">地圖</a>' : '';
       var key = pkKey(i.name), busy = !!state.pkBusy[key], undo = i._undo && i._undo > now;
       var act = undo
         ? '<button class="pkt-btn undo" type="button" data-pundo="' + esc(i.name) + '"' + (busy ? ' disabled' : '') + '>' + esc(TXT.pocket.undo) + '</button>'
@@ -4597,35 +4620,42 @@
   // ===== 推薦店家 · 扭蛋 목록 =====
   // 끼니는 지금 시각으로 자동(午 10:00~14:59, 晚 15:00~21:59, 그 밖이면 다음 끼니). 早午餐 類型은 午에만.
   // 서버도 같은 규칙으로 거르지만, 저녁에 낮에 저장해 둔 목록이 보이지 않도록 화면에서도 한 번 더 거른다.
-  // 21:30~02:59는 宵夜 모드: 서버가 「지금 열려 있고 30분 넘게 남은」 가게만 주고, 화면도 그리기 전에 지금 닫았거나 곧 닫는 가게를 한 번 더 뺀다.
+  // 끼니 창이 시작되면(午 11:00, 晚 17:30) 서버가 「지금 열려 있고 30분 넘게 남은」 가게만 주고, 화면도 그리기 전에 지금 닫았거나 곧 닫는 가게를 한 번 더 뺀다. 창 전이면 그 끼니에 안 여는 가게만 뺀다.
   function recSlot() { return mealOf(twNow()).slot; }
   function recFilter(list) {
-    var m = mealOf(twNow()), now = twNow(), price = recPriceGet();
+    var now = twNow(), m = mealOf(now), live = mealLive(m), price = recPriceGet();
     return (list || []).filter(function (x) {
       if (!priceOk(x, price)) return false;   // 價格帶(서버도 같은 조건 — 보관분·옛 응답 안전망)
       if (m.slot === '晚' && String(x.type || '').indexOf('早午餐') >= 0) return false;
-      return !m.night || openStatus(x.hours, now) === 'open';
+      return live ? openStatus(x.hours, now) === 'open' : shopNow(x.hours, now).st !== 'shut';
     });
   }
+  /** 받아 둔 목록에서 그사이 닫은 가게를 뺀다(보던 자리·담은 것은 그대로). 대결 중에는 안 뺀다: 하던 대결이 사라진다(고를 때 묻는다) */
+  function recPrune() {
+    var n = state.recommended.length, L = n ? recFilter(state.recommended) : [], top0;
+    if (L.length === n || (rd && rd.phase === 'cup')) return false;
+    top0 = rdTopName();
+    if (!(rd && rd.key === rdKey(rdList()) && (rd.order > 0 || rd.liked.length || rd.phase !== 'deck'))) { state.recommended = state.recommended.slice(rdPage() * REC_DECK); state.recPage = 0; }
+    recSwap(function () { state.recommended = recFilter(state.recommended); }, true);
+    if (rdTopName() !== top0) rcLock(RC_IN_MS);
+    if (state.recFetched && state.recommended.length < REC_DECK && Date.now() - state.recAt > REC_REFILL_MS) { state.recFetched = false; state.recOld = state.recommended.length > 0; }
+    cacheWrite();
+    return true;
+  }
+  var REC_REFILL_MS = 5 * 60 * 1000;   // 뺀 뒤 한 묶음이 안 되면 새로 받되, 막 받은 목록이면 다시 받아도 같다
   function recNightNow() { return mealOf(twNow()).night; }
+  function recLiveNow() { return mealLive(mealOf(twNow())); }
+  /** 지금 열린 집이 적거나 없을 때의 말(k = Few | Empty | Area) */
+  function recLiveTxt(k) { return TXT.rec[(recNightNow() ? 'night' : 'live') + k]; }
   // @recgo-begin
-  var REC_CARRY_MS = 7 * 24 * 3600 * 1000, REC_WIN = { '午': [660, 840], '晚': [1050, 1230] }, REC_WIN_MIN = 60;   // 창은 서버 MEAL_WINDOWS·MEAL_MIN_OVERLAP(Code.gs)과 같은 값
+  var REC_CARRY_MS = 7 * 24 * 3600 * 1000;
   /** 지난 목록의 가게를 지금 끼니에 먼저 보여도 되는가. 서버 openForSlot_과 같은 창이지만, 시간을 모르면(빈칸·그 요일 없음) 서버와 달리 뺀다. 宵夜는 지금 열린 곳만, 끼니가 이미 시작됐으면 지금 닫은 곳도 뺀다 */
   function recOpenFor(hours, m, now) {
     var st = openStatus(hours, now);
     if (!st) return false;
     if (m.night) return st === 'open';
-    var w = REC_WIN[m.slot], day = '日一二三四五六'.charAt(now.dow), ok = false;
-    if (m.current && m.ext >= w[0] && st !== 'open') return false;
-    String(hours).split('/').forEach(function (p) {
-      p = p.trim(); if (p.charAt(0) !== day) return;
-      p.slice(1).split(/[,，]/).forEach(function (s) {
-        var x = /(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/.exec(s); if (!x) return;
-        var a = +x[1] * 60 + +x[2], b = +x[3] * 60 + +x[4]; if (b <= a) b += 1440;
-        if (Math.min(b, w[1]) - Math.max(a, w[0]) >= REC_WIN_MIN) ok = true;
-      });
-    });
-    return ok;
+    if (mealLive(m)) return st === 'open';
+    return winFits(hours, now.dow, m.slot);
   }
   function recCarry(list, at) {
     if (!(Date.now() - (at || 0) < REC_CARRY_MS)) return [];
@@ -4673,7 +4703,10 @@
     cacheWrite();
   }
   function ensureRec() {
-    recStaleCheck();
+    if (!recStaleCheck()) {
+      if (rcDown || rdDrag || rdAnim) { if (!recPend) recPend = function () { recPend = null; if (recPrune()) { ensureRec(); renderRec(); } }; }
+      else recPrune();
+    }
     if (state.recFetched || !token || isClinic() || (fstOn() && fst.wait)) return;
     state.recFetched = state.recWait = true; state.recLoadErr = '';
     var key = recKeyNow(), seq = ++recSeq;
@@ -5069,7 +5102,7 @@
   function nightAreaHtml(text, onlyHint) {
     var all = !!(state.area && state.area.mode === 'all');
     if (onlyHint && all) return '';
-    var txt = onlyHint ? esc(TXT.rec.nightArea) : esc(text) + (all ? '' : '<br>' + esc(TXT.rec.nightArea));
+    var txt = onlyHint ? esc(text) : esc(text) + (all ? '' : '<br>' + esc(recLiveTxt('Area')));
     return '<div class="rec-near night-area"><span class="na-txt">' + txt + '</span>' + (all ? '' : '<button class="na-btn" type="button" data-area-open="1">' + esc(TXT.rec.nightAreaBtn) + '</button>') + '</div>';
   }
   function hoursNoteHtml() { return '<div class="hours-note">' + esc(TXT.rec.hoursNote) + '</div>'; }
@@ -5088,22 +5121,22 @@
     var mineBtn = function (t) { return '<button type="button" class="exp-big" data-rd="mine">' + esc(t) + '</button>'; };
     if (rec.length) {
       h = rdRender() + (state.recOld && state.recLoadErr ? '<div class="rd-old" role="status">' + esc(TXT.home.staleFail) + ' <button type="button" data-rd="reload">' + esc(T.retry) + '</button></div>' : '') +
-        (recNightNow() && !state.recOld && rec.length < REC_DECK ? nightAreaHtml(T.nightFew) : '') + hoursNoteHtml();
+        (recLiveNow() && !state.recOld && !recPriceGet() && rec.length < REC_DECK ? nightAreaHtml(recLiveTxt('Few')) : '') + hoursNoteHtml();
     } else if (wait && kindNow() === 'rec' && fstBare()) {
       h = skHtml();
     } else if (wait) {
       h = '<div class="rd-areaL">' + rdAreaBtn() + '</div><div class="rd-wait">' + loaderHtml(recommendLoadingPhrases) + mineBtn(T.toMineWait) + '</div>' + rdTools(null);
     } else {
-      h = '<div class="rd-areaL">' + rdAreaBtn() + '</div><div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(state.recLoadErr ? T.loadFail : recNightNow() ? T.nightEmpty : recPriceGet() ? T.priceEmpty : T.empty) + '</h3>' +
-        (state.recLoadErr ? '<p>' + esc(state.recLoadErr) + '</p>' : recNightNow() ? nightAreaHtml(T.nightArea, true) : '') +
+      h = '<div class="rd-areaL">' + rdAreaBtn() + '</div><div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(state.recLoadErr ? T.loadFail : recNightNow() ? T.nightEmpty : recPriceGet() ? T.priceEmpty : recLiveNow() ? T.liveEmpty : T.empty) + '</h3>' +
+        (state.recLoadErr ? '<p>' + esc(state.recLoadErr) + '</p>' : recLiveNow() ? nightAreaHtml(recLiveTxt('Area'), true) : '') +
         '<button type="button" class="exp-big go" data-rd="reload">' + esc(T.retry) + '</button>' + mineBtn(T.toMine) + '</div>' + rdTools(null);
     }
     if (box._h !== h) { box._h = h; box.innerHTML = h; }
     var types = [];
     rec.forEach(function (x) { if (types.indexOf(x.type) < 0) types.push(x.type); });
     $('gachaPage').innerHTML = '<div class="gacha-card"><div class="gc-emoji">' + MASCOT.svg('happy', { size: 120 }) + '</div>' +
-      '<h2>' + nbLines(TXT.gacha.title) + '</h2><p>' + (rec.length ? TXT.gacha.sub : (!wait ? (recNightNow() ? TXT.rec.nightEmpty : TXT.rec.empty) : TXT.rec.preparing)) + '</p>' +
-      (!rec.length && !wait && !state.recLoadErr && recNightNow() ? nightAreaHtml(TXT.rec.nightArea, true) : '') +
+      '<h2>' + nbLines(TXT.gacha.title) + '</h2><p>' + (rec.length ? TXT.gacha.sub : (!wait ? (recLiveNow() ? recLiveTxt('Empty') : TXT.rec.empty) : TXT.rec.preparing)) + '</p>' +
+      (!rec.length && !wait && !state.recLoadErr && recLiveNow() ? nightAreaHtml(recLiveTxt('Area'), true) : '') +
       '<div class="gc-types">' + types.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
       '<button class="btn btn-gacha" id="gachaBtn2"' + (rec.length ? '' : ' disabled') + '>扭蛋試試</button></div>';
     if ($('gachaBtn2')) $('gachaBtn2').addEventListener('click', openGacha);
@@ -5235,7 +5268,7 @@
   function wtPickedNow() { var x = wtPickedGet(); return !!x && !!x.k && x.k === rcNowK(); }
   function wtRedraw() { $('pickBox').innerHTML = ''; homeSync(); }
   function wtPickedHtml(top) {
-    var x = wtPickedGet(), l = x ? safeUrl(x.l) : '';
+    var x = wtPickedGet(), l = x ? mapUrl(x.l, x.m) : '';
     if (!l) return '';
     return '<div class="mcard exp-dec wt-done' + (top ? ' top' : '') + '"><span class="mc-i">' + chipIc(x.f ? 'redo' : 'ok') + '</span><span class="mc-t"><span class="mc-l">' + esc(x.f ? TXT.want.pickedBad : TXT.want.picked) + '</span><span class="mc-m">' + esc(x.m) + '</span></span>' +
       (x.f ? '<button type="button" class="ichip" data-wt="again">' + esc(TXT.want.pickedAgain) + '</button>' : '<button type="button" class="ichip wt-shr" data-wt="share" aria-label="' + esc(TXT.share.pickBtn) + '">' + chipIc('share') + '</button>') + '<a class="ichip acc" href="' + esc(l) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(TXT.nr.map) + '</a></div>';
@@ -5318,8 +5351,8 @@
     if (ct.busy) ct.fns.push(city); else city();
   }
   function wtPackAsk(id, f) {
-    var m = tdMenus();
-    api.withSuccessHandler(function (r) { if (r && r.fit) r.fitFor = m.join('|'); f(r && Array.isArray(r.open) && Array.isArray(r.sids) ? r : null); }).withFailureHandler(function () { f(null); }).wantPack(token, m.length ? { areaId: id, menus: m } : { areaId: id });
+    var m = tdMenus(), fk = tdKey();
+    api.withSuccessHandler(function (r) { if (r && r.fit) r.fitFor = fk; f(r && Array.isArray(r.open) && Array.isArray(r.sids) ? r : null); }).withFailureHandler(function () { f(null); }).wantPack(token, m.length ? { areaId: id, menus: m, goal: tdGoal() } : { areaId: id });
   }
   // 동네를 처음 고르거나 바꾸는 사람은 동네를 누르기 전에 무엇도 받아 둘 수 없다 → 동네 판이 열릴 때 모든 동네를 한 번에 받는다(유료 호출 없음)
   var wtCt = null;   // {tk, at, busy, d, bad, fns}
@@ -6289,6 +6322,39 @@
     if (early) { var q = t.date.split('-').map(Number), d = new Date(Date.UTC(q[0], q[1] - 1, q[2] - 1)); date = d.toISOString().slice(0, 10); }
     return { date: date, slot: cur || '午', current: cur, night: cur === '晚' && ext >= 1290, ext: ext };
   }
+  var REC_WIN = { '午': [660, 840], '晚': [1050, 1230] }, REC_WIN_MIN = 60;   // 서버 MEAL_WINDOWS·MEAL_MIN_OVERLAP(Code.gs)과 같은 값
+  /** 지금 끼니의 창이 시작됐는가: 시작됐으면 지금 열린 집만, 아니면 그 끼니에 여는 집 */
+  function mealLive(m) { return !!m.current && m.ext >= REC_WIN[m.slot][0]; }
+  /** 그 요일의 영업 구간 [[시작, 끝]] (분, 자정 넘김은 +1440) */
+  function daySegs(hours, dow) {
+    var day = '日一二三四五六'.charAt(dow), out = [];
+    String(hours || '').split('/').forEach(function (p) {
+      p = p.trim(); if (p.charAt(0) !== day) return;
+      p.slice(1).split(/[,，]/).forEach(function (s) {
+        var x = /(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/.exec(s); if (!x) return;
+        var a = +x[1] * 60 + +x[2], b = +x[3] * 60 + +x[4]; if (b <= a) b += 1440;
+        out.push([a, b]);
+      });
+    });
+    return out;
+  }
+  function winFits(hours, dow, slot) {
+    var w = REC_WIN[slot];
+    return daySegs(hours, dow).some(function (s) { return Math.min(s[1], w[1]) - Math.max(s[0], w[0]) >= REC_WIN_MIN; });
+  }
+  /**
+   * 지금 끼니에 갈 수 있는 집인가 → {st, at, why}. st = open | soon(30분 안에 닫음) | later(창 전이고 그 끼니에 엶) | shut | ''(시간을 모름·정하는 끼니가 다음 끼니).
+   * at = 오늘 다음에 여는 시각, why(shut) = at | rest | done | meal(지금은 열었지만 그 끼니에는 닫음)
+   */
+  function shopNow(hours, now) {
+    var m = mealOf(now), st = openStatus(hours, now), dow = (now.dow + (now.min < 180 ? 6 : 0)) % 7, S, nx, at = '';
+    if (!st || !m.current) return { st: '', at: '', why: '' };
+    S = daySegs(hours, dow);
+    nx = S.map(function (s) { return s[0]; }).filter(function (a) { return a > m.ext; }).sort(function (a, b) { return a - b; })[0];
+    if (nx !== undefined) at = ('0' + Math.floor(nx / 60) % 24).slice(-2) + ':' + ('0' + nx % 60).slice(-2);
+    if (mealLive(m) ? st !== 'closed' : winFits(hours, dow, m.slot)) return st === 'open' || (mealLive(m) || !at) ? { st: st === 'closed' ? 'open' : st, at: '', why: '' } : { st: 'later', at: at, why: '' };
+    return { st: 'shut', at: at, why: at ? 'at' : !S.length ? 'rest' : st === 'closed' ? 'done' : 'meal' };
+  }
   /** 推薦 보관 키: 끼니 날짜|모드(午·晚·宵夜) — 모드가 바뀌면 지난 목록을 쓰지 않는다 */
   function recModeKey(m) { return m.date + '|' + (m.night ? '宵夜' : m.slot); }
   // @price-begin
@@ -6334,11 +6400,16 @@
   // @openstat-end
   var OPEN_LABEL = { open: '營業中', soon: '快打烊', closed: '休息中' };
   function twNow(at) { return taipeiNow((at || Date.now()) + (state.skew || 0)); }
+  /** 카드에 적을 말: 「17:00 開」「今天休息」「已打烊」. 열려 있거나 시간을 모르면 '' */
+  function shopTag(w) {
+    var T = TXT.exp;
+    return !w ? '' : w.at ? fmt(T.shutAt, { t: w.at }) : w.st !== 'shut' ? '' : w.why === 'rest' ? T.shutRest : w.why === 'done' ? T.shutDone : T.shutMeal;
+  }
   /** 「$$ · 營業中」(價位 빈칸이면 價位 없음, 營業時間 빈칸·형식 오류면 상태 없음) */
   function shopInfoHtml(r) {
-    var out = [], st = openStatus(r && r.hours, twNow());
+    var out = [], st = openStatus(r && r.hours, twNow()), w = st === 'closed' ? shopNow(r.hours, twNow()) : null;
     if (r && /^\${1,3}$/.test(r.price || '')) out.push('<span class="mi mi-price">' + esc(r.price) + '</span>');
-    if (st) out.push('<span class="mi os-' + st + '">' + OPEN_LABEL[st] + '</span>');
+    if (st) out.push('<span class="mi os-' + st + '">' + esc(shopTag(w) || OPEN_LABEL[st]) + '</span>');
     return out.join(' · ');
   }
   // @meta-begin
@@ -6745,11 +6816,14 @@
     // 入門 카드: 常備를 넣으면 서버 목록에서 빠지지만 이번 끼니 더미에선 그대로(서버 기록 검사는 入門 카드를 늘 받음)
     if (ne && old && old.list && ne.list && old.date === ne.date && old.slot === ne.slot) {
       var hv = {}; ne.list.forEach(function (x) { hv[x.menu] = 1; });
-      var keepS = old.list.filter(function (x) { return x.source === '入門' && !hv[x.menu]; });
+      // 하던 대결의 집은 그사이 닫을 때가 되어 서버가 뺐어도 남긴다: 빠지면 대결이 통째로 사라진다(고를 때 묻는다)
+      var inCup = expDeck && expDeck.phase === 'cup' ? expDeck.liked.filter(expGone).map(function (x) { return x.menu; }) : [];
+      var keepS = old.list.filter(function (x) { return (x.source === '入門' || inCup.indexOf(x.menu) >= 0) && !hv[x.menu]; });
       if (keepS.length) ne.list = ne.list.concat(keepS);
     }
     if (ne && old && old.list && expDeck && expDeck.key === expKey(old) && expKey(old) !== expKey(ne)) expDeck = expMigrate(expDeck, old, ne);
     state.exp = ne;
+    if (ne && expDeck && ne.list && expDeck.key === expKey(ne)) expPrune(expDeck, ne.list);
     renderExp();
   }
   function expAfterDrag() {
@@ -6795,18 +6869,48 @@
   }
   /** 다음 8장: 아직 안 본 것(목록 순서) → 모자라면 略過했던 것(먼저 넘긴 것부터). 없으면 false */
   function expNextBatch(d, list) {
-    var c = [];
-    for (var i = 0; i < list.length && c.length < EXP_BATCH; i++) if (!d.seen[i]) c.push(i);
-    while (c.length < EXP_BATCH && d.passed.length) c.push(d.passed.shift());
+    var c = [], shut = [], p;
+    for (var i = 0; i < list.length; i++) if (!d.seen[i] && !expGone(list[i])) (expShut(list[i]) ? shut : c).push(i);
+    c = c.concat(shut).slice(0, EXP_BATCH);   // 닫은 집의 내 음식은 지우지 않고 맨 뒤에서 까닭을 말한다
+    while (c.length < EXP_BATCH && d.passed.length) { p = d.passed.shift(); if (!expGone(list[p])) c.push(p); }
     if (!c.length) return false;
     c.forEach(function (i) { d.seen[i] = true; });
     d.batch = c; d.bi = 0; d.n++; d.phase = 'deck'; d.last = null; d.cup = null; d.pk = null; d.sub = null;
     return true;
   }
   function expHasMore(d, list) {
-    if (d.passed.length) return true;
-    for (var i = 0; i < list.length; i++) if (!d.seen[i]) return true;
+    if (d.passed.some(function (i) { return !expGone(list[i]); })) return true;
+    for (var i = 0; i < list.length; i++) if (!d.seen[i] && !expGone(list[i])) return true;
     return false;
+  }
+  /** 카드의 가게가 지금 끼니에 어떤가(shopNow). 시간을 모르거나 카드 더미가 지금 끼니 것이 아니면 null */
+  function expNow(it) {
+    var e = it && it.hours ? state.exp : null, m = e && mealOf(twNow());
+    return m && m.current && e.date === m.date && e.slot === m.slot ? shopNow(it.hours, twNow()) : null;
+  }
+  function expShut(it) { var w = expNow(it); return !!w && w.st === 'shut'; }
+  /** 새 추천(推薦)인데 지금 권하면 안 되는 가게 */
+  function expGone(it) { var w = it && it.source === '推薦' ? expNow(it) : null; return !!w && (w.st === 'shut' || w.st === 'soon'); }
+  /** 넘기던 더미에서 그사이 닫은 새 추천을 빼고, 닫은 집의 내 음식은 묶음 맨 뒤로. 대결 중에는 안 건드린다 */
+  function expPrune(d, list) {
+    if (!d || (d.phase !== 'deck' && d.phase !== 'pause')) return false;
+    var rest = d.batch.slice(d.bi), in0 = rest.filter(function (i) { return !expGone(list[i]); }), liked = d.liked.filter(function (it) { return !expGone(it); });
+    var nb = in0.filter(function (i) { return !expShut(list[i]); }).concat(in0.filter(function (i) { return expShut(list[i]); }));
+    if (nb.join() === rest.join() && liked.length === d.liked.length) return false;
+    if (liked.length !== d.liked.length) d.last = null;
+    d.batch = d.batch.slice(0, d.bi).concat(nb); d.liked = liked;
+    if (d.pk && d.pk.st === 'wait' && d.pk.at >= d.batch.length) d.pk = null;
+    if (d.phase === 'deck' && d.bi >= d.batch.length) d.phase = 'pause';
+    return true;
+  }
+  /** 앱으로 돌아왔을 때. 카드를 누르고 있으면 두고, 다음에 넘길 때 뺀다(expAct) */
+  function expPruneBack() {
+    var e = state.exp, n;
+    nrPruneBack();
+    if (td && e && td.key === expKey(e) && tdOff(td.pool[td.cur]) && (n = tdNext(td, Math.random())) !== td.cur) { td.cur = n; td.seen.push(n); rcLock(RC_IN_MS); renderExp(); return; }   // 換一個 횟수는 안 쓴다
+    if (rcDown || expDrag || expAnim || expBusy || !expShow(e) || !expDeck || expDeck.key !== expKey(e)) return;
+    if (expPrune(expDeck, e.list)) rcLock(RC_IN_MS);
+    renderExp();
   }
   function expCur(d, list) { return list[d.batch[d.bi]]; }
   /** 지금 카드에 반응. res = 想吃|略過|就這個, via = 滑動|按鈕 → 實驗紀錄 「看過」 행(順序 = 그 끼니에서 몇 번째 카드) */
@@ -7072,11 +7176,12 @@
   function picFxHtml(k) { return '<i class="ffx ' + k + '" aria-hidden="true">' + new Array(PIC_FX_N[k] + 1).join('<b></b>') + '</i>'; }
   // 카드 아래 방향 버튼: 화살표 = 카드를 미는 방향(네 더미 모두 같음). ↑만 글자가 보이고 ←·→는 길게 누르면 말풍선(.ib-l)
   var IB_KEYS = { pass: ['left', 'ib-pass'], go: ['rise', 'ib-go'], like: ['right', 'ib-like'] };
-  /** attr = data-exp|data-duo|data-nr|data-rd, keys = ['pass','go','like'] 중 쓰는 것, o = {undo: 上一張 가능?(없으면 ↶ 없음), dis: {key: true}} */
+  /** ↶(上一張): 카드 위쪽 줄에. 아래 단추 줄에 두면 세 단추가 가운데에서 밀린다. 되돌릴 것이 없으면 '' */
+  function undoBtn(attr, on) { return on ? '<button type="button" class="ib ib-undo" ' + attr + '="undo" aria-label="' + esc(TXT.exp.undo) + '">' + chipIc('back') + '<span class="ib-l">' + esc(TXT.exp.undo) + '</span></button>' : ''; }
+  /** attr = data-exp|data-duo|data-nr|data-rd, keys = ['pass','go','like'] 중 쓰는 것, o = {dis: {key: true}} */
   function ibtns(attr, keys, o) {
     var E = TXT.exp, o2 = o || {}, L = { pass: E.pass, like: E.like, go: attr === 'data-exp' ? E.goEat : E.go };
     var h = '<div class="exp-btns">';
-    if (o2.undo !== undefined) h += '<button type="button" class="ib ib-undo" ' + attr + '="undo" aria-label="' + esc(E.undo) + '"' + (o2.undo ? '' : ' disabled') + '>' + chipIc('back') + '<span class="ib-l">' + esc(E.undo) + '</span></button>';
     keys.forEach(function (k) {
       var K = IB_KEYS[k];
       h += '<button type="button" class="ib ' + K[1] + '" ' + attr + '="' + k + '" aria-label="' + esc(L[k]) + '"' + (o2.dis && o2.dis[k] ? ' disabled' : '') + '>' +
@@ -7234,8 +7339,8 @@
   }
   // 출처는 그림 위 배지, 글자 줄(.exp-src)은 화면 읽기용으로만 남김(시험·aria가 같은 글자를 씀)
   function expCardBody(it, top) {
-    var full = fmt(TXT.exp.src[it.source] || '', { n: it.n });
-    return expPhoto(it, srcBadge(it.source, full), top) + '<div class="exp-txt"><div class="exp-menu">' + esc(it.menu) + '</div><div class="exp-src' + (SRC_BD[it.source] ? ' sr-only' : '') + '">' + esc(full) + '</div></div>';
+    var full = fmt(TXT.exp.src[it.source] || '', { n: it.n }), w = expNow(it), tag = w ? shopTag(w) : '';
+    return expPhoto(it, srcBadge(it.source, full), top) + '<div class="exp-txt"><div class="exp-menu">' + esc(it.menu) + '</div><div class="exp-src' + (SRC_BD[it.source] ? ' sr-only' : '') + '">' + esc(full) + '</div>' + (tag ? '<div class="exp-now' + (w.st === 'shut' ? ' off' : '') + '">' + chipIc('clock') + esc(tag) + '</div>' : '') + '</div>';
   }
   /** 칩·작은 카드 아이콘(글자 대신 뜻을 보이게). currentColor라 칩 색을 따른다 */
   function chipIc(k) {
@@ -7310,7 +7415,7 @@
     if (d.phase === 'deck') {
       var B = d.batch, pkTop = pkHere(d0), b0 = pkTop ? d.bi - 1 : d.bi;
       h += '<div class="exp-deck"><div class="exp-badges"><span class="exp-bd exp-heartbd" aria-label="' + esc(T.like + ' ' + N) + '">♡ ' + N + '</span>' + (sub ? '<span class="exp-bd pk-bd">' + esc(fmt(T.pkName, { name: sub.name })) + '</span>' : '') +
-        '<span class="exp-bd-r"><span class="exp-bd">' + (d.bi + 1) + '/' + B.length + '</span>' +
+        '<span class="exp-bd-r">' + undoBtn('data-exp', !!d.last) + '<span class="exp-bd">' + (d.bi + 1) + '/' + B.length + '</span>' +
         '<button type="button" class="exp-bd exp-more" data-exp="menu" aria-label="' + esc(TXT.mode.more) + '" aria-haspopup="true">⋯</button>' +
         '<span class="exp-pop" hidden>' + (sub ? '<button type="button" data-exp="pkback">' + chipIc('back') + esc(T.pkBack) + '</button>' : '') + '<button type="button" data-exp="skip" data-via="按鈕">' + chipIc('no') + esc(T.skip) + '</button></span></span></div>';
       for (var b = Math.min(B.length - 1, b0 + 2); b > b0; b--) h += '<div class="exp-card back' + (b === b0 + 2 ? ' back2' : '') + '" aria-hidden="true">' + expCardBody(L[B[b]]) + '</div>';
@@ -7321,7 +7426,7 @@
         h += '<div class="exp-card top' + (rk ? ' rare' + (rk === 'rec' ? ' rec' : '') : '') + '" role="group" aria-label="' + esc(fmt(T.deckAria, { label: sub ? fmt(T.pkName, { name: sub.name }) : e.label, i: d.bi + 1, n: B.length })) + '">' + expCardBody(expCur(d, L), true) + (rk ? '<i class="exp-shine"></i>' : '') +
           '<i class="exp-glow yes"></i><i class="exp-glow no"></i><span class="exp-stamp yes">' + esc(T.like) + '</span><span class="exp-stamp no">' + esc(T.pass) + '</span>' + upStamp(true) + '</div></div>';
       }
-      h += ibtns('data-exp', ['pass', 'go', 'like'], { undo: !!d.last, dis: pkTop ? { go: true } : null }) +
+      h += ibtns('data-exp', ['pass', 'go', 'like'], { dis: pkTop ? { go: true } : null }) +
         (N >= 2 ? '<div class="exp-sub"><button type="button" class="ichip acc exp-cupnow" data-exp="cup">' + chipIc('cup') + esc(fmt(T.cupNow, { n: N })) + '</button></div>' : '');
     } else if (d.phase === 'pause' && N === 0) {
       h += '<div class="exp-end ex-none">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(T.noneT) + '</h3><p>' + esc(T.noneP) + '</p>' +
@@ -7342,7 +7447,7 @@
   var DEC_MAP_KEY = 'ttwhat.decMap';
   function decMapK(x, menu) { return hash_(token || '') + '|' + x.date + '|' + x.slot + '|' + menu; }
   function decMapPut(e, menu, link) { try { if (safeUrl(link)) localStorage.setItem(DEC_MAP_KEY, JSON.stringify({ k: decMapK(e, menu), u: link })); } catch (er) {} }
-  function decMapOf(x) { try { var m = JSON.parse(localStorage.getItem(DEC_MAP_KEY) || 'null'); return m && m.k === decMapK(x, x.menu) ? safeUrl(m.u) : ''; } catch (er) { return ''; } }
+  function decMapOf(x) { try { var m = JSON.parse(localStorage.getItem(DEC_MAP_KEY) || 'null'); return m && m.k === decMapK(x, x.menu) ? mapUrl(m.u, x.menu) : ''; } catch (er) { return ''; } }
   /** 첫 화면 已決定 작은 카드 + [改一下](서버 decided — 지금 끼니부터 실험으로 정한 紀錄). 復原 막대가 떠 있는 끼니는 막대가 대신한다 */
   function expDecidedHtml(e, ub) {
     var ds = (e && e.decided) || [];
@@ -7410,8 +7515,8 @@
     if (rcShow(e)) { renderMode(); box._stk = ''; box.innerHTML = dec + rcHtml(e) + (expOffShow(e) && !rec ? expOffHtml(e) : ''); rcSubFit(); return; }
     if (!expShow(e) && !rec && fstBare()) { renderMode(); box.innerHTML = dec + rcBarHtml() + skHtml(); expFit(); return; }
     if (!expShow(e)) { td = null; renderMode(); box.innerHTML = dec + rcBarHtml() + (rec ? '' : (expOffShow(e) ? expOffHtml(e) : '')) + (expOld && !rec ? '<p class="rc-wait" role="status">' + esc(TXT.home.stale) + '</p>' : ''); return; }
-    if (!expDeck || expDeck.key !== expKey(e)) expDeck = expSnapTake(e) || expNewDeck(e, Date.now(), expDeck);
-    if (td && td.rec && td.key !== expKey(e)) tdMove(e);
+    if (!expDeck || expDeck.key !== expKey(e)) { expDeck = expSnapTake(e) || expNewDeck(e, Date.now(), expDeck); expPrune(expDeck, e.list); }
+    if (td && (td.rec || td.key.indexOf(e.date + '|' + e.slot + '|') === 0) && td.key !== expKey(e)) tdMove(e);   // 같은 끼니면 목록이 바뀌어도 결과 화면을 말없이 닫지 않는다
     if (td && td.key !== expKey(e)) { td = null; renderMode(); }
     if (td) {
       if (homeMode !== 'solo') modeSet('solo', true); else renderMode();
@@ -7447,10 +7552,11 @@
     return sc.map(function (x) { return x.it; }).concat(rest).slice(0, TD_POOL);
   }
   /** 다음 장: 아직 안 본 후보 중 하나(다 봤으면 지금 것 말고) */
+  function tdOff(it) { var w = expNow(it); return !!w && (w.st === 'shut' || w.st === 'soon'); }   // 幫我選이 권하면 안 되는 것: 닫혔거나 30분 안에 닫는 집
   function tdNext(t, r) {
     var c = [];
-    t.pool.forEach(function (_, i) { if (t.seen.indexOf(i) < 0) c.push(i); });
-    if (!c.length) t.pool.forEach(function (_, i) { if (i !== t.cur) c.push(i); });
+    t.pool.forEach(function (it, i) { if (t.seen.indexOf(i) < 0 && !tdOff(it)) c.push(i); });
+    if (!c.length) t.pool.forEach(function (it, i) { if (i !== t.cur && !tdOff(it)) c.push(i); });
     return c.length ? c[Math.min(c.length - 1, Math.floor(r * c.length))] : t.cur;
   }
   /** 서버에 「근처에 연 집이 있는가」를 물을 음식(점수 높은 순 20개) */
@@ -7458,15 +7564,21 @@
     var L = (state.exp && state.exp.list) || [];
     return L.filter(function (it) { return it && it.menu; }).slice().sort(function (a, b) { return (b.score || 0) - (a.score || 0); }).slice(0, 20).map(function (it) { return String(it.menu).trim().slice(0, 60); });
   }
+  /** 幫我選이 정하는 끼니 {date, slot}(서버 wtGoal_: 지금 끼니면 지금 열린 집, 창 전이면 그 끼니에 여는 집) */
+  function tdGoal() { var e = state.exp; return e ? { date: e.date, slot: e.slot } : undefined; }
+  /** 받은 답이 어느 물음의 것인지: 음식 이름 + 끼니 + 창이 시작됐는지(17:20에 「17:30에 여는 집」으로 받은 답을 17:40에 쓰지 않는다) */
+  function tdKey() { var g = tdGoal() || {}; return tdMenus().join('|') + '#' + g.date + g.slot + (mealLive(mealOf(twNow())) ? '1' : ''); }
   /** 받아 둔 동네 묶음의 답 {메뉴: 가장 가까운 집까지 m | -1}. 동네를 안 골랐거나 아직 안 왔으면 null */
   var tdHere = null, TD_HERE_MS = 300000;   // 「我附近」의 답 {tk, at, fit}. 걸어 다니면 달라지므로 5분만, 위치 자체는 남기지 않는다
   function tdFit() {   // fitFor: 다음 끼니로 넘어가 목록이 바뀌었으면 앞 끼니 음식으로 받은 답은 쓰지 않는다
-    var p = wtPlace(), ms = tdMenus().join('|');
+    var p = wtPlace(), ms = tdKey();
     if (p && !p.id) return tdHere && tdHere.tk === token && tdHere.fitFor === ms && Date.now() - tdHere.at < TD_HERE_MS ? tdHere.fit : null;
     return p && p.id && wtPk && wtPk.tk === token && wtPk.id === p.id && wtPk.d && wtPk.d.fit && wtPk.d.fitFor === ms && Date.now() - wtPk.at < WT_PACK_MS ? wtPk.d.fit : null;
   }
   /** 걸어서 10분(둘이 안 되면 20분) 안에 연 집이 있는 음식만. 하나도 없으면 집에서 먹는 것, 그것도 없으면 빈 목록(파는 집이 없는 음식은 뽑지 않는다) */
   function tdNear(list, fit) {
+    // 이 폰에 있는 영업시간으로 먼저 거른다. 답을 못 받았으면 시간을 모르는 가게 카드는 열렸다고 할 수 없어 뽑지 않는다
+    list = (list || []).filter(function (it) { return it && !tdOff(it) && (fit || it.source !== '推薦' || (expNow(it) || {}).st); });
     if (!fit) return list;
     function m(it) { return fit[String(it.menu).trim().slice(0, 60)]; }
     function within(d) { return (list || []).filter(function (it) { return it && m(it) >= 0 && m(it) <= d; }); }
@@ -7514,8 +7626,8 @@
     var tk = token;
     if (!p.id) {
       navigator.geolocation.getCurrentPosition(function (g) {
-        var ms = tdMenus();
-        api.withSuccessHandler(function (r) { if (r && r.fit && token === tk) tdHere = { tk: tk, at: Date.now(), fit: r.fit, fitFor: ms.join('|') }; go(); }).withFailureHandler(go).wantFit(tk, { lat: g.coords.latitude, lng: g.coords.longitude, menus: ms });
+        var ms = tdMenus(), fk = tdKey();
+        api.withSuccessHandler(function (r) { if (r && r.fit && token === tk) tdHere = { tk: tk, at: Date.now(), fit: r.fit, fitFor: fk }; go(); }).withFailureHandler(go).wantFit(tk, { lat: g.coords.latitude, lng: g.coords.longitude, menus: ms, goal: tdGoal() });
       }, go, { enableHighAccuracy: false, timeout: TD_WAIT, maximumAge: 60000 });
       return;
     }
@@ -7566,9 +7678,10 @@
     if (k === 'near') { nrOpen(it.menu, it.type, 'exp', null, wtPlace() || {}); return; }
     if (k === 'go') {
       var sn = expDeck ? JSON.parse(JSON.stringify(expDeck)) : null;
-      againFirst(state.exp, it.menu, function (ag) {
+      shutAsk(it, function () { againFirst(state.exp, it.menu, function (ag) {
+        if (td !== t) return;   // 묻는 사이 화면이 바뀌었으면 적지 않는다
         expGoZoom($('expBox').querySelector('.td-box .exp-mini .exp-ph'), function () { td = null; tdLast = null; expAccept(it.menu, '糰糰選', sn, t.swaps, '', null, ag); });
-      });
+      }); });
     }
   }
   // 첫 화면(스크롤 0)에서 카드가 남은 높이를 차지: 버튼 줄과 아래 작은 줄(上一張·開始比·換一批)이 맨 아래 줄(없으면 화면 끝) 위 EXP_FIT_GAP 안에 들도록 카드 높이를 정하고,
@@ -7685,19 +7798,26 @@
   /** srv = 서버가 물은 것(이 기기가 모르던 기록): 그만두면 서버 값을 다시 받는다. at = 처음 누른 시각 */
   function againAsk(h, menu, go, srv, at) {
     if (srv) { state.had = state.had || {}; state.had[h.date + '|' + h.slot] = h; }
-    if (againQ.some(function (x) { return x.tk === token && x.menu === menu && mealSame(x.h, h); })) return;   // 두 번 눌려 같은 물음이 둘 쌓이면 답한 뒤에 또 뜬다
+    if (againQ.some(function (x) { return !x.shut && x.tk === token && x.menu === menu && mealSame(x.h, h); })) return;   // 두 번 눌려 같은 물음이 둘 쌓이면 답한 뒤에 또 뜬다
     againQ.push({ h: h, menu: menu, go: go, srv: srv, at: at || Date.now(), tk: token });   // 묻는 사이 끼니 시각이 넘어가도 물은 그 끼니에 적히게 누른 시각을 보낸다
     againDraw();
   }
   /** 「記到下一餐」을 보일 끼니: 누른 때의 지금 끼니를 물을 때만(다음 끼니를 물을 때는 더 뒤로 미루지 않는다) */
   function againTo(q) { return mealSame(q.h, mealOf(twNow(q.at))) ? mealNext(q.h) : null; }
+  /** 고르는 순간 이미 닫은 집이면 말하고 묻는다 → 물었으면 true. 열려 있거나 시간을 모르면 바로 go. now = true: 카드 더미의 끼니와 상관없이 지금으로 본다(推薦店家) */
+  function shutAsk(it, go, now) {
+    var w = !it ? null : now ? shopNow(it.hours, twNow()) : expNow(it), why = w && w.st === 'shut' ? shopTag(w) : it && it.past ? TXT.exp.shutDone : '';
+    if (!why) { go(); return false; }
+    if (!againQ.some(function (x) { return x.shut && x.tk === token && x.menu === it.menu; })) { againQ.push({ shut: why, menu: it.menu, go: go, tk: token }); againDraw(); }
+    return true;
+  }
   function againDraw() {
     var q = againQ[0], A = TXT.again, n;
     if (!q) { $('againModal').style.display = 'none'; return; }
-    n = againTo(q);
-    $('againT').textContent = fmt(TXT.exp.decided, { label: q.h.label, menu: q.h.menus.join('、') });
-    $('againP').textContent = q.menu ? fmt(A.pick, { menu: q.menu }) : A.room;
-    $('againSwap').textContent = q.menu ? A.swap : A.swapRoom; $('againAdd').textContent = A.add; $('againNo').textContent = A.cancel;
+    n = q.shut ? null : againTo(q);
+    $('againT').textContent = q.shut ? fmt(TXT.exp.shutT, { menu: q.menu, why: q.shut }) : fmt(TXT.exp.decided, { label: q.h.label, menu: q.h.menus.join('、') });
+    $('againP').textContent = q.shut ? TXT.exp.shutP : q.menu ? fmt(A.pick, { menu: q.menu }) : A.room;
+    $('againSwap').textContent = q.shut ? TXT.exp.shutGo : q.menu ? A.swap : A.swapRoom; $('againAdd').textContent = A.add; $('againAdd').hidden = !!q.shut; $('againNo').textContent = A.cancel;
     $('againNext').hidden = !n;
     if (n) $('againNext').textContent = fmt(A.next, { d: n.date === twNow(q.at).date ? A.today : A.tomorrow, m: n.slot === '午' ? A.lunch : A.dinner });
     if (againOn.q !== q) { var on = againOn = { q: q, t: Infinity }; afterDraw(function () { on.t = performance.now(); }); }
@@ -7706,6 +7826,7 @@
   var AGAIN_LOCK = 600, againOn = { q: null, t: 0 };   // 就這個을 연타한 손가락이 막 뜬 물음의 단추까지 눌러 묻지도 않고 적히던 것을 막음
   function againEnd(mode) {
     if (againQ[0] && againOn.q === againQ[0] && performance.now() - againOn.t < AGAIN_LOCK) return;
+    if (againQ[0] && againQ[0].shut) { var s = againQ.shift(); againDraw(); if (mode === 'swap' && s.tk === token) s.go(); return; }
     var q = againQ.shift(), n = q && mode === 'next' ? againTo(q) : null, h = n && hadOf(n), at = q && q.at;
     if (h) { againQ.unshift({ h: h, menu: q.menu, go: q.go, srv: q.srv, at: at, tk: q.tk }); n = null; mode = 'wait'; }
     againDraw();
@@ -7756,7 +7877,7 @@
       e = { date: to.date, slot: to.slot };
       if (snap && expDeck && expDeck.key === snap.key) expDeck = JSON.parse(JSON.stringify(snap));
     } else if (snap && !re) expSnapPut(e, snap);
-    coachUse(COACH_N); decMapPut(e, menu, shop && shop.r && shop.r.link);
+    coachUse(COACH_N); decMapPut(e, menu, shop && shop.r && mapUrl(shop.r.link, menu, shop.r.sid, shop.r.address));
     boxChain = true; rcLock(RC_ACC_MS);  // 서버 답이 오면 같은 자리에 다음 끼니 더미가 바로 떠서, 이어진 연타가 그 첫 카드까지 기록하던 것을 막음
     expBusy = true; e.done = true; expUbarShow(menu, e.date, e.slot); renderExp(); celebrate(menu, expPs(menu, shop, e));
     if (!re) instLineArm();
@@ -7898,7 +8019,7 @@
   function expPs(menu, shop, e) {
     var p = psSolo(menu), L = (state.exp && state.exp.list) || [];
     if (e) p.at = e.date + '|' + e.slot;
-    if (shop) { p.type = shop.type || ''; p.isShop = true; p.map = safeUrl(shop.r && shop.r.link); return p; }
+    if (shop) { p.type = shop.type || ''; p.isShop = true; p.map = shop.r ? mapUrl(shop.r.link, menu, shop.r.sid, shop.r.address) : ''; return p; }
     for (var i = 0; i < L.length; i++) if (L[i].menu === menu) { p.type = L[i].type || ''; p.isShop = L[i].source === '推薦'; break; }
     return p;
   }
@@ -7999,6 +8120,7 @@
     expQueue(expPk(expSwipe(d, A.L, res, via, Date.now())), res !== '就這個');
     if (d.phase === 'go') { expAccept(d.pick.menu, '就這個', snap, 0, A.pk, null, ag); return; }
     if (res === '想吃' && it && it.source === '入門') seedAsk(it);
+    if (!A.pk) expPrune(d, A.L);
     rc.sw = true; renderExp(); rc.sw = false;
   }
   // 入門 카드 想吃 → 그 끼니 처음 1번만 「常備에 넣을까?」 토스트(누르면 固定菜單 1줄, 時段 不限·每日). 分類는 그림으로
@@ -8051,12 +8173,11 @@
     if (card && card.classList && card.classList.contains('rc')) { var rk = card.getAttribute('data-k'); if (dir !== 'go') fxThrow(card, dir, function () { rcSkip(rk); expAfterDrag(); }, root); return; }
     if (dir === 'go') {
       fxStreak = 0; stkPass = 0;
-      var top = expTopMenu();
-      againFirst(state.exp, top, function (ag) {
-        if (ag && expTopMenu() !== top) { renderExp(); return; }   // 묻는 동안 카드가 바뀌었으면 다른 음식을 정하지 않는다
-        var c = ag ? root.querySelector('.exp-deck .exp-card.top') : card;
+      var top = expTopMenu(), A0 = expAD(state.exp), asked = shutAsk(A0.d.phase === 'deck' ? expCur(A0.d, A0.L) : null, function () { againFirst(state.exp, top, function (ag) {
+        if ((ag || asked) && expTopMenu() !== top) { renderExp(); return; }   // 묻는 동안 카드가 바뀌었으면 다른 음식을 정하지 않는다
+        var c = ag || asked ? root.querySelector('.exp-deck .exp-card.top') : card;
         expGoZoom(c && c.querySelector('.exp-ph'), function () { expAct(dir, via, ag); expAfterDrag(); });
-      });
+      }); });
       return;
     }
     fxStreak = dir === 'right' ? fxStreak + 1 : 0;
@@ -8185,8 +8306,10 @@
     if (k === 'pkback') { if (expPackClose(d0, Date.now())) renderExp(); return; }
     if (k === 'one' || k === 'champ') {
       var snE = JSON.parse(JSON.stringify(d0)), mE = (k === 'one' ? d.liked[0] : d.cup.champ).menu, sel = k === 'one' ? '.exp-end .exp-mini .exp-ph' : '.exp-end .champ-pic .exp-ph';
-      return againFirst(e, mE, function (ag) {
-        expGoZoom($('expBox').querySelector(sel), function () { expAccept(mE, k === 'one' ? '確認' : '冠軍', snE, 0, A.pk, null, ag); });
+      return shutAsk(k === 'one' ? d.liked[0] : d.cup.champ, function () {
+        againFirst(e, mE, function (ag) {
+          expGoZoom($('expBox').querySelector(sel), function () { expAccept(mE, k === 'one' ? '確認' : '冠軍', snE, 0, A.pk, null, ag); });
+        });
       });
     }
     if (k === 'near') { nrOpen(d.cup.champ.menu, d.cup.champ.type, 'exp'); return; }
@@ -8195,7 +8318,7 @@
     if (k === 'cupback') { if (expCupBack(d.cup)) renderExp(); return; }
     if (k === 'cupexit') { if (expCupExit(d)) { d.t0 = Date.now(); renderExp(); } return; }
     if (k === 'more') { if (A.pk) return; var mr = expMore(d, e.list, Date.now()); if (mr) d.pk = expPackPick(e, d, mealOf(twNow())); expQueue(mr); renderExp(); return; }
-    if (k === 'cup') { expQueue(expPk(expStartCup(d))); renderExp(); cupToTop($('expBox')); return; }
+    if (k === 'cup') { if (!A.pk) expPrune(d, L); expQueue(expPk(expStartCup(d))); renderExp(); cupToTop($('expBox')); return; }
     if (k === 'again' || k === 'restart') {
       if (A.pk) { expPackClose(d0, Date.now()); renderExp(); return; }   // 卡包 안 重新挑選 = 주 더미로(從頭再看 기록은 주 더미 것만)
       expDeck = expNewDeck(e, Date.now(), d0); renderExp();
@@ -8304,7 +8427,7 @@
     if (me.want && wtFast(g, wide)) { if (me.stage === 'loading') nrRender(); return; }
     nrRender();
     if (me.want) wide();
-    else ask().nearSearch(token, nrWhere({ menu: me.menu, type: me.type, any: me.any || undefined, td: me.td || undefined }));
+    else ask().nearSearch(token, nrWhere({ menu: me.menu, type: me.type, any: me.any || undefined, td: me.td || undefined, goal: me.menu ? tdGoal() : undefined }));
   }
   /** 화면·LINE에 쓰는 가게 이름: 「丰明殿 …｜北投區必吃美食｜…」처럼 붙은 광고 말을 뺀다. 기록은 서버가 전체 이름으로 적는다 */
   function shopNm(n) { var a = String(n || '').split(/\s*[|｜《【]\s*/)[0].replace(/\s*[（(][^）)]{7,}([）)].*)?$/, '').trim(); return a.length >= 2 ? a : String(n || ''); }
@@ -8457,10 +8580,28 @@
       if (stale) nrSearch();
     }).nearMore(token, nrWhere({ sid: me.res.sid }));
   }
+  /** 찾아 둔 사이 닫는 시각이 지났는가(지난 지 3시간 안. until은 HH:MM뿐이라 그보다 멀면 내일 새벽까지 여는 집이다) */
+  function nrPast(s) {
+    var x = s && /^(\d{2}):(\d{2})$/.exec(String(s.until || ''));
+    return !!x && (twNow().min - (+x[1] * 60 + +x[2]) + 1440) % 1440 < 180;
+  }
+  /** 앱으로 돌아왔을 때 열어 둔 가게 더미에서 그사이 닫은 집을 뺀다. 만지는 중·대결 중·폰 하나로 둘이(두 사람이 같은 더미를 봐야 함)에는 두고 고를 때 묻는다 */
+  function nrPruneBack() {
+    var d = nr && nr.d, rest, nb;
+    if (!d || nrDrag || nrAnim || nr.busy || twoOn() || (d.phase !== 'deck' && d.phase !== 'pause')) return;
+    function on(i) { return !nrPast(nr.L[i].s); }
+    rest = d.batch.slice(d.bi); nb = rest.filter(on);
+    d.q = (d.q || []).filter(on);
+    if (nb.length === rest.length) return;
+    d.batch = d.batch.slice(0, d.bi).concat(nb);
+    if (d.phase === 'deck' && d.bi >= d.batch.length) d.phase = 'pause';
+    nrRender();
+  }
   /** 就這個 → 紀록(서버 nearPick). 실험 계정이면 이 끼니 남은 넘기기 행을 먼저 보낸 뒤 */
-  function nrPick(it, ag) {
+  function nrPick(it, ag, ok) {
     var me = nr, goal, had;
     if (!me || me.busy || !me.res) return;
+    if (!ag && !ok && nrPast(it.s) && shutAsk({ menu: it.menu, past: true }, function () { if (nr === me) nrPick(it, null, true); })) return;
     goal = ag || mealOf(twNow()); had = !ag && hadOf(goal);
     if (had) { againAsk(had, it.menu, function (g) { if (nr === me) nrPick(it, g); }); return; }
     var ps = psSolo(me.any ? it.menu : me.menu, it.s); if (me.any) ps.isShop = true;
@@ -8534,6 +8675,7 @@
   function nrWalk(m) { return Math.max(1, Math.ceil((Number(m) || 0) / 80)); }
   function nrOpenTxt(s) {
     var T = TXT.nr, u = /^\d{2}:\d{2}$/.test(String(s.until || '')) ? hhNext(s.until) : '';
+    if (s.open === 'later') return fmt(TXT.exp.shutAt, { t: s.opens });
     if (s.open === 'soon') return u ? fmt(T.soonTo, { t: u }) : T.soon;
     return u ? fmt(T.until, { t: u }) : T.open;
   }
@@ -8618,11 +8760,11 @@
     if (d.phase === 'deck') {
       var B = d.batch, cur = L[B[d.bi]];
       if (W && !(two && (two.step !== 'a' || d.order))) h += few || nrNearOther();
-      h += '<div class="exp-head">' + (two ? '<b class="two-who">' + esc(two.step === 'b' ? TXT.two.w2 : TXT.two.w1) + '</b>' : W ? wtSeg() : '<span class="exp-lbl">' + esc(nrBandLbl(nrBandMax())) + '</span>') + '<span class="exp-hr"><span class="exp-prog">' + esc(fmt(E.prog, { k: N, i: d.bi + 1, n: B.length })) + '</span>' + nrMap(cur, 'exp-hskip rd-map') + '</span></div><div class="exp-deck">';
+      h += '<div class="exp-head">' + (two ? '<b class="two-who">' + esc(two.step === 'b' ? TXT.two.w2 : TXT.two.w1) + '</b>' : W ? wtSeg() : '<span class="exp-lbl">' + esc(nrBandLbl(nrBandMax())) + '</span>') + '<span class="exp-hr">' + undoBtn('data-nr', !!d.last) + '<span class="exp-prog">' + esc(fmt(E.prog, { k: N, i: d.bi + 1, n: B.length })) + '</span>' + nrMap(cur, 'exp-hskip rd-map') + '</span></div><div class="exp-deck">';
       for (var b = Math.min(B.length - 1, d.bi + 2); b > d.bi; b--) h += '<div class="exp-card back' + (b === d.bi + 2 ? ' back2' : '') + '" aria-hidden="true">' + nrCardBody(L[B[b]]) + '</div>';
       h += '<div class="exp-card top" role="group" aria-label="' + esc(fmt(W ? TXT.want.deckAria : T.deckAria, { i: d.bi + 1, n: B.length })) + '">' + nrCardBody(cur, true) +
         '<i class="exp-glow yes"></i><i class="exp-glow no"></i><span class="exp-stamp yes">' + esc(E.like) + '</span><span class="exp-stamp no">' + esc(E.pass) + '</span>' + upStamp() + '</div></div>' +
-        ibtns('data-nr', two ? ['pass', 'like'] : ['pass', 'go', 'like'], { undo: !!d.last, dis: { go: me.busy } }) +
+        ibtns('data-nr', two ? ['pass', 'like'] : ['pass', 'go', 'like'], { dis: { go: me.busy } }) +
         (two ? (N >= 2 ? '<div class="exp-sub"><button type="button" class="ichip acc" data-nr="twoEnd">' + chipIc('ok') + esc(fmt(TXT.two.enough, { n: N })) + '</button></div>' : '') : (W && N < 2 ? '' : '<div class="exp-sub">') + (N >= 2 ? '<button type="button" class="ichip acc" data-nr="cup">' + chipIc('cup') + esc(fmt(E.cupNow, { n: N })) + '</button>' : '') + (nrCanFar() ? '<button type="button" class="ichip" data-nr="far"' + (me.busy ? ' disabled' : '') + '>' + chipIc('pin') + esc(farTxt) + '</button>' : '') + (W && N < 2 ? '' : '</div>'));
     } else if (two && d.phase === 'pause') {
       var t1 = d.liked[0];
@@ -9203,11 +9345,12 @@
   }
   // 兩個人·一群人 就吃這個(v2 블록 13): 로그인 멤버는 기록 즉시(축하·예상 +10 먼저, 서버엔 보낼 것 줄). 서버는 끝난 판이면 already라 다시 보내도 한 번만.
   // 過期·還沒有冠軍처럼 다시 보내도 안 될 오류는 줄에서 빼고 「沒有記到」 + 서버 값으로 되돌림. 손님은 기록·경험치가 없어 옛 길(답을 기다림)
-  function duoPickNow(ag) {
+  function duoPickNow(ag, ok) {
     var d = duo;
     if (d.busy || !d.v) return;
     if (d.gtok || d.v.step !== 'champ' || !d.v.champ) return duoPickWait();
     var v = d.v, menu = duoName(v.champ), kind = duoCrowd(d) ? 'crowd' : 'duo', key = duoPickKey(v);
+    if (!ag && !ok && nrPast(v.champ) && shutAsk({ menu: menu, past: true }, function () { if (duo === d && d.v && d.v.step === 'champ' && d.v.champ && duoPickKey(d.v) === key) duoPickNow(null, true); })) return;   // 투표하는 사이 닫은 집이면 모두에게 적히기 전에 묻는다
     function answered(g) { if (duo === d && d.v.step === 'champ' && d.v.champ && duoPickKey(d.v) === key) duoPickNow(g); else refreshBoot(true); }
     // 시작한 사람은 방을 열 때 이미 답했을 수 있어 서버가 가린다
     if (!ag && !v.isStarter && hadOf(v)) { againAsk(hadOf(v), menu, answered); return; }
@@ -9296,7 +9439,7 @@
     return expPhoto(it, bd) + '<div class="exp-txt"><div class="exp-menu">' + esc(c.m) + '</div><div class="exp-src' + (bd ? ' sr-only' : '') + '">' + esc(sub) + '</div></div>';
   }
   function duoMapChip(c) {
-    var u = c && safeUrl(c.map);
+    var u = c && mapUrl(c.map, c.m);
     return u ? '<a class="ichip nr-map" href="' + esc(u) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(TXT.nr.map) + '</a>' : '';
   }
   // @tt-begin 糰糰 그림·방 참여자 줄(v2 블록 13)
@@ -9417,11 +9560,11 @@
       var undo = '<button type="button" class="ichip" data-duo="undo"' + (d.hist.length ? '' : ' disabled') + '>' + chipIc('back') + esc(E.undo) + '</button>';
       if (Q.length) {
         var cur = Q[0];
-        h += '<div class="exp-head"><span class="exp-lbl">' + esc(shop && !v.want ? T.shopsLbl : v.label) + '</span><span class="exp-hr"><span class="exp-prog">' + esc(fmt(E.prog, { k: liked, i: done + 1, n: N })) + '</span>' + (shop ? duoMapChip(cur).replace('class="ichip nr-map"', 'class="exp-hskip rd-map nr-map"') : '') + '</span></div><div class="exp-deck">';
+        h += '<div class="exp-head"><span class="exp-lbl">' + esc(shop && !v.want ? T.shopsLbl : v.label) + '</span><span class="exp-hr">' + undoBtn('data-duo', !!d.hist.length) + '<span class="exp-prog">' + esc(fmt(E.prog, { k: liked, i: done + 1, n: N })) + '</span>' + (shop ? duoMapChip(cur).replace('class="ichip nr-map"', 'class="exp-hskip rd-map nr-map"') : '') + '</span></div><div class="exp-deck">';
         for (var b = Math.min(Q.length - 1, 2); b > 0; b--) h += '<div class="exp-card back' + (b === 2 ? ' back2' : '') + '" aria-hidden="true">' + duoCardBody(Q[b]) + '</div>';
         h += '<div class="exp-card top" role="group" aria-label="' + esc(fmt(T.deckAria, { i: done + 1, n: N })) + '">' + duoCardBody(cur, true) +
           '<i class="exp-glow yes"></i><i class="exp-glow no"></i><span class="exp-stamp yes">' + esc(E.like) + '</span><span class="exp-stamp no">' + esc(E.pass) + '</span></div></div>' +
-          ibtns('data-duo', ['pass', 'like'], { undo: !!d.hist.length }) + (low ? '<div class="duo-low">' + low + '</div>' : '');
+          ibtns('data-duo', ['pass', 'like']) + (low ? '<div class="duo-low">' + low + '</div>' : '');
       } else {
         var pw = v.members ? duoCrowdWait(v) : !v.partner.joined ? T.waitJoin : v.partner.state === 'done' ? T.waitCalc : T.waitSwipe;
         h += '<div class="exp-end nr-wait">' + MASCOT.svg('base', { size: 80, anim: true }) + '<h3>' + esc(fmt(T.myDone, { n: liked })) + '</h3><p>' + esc(pw) + '</p><div class="exp-sub">' + undo + '</div></div>';
@@ -9826,6 +9969,7 @@
   function rdTake(it, ph, ag) {
     var m = rdMode();
     if (!it) return;
+    if (m && ag === undefined && !(state.selection && state.selection.menu === it.menu)) { shutAsk({ menu: it.menu, hours: it.r && it.r.hours }, function () { rdTake(it, ph && ph.isConnected ? ph : null, null); }, true); return; }
     if (m === 'go' && !ag && state.had && state.exp && state.had[state.exp.date + '|' + state.exp.slot]) { againFirst(state.exp, it.menu, function (g) { rdTake(it, ph && ph.isConnected ? ph : null, g); }); return; }
     if (!m) { toast(TXT.rec.waitGo); return; }
     if (m === 'bar') {
@@ -9884,8 +10028,8 @@
   /** 카드 오른쪽 위: 몇 번째 + ⋯(地圖·考慮) */
   function rdMoreBtn(it, d) {
     var T = TXT.recDeck, on = resvOn() && rvHas(it.menu), N = d.liked.length;
-    return '<span class="exp-bd-r"><span class="exp-bd exp-heartbd">' + (N ? '♡ ' + N + ' · ' : '') + (d.bi + 1) + '/' + d.batch.length + '</span><span class="rd-popw"><button type="button" class="exp-bd exp-more" data-rd="menu" aria-haspopup="true" aria-expanded="' + (rdPop === 'menu') + '" aria-label="' + esc(TXT.mode.more) + '">⋯</button>' +
-      (rdPop === 'menu' ? '<span class="exp-pop rd-pop">' + (safeUrl(it.r.link) ? '<a href="' + esc(it.r.link) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(T.map) + '</a>' : '') +
+    return '<span class="exp-bd-r">' + undoBtn('data-rd', !!d.last) + '<span class="exp-bd exp-heartbd">' + (N ? '♡ ' + N + ' · ' : '') + (d.bi + 1) + '/' + d.batch.length + '</span><span class="rd-popw"><button type="button" class="exp-bd exp-more" data-rd="menu" aria-haspopup="true" aria-expanded="' + (rdPop === 'menu') + '" aria-label="' + esc(TXT.mode.more) + '">⋯</button>' +
+      (rdPop === 'menu' ? '<span class="exp-pop rd-pop">' + (mapUrl(it.r.link, it.menu, it.r.sid) ? '<a href="' + esc(mapUrl(it.r.link, it.menu, it.r.sid, it.r.address)) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(T.map) + '</a>' : '') +
         (resvOn() ? '<button type="button" class="' + (on ? 'on' : '') + '" data-rd="rsv" data-rd-n="' + esc(it.menu) + '" aria-pressed="' + on + '">' + chipIc(on ? 'ok' : 'clock') + esc(on ? T.rsvOn : T.rsv) + '</button>' : '') + '<button type="button" data-rd="fb">' + chipIc('edit') + esc(T.fb) + '</button></span>' : '') + '</span></span>';
   }
   /** 방향 버튼 아래 한 줄: 換一批·價位(想吃이 2개 이상이면 開始比). d = null이면 카드가 없는 화면 */
@@ -9913,7 +10057,7 @@
       for (var b = Math.min(B.length - 1, d.bi + 2); b > d.bi; b--) h += '<div class="exp-card back' + (b === d.bi + 2 ? ' back2' : '') + '" aria-hidden="true">' + rdCardBody(L[B[b]], true) + '</div>';
       h += '<div class="exp-card top" role="group" aria-label="' + esc(fmt(T.deckAria, { i: d.bi + 1, n: B.length })) + '">' + rdCardBody(cur, true, true) + heartBtn(cur.menu, ' rd-heart') +
         '<i class="exp-glow yes"></i><i class="exp-glow no"></i><span class="exp-stamp yes">' + esc(E.like) + '</span><span class="exp-stamp no">' + esc(E.pass) + '</span>' + upStamp() + '</div></div>' +
-        (coachOn() ? '<div class="rd-coach">' + esc(TXT.coach) + '</div>' : '') + ibtns('data-rd', ['pass', 'go', 'like'], { undo: !!d.last, dis: { go: !rdShown } });
+        (coachOn() ? '<div class="rd-coach">' + esc(TXT.coach) + '</div>' : '') + ibtns('data-rd', ['pass', 'go', 'like'], { dis: { go: !rdShown } });
     } else if (d.phase === 'pause' && N === 0) {
       h += '<div class="exp-end">' + MASCOT.svg('sulk', { size: 80 }) + '<h3>' + esc(L.length ? fmt(T.noneT, { n: L.length }) : TXT.rec.empty) + '</h3><p>' + esc(T.noneP) + '</p>' +
         second(true) + '<div class="exp-sub">' + undo + third + '</div></div>';
@@ -9948,6 +10092,7 @@
     rdPop = ''; clearSelection(); if (!rc.on) rcBarOff();
     coachUse(1);
     expSwipe(d, L, dir === 'right' ? '想吃' : '略過', '', Date.now());
+    recPrune();
     rdRedraw();
     rc.sw = true; rcSync(); rc.sw = false;
   }
@@ -9985,7 +10130,7 @@
     if (k === 'go') { if (d.phase === 'deck') rdTake(L[d.batch[d.bi]], card && card.querySelector('.exp-ph')); return; }
     if (k === 'undo') { expUndo(d, L, Date.now()); clearSelection(); rdRedraw(); return; }
     if (k === 'rest') { if (d.phase === 'pause' && d.bi < d.batch.length) d.phase = 'deck'; clearSelection(); rdRedraw(); return; }
-    if (k === 'cup') { clearSelection(); expStartCup(d); rdRedraw(); cupToTop($('recList')); return; }
+    if (k === 'cup') { clearSelection(); recPrune(); expStartCup(d); rdRedraw(); cupToTop($('recList')); return; }
     if (k === 'near') { nrOpen(d.cup.champ.menu, d.cup.champ.type, 'rd'); return; }
     if (k === 'cupback') { if (expCupBack(d.cup)) rdRedraw(); return; }
     if (k === 'rematch' || k === 'cupexit' || k === 'restart' || k === 'again') clearSelection();
@@ -10639,9 +10784,11 @@
 
   // ===== 扭蛋 =====
   function openGacha() {
-    if (!state.recommended.length) return;
+    if (recPrune()) { ensureRec(); renderRec(); }
+    var L = recFilter(state.recommended);   // 대결을 멈춘 동안에는 recPrune이 안 뺀다
+    if (!L.length) return;
     resetGacha();
-    state.gachaList = state.recommended;
+    state.gachaList = L;
     state.gachaMode = 'rec';
     $('gacha').style.display = 'flex';
     stkPre();
@@ -10684,7 +10831,13 @@
   }
 
   function resetGacha() { state.gachaForce = null; $('gRetry').style.display = ''; $('gResv').style.display = resvOn() ? '' : 'none'; rsvSync(); $('gActions').classList.toggle('no-resv', !resvOn()); $('gHoursNote').textContent = TXT.rec.hoursNote; }
-  $('gRetry').addEventListener('click', spin);
+  $('gRetry').addEventListener('click', function () {
+    if (state.gachaMode === 'rec') {   // 창을 열어 둔 사이 닫은 집은 다시 뽑지 않는다
+      state.gachaList = recFilter(state.gachaList);
+      if (!state.gachaList.length) { $('gacha').style.display = 'none'; recPrune(); ensureRec(); renderRec(); return; }
+    }
+    spin();
+  });
   $('gClose').addEventListener('click', function () { $('gacha').style.display = 'none'; });
   $('gResv').addEventListener('click', function () {
     var r = state.gachaResult; if (!r) return;
@@ -10693,7 +10846,7 @@
   $('gPick').addEventListener('click', function () {
     var r = state.gachaResult;
     $('gacha').style.display = 'none';
-    select({ method: '扭蛋', menu: r.name, note: recNote(r) }, null);
+    shutAsk({ menu: r.name, hours: r.hours }, function () { select({ method: '扭蛋', menu: r.name, note: recNote(r) }, null); }, true);
   });
 
   // ===== 確定 =====
@@ -10898,7 +11051,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.28-a';
+  var APP_VERSION = '2026.12.29-a';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -11898,7 +12051,7 @@
   }
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') rndPause();
-    else { rndResume(); bootBack(true); if (tab === 'gacha') { ensureRec(); renderRec(); } else recHome(); }
+    else { rndResume(); bootBack(true); expPruneBack(); if (tab === 'gacha') { ensureRec(); renderRec(); } else recHome(); }
   });
 
   // 클릭 처리 (미니게임·시트·飯團 목록·헤더 전부 위임)
