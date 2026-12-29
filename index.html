@@ -7577,8 +7577,9 @@
   }
   /** 걸어서 10분(둘이 안 되면 20분) 안에 연 집이 있는 음식만. 하나도 없으면 집에서 먹는 것, 그것도 없으면 빈 목록(파는 집이 없는 음식은 뽑지 않는다) */
   function tdNear(list, fit) {
-    // 이 폰에 있는 영업시간으로 먼저 거른다. 답을 못 받았으면 시간을 모르는 가게 카드는 열렸다고 할 수 없어 뽑지 않는다
-    list = (list || []).filter(function (it) { return it && !tdOff(it) && (fit || it.source !== '推薦' || (expNow(it) || {}).st); });
+    // 이 폰에 있는 영업시간으로 먼저 거른다. 답을 못 받았으면 시간을 모르는 가게 카드는 열렸다고 할 수 없어 뽑지 않는다(다음 끼니를 정할 때는 지금 열렸는지가 상관없어 그대로 둔다)
+    var e = state.exp, mn = mealOf(twNow()), now = !!e && mn.current && e.date === mn.date && e.slot === mn.slot;
+    list = (list || []).filter(function (it) { return it && !tdOff(it) && (fit || !now || it.source !== '推薦' || (expNow(it) || {}).st); });
     if (!fit) return list;
     function m(it) { return fit[String(it.menu).trim().slice(0, 60)]; }
     function within(d) { return (list || []).filter(function (it) { return it && m(it) >= 0 && m(it) <= d; }); }
@@ -9999,7 +10000,7 @@
   function rdUndo(date, slot) {
     var b = rdBack; rdBack = null; wtUnpick(date, slot);
     if (!b || b.tk !== token || b.date !== date || b.slot !== slot || b.key !== state.recKey || b.mark !== rdMark()) return;
-    state.recommended = b.list; state.recPage = b.page; rd = b.rd;
+    state.recommended = b.list; state.recPage = b.page; rd = b.rd; recPrune();   // 고른 뒤 시간이 지나 닫은 집이 되돌아오지 않게
     cacheWrite(); rcLock(RC_IN_MS); rdRedraw();
   }
   /** 略過한 카드만 다시 한 번(想吃은 그대로 둠) */
@@ -11051,7 +11052,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.29-a';
+  var APP_VERSION = '2026.12.29-b';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
