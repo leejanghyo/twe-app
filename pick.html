@@ -51,6 +51,9 @@
     .note.calm { color: var(--muted); }
     .ghost { height: 88px; margin: 0 0 10px; border: 2px solid var(--line); border-radius: 18px; background: var(--card); animation: g 1.2s ease-in-out infinite alternate; }
     @keyframes g { to { opacity: .45; } }
+    .map-tip { position: fixed; z-index: 82; display: flex; align-items: center; max-width: calc(100vw - 16px); box-sizing: border-box; border-radius: 14px; background: var(--ink); box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+    .map-tip a { display: flex; align-items: center; min-height: 48px; padding: 0 2px 0 16px; color: var(--bg); font-size: 16px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+    .map-tip button { width: 44px; min-height: 48px; padding: 0; border: 0; background: none; color: var(--bg); font: inherit; font-size: 16px; cursor: pointer; }
     @media (prefers-reduced-motion: reduce) { .ghost { animation: none; } }
   </style>
 </head>
@@ -149,6 +152,51 @@
       var b = el('button', 'big', T.retry); b.type = 'button'; b.onclick = load; view = 'bad'; end(T.badT, '', null, b);
     });
   }
+  // @mapios-begin 아이폰·아이패드의 地圖(블록 50): https 링크는 지도 앱만 열리고 가게가 안 뜬다. index.html과 pick.html의 이 구간은 글자까지 같아야 한다(tests/t_block50.js)
+  // 링크에는 늘 https를 두고 누르는 순간에만 바꾼다: 저장 값·LINE 글·길게 눌러 복사한 주소에 아이폰 전용 주소가 섞이면 다른 폰에서 안 열린다
+  var MAP_WAIT = 1500, MAP_OPEN = 'openExternalBrowser', mapTip = null, mapT = 0;
+  function mapEnv(n) {
+    var ua = n.userAgent || '';
+    if (!/iPhone|iPad|iPod/.test(ua) && !(n.platform === 'MacIntel' && n.maxTouchPoints > 1)) return '';
+    return /\bLine\//.test(ua) ? 'line' : 'ios';
+  }
+  /** 구글 지도 https 주소 → 앱 주소. 지도가 아니면 '' */
+  function mapApp(u) { return /^https?:\/\/((www\.|maps\.)?google\.[a-z.]+\/maps([\/?]|$)|maps\.google\.[a-z.]+(\/|$))/i.test(u) ? String(u).replace(/^https?/i, 'comgooglemapsurl') : ''; }
+  /** 지금 주소를 LINE 밖(Safari)에서 여는 주소 */
+  function mapOut(u) { var x = new URL(u); x.searchParams.set(MAP_OPEN, '1'); return x.toString(); }
+  function mapTipOff() { clearTimeout(mapT); if (mapTip) { mapTip.remove(); mapTip = null; } }
+  /** 누른 단추의 지금 자리. 기다리는 사이 다시 그려졌으면 같은 주소의 단추, 다른 화면으로 옮겨 가 하나도 안 보이면 null */
+  function mapSpot(a) {
+    return [a].concat([].slice.call(document.querySelectorAll('a[href]')).filter(function (x) { return x.href === a.href; })).map(function (x) { return x.getBoundingClientRect(); }).filter(function (r) { return r.width && r.bottom > 0 && r.top < innerHeight; })[0] || null;
+  }
+  /** 누른 단추(r) 바로 아래, 자리가 없으면 위에 한 줄. 아이폰이 「열까요?」를 묻는 중일 수 있어 저절로 넘기지 않는다 */
+  function mapTipOn(r, url, env) {
+    var d = document.createElement('div'), a = document.createElement('a'), x = document.createElement('button'), w, h;
+    d.className = 'map-tip'; d.setAttribute('role', 'status');
+    a.textContent = env === 'line' ? '沒打開？用 Safari 開' : '沒打開？用網頁看地圖';
+    if (env === 'line') a.href = mapOut(location.href); else { a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+    x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', '關閉');
+    d.appendChild(a); d.appendChild(x); document.body.appendChild(d); mapTip = d;
+    x.addEventListener('click', mapTipOff);
+    d.addEventListener('click', function (ev) { ev.stopPropagation(); });
+    w = d.offsetWidth; h = d.offsetHeight;
+    d.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+    d.style.top = Math.max(8, r.bottom + 8 + h <= innerHeight - 8 ? r.bottom + 8 : r.top - h - 8) + 'px';
+  }
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[href]'), env = a && !ev.defaultPrevented ? mapEnv(navigator) : '', u = env ? mapApp(a.href) : '', r;
+    if (!u) return;
+    ev.preventDefault(); mapTipOff();
+    mapT = setTimeout(function () { r = mapSpot(a); if (r) mapTipOn(r, a.href, env); }, MAP_WAIT);
+    location.href = u;
+  });
+  window.addEventListener('popstate', mapTipOff);
+  document.addEventListener('pointerdown', function (ev) { if (mapTip && !mapTip.contains(ev.target)) mapTipOff(); }, true);
+  // 화면이 가려졌으면 지도 앱이 열린 것. LINE 안에서는 다른 앱(App Store)이 열린 것일 수 있어 돌아왔을 때도 보인다
+  document.addEventListener('visibilitychange', function () { if (document.hidden && mapEnv(navigator) !== 'line') mapTipOff(); });
+  // LINE에서 넘어온 주소의 붙인 값은 여는 데만 쓴다: 남겨 두면 이 주소를 다시 보낼 때 따라간다
+  if (location.search.indexOf(MAP_OPEN + '=') > 0) try { (function (u) { u.searchParams.delete(MAP_OPEN); history.replaceState(history.state, '', u.pathname + u.search + u.hash); })(new URL(location.href)); } catch (e) {}
+  // @mapios-end
   setInterval(function () { if (view === 'list' && !busy && !document.hidden) list(); }, 60000);   // 보고 있는 사이 닫는 집
   load();
 })();

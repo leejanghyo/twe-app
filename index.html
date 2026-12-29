@@ -1203,6 +1203,9 @@
     .toast.show { transform: translateY(0); pointer-events: auto; }
     .toast.err { background: var(--danger); }
     .toast .t-sub { display: block; font-weight: 500; font-size: 13.5px; opacity: .92; margin-top: 2px; }
+    .map-tip { position: fixed; z-index: 82; display: flex; align-items: center; max-width: calc(100vw - 16px); box-sizing: border-box; border-radius: 14px; background: var(--ink); box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+    .map-tip a { display: flex; align-items: center; min-height: 48px; padding: 0 2px 0 16px; color: var(--bg); font-size: 16px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+    .map-tip button { width: 44px; min-height: 48px; padding: 0; border: 0; background: none; color: var(--bg); font: inherit; font-size: 16px; cursor: pointer; }
     /* ===== 설치 안내(홈 화면에 추가) — 환경이 맞을 때만 한 번, 닫으면 다시 안 뜸 ===== */
     .inst { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 64px); z-index: 70; display: none;
       max-width: 420px; margin: 0 auto; background: var(--card); border: 2px solid var(--note-y-bd); border-radius: 18px; padding: 14px 14px 10px;
@@ -2679,6 +2682,7 @@
     "nr": {
       "title": "附近的「{menu}」",
       "titleAny": "附近的店",
+      "titleArea": "{a}附近的店",
       "back": "返回",
       "home": "首頁",
       "locating": "糰糰在找你附近的店…",
@@ -3096,6 +3100,51 @@
     u = safeUrl(u);
     return name && /[?&]cid=/.test(u) ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([name, addr].filter(Boolean).join(' ')) : u;
   }
+  // @mapios-begin 아이폰·아이패드의 地圖(블록 50): https 링크는 지도 앱만 열리고 가게가 안 뜬다. index.html과 pick.html의 이 구간은 글자까지 같아야 한다(tests/t_block50.js)
+  // 링크에는 늘 https를 두고 누르는 순간에만 바꾼다: 저장 값·LINE 글·길게 눌러 복사한 주소에 아이폰 전용 주소가 섞이면 다른 폰에서 안 열린다
+  var MAP_WAIT = 1500, MAP_OPEN = 'openExternalBrowser', mapTip = null, mapT = 0;
+  function mapEnv(n) {
+    var ua = n.userAgent || '';
+    if (!/iPhone|iPad|iPod/.test(ua) && !(n.platform === 'MacIntel' && n.maxTouchPoints > 1)) return '';
+    return /\bLine\//.test(ua) ? 'line' : 'ios';
+  }
+  /** 구글 지도 https 주소 → 앱 주소. 지도가 아니면 '' */
+  function mapApp(u) { return /^https?:\/\/((www\.|maps\.)?google\.[a-z.]+\/maps([\/?]|$)|maps\.google\.[a-z.]+(\/|$))/i.test(u) ? String(u).replace(/^https?/i, 'comgooglemapsurl') : ''; }
+  /** 지금 주소를 LINE 밖(Safari)에서 여는 주소 */
+  function mapOut(u) { var x = new URL(u); x.searchParams.set(MAP_OPEN, '1'); return x.toString(); }
+  function mapTipOff() { clearTimeout(mapT); if (mapTip) { mapTip.remove(); mapTip = null; } }
+  /** 누른 단추의 지금 자리. 기다리는 사이 다시 그려졌으면 같은 주소의 단추, 다른 화면으로 옮겨 가 하나도 안 보이면 null */
+  function mapSpot(a) {
+    return [a].concat([].slice.call(document.querySelectorAll('a[href]')).filter(function (x) { return x.href === a.href; })).map(function (x) { return x.getBoundingClientRect(); }).filter(function (r) { return r.width && r.bottom > 0 && r.top < innerHeight; })[0] || null;
+  }
+  /** 누른 단추(r) 바로 아래, 자리가 없으면 위에 한 줄. 아이폰이 「열까요?」를 묻는 중일 수 있어 저절로 넘기지 않는다 */
+  function mapTipOn(r, url, env) {
+    var d = document.createElement('div'), a = document.createElement('a'), x = document.createElement('button'), w, h;
+    d.className = 'map-tip'; d.setAttribute('role', 'status');
+    a.textContent = env === 'line' ? '沒打開？用 Safari 開' : '沒打開？用網頁看地圖';
+    if (env === 'line') a.href = mapOut(location.href); else { a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+    x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', '關閉');
+    d.appendChild(a); d.appendChild(x); document.body.appendChild(d); mapTip = d;
+    x.addEventListener('click', mapTipOff);
+    d.addEventListener('click', function (ev) { ev.stopPropagation(); });
+    w = d.offsetWidth; h = d.offsetHeight;
+    d.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+    d.style.top = Math.max(8, r.bottom + 8 + h <= innerHeight - 8 ? r.bottom + 8 : r.top - h - 8) + 'px';
+  }
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[href]'), env = a && !ev.defaultPrevented ? mapEnv(navigator) : '', u = env ? mapApp(a.href) : '', r;
+    if (!u) return;
+    ev.preventDefault(); mapTipOff();
+    mapT = setTimeout(function () { r = mapSpot(a); if (r) mapTipOn(r, a.href, env); }, MAP_WAIT);
+    location.href = u;
+  });
+  window.addEventListener('popstate', mapTipOff);
+  document.addEventListener('pointerdown', function (ev) { if (mapTip && !mapTip.contains(ev.target)) mapTipOff(); }, true);
+  // 화면이 가려졌으면 지도 앱이 열린 것. LINE 안에서는 다른 앱(App Store)이 열린 것일 수 있어 돌아왔을 때도 보인다
+  document.addEventListener('visibilitychange', function () { if (document.hidden && mapEnv(navigator) !== 'line') mapTipOff(); });
+  // LINE에서 넘어온 주소의 붙인 값은 여는 데만 쓴다: 남겨 두면 이 주소를 다시 보낼 때 따라간다
+  if (location.search.indexOf(MAP_OPEN + '=') > 0) try { (function (u) { u.searchParams.delete(MAP_OPEN); history.replaceState(history.state, '', u.pathname + u.search + u.hash); })(new URL(location.href)); } catch (e) {}
+  // @mapios-end
 
   // @toast-begin
   /** 토스트 표시 시간(ms): 3초 고정(누르면 바로 닫힘) */
@@ -4069,7 +4118,7 @@
   /** 닫을 때까지 남는 축하 창이 떠 있으면 닫힌 뒤에, 아니면 ms 뒤에 */
   function celThen(f, ms) { if (cel && cel.hold) cel.after.push(f); else if (ms) setTimeout(f, ms); else f(); }
   // 창 밖을 누르면 닫고 그 누름은 그대로 듣는다(뒤 화면을 막지 않음). 復原 막대는 그대로 둠
-  document.addEventListener('click', function (ev) { if (cel && cel.hold && Date.now() - cel.at > 600 && !ev.target.closest('.cel-box, #expUbar')) closeCel(); }, true);
+  document.addEventListener('click', function (ev) { if (cel && cel.hold && Date.now() - cel.at > 600 && !ev.target.closest('.cel-box, #expUbar, .map-tip')) closeCel(); }, true);
   /** 축하 카드가 떠 있고 아직 안 채웠으면 막대를 prev → lv로 채우고 true(떠오르는 +N은 생략). 레벨이 오르면 끝까지 찬 뒤 새 Lv 막대 */
   // again = 기록 즉시(v2 블록 9): 예상값(+10)으로 이미 채운 막대를 서버 값으로 다시 맞춤
   function celFill(prev, lv, gain, again) {
@@ -5292,7 +5341,7 @@
   }
   function wtOpen() {
     var p = wtPlace();
-    if (!wt.sel.length) { if (!slotSw) nrOpen('', '', 'home'); return; }
+    if (!wt.sel.length) { if (!slotSw) nrOpen('', '', 'home', null, p); return; }   // 옆에 적힌 동네로. 我附近이거나 고른 곳이 없을 때만 위치를 읽는다
     if (!p) { wt.pop = wt.go = true; wtAct(); return; }
     wt.last = wt.sel.slice();
     nrOpen('', '', 'home', { kinds: wt.sel.slice(), more: false, place: p, logged: false, b: wtBudget() });
@@ -6105,7 +6154,7 @@
       "<li>使用情形：最後開啟日期、累計開啟天數（每天最多記一次）。</li>",
       "<li>通知設定：你開啟通知後的提醒時間與開關，以及裝置的通知識別碼（最多3台裝置）。</li>",
       "</ol>",
-      "<p><b>位置資訊</b>：只有在你按「都可以，看附近」「找附近的店」，或選了「我附近」再找店、按「幫我抽一個」，而且瀏覽器已得到你的同意時，我們才會讀取一次你的位置，平常不會追蹤。位置座標會傳到我們的伺服器，用來計算店家距離；我們的店家資料不夠時，也會把座標傳給 Google 的店家搜尋服務（Google Places），但不會附上你的帳號資料。座標不會存進我們的資料庫，也不會存在你的裝置上。你也可以不同意，改用選地區的方式找店。</p>",
+      "<p><b>位置資訊</b>：只有在你按「找附近的店」，或選了「我附近」再找店、按「都可以，看附近」或「幫我抽一個」，或是還沒選地區就按「都可以，看附近」，而且瀏覽器已得到你的同意時，我們才會讀取一次你的位置，平常不會追蹤。位置座標會傳到我們的伺服器，用來計算店家距離；我們的店家資料不夠時，也會把座標傳給 Google 的店家搜尋服務（Google Places），但不會附上你的帳號資料。座標不會存進我們的資料庫，也不會存在你的裝置上。你也可以不同意，改用選地區的方式找店。</p>",
       "<p>在「兩個人」「一群人」一起找店時，由開始的人的位置計算。店家距離會暫存在那一場的資料裡，其他人看到的距離以100公尺為單位；這一場結束時，或開始約6小時逾時後，距離就會刪除。地區名稱會留到那一場的資料刪除為止。</p>",
       "<p><b>訪客</b>：用邀請連結以訪客身分加入時，我們只請你填暱稱。暱稱和訪客憑證只用在那一場，這一場結束時就會刪除；如果那一場沒有結束，暱稱和訪客憑證會在開始約6小時逾時後刪除。你的選擇會以隨機編號留在那一場的資料裡，不含暱稱。</p>",
       "<p><b>「傳給對方選」的連結</b>：你選的 2～4 家店和對方的答案，只會保留到這一餐結束（午餐到 15:00，晚餐到隔天凌晨 03:00），之後就會失效並從伺服器刪除，也不會放進備份。拿到連結的人只看得到這幾家店和選出的結果，看不到你的名字、帳號、位置或距離。對方不用登入，我們也不會記錄是誰選的。連結由你自己傳送，本服務不會替你傳訊息。</p>",
@@ -7817,12 +7866,26 @@
     $('againSwap').textContent = q.shut ? TXT.exp.shutGo : q.menu ? A.swap : A.swapRoom; $('againAdd').textContent = A.add; $('againAdd').hidden = !!q.shut; $('againNo').textContent = A.cancel;
     $('againNext').hidden = !n;
     if (n) $('againNext').textContent = fmt(A.next, { d: n.date === twNow(q.at).date ? A.today : A.tomorrow, m: n.slot === '午' ? A.lunch : A.dinner });
-    if (againOn.q !== q) { var on = againOn = { q: q, t: Infinity }; afterDraw(function () { on.t = performance.now(); }); }
+    if (againOn.q !== q) {
+      var on = againOn = { q: q, t: Infinity };
+      requestAnimationFrame(function () { requestAnimationFrame(function () { on.t = performance.now(); }); });
+      setTimeout(function () { if (on.t === Infinity) on.t = performance.now(); }, 3000);   // 가려져 안 그려지는 창이 막힌 채 남지 않게. 나중에 그려지면 위에서 그때로 다시 센다
+    }
     $('againModal').style.display = 'flex';
   }
-  var AGAIN_LOCK = 600, againOn = { q: null, t: 0 };   // 就這個을 연타한 손가락이 막 뜬 물음의 단추까지 눌러 묻지도 않고 적히던 것을 막음
+  // 就這個을 연타한 손가락이 막 뜬 물음의 단추까지 눌러 묻지도 않고 적히던 것을 막음. 물음은 모두 이 창 하나로 뜨므로 여기 한 곳에서 막는다.
+  // 처리한 때가 아니라 누른 때로 본다: 화면이 잠깐 멈추면 막 떴을 때의 누름이 0.6초 넘게 지나서야 전해져 그대로 통과했다(블록 50)
+  var AGAIN_LOCK = 600, AGAIN_MORE = 400, againOn = { q: null, t: 0 }, againDown = 0;   // AGAIN_MORE: 막힌 누름 뒤로도 이만큼 손이 멈춰야 받는다
+  function pressAt(ev) { var n = performance.now(), t = ev.timeStamp; return t > 0 && t <= n && n - t < 10000 ? t : n; }
+  document.addEventListener('pointerdown', function (ev) { againDown = pressAt(ev); }, true);
+  $('againModal').addEventListener('click', function (ev) {
+    var up = pressAt(ev), at = againDown && up - againDown < 2000 ? againDown : up;
+    againDown = 0;
+    if (!againQ[0] || at >= againOn.t + AGAIN_LOCK) return;
+    againOn.t = Math.max(againOn.t, at + AGAIN_MORE - AGAIN_LOCK);
+    ev.stopPropagation(); ev.preventDefault();
+  }, true);
   function againEnd(mode) {
-    if (againQ[0] && againOn.q === againQ[0] && performance.now() - againOn.t < AGAIN_LOCK) return;
     if (againQ[0] && againQ[0].shut) { var s = againQ.shift(); againDraw(); if (mode === 'swap' && s.tk === token) s.go(); return; }
     var q = againQ.shift(), n = q && mode === 'next' ? againTo(q) : null, h = n && hadOf(n), at = q && q.at;
     if (h) { againQ.unshift({ h: h, menu: q.menu, go: q.go, srv: q.srv, at: at, tk: q.tk }); n = null; mode = 'wait'; }
@@ -8371,15 +8434,15 @@
   /** 덮개(가게 화면·방)마다 history 1칸: 폰의 뒤로 가기가 앱 밖으로 나가지 않고 덮개만 닫게. popped = 이미 한 칸 물러났거나 다음 덮개가 그 칸을 이어 씀 */
   function ovPush() { try { if (!(history.state && history.state.nr)) history.pushState({ nr: 1 }, ''); } catch (e) {} }
   function ovPop(popped) { try { if (!popped && history.state && history.state.nr) { wtBack = true; history.back(); } } catch (e) {} }
-  function nrOpen(menu, type, from, want, tdAt) {   // tdAt = 幫我選이 뽑을 때 본 동네(그 동네에 파는 집이 있어서 뽑은 음식이라 같은 데서 찾는다)
+  function nrOpen(menu, type, from, want, place) {   // place = 찾을 곳 {id, name}. 幫我選은 뽑을 때 본 동네(그 동네에 파는 집이 있어서 뽑은 음식이라 같은 데서 찾는다), 都可以，看附近은 단추 옆의 동네
     if (!token) return;
     if (from !== 'rd' && expQ.length) expFlush();   // 이 끼니 넘기기·對決 행을 끼니가 바뀌기 전에 보낸다
     nr = nrNew(menu, type, from, want);
     $('nrOv').hidden = false; document.body.classList.add('nr-on');
     ovPush();
-    nr.td = !!tdAt;
-    var at = want ? want.place.id : tdAt && tdAt.id;
-    if (at) { nr.areaId = at; nrSearch(); return; }
+    nr.td = from === 'exp' && !!place;
+    var at = want ? want.place : place;
+    if (at && at.id) { nr.areaId = at.id; nr.areaNm = at.name || ''; nrSearch(); return; }
     nrRender(); nrLocate();
   }
   /** popped = 뒤로 가기로 이미 history가 한 칸 물러났음 */
@@ -8681,11 +8744,16 @@
     var d = typeof s.dist === 'number' ? nrDist(s.dist) + ' ' + fmt(TXT.nr.walk, { n: nrWalk(s.dist) }) : '';
     return [d, s.rating ? '★' + s.rating + (s.reviews ? '（' + s.reviews + '）' : '') : '', nrOpenTxt(s), s.price].filter(Boolean).join(' · ');
   }
+  /** 거리 글: 동네로 찾았으면 내 자리가 아니라 그 동네에서 잰 것이라고 적는다 */
+  function nrFrom(s) {
+    if (typeof s.dist !== 'number') return '';
+    return nr && nr.res && nr.res.picked && nr.res.area ? wtDist(s) : nrDist(s.dist) + ' ' + fmt(TXT.nr.walk, { n: nrWalk(s.dist) });
+  }
   function nrCardBody(it, ph) {
     if (it.s.kind) return wtCardBody(it, ph);
     var s = it.s, g = (nr && nr.ks.length && nrKof(s, nr.ks)) || s.g;
     return expPhoto(it, (g ? '<b class="wt-k">' + esc(g) + '</b>' : '') + (ph ? wtCardPh(it) : '')) + '<div class="exp-txt wt-x"><div class="exp-menu">' + esc(it.menu) + '</div>' +
-      wtRows(s, typeof s.dist === 'number' ? nrDist(s.dist) + ' ' + fmt(TXT.nr.walk, { n: nrWalk(s.dist) }) : '', nrOpenTxt(s)) + '</div>';
+      wtRows(s, nrFrom(s), nrOpenTxt(s)) + '</div>';
   }
   function nrMap(it, cls) {
     var u = it && safeUrl(it.s.map);
@@ -8784,7 +8852,7 @@
       var ch = d.cup.champ;
       phAsk();
       if (two && !ch) h = twoNote();
-      h += cupHtml(d, { attr: 'data-nr', pick: 'data-nrc', body: phBody, ask: !!askBtn, exit: two ? TXT.two.re : E.cupExit, near: false, say: two ? '' : ch && W ? wtSay(ch.s.kind) : '', info: ch ? (typeof ch.s.dist !== 'number' ? '' : (W ? wtDist(ch.s) : nrDist(ch.s.dist) + ' ' + fmt(T.walk, { n: nrWalk(ch.s.dist) })) + '・') + wtInfo(ch.s) : '', out: ch ? wtOutHtml(ch) : '', under: wtPhotoHtml, photo: phWonPic, cap: phWonRow });
+      h += cupHtml(d, { attr: 'data-nr', pick: 'data-nrc', body: phBody, ask: !!askBtn, exit: two ? TXT.two.re : E.cupExit, near: false, say: two ? '' : ch && W ? wtSay(ch.s.kind) : '', info: ch ? (typeof ch.s.dist !== 'number' ? '' : (W ? wtDist(ch.s) : nrFrom(ch.s)) + '・') + wtInfo(ch.s) : '', out: ch ? wtOutHtml(ch) : '', under: wtPhotoHtml, photo: phWonPic, cap: phWonRow });
     }
     return h;
   }
@@ -8794,7 +8862,7 @@
     nrDirty = false;
     var T = TXT.nr;
     $('nrIn').innerHTML = '<div class="nr-head"><button type="button" class="ichip" data-nr="close">' + chipIc('back') + esc(T.back) + '</button>' +
-      '<div class="nr-title">' + esc(nr.want ? nr.want.kinds.join('・') : nr.any ? T.titleAny : fmt(T.title, { menu: nr.menu })) + '</div><button type="button" class="ichip home" data-nr="home">' + esc(T.home) + '</button></div>' +
+      '<div class="nr-title">' + esc(nr.want ? nr.want.kinds.join('・') : nr.any ? (nr.areaId && nr.areaNm && nr.stage !== 'areas' ? fmt(T.titleArea, { a: nr.areaNm }) : T.titleAny) : fmt(T.title, { menu: nr.menu })) + '</div><button type="button" class="ichip home" data-nr="home">' + esc(T.home) + '</button></div>' +
       '<div class="nr-body" id="nrBody"><div class="exp-wrap nr-wrap">' + nrBodyHtml() + '</div></div>';
     nrFit();
     var c = !nr.ask && nr.d && nr.d.phase === 'cup' && nr.d.cup;
@@ -8826,7 +8894,7 @@
     var k = b.getAttribute('data-nr'), d = nr.d;
     if (k === 'close') { if (nr.kp || nr.ask) { nr.kp = nr.ask = null; nrRender(); return; } return nrClose(false); }
     if (k === 'home') return nrClose(true);
-    if (k === 'area') { nr.pos = null; nr.areaId = b.getAttribute('data-id'); nr.msg = ''; if (nr.want) { wtPlaceSet(nr.areaId, b.textContent); wtAct(); } return nrSearch(); }
+    if (k === 'area') { nr.pos = null; nr.areaId = b.getAttribute('data-id'); nr.areaNm = b.textContent; nr.msg = ''; if (nr.want) { wtPlaceSet(nr.areaId, b.textContent); wtAct(); } return nrSearch(); }
     if (k === 'here') { nr.areaId = ''; nr.msg = ''; wtPlaceSet('', ''); wtAct(); nr.stage = 'locating'; nrRender(); return nrLocate(); }
     if (k === 'later') { if (nr.want && nr.stage === 'empty') wtLate(); return; }
     if (k === 'few' || k === 'more') { if (d && !nrAnim) { wtMore(k === 'more'); nrRender(); nrTop(); } return; }
@@ -11053,7 +11121,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.29-d';
+  var APP_VERSION = '2026.12.30-a';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
