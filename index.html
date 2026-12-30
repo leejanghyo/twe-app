@@ -1501,6 +1501,10 @@
     .mcard.one-c { max-width: none; margin: 4px 0 8px; }
     .mcard.one-c:not(.yes) .mc-l { font-size: 16px; font-weight: 800; color: var(--ink); }
     .mcard.one-c:not(.yes) .mc-m { font-size: 14px; font-weight: 700; }
+    .one-x { align-self: flex-start; flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -6px -6px 0 -10px; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
+    .mcard.one-c.ask { flex-wrap: wrap; gap: 6px 8px; padding: 8px 10px 10px; }
+    .mcard.one-c.ask .mc-l { flex: 0 0 100%; line-height: 1.3; text-align: center; }
+    .mcard.one-c.ask .ichip { flex: 1 1 0; }
     .mcard.one-c .ichip.acc { background: var(--accent); border-color: var(--accent); color: #fff; }
     .mcard.one-c.yes { border-color: var(--accent); background: var(--accent-soft); }
     .mcard.one-c.yes .mc-i { background: var(--accent); color: #fff; }
@@ -2115,14 +2119,14 @@
   // ===== GAS 데이터 API 호출 (google.script.run 과 같은 모양) =====
   // 실험 카드 저장본(@exp expSave*): 기록·설정을 바꾸는 요청을 보내는 순간 버린다. 그 전에 출발한 getBootstrap 답은 저장하지 않는다(expGen 비교)
   var expGen = 0, expBootGen = -1, expLocalGen = 0, EXP_SAVE_KEY = 'ttwhat.expSave', RC_SAVE_KEY = 'ttwhat.rcSave';   // rcSave = 기록 카드 저장본(@rc rcSave*), expSave와 함께 버림
-  var EXP_SAVE_KEEP = ['expLog', 'expOpen', 'previewInvite', 'invitePeek','saveNotifySettings', 'markFirst', 'submitFeedback', 'toggleConsider', 'wantShops', 'wantPack', 'wantLog', 'nearSearch', 'nearMore', 'nearAreas', 'markBadgesSeen', 'oneSend', 'oneMine'];   // 카드 더미(대상 끼니·목록)를 안 바꾸는 요청
+  var EXP_SAVE_KEEP = ['expLog', 'expOpen', 'previewInvite', 'invitePeek','saveNotifySettings', 'markFirst', 'submitFeedback', 'toggleConsider', 'wantShops', 'wantPack', 'wantLog', 'nearSearch', 'nearMore', 'nearAreas', 'markBadgesSeen', 'oneSend', 'oneMine', 'oneCancel'];   // 카드 더미(대상 끼니·목록)를 안 바꾸는 요청
   function expReadOnlyApi(name) { return /^get/.test(name) || EXP_SAVE_KEEP.indexOf(name) >= 0; }
   var apiKeep = false;   // 앱을 숨기거나 닫는 순간 보내는 요청(지우기 5초 기다림 중)은 페이지가 사라져도 끝까지 가게
   var delGone = {};      // 지우기 5초 기다림·보내는 중인 것(常備 id · 紀錄 'r:'열쇠): 그 사이 서버 목록을 다시 받아도 화면에 안 되살림
   // @apito-begin 화면 잠금 뒤에 있는 요청만 시간 제한(아이폰은 앱을 내렸다 올리면 답이 영영 안 올 때가 있음). 넘으면 TIMEOUT 실패, 늦은 답은 버림.
   // 기록은 rid(서버 잠금 안 6시간 캐시·시트 지문)로 한 번만 쓰인다. expLog의 cid 거르기는 잠금 밖이라, 첫 요청이 서버에서 아직 도는 중에 다시 보낸 것이 겹치면
   // 實驗紀錄 看過·對決 행이 두 번 들어갈 수 있다(식사 紀錄은 아님). expUndo는 rid가 없어 넣지 않는다. 쓰기 요청을 여기 더할 땐 서버 중복 막기부터 확인.
-  var API_TO = { getBootstrap: 20000, expAccept: 30000, duoPick: 30000, crowdPick: 30000, backfillRecord: 30000, backfillFix: 30000, expLog: 30000, ttSave: 25000, claimAccount: 30000, setUserNickname: 30000, mealUndo: 30000, nearPick: 30000, oneSend: 25000, oneMine: 20000 };
+  var API_TO = { getBootstrap: 20000, expAccept: 30000, duoPick: 30000, crowdPick: 30000, backfillRecord: 30000, backfillFix: 30000, expLog: 30000, ttSave: 25000, claimAccount: 30000, setUserNickname: 30000, mealUndo: 30000, nearPick: 30000, oneSend: 25000, oneMine: 20000, oneCancel: 20000 };
   var api = (function () {
     function make(onOk, onFail) {
       return new Proxy({}, {
@@ -2445,7 +2449,16 @@
       "hadT": "對方選了 {n}",
       "hadP": "上一個連結已經有答案了",
       "hadGo": "回首頁看",
-      "hadNew": "不用了，傳新的"
+      "hadNew": "不用了，傳新的",
+      "offAria": "取消這個連結",
+      "offQ": "取消這個連結？對方就不能選了",
+      "off": "取消連結",
+      "keep": "先不要",
+      "offing": "取消中…",
+      "offDone": "連結取消了",
+      "offLate": "對方剛選好了",
+      "offNew": "那個連結已經失效了，現在是新的連結",
+      "offBad": "沒取消成功，再按一次"
     },
     "gacha": {
       "title": "不知道吃什麼？|糰糰扭給你",
@@ -5832,8 +5845,8 @@
   // @one-begin LINE 「幫我選一家」 링크(PRD D47). 앱은 보내지 않는다: 링크를 만들고 폰의 공유 창을 열 뿐이다
   // nr.ask = 고르는 판 {L: 고를 수 있는 가게, on: 켠 가게 번호, busy, v: 만든 링크, had: 앞 링크에 와 있던 답}
   var ONE_LINK = 'https://leejanghyo.github.io/twe-app/pick.html?c=', ONE_KEY = 'ttwhat.one', ONE_MIN = 2, ONE_MAX = 4, ONE_POLL_MS = 30000, ONE_POLL_MAX = 60;
-  var one = { tk: '', v: null, sid: '', at: 0, n: 0 };   // v = 서버 oneMine의 답. sid = 링크를 만든 찾기(링크가 지워진 뒤 닿은 기록이 쓴다). n = 다시 보인 뒤 물어본 횟수
-  var oneGen = 0, oneBootGen = 0;   // 이 기기에서 링크를 만들거나 답을 기록하면 oneGen이 오른다. 그 전에 떠난 서버 답은 옛 상태라 버린다
+  var one = { tk: '', v: null, sid: '', at: 0, n: 0 };   // v = 서버 oneMine의 답. sid = 링크를 만든 찾기(링크가 지워진 뒤 닿은 기록이 쓴다). n = 다시 보인 뒤 물어본 횟수. q = 카드 안의 취소 물음 {code, busy}
+  var oneGen = 0, oneBootGen = 0;   // 이 기기에서 링크를 만들거나 취소하거나 답을 기록하면 oneGen이 오른다. 그 전에 떠난 서버 답은 옛 상태라 버린다
   /** 저장본부터 그려 서버 답이 온 뒤 첫 화면이 밀리지 않게 */
   function oneNow() {
     if (one.tk !== token) {
@@ -5851,19 +5864,61 @@
   }
   function oneHm(ms) { var m = twNow(ms - (state.skew || 0)).min; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
   function oneDraw() {
-    var box = $('oneBox'), T = TXT.one, v = isClinic() ? null : oneNow(), a = v && v.ans, h = '';
-    if (v && !v.done) h = '<div class="mcard one-c' + (a ? ' exp-dec wt-done yes' : '') + '" role="status"><span class="mc-i">' + chipIc(a ? 'ok' : 'clock') + '</span><span class="mc-t"><span class="mc-l">' + esc(a ? T.got : T.wait) + '</span><span class="mc-m">' + esc(a ? a.name : fmt(T.waitP, { n: v.n, t: hhNext(oneHm(v.end)) })) + '</span></span>' +
-      (a ? (safeUrl(a.map) ? '<a class="ichip" href="' + esc(safeUrl(a.map)) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(TXT.nr.map) + '</a>' : '') + '<button type="button" class="ichip acc" data-one="go">' + esc(TXT.exp.go) + '</button>' : '<button type="button" class="ichip" data-one="share">' + chipIc('share') + esc(T.again) + '</button>') + '</div>';
+    var box = $('oneBox'), T = TXT.one, v = isClinic() ? null : oneNow(), a = v && v.ans, h = '', q = v && !v.done && !a && one.q && one.q.code === v.code ? one.q : null;
+    if (q) h = '<div class="mcard one-c ask" role="group" aria-label="' + esc(T.offQ) + '"><span class="mc-l">' + esc(T.offQ) + '</span><button type="button" class="ichip acc" data-one="off"' + (q.busy ? ' disabled' : '') + '>' + esc(q.busy ? T.offing : T.off) + '</button><button type="button" class="ichip" data-one="keep"' + (q.busy ? ' disabled' : '') + '>' + esc(T.keep) + '</button></div>';
+    else if (v && !v.done) h = '<div class="mcard one-c' + (a ? ' exp-dec wt-done yes' : '') + '" role="status">' + (a ? '<span class="mc-i">' + chipIc('ok') + '</span>' : '') + '<span class="mc-t"><span class="mc-l">' + esc(a ? T.got : T.wait) + '</span><span class="mc-m">' + esc(a ? a.name : fmt(T.waitP, { n: v.n, t: hhNext(oneHm(v.end)) })) + '</span></span>' +
+      (a ? (safeUrl(a.map) ? '<a class="ichip" href="' + esc(safeUrl(a.map)) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(TXT.nr.map) + '</a>' : '') + '<button type="button" class="ichip acc" data-one="go">' + esc(TXT.exp.go) + '</button>' : '<button type="button" class="ichip" data-one="share">' + chipIc('share') + esc(T.again) + '</button><button type="button" class="one-x" data-one="ask" aria-label="' + esc(T.offAria) + '">' + chipIc('x') + '</button>') + '</div>';
     if (box._h === h) return;
-    box._h = h; box.innerHTML = h;
+    if (q || box._w) oneHold();
+    box._w = !!v && !v.done && !a; box._h = h; box.innerHTML = h;
     if (pickOn()) wtFit(); else homeRefit();
+  }
+  // 기다림 카드가 물음·답·없음으로 바뀌면 단추 자리가 바뀐다. ✕를 누르려던 손가락이 새 자리의 단추(取消連結·再傳一次·막 온 답의 就這個, 카드가 사라진 뒤에는 아래 줄)를 누르지 않게 누른 때로 막는다
+  var oneOn = { t: -Infinity };   // 0이면 앱을 연 뒤 첫 0.6초의 누름이 버려진다
+  function oneHold() {
+    var on = oneOn = { t: Infinity };
+    afterDraw(function () { on.t = performance.now(); });
+    rcLockDraw(RC_IN_MS);
+  }
+  ['oneBox', 'modeBox', 'kindBox', 'resvBox', 'main'].forEach(function (id) {
+    $(id).addEventListener('click', function (ev) {
+      var up = pressAt(ev), at = againDown && up - againDown < 2000 ? againDown : up;
+      againDown = 0;
+      if (at >= oneOn.t + AGAIN_LOCK) return;
+      oneOn.t = Math.max(oneOn.t, at + AGAIN_MORE - AGAIN_LOCK);
+      ev.stopPropagation(); ev.preventDefault();
+    }, true);
+  });
+  /** 취소: 서버가 정말 지운 뒤에만 카드를 없앤다. 그사이 답이 왔으면 서버가 지우지 않고 그 답을 준다 */
+  function oneOff() {
+    var me = one, q = one.q, g = oneGen;
+    if (!q || q.busy) return;
+    q.busy = true; oneDraw();
+    function stale() { return one !== me || token !== me.tk || g !== oneGen; }   // 기다리는 사이 새 링크를 만들었거나 답을 기록함
+    function end(v) {
+      me.q = null; oneGen++; onePut(v);
+      toast(!v ? TXT.one.offDone : v.code === q.code ? TXT.one.offLate : TXT.one.offNew);
+    }
+    function bad() { if (!q.busy && !stale() && oneNow()) toast(TXT.one.offBad, true); }
+    api.withSuccessHandler(function (r) {
+      q.busy = false;
+      if (stale()) oneDraw(); else end(r.one);
+    }).withFailureHandler(function () {
+      q.busy = false; oneDraw();
+      if (stale()) return;
+      // 서버는 지웠는데 답만 끊겼을 수 있다: 죽은 링크를 다시 보내지 않게 지금 상태를 바로 물어보고 말한다
+      api.withSuccessHandler(function (v) {
+        if (q.busy || stale()) return;
+        if (v && v.code === q.code && !v.ans) bad(); else end(v);
+      }).withFailureHandler(bad).oneMine(token);
+    }).oneCancel(token, q.code);
   }
   /** 답이 왔는지 묻는다. 새 답을 기다리는 링크가 있을 때만 */
   function oneAsk() {
     var v = oneNow(), g = oneGen;
     if (!v || v.ans || document.hidden || tab !== 'home' || Date.now() - one.at < 5000) return;
     one.at = Date.now();
-    api.withSuccessHandler(function (r) { if (g === oneGen && oneNow() && one.v.code === v.code) onePut(r); }).withFailureHandler(function () {}).oneMine(token);
+    api.withSuccessHandler(function (r) { if (g !== oneGen || !oneNow() || one.v.code !== v.code) return; if (!r) oneGen++; onePut(r); }).withFailureHandler(function () {}).oneMine(token);
   }
   setInterval(function () { oneDraw(); if (one.n < ONE_POLL_MAX && !document.hidden) { one.n++; oneAsk(); } }, ONE_POLL_MS);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { one.n = 0; oneAsk(); } });
@@ -5888,9 +5943,12 @@
     nrSend({ menu: it.menu, map: ps.map, ps: ps, p: { one: true, sid: one.sid, id: a.id, kind: a.kind, menu: it.menu } }, goal, ag, true);
   }
   $('oneBox').addEventListener('click', function (ev) {
-    var b = ev.target.closest('[data-one]'), v = oneNow();
+    var b = ev.target.closest('[data-one]'), v = oneNow(), k = b && b.getAttribute('data-one');
     if (!b || !v) return;
-    if (b.getAttribute('data-one') === 'go') oneGo(); else oneShare(v);
+    if (k === 'go') oneGo();
+    else if (k === 'share') oneShare(v);
+    else if (k === 'off') oneOff();
+    else { one.q = k === 'ask' ? { code: v.code, busy: false } : null; oneDraw(); }
   });
 
   function oneCan() { var d = nr && nr.d; return d && !twoOn() ? d.liked.filter(function (it) { return /^[\w-]{1,200}$/.test(it.s.id || ''); }) : []; }
@@ -11121,7 +11179,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.30-a';
+  var APP_VERSION = '2026.12.30-b';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
