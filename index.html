@@ -712,7 +712,8 @@
     .rf-l { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
     .fixed-box textarea#rfDish { display: block; width: 100%; height: 62px; margin-top: 6px; padding: 8px 11px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.4; resize: none; }
     .fixed-box textarea#rfDish:focus { outline: none; border-color: var(--accent); }
-    .rf-h { margin-top: 4px; font-size: 12px; line-height: 1.4; color: var(--muted); text-align: left; }
+    .rf-h { margin-top: 4px; font-size: 12px; line-height: 1.4; color: var(--muted); text-align: left; overflow-wrap: anywhere; }
+    .rf-h.bad { color: var(--ink); font-weight: 700; }
     .rf-modal .rf-l + input { margin-top: 6px; }
     @media (max-height: 620px) {
       .rf-modal { padding: 8px 16px; }
@@ -2137,9 +2138,9 @@
         <input id="rfMenu" maxlength="80" autocomplete="off">
         <div class="rf-k" id="rfSubs" role="group"></div>
         <div id="rfMore">
-          <div class="rf-l"><label for="rfDish" id="rfDishL"></label><button type="button" class="rf-c" id="rfOwn" aria-pressed="false"></button></div>
+          <div class="rf-l"><label for="rfDish" id="rfDishL"></label></div>
           <textarea id="rfDish" maxlength="200" autocomplete="off"></textarea>
-          <div class="rf-h" id="rfDishH"></div>
+          <div class="rf-h" id="rfDishH" role="status"></div>
           <div class="rf-l"><label for="rfNote" id="rfNoteL"></label></div>
           <input id="rfNote" maxlength="100" autocomplete="off">
         </div>
@@ -3082,8 +3083,10 @@
       "dish": "吃了什麼菜（可不填）",
       "dishPh": "例如：椒麻雞、牛肉炒芥藍",
       "dishHint": "點了幾道菜就寫這裡，用「、」分開。下次會變成你的按鈕，不記名整理後，也可能給大家選",
-      "own": "家裡自備",
-      "note": "備註（可不填）· 只有自己看得到",
+      "dishNo": "{x}會記下來，但不會變成按鈕",
+      "dishWhy": "（要6個字以內的中文、英文或數字）",
+      "dishLong": "{x}太長，只會記前20個字，也不會變成按鈕",
+      "dishOver": "一餐最多記8道菜，{x}不會記下來",      "note": "備註（可不填）· 只有自己看得到",
       "bfTitle": "補記",
       "editTitle": "改菜單",
       "bfDone": "補記好了，糰糰記下來了",
@@ -10925,10 +10928,10 @@
     setTimeout(function () { $('rfMenu').focus(); }, 0);
   }
   function rfClose() { $('rfModal').style.display = 'none'; if (document.activeElement && $('rfModal').contains(document.activeElement)) document.activeElement.blur(); }
-  // rf.kind = 누른 종류(自備 = 家裡帶的), rf.plus = 菜單이 세부 버튼·＋로 정한 이름, rf.neu = ＋로 새 이름을 쓰는 중
+  // rf.kind = 누른 종류, rf.plus = 菜單이 세부 버튼·＋로 정한 이름, rf.neu = ＋로 새 이름을 쓰는 중
   var RF_OWN = '家裡帶的';
-  $('rfDishL').textContent = TXT.rcd.dish; $('rfDish').placeholder = TXT.rcd.dishPh; $('rfDishH').textContent = TXT.rcd.dishHint;
-  $('rfNoteL').textContent = TXT.rcd.note; $('rfOwn').textContent = TXT.rcd.own; $('rfKinds').setAttribute('aria-label', TXT.rcd.kinds);
+  $('rfDishL').textContent = TXT.rcd.dish; $('rfDish').placeholder = TXT.rcd.dishPh;
+  $('rfNoteL').textContent = TXT.rcd.note;$('rfKinds').setAttribute('aria-label', TXT.rcd.kinds);
   /** 종류와 세부 버튼: 마지막 서버 답의 것(기록 카드와 같은 값) */
   function rfKit() {
     var s = rcSaveRead(), n = s && s.h === hash_(token) && s.next && s.next.tiles ? s.next : rc.pm || {}, kinds = rcTiles(n).map(function (t) { return t.menu; }), subs = {};
@@ -10940,12 +10943,21 @@
   function rfDraw() {
     var m = $('rfMenu').value.trim(), on = function (x) { return ' aria-pressed="' + (x ? 'true' : 'false') + '"'; }, L = rf.mode !== 'name' && rf.kind && !rcSnack(rf.kind);
     Array.prototype.forEach.call($('rfKinds').children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-rfk') === rf.kind ? 'true' : 'false'); });
-    $('rfOwn').setAttribute('aria-pressed', rf.kind === RF_OWN ? 'true' : 'false'); $('rfOwn').style.display = rf.kit.kinds.indexOf(RF_OWN) >= 0 ? '' : 'none';
     $('rfSubs').style.display = L ? '' : 'none';
     $('rfSubs').innerHTML = !L ? '' : rf.kit.subs[rf.kind].map(function (x) { return '<button type="button" class="rf-c" data-rfs="' + esc(x) + '"' + on(rf.plus && !rf.neu && x === m) + '>' + esc(x) + '</button>'; }).join('') +
       '<button type="button" class="rf-c new" data-rfs=""' + on(rf.neu) + '>' + esc(TXT.rc.plus) + '</button>';
     $('rfMenu').placeholder = rf.neu ? fmt(TXT.rc.plusPh, { x: rcPlusEx(rf.kind) }) : TXT.rcd.menuPh;
     $('rfErr').textContent = rf.neu ? TXT.rc.plusHint : '';
+    rfDishSay();
+  }
+  /** 요리 칸 아래 안내: 버튼이 될 수 없는 이름이 있으면 그 이름을 말한다(나누기는 서버 dishSplit_, 글자는 kindNameOk_와 같음) */
+  function rfDishSay() {
+    var T = TXT.rcd, all = $('rfDish').value.split(/[、,，;；\r\n]/).map(function (x) { return x.replace(/[\u0000-\u001f\u007f：:]/g, ' ').replace(/\s+/g, ' ').trim(); })
+      .filter(function (x, i, L) { return x && L.indexOf(x) === i; }), long = all.filter(function (x) { return Array.from(x).length > 20; }), bad = all.filter(function (x) { return !dishName(x); }), L = all.length > 8 ? all.slice(8) : long.length ? long : bad;
+    var x = L.slice(0, 2).map(function (s) { var a = Array.from(s); return a.length > 8 ? a.slice(0, 7).join('') + '…' : s; }).join('」「') + (L.length > 2 ? '」等' + L.length + '個' : '」');
+    var s = !L.length ? T.dishHint : (all.length > 8 ? T.dishOver : long.length ? T.dishLong : bad.every(function (x) { return /^[\u4e00-\u9fffA-Za-z0-9]{1,6}$/.test(x); }) ? T.dishNo : T.dishNo + T.dishWhy).replace('{x}', function () { return '「' + x; });
+    if ($('rfDishH').textContent !== s) $('rfDishH').textContent = s;
+    $('rfDishH').classList.toggle('bad', !!L.length);
   }
   /** 고른 종류가 줄 밖에 있으면 가운데로 */
   function rfKindSee() {
@@ -10956,7 +10968,7 @@
   function rfKind(k) {
     var i = $('rfMenu'), m = i.value.trim(), off = rf.kind === k;
     rf.kind = off ? '' : k; rf.plus = rf.neu = false;
-    if (!off && k === RF_OWN && m && rf.kit.kinds.indexOf(m) < 0 && !$('rfDish').value.trim()) { $('rfDish').value = m; i.value = k; }   // 牛肉麵 + 自備 = 집에서 싸 온 牛肉麵
+    if (!off && k === RF_OWN && m && rf.kit.kinds.indexOf(m) < 0 && !$('rfDish').value.trim()) { $('rfDish').value = m; i.value = k; }   // 牛肉麵 + 家裡帶的 = 집에서 싸 온 牛肉麵
     else if (rfPlain(m)) i.value = rf.kind;
     rfDraw(); if (rf.kind) rfKindSee();
   }
@@ -10968,7 +10980,8 @@
   }
   $('rfKinds').addEventListener('click', function (e) { var b = e.target.closest('[data-rfk]'); if (b) rfKind(b.getAttribute('data-rfk')); });
   $('rfSubs').addEventListener('click', function (e) { var b = e.target.closest('[data-rfs]'); if (b) rfSub(b.getAttribute('data-rfs')); });
-  $('rfOwn').addEventListener('click', function () { rfKind(RF_OWN); });
+  $('rfDish').addEventListener('input', function (e) { if (!e.isComposing) rfDishSay(); });   // 注音을 치는 중의 글자(ㄋㄧㄡ)는 아직 이름이 아니다
+  $('rfDish').addEventListener('compositionend', rfDishSay);
   $('rfMenu').addEventListener('input', function () { if (rf.plus && !rf.neu) { rf.plus = false; rfDraw(); } });
   /** 글쓰기 판이 뜨면 창을 남은 화면에 맞춘다: iOS는 판이 떠도 화면 높이가 그대로라 아래의 儲存이 가려진다 */
   function rfVV() {
@@ -10990,7 +11003,7 @@
     if (!menu) { $('rfErr').textContent = TXT.rcd.needMenu; return; }
     if (rf.mode === 'name') { rfClose(); rcRename(rf.item, menu); return; }
     if (rf.neu) { menu = menu.replace(/\s+/g, ''); if (!dishName(menu)) { $('rfErr').textContent = TXT.rc.plusBad; return; } }
-    var dish = $('rfDish').value.trim(), ex = { dish: dish, own: rf.kind === RF_OWN, kind: rf.kind, plus: rf.plus };
+    var dish = $('rfDish').value.trim(), ex = { dish: dish, kind: rf.kind, plus: rf.plus };
     if (rf.mode === 'pm' && rc.pm && rc.pm.date === $('rfDate').value && rc.pm.slot === $('rfSlot').value && rcHas(menu)) { $('rfErr').textContent = fmt(TXT.rc.plusHad, { menu: menu }); return; }
     rf.busy = true; $('rfSave').disabled = true;
     var fail = function (e) { rf.busy = false; $('rfSave').disabled = false; $('rfErr').textContent = (e && e.message) || TXT.rcd.fail; };
@@ -11344,7 +11357,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.31-a';
+  var APP_VERSION = '2026.12.31-b';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
