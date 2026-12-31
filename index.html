@@ -1788,7 +1788,7 @@
     <div class="scroller" id="scroller">
     <div class="promo home-only" id="promo" style="display:none">
       <span class="promo-text" id="promoText"></span>
-      <button class="p-add" id="promoAdd">加入常備菜單</button>
+      <button class="p-add" id="promoAdd">加入常吃菜單</button>
       <button class="p-later" id="promoLater">之後再說</button>
     </div>
     <div class="nick-banner home-only" id="nickBanner" style="display:none">
@@ -1817,7 +1817,7 @@
 
     <div class="pg" id="pgPocket">
       <div class="pg-head"><button class="pg-back txt" type="button" data-back="dex">‹ 我的糰糰</button><button class="pg-back txt home" type="button" data-back="home">首頁</button></div>
-      <h2 class="fx-head">我的口袋</h2>
+      <h2 class="fx-head">口袋名單</h2>
       <div id="pocketList"></div>
     </div>
 
@@ -1849,7 +1849,7 @@
 
   <div class="gacha" id="gacha">
     <div class="g-mascot" id="gMascot"></div>
-    <div class="capsule" id="capsule"><button class="heart" id="gHeart" type="button" aria-label="加入口袋" aria-pressed="false"></button><div class="g-name" id="gName"></div><div class="g-type" id="gType"></div><div class="g-meta" id="gMeta"></div></div>
+    <div class="capsule" id="capsule"><button class="heart" id="gHeart" type="button" aria-label="加入口袋名單" aria-pressed="false"></button><div class="g-name" id="gName"></div><div class="g-type" id="gType"></div><div class="g-meta" id="gMeta"></div></div>
     <div class="g-actions" id="gActions" style="visibility:hidden">
       <button class="btn btn-confirm" id="gPick">就吃這個</button>
       <button class="btn" id="gResv" type="button" aria-pressed="false">＋考慮</button>
@@ -2027,7 +2027,7 @@
 
   <div class="who-modal" id="fixedModal">
     <div class="who-box nick-box fixed-box">
-      <h2 id="fxTitle">新增常備菜單</h2>
+      <h2 id="fxTitle">新增常吃菜單</h2>
       <input id="fxName" maxlength="40" placeholder="名稱，例如：牛肉麵" autocomplete="off">
       <select id="fxCategory"></select>
       <select id="fxSlot">
@@ -2052,7 +2052,7 @@
         <button class="btn n-cancel" id="fxCancel">取消</button>
         <button class="btn n-save" id="fxSave">新增</button>
       </div>
-      <button class="btn fx-delete" id="fxDelete" style="display:none">刪除這項常備菜單</button>
+      <button class="btn fx-delete" id="fxDelete" style="display:none">刪除這項常吃菜單</button>
     </div>
   </div>
 
@@ -2335,17 +2335,17 @@
       "糰糰覺得%s可以先放一邊"
     ],
     "home": {
-      "listTitle": "我的常備菜單",
+      "listTitle": "我的常吃菜單",
       "stale": "更新中…",
       "staleFail": "連不上，先顯示上次的",
       "staleRetry": "再試一次",
-      "staleTap": "常備還在更新，等一下再點",
+      "staleTap": "常吃菜單還在更新，等一下再點",
       "skWait": "載入中",
       "skSlow": "伺服器有點慢，再等一下",
       "skStuck": "還沒連上",
       "skRetry": "再試一次",
-      "noFixed": "這餐沒有常備菜單，糰糰也沒轍",
-      "firstEmpty": "還沒有常備菜單？先加一個常吃的吧",
+      "noFixed": "這餐沒有常吃菜單，糰糰也沒轍",
+      "firstEmpty": "還沒有常吃菜單？先加一個吧",
       "firstAdd": "新增",
       "firstRec": "或先去推薦看看"
     },
@@ -2470,15 +2470,15 @@
       "line": "傳到 LINE",
       "lineText": "去這間好嗎？\n{name}\n{info}\n{url}",
       "lineDone": "就去這間！\n{name}\n{info}\n{url}",
-      "deckAria": "第 {i} 張，共 {n} 張。往右滑先留著，往左滑略過，往上推到底就決定"
+      "deckAria": "第 {i} 張，共 {n} 張。往右滑加入候選，往左滑略過，往上推到底就決定"
     },
     "one": {
       "btn": "傳給對方選",
       "t": "傳給對方選",
       "max": "選 2～4 家",
       "need": "至少選 2 家",
-      "hint": "再留 1 家，就能傳給對方選",
-      "hint0": "留 2 家以上，就能傳給對方選",
+      "hint": "再選 1 家，就能傳給對方選",
+      "hint0": "選 2 家以上，就能傳給對方選",
       "make": "用這 {n} 家做連結",
       "making": "製作中…",
       "priv": "對方只會看到這幾家店，不會看到你的名字和位置",
@@ -2519,7 +2519,7 @@
       "already": "早就記好了啦",
       "sent": "糰糰收到了！",
       "sendFail": "沒送出去，糰糰再等你一次",
-      "promoAdded": "加進常備菜單了，糰糰記住",
+      "promoAdded": "加入常吃菜單了，糰糰記住",
       "addFail": "加不進去，再試一次",
       "fxEdited": "改好了，糰糰記住了",
       "fxAdded": "新增好了，糰糰記上了",
@@ -2663,29 +2663,29 @@
       "go": "就這個",
       "goEat": "就吃這個",
       "goEatOnly": "就吃這個，不找店",
-      "like": "先留著",
+      "like": "加入候選",
       "pass": "略過",
       "undo": "上一張",
       "prog": "♡ {k}　{i}／{n}",
       "upHint": "放開就決定",
-      "deckAria": "{label}，第 {i} 張，共 {n} 張。往右滑先留著，往左滑略過，往上推到底就決定",
-      "src": { "最近常吃": "最近常吃・這一餐吃過 {n} 次", "週菜單": "這週的菜單", "常備": "常備菜單・這週還沒吃", "推薦": "糰糰推薦", "入門": "糰糰入門卡・先挑挑看", "卡包": "主題卡包" },
+      "deckAria": "{label}，第 {i} 張，共 {n} 張。往右滑加入候選，往左滑略過，往上推到底就決定",
+      "src": { "最近常吃": "最近常吃・這一餐吃過 {n} 次", "週菜單": "這週的菜單", "常備": "常吃菜單・這週還沒吃", "推薦": "糰糰推薦", "入門": "糰糰入門卡・先挑挑看", "卡包": "主題卡包" },
       "pkName": "{name} 卡包",
       "pkSub": "{n} 張主題卡・往右打開",
       "pkOpen": "打開",
       "pkAria": "{name} 卡包，{n} 張主題卡。往右滑打開，往左滑略過",
       "pkBack": "回主卡堆",
-      "seedAsk": "把 {menu} 放進常備？",
-      "seedAskSub": "點這裡放進去",
-      "seedDone": "放進常備了：{menu}",
-      "seedFail": "沒有放成功，再試一次",
-      "noneT": "這次一個都沒留？",
+      "seedAsk": "把 {menu} 加入常吃菜單？",
+      "seedAskSub": "點這裡加入",
+      "seedDone": "加入常吃菜單了：{menu}",
+      "seedFail": "加入失敗，再試一次",
+      "noneT": "這次一個都沒選？",
       "noneP": "沒關係，糰糰下一餐再來",
       "skip": "這餐不用",
       "again": "從頭再看",
       "oneT": "就這個？",
       "oneEatT": "就吃這個？",
-      "oneP": "只留了這一個",
+      "oneP": "只選了這一個",
       "game": "第{n}場／共{m}場",
       "bye": "{n} 個直接晉級",
       "cupT": "點比較想吃的",
@@ -2709,8 +2709,8 @@
       "more": "再來 8 張",
       "cup": "開始比",
       "cupNow": "♡{n} 開始比",
-      "pauseT": "♡ 留了 {n} 個",
-      "pauseP8": "開始比的話，比最近留著的 {n} 個",
+      "pauseT": "♡ 候選 {n} 個",
+      "pauseP8": "開始比的話，比最近加入的 {n} 個",
       "ubar": "{menu}",
       "undoBtn": "復原",
       "undone": "復原了，回到剛才的卡片",
@@ -2735,7 +2735,7 @@
       "tdSwap": "換一個（剩 {n} 次）",
       "tdNoSwap": "不能再換了",
       "tdBack": "我自己選",
-      "combo": "連續留著 ×{n}"
+      "combo": "連續加入 ×{n}"
     },
     "cel": {
       "t": "就這個！{menu}",
@@ -2786,7 +2786,7 @@
       "kOutP": "現在開著{f}",
       "kLoose": "取消篩選，看這 {m} 家",
       "kWant": "用「想吃什麼」找{k}",
-      "deckAria": "附近的店第 {i} 張，共 {n} 張。往右滑先留著，往左滑略過，往上推到底就決定",
+      "deckAria": "附近的店第 {i} 張，共 {n} 張。往右滑加入候選，往左滑略過，往上推到底就決定",
       "map": "地圖",
       "open": "營業中",
       "soon": "快打烊",
@@ -2810,19 +2810,19 @@
       "passP": "把手機交給第 2 位。選了什麼，等一下一起看",
       "passGo": "我是第 2 位，開始選",
       "enough": "選好 {n} 家了，不看了",
-      "both": "兩個人都留著的有 {n} 家，一起選",
-      "each": "沒有都留著的，拿各自留著的來比",
-      "one": "兩個人都留了這家！",
+      "both": "兩個人都選到的有 {n} 家，一起選",
+      "each": "沒有都選到的，拿各自的候選來比",
+      "one": "兩個人都選了這家！",
       "oneEach": "只選了這一家",
-      "none": "兩個人一家都沒留",
+      "none": "兩個人一家都沒選",
       "re": "重新選"
     },
     "duo": {
       "one": "一起用這支手機",
       "link": "各用各的手機",
-      "oneP": "輪流滑同一疊店家，兩個人都留著的再來比。對方不用註冊",
+      "oneP": "輪流滑同一疊店家，兩個人都選到的再來比。對方不用註冊",
       "ask": "傳幾家給對方選（LINE）",
-      "askP": "你先留 2～4 家，再傳連結給對方，對方點一家就好。不用註冊",
+      "askP": "你先選 2～4 家，再傳連結給對方，對方點一家就好。不用註冊",
       "slot1": "第 1 位想吃",
       "slot2": "第 2 位想吃",
       "slotNo": "選一種",
@@ -2842,7 +2842,7 @@
       "back": "返回",
       "home": "首頁",
       "setupT": "兩個人一起決定",
-      "setupP": "各自用手機滑同一疊卡片，兩個人都留著的再一起比",
+      "setupP": "各自用手機滑同一疊卡片，兩個人都選到的再一起比",
       "minsAria": "截止時間",
       "mins": "{n} 分鐘",
       "start": "開始",
@@ -2855,8 +2855,8 @@
       "again": "再開一場",
       "shopFor": "冠軍：{menu}",
       "shopsLbl": "附近的店",
-      "nocommon": "沒有兩個人都留著的，把各自留著的合在一起再滑一次",
-      "deckAria": "第 {i} 張，共 {n} 張。往右滑先留著，往左滑略過",
+      "nocommon": "沒有兩個人都選到的，把各自的候選合在一起再滑一次",
+      "deckAria": "第 {i} 張，共 {n} 張。往右滑加入候選，往左滑略過",
       "myDone": "你滑完了（♡ {n}）",
       "waitJoin": "等對方加入，時間到就用你的選擇",
       "waitSwipe": "等對方滑完…",
@@ -2878,9 +2878,9 @@
       "notIn": "這一輪開始時你還沒加入，先看對方比",
       "waitPick": "等對方選…",
       "pickP": "兩個人各選一個，選的一樣就晉級",
-      "champP": "兩個人都留著",
-      "gacha": "還是沒有都留著的，糰糰幫你們抽了一個",
-      "shopnone": "附近的店沒有都留著的，回到冠軍菜單",
+      "champP": "兩個人都選了",
+      "gacha": "還是沒有都選到的，糰糰幫你們抽了一個",
+      "shopnone": "附近的店沒有都選到的，回到冠軍菜單",
       "nearByA": "{a} 可以用自己的手機找附近的店",
       "nearSkip": "這是家裡的菜，不用找店",
       "doneT": "已記錄：{menu}",
@@ -2890,7 +2890,7 @@
       "already": "{by} 已經記錄了",
       "noneT": "這次沒有決定",
       "noneNobody": "時間到了，還沒有人滑卡片",
-      "noneNolike": "兩個人一個都沒留",
+      "noneNolike": "兩個人一個都沒選",
       "noneIdle": "冠軍出來 30 分鐘都沒人按下決定，這一場先結束了",
       "left": "剩 {t}",
       "partner": "對方",
@@ -2902,7 +2902,7 @@
       "copy": "複製連結",
       "copied": "連結複製好了",
       "shareText": "一起決定今天吃什麼！打開連結一起滑卡片 🍜",
-      "src": { "最近常吃": "最近常吃", "週菜單": "這週的菜單", "常備": "常備菜單", "推薦": "糰糰推薦" },
+      "src": { "最近常吃": "最近常吃", "週菜單": "這週的菜單", "常備": "常吃菜單", "推薦": "糰糰推薦" },
       "fail": "沒有成功，再試一次",
       "gst": {
         "btn": "不登入，用暱稱加入",
@@ -2951,12 +2951,12 @@
       "title": "一群人・{label}",
       "titleShop": "一群人・找店",
       "setupT": "一群人一起決定",
-      "setupP": "三到八個人各自用手機滑同一疊卡片，兩個人以上留著的再一起投票",
+      "setupP": "三到八個人各自用手機滑同一疊卡片，兩個人以上選到的再一起投票",
       "toGroups": "固定飯友（飯團）",
       "locP": "位置只在你的手機用這一次，其他人看不到",
       "count": "目前 {n} 人",
       "meTag": "（我）",
-      "nocommon": "沒有兩個人以上留著的，用 {who} 留著的清單大家再滑一次",
+      "nocommon": "沒有兩個人以上選到的，用 {who} 的候選名單，大家再滑一次",
       "waitMore": "等更多人加入（三人以上），時間到就用大家的選擇",
       "waitSwipe": "等其他人滑完…",
       "waitCalc": "大家都滑完了，糰糰算一下…",
@@ -2967,25 +2967,25 @@
       "waitPick": "等其他人選…",
       "pickP": "每個人選一個，票多的晉級（{s} 秒沒選算棄權）",
       "champP": "大家一起選出來的",
-      "gacha": "還是沒有共同留著的，糰糰幫大家抽了一個",
+      "gacha": "還是沒有共同選到的，糰糰幫大家抽了一個",
       "doneP": "大家各記了一筆",
       "doneBy": "{by} 按下決定了，大家各記了一筆",
-      "noneNolike": "大家一個都沒留",
+      "noneNolike": "大家一個都沒選",
       "shareT": "把連結傳給朋友",
       "shareP": "朋友打開連結，取個暱稱就能一起滑，不用註冊（最多 8 人）。連結要自己傳喔",
       "shareText": "一群人一起決定今天吃什麼！打開連結一起滑卡片 🍱",
       "st": { "in": "在這裡" }
     },
     "recDeck": {
-      "deckAria": "推薦第 {i} 張，共 {n} 張。往右滑先留著，往左滑略過，往上推到底就決定",
+      "deckAria": "推薦第 {i} 張，共 {n} 張。往右滑加入候選，往左滑略過，往上推到底就決定",
       "map": "地圖",
       "rsv": "考慮",
       "rsvOn": "考慮中",
       "fb": "意見回饋",
-      "cupNow": "留了 {n} 個・開始比",
+      "cupNow": "候選 {n} 個・開始比",
       "noneT": "這 {n} 間都略過了？",
       "noneP": "換一批看看，糰糰還有別的",
-      "pauseT": "留了 {n} 個",
+      "pauseT": "候選 {n} 個",
       "again": "再看略過的 {n} 間",
       "more": "換一批",
       "rest": "繼續看沒看過的"
@@ -3100,7 +3100,7 @@
       "needMenu": "請輸入吃了什麼",
       "fail": "沒有存到，再試一次"
     },
-    "me": { "fixed": "我的常備菜單", "pocket": "我的口袋" },
+    "me": { "fixed": "我的常吃菜單", "pocket": "口袋名單" },
     "pocket": {
       "top5": "我的 Top5",
       "times": "去過 {n} 次",
@@ -3111,16 +3111,16 @@
       "again": "又去了",
       "undo": "取消",
       "today": "今天已經記過了",
-      "added": "收進口袋了",
-      "removed": "從口袋拿出來了",
+      "added": "加入口袋名單了",
+      "removed": "從口袋名單移除了",
       "visited": "糰糰幫你記一次",
       "undone": "取消了，糰糰當沒發生",
       "undoLate": "來不及取消了",
-      "fail": "口袋沒更新到，再試一次",
+      "fail": "口袋名單沒更新到，再試一次",
       "loading": "糰糰翻口袋中…",
-      "loadFail": "口袋載入失敗",
-      "addAria": "加入口袋",
-      "removeAria": "移出口袋"
+      "loadFail": "口袋名單載入失敗",
+      "addAria": "加入口袋名單",
+      "removeAria": "從口袋名單移除"
     },
     "wel": {
       "name": "今天又吃什麼",
@@ -3140,14 +3140,14 @@
       "inv": {
         "who": "{by} 找你一起決定{label}",
         "wait": "有人找你一起決定吃什麼",
-        "duo": "兩個人各自滑卡片，都留著的就是答案。",
-        "crowd": "大家各自滑卡片，都留著的就是答案。",
+        "duo": "兩個人各自滑卡片，都選到的就是答案。",
+        "crowd": "大家各自滑卡片，都選到的就是答案。",
         "guest": "用暱稱加入（不用註冊）",
         "login": "我有帳號，登入後加入",
         "back": "剛才那一場還在"
       }
     },
-    "coach": "往左滑略過・往右滑先留著・往上推到底就決定"
+    "coach": "往左滑略過・往右滑加入候選・往上推到底就決定"
   };
 
   var LOADER_SVG = MASCOT.svg('base', { anim: true, cls: 'ld-svg' });   // 로딩 캐릭터(탭 전환 때 재사용)
@@ -3171,8 +3171,8 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  /** 화면 표시만: 시트 값 「固定」은 「常備」로 보여 준다(시트·서버 값은 그대로) */
-  function methodLabel(m) { return m === '固定' ? '常備' : m; }
+  /** 시트·서버 값은 「固定」·「常備」 그대로이고 화면에서만 「常吃」로 보인다 */
+  function methodLabel(m) { return m === '固定' ? '常吃' : m; }
   function safeUrl(u) { return /^https?:\/\//i.test(u || '') ? u : ''; }
   /** 地圖 링크는 모두 이 꼴(서버 mapLink_와 같음). 店ID가 있으면 그 집으로, 없으면 이름과 주소로. cid= 링크는 지도 앱에서 안 열리는 일이 있어, 이 폰에 남은 옛것도 그릴 때 바꾼다 */
   function mapUrl(u, name, id, addr) {
@@ -3627,7 +3627,7 @@
   /** 첫 화면이 숨어 있던 동안(안쪽 화면에서 끼니 바꿈 등) 잰 크기는 틀리므로 돌아오면 카드·冠軍 맞춤을 다시 */
   function homeRefit() { requestAnimationFrame(function () { expFit(); fxChampFit($('expBox')); fxChampFit($('recList')); }); }
   function homeCards() { return !!token && !isClinic() && (expShow(state.exp) || !!expOld || (fstOn() && !fst.boot)); }
-  /** 常備 목록(#main)은 한 벌: 我的常備菜單 화면이면 그 칸, 아니면 첫 화면. 첫 화면에서는 카드를 못 보이는 我的清單(카드 꺼진 계정·정한 끼니)과 진료실에서만 보인다 */
+  /** 常備 목록(#main)은 한 벌: 我的常吃菜單 화면이면 그 칸, 아니면 첫 화면. 첫 화면에서는 카드를 못 보이는 我的清單(카드 꺼진 계정·정한 끼니)과 진료실에서만 보인다 */
   function placeMain() {
     var m = $('main'), home = tab !== 'fixed', host = home ? $('pgHome') : $('fixedHost');
     if (m.parentNode !== host) { host.appendChild(m); }
@@ -3728,7 +3728,7 @@
     } else {
       html += '<h2 class="fx-head">' + esc(TXT.home.listTitle) + fxStalePill() + '</h2>';
       html += noneNow ? stateHtml('sulk', TXT.home.noFixed) : renderFixedGroups();
-      html += '<div class="add-fixed-wrap"><button class="add-fixed-fab" id="addFixedBtn" type="button" title="新增常備菜單" aria-label="新增常備菜單">+</button></div>';
+      html += '<div class="add-fixed-wrap"><button class="add-fixed-fab" id="addFixedBtn" type="button" title="新增常吃菜單" aria-label="新增常吃菜單">+</button></div>';
     }
     html += '</section>';
     $('main').innerHTML = html;
@@ -3762,7 +3762,7 @@
     $('addFixedBtn').addEventListener('click', function () { openFixedAdd(); });
   }
 
-  // ===== 吃貨等級(첫 화면 프로필 줄 + 等級 화면 + 勳章) · 口袋名單(♡·我的口袋) =====
+  // ===== 吃貨等級(첫 화면 프로필 줄 + 等級 화면 + 勳章) · 口袋名單(♡) =====
   // 糰糰 그림: 구간(1~10)별 mascot/lv{구간}.png (예: Lv 23 → 구간 3 → mascot/lv3.png). 파일이 있으면 그 그림, 없으면 지금 모양(Lv 숫자 동그라미).
   var LV_IMG_MISS = {};
   window.lvImgMiss = function (img) { LV_IMG_MISS[img.getAttribute('data-n')] = 1; img.remove(); };
@@ -3891,7 +3891,7 @@
     'new':     { todo: function (x) { return '本週吃一間第一次記錄的店。還沒有喔，糰糰等你去冒險'; }, done: function (x) { return '你這週吃了新的店，糰糰記下來了'; } },
     group:     { todo: function (x) { return '本週用「一起決定」吃一次。一個人也很好，但大家一起更香～'; }, done: function (x) { return '這週有人陪你一起決定，糰糰也想去'; } },
     craving:   { todo: function (x) { return '這週問我 ' + x.n + '/' + x.need + ' 次，再問 ' + Math.max(0, x.need - x.n) + ' 次我就不煩惱了'; }, done: function (x) { return '這週問了 ' + x.need + ' 次，糰糰的腦袋冒煙了'; } },
-    pocket:    { todo: function (x) { return '本週把三間店放進口袋名單，目前 ' + x.n + '/' + x.need + ' 間，口袋空空的好冷～'; }, done: function (x) { return '三間店都進口袋了，糰糰幫你守著'; } }
+    pocket:    { todo: function (x) { return '本週把三間店加入口袋名單，目前 ' + x.n + '/' + x.need + ' 間，口袋空空的好冷～'; }, done: function (x) { return '三間店都進口袋了，糰糰幫你守著'; } }
   };
   function questExplain(x) {
     if (!x) return '';
@@ -3940,7 +3940,7 @@
     'new':   { tab: 'rec',    msg: '找一間沒吃過的店吧' },
     group:   { tab: 'groups', msg: '揪個人一起決定吧' },
     craving: { tab: 'rec',    msg: '問我就對了', pick: true },
-    pocket:  { tab: 'rec',    msg: '看到喜歡的按 ♡ 收進口袋' }
+    pocket:  { tab: 'rec',    msg: '看到喜歡的按 ♡ 加入口袋名單' }
   };
   function questGo(id) {
     var g = QUEST_GO[id]; if (!g) return;
@@ -6273,7 +6273,7 @@
       "<ol>",
       "<li>帳號資料：暱稱、帳號、密碼的雜湊值（我們不保存密碼本身）、註冊時間、維持登入用的登入憑證，以及你選的常吃地區、糰糰的打扮和名字。</li>",
       "<li>使用紀錄：用餐紀錄（日期、時段、選擇方式、菜單、菜色、備註）、固定菜單、考慮中的餐點、吃貨圖鑑、口袋名單（店名、類型、地圖連結）與「又去了」次數、吃貨等級、經驗值與勳章。你按「＋」或在菜色欄寫的菜名，會在不附上你的名字與帳號的情況下整理起來，由我們挑選後做成大家都能用的按鈕；備註不會被整理，也不會給其他使用者看。</li>",
-      "<li>選卡紀錄：打開本服務的時間、看過的餐點卡片、選了「先留著」還是「略過」、順序、每張卡停留的時間、對決時的選擇，以及「今天想吃什麼」的回答。這些用來調整推薦與改善服務。</li>",
+      "<li>選卡紀錄：打開本服務的時間、看過的餐點卡片、選了「加入候選」還是「略過」、順序、每張卡停留的時間、對決時的選擇，以及「今天想吃什麼」的回答。這些用來調整推薦與改善服務。</li>",
       "<li>互動資料：你加入或建立的飯團、成員關係、一起決定中的回答；「兩個人」「一群人」每一場的參加者、每張卡片的選擇與結果。</li>",
       "<li>意見回饋：你送出的內容、類型、當時的程式版本，以及你的使用者編號和暱稱（用來回覆與處理）。</li>",
       "<li>使用情形：最後開啟日期、累計開啟天數（每天最多記一次）。</li>",
@@ -6378,7 +6378,7 @@
     promoCurrent = cands.filter(function (c) { return !promoDismissed[c.name]; })[0] || null;
     if (!promoCurrent) { $('promo').style.display = 'none'; return; }
     $('promoText').textContent = '最近常吃：' + promoCurrent.name +
-      '（28天內 ' + promoCurrent.count + ' 次）— 要加入常備菜單嗎？';
+      '（28天內 ' + promoCurrent.count + ' 次）— 要加入常吃菜單嗎？';
     $('promoAdd').disabled = false;
     $('promo').style.display = 'flex';
   }
@@ -7351,8 +7351,8 @@
     });
     return h + '</div>';
   }
-  /** 출처 배지(카드 그림 왼쪽 아래): 最近常吃→常吃, 週菜單→週, 常備→常備, 推薦→推. 전체 글자는 aria-label·title */
-  var SRC_BD = { '最近常吃': '常吃', '週菜單': '週', '常備': '常備', '推薦': '推', '入門': '新', '卡包': '包' };
+  /** 출처 배지(카드 그림 왼쪽 아래). 열쇠는 서버가 주는 來源 값이라 바꾸지 말 것. 전체 글자는 aria-label·title */
+  var SRC_BD = { '最近常吃': '最近', '週菜單': '週', '常備': '常吃', '推薦': '推', '入門': '新', '卡包': '包' };
   function srcBadge(src, full) {
     var s = SRC_BD[src];
     return s ? '<b class="src-bd" title="' + esc(full) + '" aria-label="' + esc(full) + '">' + esc(s) + '</b>' : '';   // span이면 글자 숨김(.exp-ph > span)에 같이 숨는다
@@ -7578,7 +7578,7 @@
     var skip = '<button type="button" class="ichip mut" data-exp="skip">' + chipIc('no') + esc(T.skip) + '</button>';
     if (d.phase === 'deck') {
       var B = d.batch, pkTop = pkHere(d0), b0 = pkTop ? d.bi - 1 : d.bi;
-      h += '<div class="exp-deck"><div class="exp-badges"><span class="exp-bd exp-heartbd" aria-label="' + esc(T.like + ' ' + N) + '">♡ ' + N + '</span>' + (sub ? '<span class="exp-bd pk-bd">' + esc(fmt(T.pkName, { name: sub.name })) + '</span>' : '') +
+      h += '<div class="exp-deck"><div class="exp-badges"><span class="exp-bd exp-heartbd" aria-label="' + esc(fmt(TXT.recDeck.pauseT, { n: N })) + '">♡ ' + N + '</span>' + (sub ? '<span class="exp-bd pk-bd">' + esc(fmt(T.pkName, { name: sub.name })) + '</span>' : '') +
         '<span class="exp-bd-r">' + undoBtn('data-exp', !!d.last) + '<span class="exp-bd">' + (d.bi + 1) + '/' + B.length + '</span>' +
         '<button type="button" class="exp-bd exp-more" data-exp="menu" aria-label="' + esc(TXT.mode.more) + '" aria-haspopup="true">⋯</button>' +
         '<span class="exp-pop" hidden>' + (sub ? '<button type="button" data-exp="pkback">' + chipIc('back') + esc(T.pkBack) + '</button>' : '') + '<button type="button" data-exp="skip" data-via="按鈕">' + chipIc('no') + esc(T.skip) + '</button></span></span></div>';
@@ -11357,7 +11357,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.31-b';
+  var APP_VERSION = '2027.01.01-a';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -11711,7 +11711,7 @@
 
   function openFixedAdd() {
     fxEditId = null;
-    $('fxTitle').textContent = '新增常備菜單';
+    $('fxTitle').textContent = '新增常吃菜單';
     $('fxName').value = '';
     $('fxCategory').value = FIXED_CATS[0];
     $('fxSlot').value = '';
@@ -11726,7 +11726,7 @@
 
   function openFixedEdit(item) {
     fxEditId = item.id;
-    $('fxTitle').textContent = '修改常備菜單';
+    $('fxTitle').textContent = '修改常吃菜單';
     $('fxName').value = item.name;
     $('fxCategory').value = item.category;
     $('fxSlot').value = item.slot || '';
