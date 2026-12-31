@@ -696,6 +696,32 @@
     .rf-modal { z-index: 46; }
     .rf-when { display: flex; gap: 8px; } .rf-when select { flex: 1; }
     .fixed-box input#rfMenu, .fixed-box input#rfNote { text-align: left; }
+    .rf-modal > .who-box { display: flex; flex-direction: column; max-height: 100%; padding: 20px; }
+    .rf-modal h2 { margin-bottom: 6px; }
+    .rf-modal .rf-body { flex: 0 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+    .rf-modal .nick-err, .rf-modal .nick-actions { flex: 0 0 auto; }
+    .rf-modal .nick-err { min-height: 18px; margin-top: 4px; }
+    .rf-modal.kb { padding: 6px 16px; }
+    .rf-modal.kb > .who-box { padding: 10px 16px; }
+    .rf-modal.kb h2 { display: none; }
+    .rf-k { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .rf-k::-webkit-scrollbar { display: none; }
+    .who-box .rf-c { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: auto; margin: 0; min-height: 44px; padding: 0 13px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .who-box .rf-c[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+    .who-box .rf-c.new { border-style: dashed; border-color: var(--accent); color: var(--accent); }
+    .rf-l { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
+    .fixed-box textarea#rfDish { display: block; width: 100%; height: 62px; margin-top: 6px; padding: 8px 11px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-size: 16px; line-height: 1.4; resize: none; }
+    .fixed-box textarea#rfDish:focus { outline: none; border-color: var(--accent); }
+    .rf-h { margin-top: 4px; font-size: 12px; line-height: 1.4; color: var(--muted); text-align: left; }
+    .rf-modal .rf-l + input { margin-top: 6px; }
+    @media (max-height: 620px) {
+      .rf-modal { padding: 8px 16px; }
+      .rf-modal > .who-box { padding: 12px 16px; }
+      .rf-modal h2 { margin-bottom: 0; }
+      .rf-modal .rf-l { margin-top: 6px; }
+      .fixed-box textarea#rfDish { height: 46px; }
+    }
+    .history-row .h-dish { color: var(--muted); font-size: 13px; }
     /* 考慮中(2026-12-01): 카드 오른쪽 아래 작은 「＋考慮」(담으면 「✓考慮中」) · 첫 화면 맨 위 考慮中 카드 */
     .rsv-btn { position: absolute; right: 8px; bottom: 8px; z-index: 2; height: 28px; padding: 0 11px; border-radius: 999px; border: 1.5px solid var(--accent); background: var(--card); color: var(--accent); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .rsv-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
@@ -968,19 +994,31 @@
     .rc .rc-r { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
     .rc .rc-b { min-height: 48px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
     .rc .rc-g .rc-b { min-width: 0; padding: 2px; font-size: 14px; }
-    .rc .rc-g .rc-t + .rc-b:last-child { grid-column: span 2; }
+    .rc .rc-g.two .rc-t + .rc-b:last-child { grid-column: span 2; }
+    .rc .rc-r.one { grid-template-columns: 1fr; }
+    @media (max-height: 620px) { .rc .rc-r.one { margin-top: 6px; } .rc .rc-r.one .rc-b { min-height: 44px; } }
     .rc .rc-b.go { background: var(--accent); border-color: var(--accent); color: #fff; }
     .rc.has-sub .rc-t:not(.pick), .rc.has-sub .rc-b { opacity: .35; }
     .rc.has-sub .rc-t.pick { opacity: 1; border-color: var(--accent); }
     .rc .rc-sub { position: absolute; left: 0; top: 0; z-index: 3; width: 264px; max-width: calc(100% - 12px); padding: 2px 8px 8px; border: 1.5px solid var(--accent); border-radius: 16px; background: var(--card); box-shadow: 0 8px 24px rgba(0,0,0,.28); }
     .rc .rc-sh { display: flex; align-items: center; min-height: 44px; padding-left: 4px; font-size: 14px; font-weight: 800; line-height: 1.3; text-align: left; }
     .rc .rc-sh span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-    .rc .rc-sh button { flex: 0 0 auto; width: 44px; height: 44px; margin-right: -6px; border: 0; background: none; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .rc .rc-sh .ic { width: 16px; height: 16px; }
+    .rc .rc-sh button { flex: 0 0 auto; width: 44px; height: 44px; margin-right: -4px; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .rc .rc-sg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .rc .rc-sb { min-width: 0; min-height: 46px; padding: 2px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; cursor: pointer; }
-    .rc .rc-sb:active { transform: scale(.96); }
+    .rc .rc-sb:active, .rc .rc-sp:active { transform: scale(.96); }
     .rc .rc-sb:disabled { opacity: .4; cursor: default; }
+    .rc .rc-sp { min-width: 0; min-height: 46px; padding: 2px; border: 1.5px dashed var(--accent); border-radius: 12px; background: none; color: var(--accent); font: inherit; font-size: 15px; font-weight: 800; line-height: 1.2; cursor: pointer; }
+    .rc .rc-sp.more { display: flex; align-items: center; justify-content: center; gap: 4px; border: 1.5px solid var(--line); background: var(--bg); color: var(--muted); }
+    .rc .rc-sp.more .ic { width: 14px; height: 14px; }
+    .rc .rc-sg.all { max-height: 202px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+    .rc .rc-sg.all + .rc-sp { width: 100%; margin-top: 6px; }
+    .rc .rc-w { display: flex; gap: 6px; }
+    .rc .rc-w input { flex: 1 1 auto; min-width: 0; width: 0; min-height: 46px; padding: 0 10px; border: 2px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; }
+    .rc .rc-w input:focus { outline: none; border-color: var(--accent); }
+    .rc .rc-w button { flex: 0 0 auto; min-width: 62px; min-height: 46px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+    .rc .rc-we { margin: 6px 4px 0; font-size: 12px; line-height: 1.4; color: var(--muted); text-align: left; }
+    .rc .rc-we.bad { color: var(--danger); }
     .rc-wait { margin: 40px 0; text-align: center; font-size: 14px; color: var(--muted); }
     .rc-bar { max-width: 340px; margin: 8px auto 4px; }
     .rc-bar .mcard { max-width: none; margin: 0; padding: 6px 10px; }
@@ -2093,10 +2131,20 @@
   <div class="who-modal rf-modal" id="rfModal">
     <div class="who-box nick-box fixed-box">
       <h2 id="rfTitle">補記</h2>
-      <div class="rf-when" id="rfWhen"><select id="rfDate" aria-label="日期"></select><select id="rfSlot" aria-label="午餐或晚餐"><option value="午">午餐</option><option value="晚">晚餐</option></select></div>
-      <input id="rfMenu" maxlength="80" placeholder="吃了什麼？例如：牛肉麵" autocomplete="off">
-      <input id="rfNote" maxlength="100" placeholder="備註（可不填）" autocomplete="off">
-      <div class="nick-err" id="rfErr"></div>
+      <div class="rf-body" id="rfBody">
+        <div class="rf-when" id="rfWhen"><select id="rfDate" aria-label="日期"></select><select id="rfSlot" aria-label="午餐或晚餐"><option value="午">午餐</option><option value="晚">晚餐</option></select></div>
+        <div class="rf-k" id="rfKinds" role="group"></div>
+        <input id="rfMenu" maxlength="80" autocomplete="off">
+        <div class="rf-k" id="rfSubs" role="group"></div>
+        <div id="rfMore">
+          <div class="rf-l"><label for="rfDish" id="rfDishL"></label><button type="button" class="rf-c" id="rfOwn" aria-pressed="false"></button></div>
+          <textarea id="rfDish" maxlength="200" autocomplete="off"></textarea>
+          <div class="rf-h" id="rfDishH"></div>
+          <div class="rf-l"><label for="rfNote" id="rfNoteL"></label></div>
+          <input id="rfNote" maxlength="100" autocomplete="off">
+        </div>
+      </div>
+      <div class="nick-err" id="rfErr" role="status"></div>
       <div class="nick-actions">
         <button class="btn n-cancel" id="rfCancel">取消</button>
         <button class="btn n-save" id="rfSave">儲存</button>
@@ -3017,9 +3065,25 @@
       "undone": "復原了",
       "miss": "這筆改過了，請到紀錄裡刪除",
       "exists": "這一餐已經有紀錄了",
-      "sub": "記下「{menu}」了，是哪一種？"
+      "sub": "已記下「{menu}」，要選哪一種嗎？",
+      "subOk": "好了",
+      "plus": "＋ 自己加",
+      "sMore": "更多",
+      "which": "＋ 哪一種",
+      "plusPh": "例如：{x}",
+      "plusOk": "儲存",
+      "plusHint": "6個字以內。下次會變成你的按鈕，不記名整理後，也可能給大家選",
+      "plusBad": "請用6個字以內的中文、英文或數字",
+      "plusHad": "這一餐已經記了「{menu}」"
     },
     "rcd": {
+      "menuPh": "吃了什麼？例如：泰式、便當",
+      "kinds": "種類",
+      "dish": "吃了什麼菜（可不填）",
+      "dishPh": "例如：椒麻雞、牛肉炒芥藍",
+      "dishHint": "點了幾道菜就寫這裡，用「、」分開。下次會變成你的按鈕，不記名整理後，也可能給大家選",
+      "own": "家裡自備",
+      "note": "備註（可不填）· 只有自己看得到",
       "bfTitle": "補記",
       "editTitle": "改菜單",
       "bfDone": "補記好了，糰糰記下來了",
@@ -6195,7 +6259,7 @@
       "<p>請於本服務「設定 → 意見回饋」留言，我們會盡快回覆。</p>"
     ].join('') },
     privacy: { title: '隱私權政策', html: [
-      "<p class=\"lg-note\">測試版 v4 · 最後更新：2026年12月28日</p>",
+      "<p class=\"lg-note\">測試版 v5 · 最後更新：2026年12月30日</p>",
       "<p>依《個人資料保護法》第8條，我們在蒐集你的個人資料前，向你說明以下事項。</p>",
       "<h3>一、蒐集者</h3>",
       "<p>「今天又吃什麼」營運團隊。聯絡方式：本服務「設定 → 意見回饋」。</p>",
@@ -6205,7 +6269,7 @@
       "<h3>三、蒐集的個人資料類別</h3>",
       "<ol>",
       "<li>帳號資料：暱稱、帳號、密碼的雜湊值（我們不保存密碼本身）、註冊時間、維持登入用的登入憑證，以及你選的常吃地區、糰糰的打扮和名字。</li>",
-      "<li>使用紀錄：用餐紀錄（日期、時段、選擇方式、菜單、備註）、固定菜單、考慮中的餐點、吃貨圖鑑、口袋名單（店名、類型、地圖連結）與「又去了」次數、吃貨等級、經驗值與勳章。</li>",
+      "<li>使用紀錄：用餐紀錄（日期、時段、選擇方式、菜單、菜色、備註）、固定菜單、考慮中的餐點、吃貨圖鑑、口袋名單（店名、類型、地圖連結）與「又去了」次數、吃貨等級、經驗值與勳章。你按「＋」或在菜色欄寫的菜名，會在不附上你的名字與帳號的情況下整理起來，由我們挑選後做成大家都能用的按鈕；備註不會被整理，也不會給其他使用者看。</li>",
       "<li>選卡紀錄：打開本服務的時間、看過的餐點卡片、選了「先留著」還是「略過」、順序、每張卡停留的時間、對決時的選擇，以及「今天想吃什麼」的回答。這些用來調整推薦與改善服務。</li>",
       "<li>互動資料：你加入或建立的飯團、成員關係、一起決定中的回答；「兩個人」「一群人」每一場的參加者、每張卡片的選擇與結果。</li>",
       "<li>意見回饋：你送出的內容、類型、當時的程式版本，以及你的使用者編號和暱稱（用來回覆與處理）。</li>",
@@ -7599,6 +7663,7 @@
     var box = $('expBox'), e = state.exp;
     if (!box) return;
     if (expDrag || expAnim) { expDirty = true; return; }
+    if (rc.sub && rc.sub.w && rc.tk === token && box.querySelector('.rc-w') && !rcStale()) return;   // ＋에 글을 쓰는 중: 다시 그리면 쓰던 글과 글쓰기 판이 사라진다. 창을 닫을 때 그린다
     if (rcDown && box.querySelector('.rc')) { rcWait = 'draw'; return; }   // 기록 카드를 누르고 있는 동안은 카드를 안 바꾼다(rcUp이 이어서 그림)
     expDirty = false;
     expDraw(box, e);
@@ -8321,6 +8386,7 @@
   $('expBox').addEventListener('pointerdown', function (ev) {
     var card = ev.target.closest('.exp-card.top:not(.sk)');
     if (!card || expBusy || expAnim|| (ev.button && ev.button > 0)) return;
+    if (ev.target.closest('.rc-w, .rc-sg.all')) return;   // 글자 고르기와 更多 목록 굴리기가 카드 밀기로 바뀌지 않게
     if (expEdge(ev.clientX, window.innerWidth) || (expDrag && !ev.isPrimary)) return;
     expDrag = { id: ev.pointerId, prim: ev.isPrimary, x0: ev.clientX, y0: ev.clientY, dx: 0, dy: 0, card: card, lock: null, touch: ev.pointerType !== 'mouse', st0: $('scroller').scrollTop, pts: [] };
     if (!card.classList.contains('rc')) try { card.setPointerCapture(ev.pointerId); } catch (er) {}   // 기록 카드는 밀기로 정해진 뒤에: 미리 잡으면 안의 칸 click이 카드로 감
@@ -10495,7 +10561,7 @@
   // rc.sub = {x: 방금 기록, kind: 종류} 세부 버튼(麵 → 湯麵…)이 떠 있음. 기록은 이미 나갔고, 고르면 이름만 바꾼다
   var RC_DONE_KEY = 'ttwhat.rcDone', RC_IN_MS = 600, RC_TAP_MS = 400, RC_ACC_MS = 1500, RC_NONE = '不吃';   // 不吃 = 설정 「不算菜單」 이름(추천·회고에서 빠짐)
   // 서버가 칸(prevMeal.tiles)을 안 준 때만 쓰는 기본 칸
-  var RC_KINDS = [['自己煮', 'stir_fry'], ['家裡帶的', 'home_food'], ['麵', 'dry_noodle'], ['飯', 'braised_pork_rice'], ['便當', 'bento'], ['漢堡', 'burger'], ['披薩', 'pizza'], ['咖哩', 'curry_rice'], ['火鍋', 'hot_pot'], ['水餃', 'dumplings'], ['炸雞', 'fried_chicken'], ['輕食', 'sandwich'], ['壽司', 'sushi'], ['點心', 'dessert']];
+  var RC_KINDS = [['自己煮', 'stir_fry'], ['家裡帶的', 'home_food'], ['麵', 'dry_noodle'], ['飯', 'braised_pork_rice'], ['便當', 'bento'], ['漢堡', 'burger'], ['披薩', 'pizza'], ['咖哩', 'curry_rice'], ['火鍋', 'hot_pot'], ['水餃', 'dumplings'], ['炸雞', 'fried_chicken'], ['輕食', 'sandwich'], ['壽司', 'sushi'], ['泰式', 'thai'], ['點心', 'dessert']];
   // 서버·옛 저장본에 세부(prevMeal.subs)가 없을 때만 쓰는 기본 세부
   var RC_SUBS = { '麵': ['湯麵', '乾麵', '炒麵', '拉麵', '義大利麵', '冬粉'], '飯': ['滷肉飯', '炒飯', '丼飯', '燴飯'] };
   var rcAsked = false;   // 이번에 연 동안 앞 끼니를 물었음: 훈장·레벨 창을 이어서 띄우지 않는다
@@ -10538,7 +10604,7 @@
     if (ord(q) === ord(s)) return s.pm || null;
     var n = s.next, same = ord(q) === ord(n);
     if (ord(q) < ord(n) || (same && !n.ask)) return null;
-    return { date: q.date, slot: q.slot, champ: (same && n.champ) || null, tiles: n.tiles, subs: n.subs };
+    return { date: q.date, slot: q.slot, champ: (same && n.champ) || null, tiles: n.tiles, subs: n.subs, more: n.more };
   }
   /** 冠軍을 정하고 기록 없이 닫으면 다음에 열 때 그 이름부터 묻는다(서버 pmChamp_와 같은 뜻) */
   function rcSaveChamp(e, row) {
@@ -10617,6 +10683,8 @@
     if (!(rc.sub || (rcChain && eat)) || !t.closest || !t.closest('#pgHome') || t.closest('.rc-sub')) return;
     if (rcEat && t.closest('#expBox, #recBox, #pickBox')) eat = true;
     rcEat = false; ev.stopPropagation(); ev.preventDefault();
+    var w = rc.sub && rc.sub.w && $('rcNew');
+    if (w && w.value.trim()) { w.blur(); return; }   // 글쓰기 판을 내리려고 바깥을 누른 것: 쓰던 글을 지킨다(닫기는 ✕)
     if (rc.sub && !eat) { rcOff(); renderExp(); }
   }, true);
   function rcUp() {
@@ -10643,11 +10711,11 @@
         '<button type="button" class="rc-b" data-rc="other">' + esc(T.other) + '</button><button type="button" class="rc-b go" data-rc="yes">' + esc(T.yes) + '</button></div>';
     } else {
       q = fmt(rc.add ? T.more : T.ask, { when: w });
-      var L = rcTiles(pm), fit = L.length % 4 === 2;   // 마지막 줄에 두 칸이 남으면(14개) 沒吃·自己填을 그 자리에
-      var last = (rc.add ? '' : '<button type="button" class="rc-b" data-rc="none">' + esc(T.none) + '</button>') + '<button type="button" class="rc-b" data-rc="self">' + esc(T.self) + '</button>';
-      h = '<div class="rc-g">' + L.map(function (t) {
+      var L = rcTiles(pm), left = (4 - L.length % 4) % 4;   // 마지막 줄에 남는 칸: 둘이면(14개) 沒吃·自己填을, 하나면(15개) 自己填을 그 자리에
+      var none = rc.add ? '' : '<button type="button" class="rc-b" data-rc="none">' + esc(T.none) + '</button>', self = '<button type="button" class="rc-b" data-rc="self">' + esc(T.self) + '</button>';
+      h = '<div class="rc-g' + (left === 2 ? ' two' : '') + '">' + L.map(function (t) {
         return '<button type="button" class="rc-t' + (rc.sub && rc.sub.kind === t.menu ? ' pick' : '') + '" data-rc="t" data-m="' + esc(t.menu) + '"' + (rcHas(t.menu) ? ' disabled' : '') + '>' + (t.pic ? '<img src="' + picSrc(t.pic, true) + '" alt="" decoding="async">' : '') + '<span>' + esc(t.menu) + '</span></button>';
-      }).join('') + (fit ? last + '</div>' : '</div><div class="rc-r">' + last + '</div>');
+      }).join('') + (left === 2 ? none + self + '</div>' : left === 1 ? self + '</div>' + (none && '<div class="rc-r one">' + none + '</div>') : '</div><div class="rc-r' + (none ? '' : ' one') + '">' + none + self + '</div>');
     }
     var no = rc.add || rc.sub ? T.close : T.skip;
     if (rc.sub) h += rcSubHtml();
@@ -10656,14 +10724,36 @@
       '<span class="exp-stamp yes">' + esc(no) + '</span><span class="exp-stamp no">' + esc(no) + '</span></div></div></div>';
   }
   function rcSubsOf(menu) {
-    var s = rc.pm && (rc.pm.subs || RC_SUBS), L = s && Object.prototype.hasOwnProperty.call(s, menu) ? s[menu] : null;
-    return Array.isArray(L) ? L.map(String) : [];
+    return rcList(rc.pm && (rc.pm.subs || RC_SUBS), menu);
   }
+  function rcList(s, k) { var L = s && Object.prototype.hasOwnProperty.call(s, k) ? s[k] : null; return Array.isArray(L) ? L.map(String) : []; }
+  function rcSnack(k) { return k === '點心' || k === '零食'; }
+  /** 세부 상자. rc.sub.all = 更多를 펼침, rc.sub.w = ＋에 글을 쓰는 중 */
   function rcSubHtml() {
-    var q = fmt(TXT.rc.sub, { menu: rc.sub.kind });
-    return '<div class="rc-sub" role="group" aria-label="' + esc(q) + '"><div class="rc-sh"><span>' + esc(q) + '</span><button type="button" data-rc="subx" aria-label="' + esc(TXT.rc.close) + '">' + chipIc('x') + '</button></div><div class="rc-sg">' +
-      rcSubsOf(rc.sub.kind).map(function (m) { return '<button type="button" class="rc-sb" data-rc="sub" data-m="' + esc(m) + '"' + (rcHas(m) ? ' disabled' : '') + '>' + esc(m) + '</button>'; }).join('') + '</div></div>';
+    var T = TXT.rc, s = rc.sub, q = fmt(T.sub, { menu: s.kind }), more = rcList(rc.pm.more, s.kind), plus = '<button type="button" class="rc-sp" data-rc="plus">' + esc(T.plus) + '</button>', h;
+    if (s.w) h = '<div class="rc-w"><input id="rcNew" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="' + esc(fmt(T.plusPh, { x: rcPlusEx(s.kind) })) + '" aria-label="' + esc(T.plus) + '"><button type="button" data-rc="plusok">' + esc(T.plusOk) + '</button></div><div class="rc-we" id="rcNewH" role="status">' + esc(T.plusHint) + '</div>';
+    else h = '<div class="rc-sg' + (s.all ? ' all' : '') + '">' +
+      rcSubsOf(s.kind).concat(s.all ? more : []).map(function (m) { return '<button type="button" class="rc-sb" data-rc="sub" data-m="' + esc(m) + '"' + (rcHas(m) ? ' disabled' : '') + '>' + esc(m) + '</button>'; }).join('') +
+      (s.all ? '</div>' + plus : (more.length ? '<button type="button" class="rc-sp more" data-rc="more">' + esc(T.sMore) + chipIc('down') + '</button>' : '') + plus + '</div>');
+    return '<div class="rc-sub" role="group" aria-label="' + esc(q) + '"><div class="rc-sh"><span>' + esc(q) + '</span><button type="button" data-rc="subx">' + esc(T.subOk) + '</button></div>' + h + '</div>';
   }
+  var RC_PLUS_EX = { '麵': '刀削麵', '飯': '雞肉飯', '便當': '排骨便當', '泰式': '椒麻雞', '火鍋': '麻辣鍋', '咖哩': '綠咖哩', '水餃': '鍋貼', '自己煮': '番茄炒蛋', '家裡帶的': '滷雞腿' };
+  function rcPlusEx(k) { return RC_PLUS_EX.hasOwnProperty(k) ? RC_PLUS_EX[k] : '牛肉' + String(k).slice(0, 4); }
+  function rcPlusOpen() { rc.sub.w = true; renderExp(); var i = $('rcNew'); if (i) i.focus(); }
+  /** 버튼이 될 수 있는 이름(서버 kindNameOk_와 같음) */
+  function dishName(v) { return /^[\u4e00-\u9fffA-Za-z0-9]{1,6}$/.test(v) && v !== RC_NONE && v !== '沒吃' && !rcSnack(v); }
+  function rcPlusOk() {
+    var i = $('rcNew'), s = rc.sub, v = i ? i.value.replace(/\s+/g, '') : '', h = $('rcNewH');
+    if (!i || !s) return;
+    var bad = !dishName(v) ? TXT.rc.plusBad : v !== s.x.menu && rcHas(v) ? fmt(TXT.rc.plusHad, { menu: v }) : '';
+    if (bad) { h.textContent = bad; h.className = 'rc-we bad'; i.focus(); return; }
+    rcOff(); rcRename({ x: s.x, pm: rc.pm }, v, s.kind); renderExp();
+  }
+  $('expBox').addEventListener('keydown', function (e) {
+    if (e.target.id !== 'rcNew') return;
+    if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); rcPlusOk(); }
+    if (e.key === 'Escape') { rcOff(); renderExp(); }
+  });
   /** 세부 상자를 누른 칸 바로 아래(자리가 없으면 위)에, 카드 밖으로 안 나가게 놓는다 */
   function rcSubFit() {
     var c = $('expBox').querySelector('.rc'), s = c && c.querySelector('.rc-sub'), t = c && c.querySelector('.rc-t.pick');
@@ -10677,9 +10767,9 @@
   function rcBarHtml() {
     var T = TXT.rc, n = rc.items.length;
     if (!n || rc.tk !== token || !rc.pm) return '';
-    var none = rc.items[n - 1].menu === RC_NONE;
+    var z = rc.items[n - 1], none = z.menu === RC_NONE, which = z.tile && z.menu === z.tile && !rcSnack(z.tile);   // which = 종류만 남긴 기록: 세부 창을 여는 단추
     return '<div class="rc-bar"><div class="mcard ok" role="status"><span class="mc-i">' + chipIc('ok') + '</span><span class="mc-t"><span class="mc-l">' + esc(rc.back ? fmt(T.back, { menu: rc.back }) : T.done) + '</span>' +
-      '<span class="mc-m">' + esc(pmLabel(rc.pm) + '：' + rc.items.map(function (x) { return rcName1(x.menu); }).join('、')) + '</span></span></div><div class="rc-ch">' +
+      '<span class="mc-m">' + esc(pmLabel(rc.pm) + '：' + rc.items.map(function (x) { return rcName1(x.menu); }).join('、')) + '</span></span>' + (which ? '<button type="button" class="ichip" data-rc="which">' + esc(T.which) + '</button>' : '') + '</div><div class="rc-ch">' +
       '<button type="button" class="ichip" data-rc="undo">' + chipIc('back') + esc(T.undo) + '</button>' +
       (none ? '' : '<button type="button" class="ichip" data-rc="add">' + esc(T.add) + '</button><button type="button" class="ichip" data-rc="name">' + chipIc('edit') + esc(T.name) + '</button>') + '</div></div>';
   }
@@ -10695,14 +10785,14 @@
   function rcBarOff() { clearTimeout(rc.t); rc.items = []; rc.back = ''; }
   /** 안 써진 기록의 세부 버튼은 닫는다(다른 기기가 먼저 남긴 기록의 이름을 바꾸지 않게) */
   function rcSubGone() { if (rc.sub && rc.items.indexOf(rc.sub.x) < 0) { rcOff(); rcLock(RC_IN_MS); } }
-  /** 기록 1건: 화면은 바로 끝나고 보낼 것 줄로. 첫 것은 once(서버가 그 끼니에 이미 기록이 있으면 안 씀). tile = 종류 칸을 누름 → 세부가 있으면 카드를 남기고 세부 버튼 */
-  function rcSend(menu, method, note, tile) {
+  /** 기록 1건: 화면은 바로 끝나고 보낼 것 줄로. 첫 것은 once(서버가 그 끼니에 이미 기록이 있으면 안 씀). tile = 종류 칸을 누름 → 세부가 있으면 카드를 남기고 세부 버튼. ex = 직접 적는 창의 {dish, own, kind, plus} */
+  function rcSend(menu, method, note, tile, ex) {
     if (!rc.pm || !menu || rcHas(menu)) return;
-    var me = rc, pm = rc.pm, first = !rc.items.length, x = { menu: menu, it: null, was: [], kind: '' };
+    var me = rc, pm = rc.pm, first = !rc.items.length, x = { menu: menu, it: null, was: [], kind: '', tile: tile ? menu : '' };
     function gone() { me.items = me.items.filter(function (y) { return y !== x; }); rcSubGone(); }
     rcDone(rc.k, true); rc.back = ''; rc.items.push(x);
     if (tile && rcSubsOf(menu).length) { rc.sub = { x: x, kind: menu }; rcLock(RC_IN_MS); } else rcOff();
-    x.it = recPut('bf', { date: pm.date, slot: pm.slot, menu: menu, method: method || '補記', note: note || '', once: first, add: !first }, {
+    x.it = recPut('bf', Object.assign({ date: pm.date, slot: pm.slot, menu: menu, method: method || '補記', note: note || '', once: first, add: !first }, ex), {
       ok: function (res) {
         if (res.exists) { gone(); rcNoName(x.it.rid); toast(TXT.rc.exists); }
         else { x.wrote = true; if (res.back && me.items[me.items.length - 1] === x) me.back = x.kind || x.menu; }
@@ -10757,12 +10847,12 @@
     });
     rcLock(RC_TAP_MS); toast(TXT.rc.undone); renderExp();
   }
-  /** 방금 기록의 이름 바꾸기. kind = 세부를 고른 것이면 그 종류(「麵先排後面」는 그대로 둠) */
+  /** 방금 기록의 이름 바꾸기. kind = 세부를 고르거나 ＋로 적은 것이면 그 종류(「麵先排後面」는 그대로 둠) */
   function rcRename(o, to, kind) {
     var x = o.x, pm = o.pm;
     if (!to || to === x.menu) return;
-    if (!x.it.sent) { x.it.p.menu = to; recSave(); }
-    else recPut('bfx', { of: x.it.rid, date: pm.date, slot: pm.slot, menu: x.menu, act: 'name', to: to, wrote: !!x.wrote }, {
+    if (!x.it.sent) { var p = x.it.p; p.menu = to; p.plus = !!kind; if (kind) p.kind = kind; recSave(); }
+    else recPut('bfx', { of: x.it.rid, date: pm.date, slot: pm.slot, menu: x.menu, act: 'name', to: to, kind: kind || '', wrote: !!x.wrote }, {
       ok: function () { refreshBoot(true); },
       fail: function (er) { toast((er && er.message) || TXT.rcd.fail, true); }
     });
@@ -10777,6 +10867,14 @@
     if (k === 't') rcSend(b.getAttribute('data-m'), '', '', true);
     else if (k === 'sub' && rc.sub) { var s = rc.sub; rcOff(); rcRename({ x: s.x, pm: rc.pm }, b.getAttribute('data-m'), s.kind); }
     else if (k === 'subx') { rcOff(); renderExp(); }
+    else if (k === 'more' && rc.sub) { rc.sub.all = true; rcLock(RC_TAP_MS); renderExp(); }
+    else if (k === 'plus' && rc.sub) rcPlusOpen();
+    else if (k === 'plusok') rcPlusOk();
+    else if (k === 'which' && rc.items.length) {
+      var z = rc.items[rc.items.length - 1];
+      rc.sub = { x: z, kind: z.tile }; rc.on = rc.grid = true; rcLock(RC_TAP_MS);
+      if (rcSubsOf(z.tile).length) renderExp(); else rcPlusOpen();
+    }
     else if (k === 'yes' && c) rcSend(c.menu, c.method);
     else if (k === 'none') rcSend(RC_NONE);
     else if (k === 'other') { rc.grid = rc.oth = true; rcLockDraw(RC_IN_MS); renderExp(); }
@@ -10790,7 +10888,7 @@
   /** 補記(v2 블록 9 기록 즉시): 바로 「補記好了」, 서버엔 보낼 것 줄로. ok = 바로, fail = 서버가 거절했을 때(화면 되돌리기) */
   function backfillSend(p, ok, fail) {
     toast(TXT.rcd.bfDone);
-    recPut('bf', { date: p.date, slot: p.slot, menu: p.menu, method: p.method || '補記', note: p.note || '', once: !!p.once }, {
+    recPut('bf', Object.assign({ date: p.date, slot: p.slot, menu: p.menu, method: p.method || '補記', note: p.note || '', once: !!p.once }, p.ex), {
       ok: function (res) {
         if (res.exists) toast(TXT.rc.exists);
         else if (res.dup && !res.again) toast(TXT.rcd.bfDup);
@@ -10810,7 +10908,8 @@
   function rfOpen(mode, o) {
     o = o || {}; rf.mode = mode; rf.rec = o.rec || null; rf.item = o.item || null; rf.once = mode === 'pm' && !rc.add ? o.date + '|' + o.slot : ''; rf.busy = false;
     $('rfTitle').textContent = mode === 'edit' ? TXT.rcd.editTitle : mode === 'name' ? TXT.rc.name : TXT.rcd.bfTitle;
-    $('rfWhen').style.display = mode === 'edit' || mode === 'name' ? 'none' : ''; $('rfNote').style.display = mode === 'name' ? 'none' : '';
+    $('rfWhen').style.display = mode === 'edit' || mode === 'name' ? 'none' : ''; $('rfMore').style.display = mode === 'name' ? 'none' : '';
+    rf.kit = rfKit(); rf.kind = rf.kit.kinds.indexOf(o.kind) >= 0 ? o.kind : ''; rf.plus = rf.neu = false; $('rfDish').value = o.dish || '';
     if (mode !== 'edit' && mode !== 'name') {
       var t = mealOf(twNow());   // 「今天」 = 끼니 날짜(00:00~02:59는 전날 — 서버 補記 판단과 같음)
       $('rfDate').innerHTML = [0, 1, 2].map(function (i) { var d = shiftDate_(t.date, -i); return '<option value="' + d + '">' + ['今天', '昨天', '前天'][i] + ' ' + d.slice(5).replace('-', '/') + '</option>'; }).join('');
@@ -10819,27 +10918,92 @@
     }
     $('rfMenu').value = o.menu || ''; $('rfNote').value = o.note || '';
     $('rfErr').textContent = ''; $('rfSave').disabled = false;
-    $('rfModal').style.display = 'flex';
+    $('rfKinds').innerHTML = mode === 'name' ? '' : rf.kit.kinds.map(function (k) { return '<button type="button" class="rf-c" data-rfk="' + esc(k) + '">' + esc(k) + '</button>'; }).join('');
+    $('rfKinds').style.display = mode === 'name' ? 'none' : '';
+    rfDraw();
+    $('rfModal').style.display = 'flex'; $('rfBody').scrollTop = 0; rfKindSee(); rfVV();
     setTimeout(function () { $('rfMenu').focus(); }, 0);
   }
-  function rfClose() { $('rfModal').style.display = 'none'; }
+  function rfClose() { $('rfModal').style.display = 'none'; if (document.activeElement && $('rfModal').contains(document.activeElement)) document.activeElement.blur(); }
+  // rf.kind = 누른 종류(自備 = 家裡帶的), rf.plus = 菜單이 세부 버튼·＋로 정한 이름, rf.neu = ＋로 새 이름을 쓰는 중
+  var RF_OWN = '家裡帶的';
+  $('rfDishL').textContent = TXT.rcd.dish; $('rfDish').placeholder = TXT.rcd.dishPh; $('rfDishH').textContent = TXT.rcd.dishHint;
+  $('rfNoteL').textContent = TXT.rcd.note; $('rfOwn').textContent = TXT.rcd.own; $('rfKinds').setAttribute('aria-label', TXT.rcd.kinds);
+  /** 종류와 세부 버튼: 마지막 서버 답의 것(기록 카드와 같은 값) */
+  function rfKit() {
+    var s = rcSaveRead(), n = s && s.h === hash_(token) && s.next && s.next.tiles ? s.next : rc.pm || {}, kinds = rcTiles(n).map(function (t) { return t.menu; }), subs = {};
+    kinds.forEach(function (k) { subs[k] = rcSnack(k) ? [] : rcList(n.subs || RC_SUBS, k).concat(rcList(n.more, k)); });
+    return { kinds: kinds, subs: subs };
+  }
+  /** 菜單 칸이 비었거나 버튼 이름 그대로인가. 손으로 쓴 이름(가게 등)은 버튼을 눌러도 지우지 않는다 */
+  function rfPlain(m) { return !m || rf.kit.kinds.some(function (k) { return k === m || rf.kit.subs[k].indexOf(m) >= 0; }); }
+  function rfDraw() {
+    var m = $('rfMenu').value.trim(), on = function (x) { return ' aria-pressed="' + (x ? 'true' : 'false') + '"'; }, L = rf.mode !== 'name' && rf.kind && !rcSnack(rf.kind);
+    Array.prototype.forEach.call($('rfKinds').children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-rfk') === rf.kind ? 'true' : 'false'); });
+    $('rfOwn').setAttribute('aria-pressed', rf.kind === RF_OWN ? 'true' : 'false'); $('rfOwn').style.display = rf.kit.kinds.indexOf(RF_OWN) >= 0 ? '' : 'none';
+    $('rfSubs').style.display = L ? '' : 'none';
+    $('rfSubs').innerHTML = !L ? '' : rf.kit.subs[rf.kind].map(function (x) { return '<button type="button" class="rf-c" data-rfs="' + esc(x) + '"' + on(rf.plus && !rf.neu && x === m) + '>' + esc(x) + '</button>'; }).join('') +
+      '<button type="button" class="rf-c new" data-rfs=""' + on(rf.neu) + '>' + esc(TXT.rc.plus) + '</button>';
+    $('rfMenu').placeholder = rf.neu ? fmt(TXT.rc.plusPh, { x: rcPlusEx(rf.kind) }) : TXT.rcd.menuPh;
+    $('rfErr').textContent = rf.neu ? TXT.rc.plusHint : '';
+  }
+  /** 고른 종류가 줄 밖에 있으면 가운데로 */
+  function rfKindSee() {
+    var s = $('rfKinds'), b = s.querySelector('[aria-pressed="true"]');
+    if (!b) s.scrollLeft = 0; else if (b.offsetLeft - s.offsetLeft < s.scrollLeft || b.offsetLeft - s.offsetLeft + b.offsetWidth > s.scrollLeft + s.clientWidth) s.scrollLeft = b.offsetLeft - s.offsetLeft - (s.clientWidth - b.offsetWidth) / 2;
+  }
+  function rfDishAdd(x) { var d = $('rfDish'), v = d.value.trim(); if (v.split(/[、,，;；\n]/).indexOf(x) < 0) d.value = v ? v + '、' + x : x; }
+  function rfKind(k) {
+    var i = $('rfMenu'), m = i.value.trim(), off = rf.kind === k;
+    rf.kind = off ? '' : k; rf.plus = rf.neu = false;
+    if (!off && k === RF_OWN && m && rf.kit.kinds.indexOf(m) < 0 && !$('rfDish').value.trim()) { $('rfDish').value = m; i.value = k; }   // 牛肉麵 + 自備 = 집에서 싸 온 牛肉麵
+    else if (rfPlain(m)) i.value = rf.kind;
+    rfDraw(); if (rf.kind) rfKindSee();
+  }
+  function rfSub(x) {
+    var i = $('rfMenu');
+    if (!rfPlain(i.value.trim())) { if (x) rfDishAdd(x); else $('rfDish').focus(); return; }
+    i.value = x; rf.plus = true; rf.neu = !x; rfDraw();
+    if (!x) i.focus();
+  }
+  $('rfKinds').addEventListener('click', function (e) { var b = e.target.closest('[data-rfk]'); if (b) rfKind(b.getAttribute('data-rfk')); });
+  $('rfSubs').addEventListener('click', function (e) { var b = e.target.closest('[data-rfs]'); if (b) rfSub(b.getAttribute('data-rfs')); });
+  $('rfOwn').addEventListener('click', function () { rfKind(RF_OWN); });
+  $('rfMenu').addEventListener('input', function () { if (rf.plus && !rf.neu) { rf.plus = false; rfDraw(); } });
+  /** 글쓰기 판이 뜨면 창을 남은 화면에 맞춘다: iOS는 판이 떠도 화면 높이가 그대로라 아래의 儲存이 가려진다 */
+  function rfVV() {
+    var v = window.visualViewport, m = $('rfModal'), a = document.activeElement;
+    if (!v || m.style.display !== 'flex') return;
+    var kb = document.documentElement.clientHeight - v.height > 100 || v.height < 420;
+    m.classList.toggle('kb', kb);
+    m.style.top = kb ? v.offsetTop + 'px' : ''; m.style.height = kb ? v.height + 'px' : ''; m.style.bottom = kb ? 'auto' : '';
+    if (kb && a && $('rfBody').contains(a)) {
+      var l = $('rfMore').contains(a) && a.previousElementSibling, b = $('rfBody'), r = (l || a).getBoundingClientRect(), y = b.getBoundingClientRect();
+      if (r.top < y.top || a.getBoundingClientRect().bottom > y.bottom) b.scrollTop += r.top - y.top;   // 칸 이름까지 보이게
+    }
+  }
+  $('rfBody').addEventListener('focusin', function () { setTimeout(rfVV, 0); });
+  if (window.visualViewport) { window.visualViewport.addEventListener('resize', rfVV); window.visualViewport.addEventListener('scroll', rfVV); }
   function rfSave() {
     if (rf.busy) return;
     var menu = $('rfMenu').value.trim(), note = $('rfNote').value.trim();
     if (!menu) { $('rfErr').textContent = TXT.rcd.needMenu; return; }
     if (rf.mode === 'name') { rfClose(); rcRename(rf.item, menu); return; }
+    if (rf.neu) { menu = menu.replace(/\s+/g, ''); if (!dishName(menu)) { $('rfErr').textContent = TXT.rc.plusBad; return; } }
+    var dish = $('rfDish').value.trim(), ex = { dish: dish, own: rf.kind === RF_OWN, kind: rf.kind, plus: rf.plus };
+    if (rf.mode === 'pm' && rc.pm && rc.pm.date === $('rfDate').value && rc.pm.slot === $('rfSlot').value && rcHas(menu)) { $('rfErr').textContent = fmt(TXT.rc.plusHad, { menu: menu }); return; }
     rf.busy = true; $('rfSave').disabled = true;
     var fail = function (e) { rf.busy = false; $('rfSave').disabled = false; $('rfErr').textContent = (e && e.message) || TXT.rcd.fail; };
     if (rf.mode === 'edit') {
       var r = rf.rec;
       api.withSuccessHandler(function () { rfClose(); toast(TXT.rcd.edited); loadHistory(); })
-        .withFailureHandler(fail).editRecord(token, recKey(r), menu, note);
+        .withFailureHandler(fail).editRecord(token, recKey(r), menu, note, ex);
       return;
     }
-    var p = { date: $('rfDate').value, slot: $('rfSlot').value, menu: menu, method: '補記', note: note }, mode = rf.mode, t = mealOf(twNow());
+    var p = { date: $('rfDate').value, slot: $('rfSlot').value, menu: menu, method: '補記', note: note, ex: dish || rf.plus || rf.kind && menu !== rf.kind ? ex : null }, mode = rf.mode, t = mealOf(twNow());
     if (p.date === t.date && p.slot === '晚' && t.ext < 15 * 60) { fail({ message: TXT.rcd.notYet }); return; }   // 서버도 같은 규칙(아직 안 온 끼니) — 창을 닫기 전에 막는다
     var here = rc.pm && rc.pm.date === p.date && rc.pm.slot === p.slot;
-    if (mode === 'pm' && here) { rf.busy = false; rfClose(); rcSend(menu, '補記', note); return; }
+    if (mode === 'pm' && here) { rf.busy = false; rfClose(); rcSend(menu, '補記', note, false, p.ex); return; }
     if (rf.once === p.date + '|' + p.slot) p.once = true;   // 自己填 창을 연 사이 다른 기기가 기록했을 수 있음
     backfillSend(p, function () {
       rf.busy = false; rfClose();
@@ -10852,6 +11016,7 @@
   $('rfCancel').addEventListener('click', rfClose);
   $('rfSave').addEventListener('click', rfSave);
   $('rfModal').addEventListener('click', function (e) { if (e.target === $('rfModal')) rfClose(); });
+  $('rfDish').addEventListener('keydown', function (e) { if (e.key === 'Escape') rfClose(); });
   ['rfMenu', 'rfNote'].forEach(function (id) {
     $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) rfSave(); if (e.key === 'Escape') rfClose(); });
   });
@@ -11179,7 +11344,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2026.12.30-b';
+  var APP_VERSION = '2026.12.31-a';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
@@ -11691,7 +11856,7 @@
       return '<div class="history-day"><h4>' + esc(d) + '</h4>' + map[d].map(function (r) {
         var ed = !!(r.editable && r.row);   // 본인 행 + 최근 7일: 누르면 改菜單·刪除
         return '<div class="history-row' + (r.note ? ' has-note' : '') + (ed ? ' can-edit' : '') + '" data-i="' + r._i + '"' + (r.note ? ' data-note="' + esc(r.note) + '"' : '') + (r.note || ed ? ' tabindex="0" role="button"' : '') + '><span class="h-slot">' + esc(histSlotLabel(r)) + '</span>' +
-          '<span class="h-menu">' + esc(r.menu) + '</span>' +
+          '<span class="h-menu">' + esc(r.menu) + (r.dish ? ' <span class="h-dish">' + esc(r.dish) + '</span>' : '') + '</span>' +
           '<span class="h-method">' + esc(methodLabel(r.method)) + '</span>' + (ed ? '<span class="h-more" aria-hidden="true">⋯</span>' : '') + '</div>';
       }).join('') + '</div>';
     }).join('');
@@ -11716,7 +11881,7 @@
         ev.stopPropagation();
         var b = ev.target.closest('[data-hm]'); if (!b) return;
         histTipClose();
-        if (b.getAttribute('data-hm') === 'edit') rfOpen('edit', { rec: r, menu: r.menu, note: stripBf(r.note) });
+        if (b.getAttribute('data-hm') === 'edit') rfOpen('edit', { rec: r, menu: r.menu, note: stripBf(r.note), dish: r.dish, kind: r.dk });
         else recDelete(r);
       });
     } else { t.className = 'history-tip'; t.textContent = row.getAttribute('data-note'); }
