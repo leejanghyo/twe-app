@@ -9212,7 +9212,7 @@
   function duoNew(stage, kind) {
     return { kind: kind === 'crowd' ? 'crowd' : 'duo', stage: stage, v: null, mins: 10, mine: null, local: {}, sk: '', hist: [], queue: [], fly: [], sending: false, poll: null, tick: null, skew: 0,
              cleared: {}, busy: false, pos: null, areas: null, areasErr: false, why: '', nearMsg: '', err: '', picking: false,
-             one: kind !== 'crowd', ask: false, sel: [], two: ['', ''], slot: 0, place: null, pop: false, go: false, none: null, ph: null };
+             one: false, ask: false, sel: [], two: ['', ''], slot: 0, place: null, pop: false, go: false, none: null, ph: null };
   }
   // ----- 시작 화면(v2 블록 38): 동네와 종류부터. 自己決定에서 방금 고른 것이 있으면 채워 둔다 -----
   // d.one = 폰 하나로 둘이(兩個人만). d.ask = 방 없이 내가 고른 몇 곳을 LINE 링크로(兩個人만). d.two = 두 사람의 종류, d.slot = 지금 고르는 사람, d.sel = 방에서 쓸 종류 1~3
@@ -9231,7 +9231,7 @@
     wtData().k.forEach(function (x) { var g = gs.filter(function (y) { return y.g === x[1]; })[0]; if (!g) gs.push(g = { g: x[1], L: [] }); g.L.push(x[0]); });
     function mark(k) { return d.one ? [0, 1].filter(function (i) { return d.two[i] === k; }).map(function (i) { return i + 1; }).join('·') : ''; }
     return '<div class="exp-end duo-setup">' + (m ? '<button type="button" class="exp-big" data-duo="resume" data-id="' + esc(m.id) + '">' + chipIc('back') + esc(fmt(T.resume, { label: m.label })) + '</button>' : '') +
-      (duoCrowd(d) ? '' : '<div class="duo-way" role="radiogroup" aria-label="' + esc(T.setupT) + '">' + [['one', d.one], ['link', !d.one && !d.ask], ['ask', d.ask]].map(function (x) { return '<button type="button" role="radio" aria-checked="' + x[1] + '"' + (x[1] ? ' class="on"' : '') + ' data-duo="' + x[0] + '">' + esc(T[x[0]]) + '</button>'; }).join('') + '</div>') +
+      (duoCrowd(d) ? '' : '<div class="duo-way" role="radiogroup" aria-label="' + esc(T.setupT) + '">' + [['link', !d.one && !d.ask], ['one', d.one], ['ask', d.ask]].map(function (x) { return '<button type="button" role="radio" aria-checked="' + x[1] + '"' + (x[1] ? ' class="on"' : '') + ' data-duo="' + x[0] + '">' + esc(T[x[0]]) + '</button>'; }).join('') + '</div>') +
       '<p>' + esc(d.one ? T.oneP : d.ask ? T.askP : T.setupP) + '</p>' +
       (r ? '<div class="nr-cap" role="status">' + esc(out ? (r.msg ? r.msg + '。' : '') + fmt(W.bgEmpty, { k: r.want.k.join('、'), b: wtBgTxt(r.bd.b) }) + '。' + out : r.msg || fmt(T.emptyK, { a: r.want.area || TXT.want.here, k: r.want.k.join('、') })) + '</div>' + (out ? wtBgAlt(r.bd, 'data-duo', 0, true) : '') + ((r.other || []).length ? '<div class="nr-os">' + r.other.map(function (x) { return '<button type="button" class="nr-area" data-duo="alt" data-k="' + esc(x.k) + '">' + esc(fmt(W.other, { k: x.k, n: nrWalk(x.dist) })) + '</button>'; }).join('') + '</div>' : '') : '') +
       '<h4>' + esc(T.areaT) + '</h4><button type="button" class="nr-area duo-pl" data-duo="place" aria-expanded="' + d.pop + '">' + chipIc('pin') + esc(p ? p.name : W.where) + chipIc('down') + '</button>' +
@@ -11357,7 +11357,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2027.01.01-a';
+  var APP_VERSION = '2027.01.01-b';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
