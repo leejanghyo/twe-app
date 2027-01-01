@@ -85,6 +85,8 @@
     .wrap { position: fixed; inset: 0; max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; padding: 0; --gx: 16px; }
     .scroller { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
       padding: 4px var(--gx) calc(var(--tabh) + 110px); scroll-padding-bottom: var(--tabh); }   /* scroll-padding-bottom은 footTop()이 홈 막대 높이를 재는 자리 */
+    /* 110px은 아래에서 올라오는 確定 바 자리. 넘기는 카드가 있고 바가 없을 때는 빈 스크롤만 만든다 */
+    body:not(:has(#bar[style*="block"])) .scroller:has(#pgHome.on .exp-btns) { padding-bottom: var(--tabh); }
     header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     h1 { margin: 0; font-size: 28px; }
     section { margin-top: 26px; }
@@ -469,6 +471,7 @@
     .duo-share.slim { display: flex; gap: 8px; margin-bottom: 14px; padding: 0; border: 0; background: none; }
     .duo-share.slim .exp-big { flex: 1; margin: 0; min-height: 46px; padding: 6px 10px; font-size: 16px; }
     .duo-share.slim .ichip { min-width: 48px; justify-content: center; }
+    #duoBody.want > .exp-wrap, #duoBody.want .duo-low > :last-child { margin-bottom: 0; }   /* 카드가 남은 높이를 다 쓰므로 여백이 남으면 그만큼 스크롤이 생긴다 */
     #duoBody.want .duo-bar { margin-bottom: 6px; }
     .duo-inv { position: relative; min-height: 34px; padding: 0 12px; font-size: 14px; } .duo-inv::after { content: ''; position: absolute; inset: -5px 0; }
     #duoIn .want .exp-deck .exp-card { height: var(--exp-card-h, auto); }
@@ -760,7 +763,7 @@
     .champ-more { flex-wrap: nowrap; gap: 6px; }
     .champ-more .ichip { min-height: 40px; padding: 0 10px 0 8px; font-size: 13px; color: var(--muted); }
     .champ-more .ichip .ic { width: 15px; height: 15px; }
-    .exp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; max-width: 320px; margin: 0 auto 8px; padding: 0 2px; }
+    .exp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; max-width: 430px; margin: 0 auto 8px; padding: 0 2px; }
     .exp-lbl { font-size: 15px; font-weight: 800; color: var(--accent); }
     .exp-prog { font-size: 15px; font-weight: 700; color: var(--ink); white-space: nowrap; }
     .exp-hr { display: flex; align-items: baseline; gap: 6px; }
@@ -811,7 +814,12 @@
     .exp-deck .exp-ph span { font-size: min(76px, calc(var(--exp-ph-h, 200px) * .6)); }
     .exp-txt { padding: 12px 14px 14px; text-align: center; }
     #expBox .exp-deck, #recList .exp-deck, #nrIn .exp-deck { width: 340px; padding-bottom: 12px; }
-    #expBox .exp-deck .exp-card.back, #recList .exp-deck .exp-card.back, #nrIn .exp-deck .exp-card.back { bottom: 12px; }
+    #expBox .exp-deck .exp-card.back, #recList .exp-deck .exp-card.back, #nrIn .exp-deck .exp-card.back, #duoBody.want .exp-deck .exp-card.back { bottom: 12px; }
+    /* 넘기는 카드는 화면 폭을 다 쓴다. 기록 카드(.rc)는 글과 칸이라 그대로 340px */
+    #expBox .exp-deck:not(:has(.rc)), #recList .exp-deck, #nrIn .exp-deck, #duoBody.want .exp-deck { width: 100%; max-width: 430px; padding-bottom: 12px; }
+    /* 뒤 카드가 더 내려오면 바탕 없는 방향 버튼의 글자와 겹친다 */
+    #expBox .exp-deck:not(:has(.rc)) .exp-card.back, #recList .exp-deck .exp-card.back, #nrIn .exp-deck .exp-card.back, #duoBody.want .exp-deck .exp-card.back { transform: translateY(6px) scale(.95); }
+    #expBox .exp-deck:not(:has(.rc)) .exp-card.back2, #recList .exp-deck .exp-card.back2, #nrIn .exp-deck .exp-card.back2, #duoBody.want .exp-deck .exp-card.back2 { transform: translateY(12px) scale(.9); }
     #expBox .exp-deck .exp-card, #recList .exp-deck .exp-card, #nrIn .exp-deck .exp-card { height: var(--exp-card-h, auto); }
     #expBox .exp-deck .exp-txt, #recList .exp-deck .exp-txt, #nrIn .exp-deck .exp-txt { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
     /* 가게 이름은 메뉴보다 길다: 두 줄까지, 아래 ♡ 자리를 비움 */
@@ -839,7 +847,7 @@
     /* 위로 올리는 동안: 도장이 진해지다가, 놓으면 정해지는 높이에서 꽉 찬 주황 + 「放開就決定」 */
     .exp-stamp.up { left: 50%; top: 46%; transform: translateX(-50%); color: var(--accent); border-color: var(--accent); text-align: center; white-space: nowrap; transition: background .12s, color .12s; }
     .exp-stamp.up small { display: none; font-size: 15px; letter-spacing: 1px; line-height: 1.4; }
-    .exp-deck .exp-card.lift { z-index: 7; }   /* 도장이 카드 위 地區·⋯ 줄에 안 가리게 */
+    .exp-deck .exp-card.lift { z-index: 7; }   /* 도장이 카드 위 地區·地圖 줄에 안 가리게 */
     .exp-card.armed { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent), 0 10px 26px rgba(0,0,0,.24); }
     .exp-card.armed .exp-stamp.up { background: var(--accent); color: #fff; }
     .exp-card.armed .exp-stamp.up small { display: block; }
@@ -906,7 +914,11 @@
     .rd-areaL { display: flex; justify-content: center; margin: 6px 0; }
     .rd-areaL .rd-area { border: 1.5px solid var(--line); box-shadow: none; }
     .exp-pop.rd-pop { z-index: 8; text-align: left; }
-    .exp-pop.rd-pop a { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; font-size: 15px; font-weight: 800; color: var(--ink); white-space: nowrap; text-decoration: none; }
+    .rd-mapb { position: relative; flex: none; gap: 4px; height: 36px; padding: 0 12px 0 10px; font-size: 14px; color: var(--accent); text-decoration: none; white-space: nowrap; touch-action: manipulation; }
+    .rd-mapb::after { content: ""; position: absolute; inset: -4px 0; }
+    .rd-mapb .ic { width: 15px; height: 15px; }
+    #recList .exp-heartbd { white-space: nowrap; flex: none; }
+    @media (max-width: 360px) { .rd-mapb { padding: 0 10px; } .rd-mapb .ic, .exp-badges .rd-area > .ic:first-child { display: none; } #recList .exp-heartbd { padding: 0 8px; } }   /* ↶·담은 수까지 뜨면 한 줄에 안 들어간다 */
     .exp-pop.rd-pop button { width: 100%; }
     .exp-pop.rd-pop button.on { color: var(--accent); }
     .exp-pop.areas { left: 0; right: auto; top: 40px; min-width: 150px; max-height: 236px; overflow-y: auto; overscroll-behavior: contain; }
@@ -914,7 +926,7 @@
     .exp-pop.areas p { margin: 0; padding: 12px 14px; font-size: 14px; color: var(--muted); }
     .exp-pop.up { top: auto; bottom: 42px; right: auto; left: 0; }
     /* 추천 카드의 나머지 기능(換一批·價位·今天想吃什麼): 테두리 없는 작은 글자로, 방향 버튼보다 눈에 덜 띄게 */
-    .rd-tools { display: flex; justify-content: center; align-items: center; gap: 4px; max-width: 340px; margin: 4px auto 0; min-height: 36px; }
+    .rd-tools { display: flex; justify-content: center; align-items: center; gap: 8px 4px; max-width: 340px; margin: 4px auto 0; min-height: 36px; }   /* 줄 사이 8px: 두 줄이 되어도 누르는 칸(위아래 4px씩 더 넓음)이 안 겹치게 */
     .rd-tools .rd-t { position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 8px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
     .rd-tools .rd-t::before { content: ""; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
     .rd-tools .rd-t .ic { width: 15px; height: 15px; }
@@ -930,7 +942,8 @@
     .sk .exp-txt { align-items: center; gap: 8px; }
     .sk-l { display: block; height: 18px; width: 60%; border-radius: 9px; background: var(--line); }
     .sk-l.s { height: 12px; width: 38%; }
-    .exp-btns .ib.sk-i { background: var(--line); border-color: var(--line); box-shadow: none; opacity: .55; cursor: default; }
+    .exp-btns .ib.sk-i { opacity: .55; cursor: default; }
+    .exp-btns .ib.sk-i::before { content: ""; width: 62px; height: 14px; border-radius: 7px; background: var(--line); }
     .sk-p { display: block; width: 48px; height: 48px; border-radius: 50%; background: var(--line); opacity: .55; }
     .sk-msg { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 20px; text-align: center; font-weight: 700; color: var(--ink); }
     .sk-msg .exp-big { width: auto; min-width: 160px; margin: 0; }
@@ -1610,17 +1623,18 @@
     .exp-big:disabled:active, .ichip:disabled:active { transform: none; }
     .exp-end.champ .exp-big.go { min-height: 60px; font-size: 20px; }
     /* v2 블록 11(D21): 카드 아래 방향 버튼 · 출처 배지 · 종류별 그라데이션 · 그림 둥실·김 · 등장 뒷면 · 冠軍 ⟳ */
-    .exp-btns { position: relative; z-index: 3; display: flex; align-items: center; gap: 8px; max-width: 340px; margin: 4px auto 0; min-height: 56px; }   /* z-index: 뒤 카드 그림자가 버튼 위를 덮지 않게 */
+    .exp-btns { position: relative; z-index: 3; display: flex; align-items: center; gap: 4px; max-width: 430px; margin: -6px auto 0; min-height: 44px; }   /* z-index: 뒤 카드 그림자가 버튼 위를 덮지 않게 */
+    .rd-coach + .exp-btns { margin-top: 0; }
     .ib { position: relative; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; min-height: 0; padding: 0; border-radius: 50%; border: 1.5px solid var(--line); background: var(--card); color: var(--ink);
       font: inherit; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,.12); touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform .08s ease-out; flex: none; }
-    .exp-btns .ib { flex: 1 1 0; width: auto; border-radius: 18px; }
+    /* 밀기가 주인공(블록 59): 바탕 없이 글자와 화살표만. 눈에는 얇아도 누르는 칸은 44px */
+    .exp-btns .ib { flex: 1 1 0; width: auto; height: 44px; gap: 5px; border: 0; border-radius: 14px; background: none; box-shadow: none; color: var(--ink); color: color-mix(in srgb, var(--ink) 72%, var(--bg)); font-size: 15px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+    .exp-btns .ib .ic { width: 18px; height: 18px; stroke-width: 2.4; }
+    .exp-btns .ib-like { flex-direction: row-reverse; }
     .ib .ic { width: 26px; height: 26px; stroke-width: 2.8; }
     .ib:active { transform: scale(.9); }
     .ib:disabled { opacity: .35; cursor: default; box-shadow: none; }
     .ib:disabled:active { transform: none; }
-    .exp-btns .ib-pass { color: var(--ink); }
-    .exp-btns .ib-like { background: var(--ok); border-color: var(--ok); color: #fff; }
-    .exp-btns .ib-go { flex-grow: 1.6; gap: 4px; background: var(--accent); border-color: var(--accent); color: #fff; font-size: 17px; font-weight: 800; white-space: nowrap; }
     /* 그림은 작게(32×28), 누르는 칸은 44px. 옆 칸과 겹치지 않게 좌우 6px을 비운다 */
     .ib-undo { pointer-events: auto; width: 32px; height: 28px; margin: 0 6px; border: 0; border-radius: 999px; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.14); }
     .ib-undo .ic { width: 18px; height: 18px; stroke-width: 2.4; }
@@ -1631,8 +1645,6 @@
     .exp-now { display: inline-flex; align-items: center; justify-content: center; gap: 4px; margin-top: 4px; font-size: 15px; font-weight: 800; color: var(--ok); }
     .exp-now.off { color: var(--accent); }
     .exp-now .ic { width: 16px; height: 16px; }
-    .exp-btns .ib-pass, .exp-btns .ib-like { flex-direction: column; gap: 1px; font-size: 15px; font-weight: 800; line-height: 1.2; }
-    .exp-btns .ib-pass .ic, .exp-btns .ib-like .ic { width: 23px; height: 23px; }
     .ib:not(.ib-go):not(.ib-pass):not(.ib-like) > .ib-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .ib-tip { position: fixed; z-index: 90; padding: 6px 12px; border-radius: 10px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 800; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
     .ib-fold { width: auto; height: 44px; padding: 0 16px; gap: 6px; border-radius: 999px; margin: 10px auto 0; color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; box-shadow: none; }
@@ -2979,9 +2991,6 @@
     "recDeck": {
       "deckAria": "推薦第 {i} 張，共 {n} 張。往右滑加入候選，往左滑略過，往上推到底就決定",
       "map": "地圖",
-      "rsv": "考慮",
-      "rsvOn": "考慮中",
-      "fb": "意見回饋",
       "cupNow": "候選 {n} 個・開始比",
       "noneT": "這 {n} 間都略過了？",
       "noneP": "換一批看看，糰糰還有別的",
@@ -5240,7 +5249,7 @@
       h = rdRender() + (state.recOld && state.recLoadErr ? '<div class="rd-old" role="status">' + esc(TXT.home.staleFail) + ' <button type="button" data-rd="reload">' + esc(T.retry) + '</button></div>' : '') +
         (recLiveNow() && !state.recOld && !recPriceGet() && rec.length < REC_DECK ? nightAreaHtml(recLiveTxt('Few')) : '') + hoursNoteHtml();
     } else if (wait && kindNow() === 'rec' && fstBare()) {
-      h = skHtml();
+      h = skHtml() + hoursNoteHtml();   // 안내 줄이 나중에 붙으면 카드 크기가 그때 바뀐다
     } else if (wait) {
       h = '<div class="rd-areaL">' + rdAreaBtn() + '</div><div class="rd-wait">' + loaderHtml(recommendLoadingPhrases) + mineBtn(T.toMineWait) + '</div>' + rdTools(null);
     } else {
@@ -7264,12 +7273,12 @@
   // @up-begin
   // 위로 올려 確定(推薦店家·我的清單·附近的店 공통). 12-03에 「화면을 내리려다 결정」 2건으로 뺐던 동작이라, 놓기 전에 확정될 모습(armed)이 보인 때만 정해진다.
   // g = 밀기 하나(expDrag·rdDrag·nrDrag). 높이를 넘긴 곳에서 손이 UP_ARM_MS 동안 멈춰야(UP_STILL 안) armed(armed 뒤 UP_KEEP 넘게 더 움직이면 풀림) → 죽 쓸어 올린 스크롤은 아무리 높아도 제자리.
-  var UP_ARM_MS = 180, UP_STILL = 12, UP_KEEP = 40, UP_BACK = 24, UP_BOTTOM = 60, upG = null;   // UP_BOTTOM: 화면 맨 아래에서 시작한 것은 아이폰의 「앱 닫기」 쓸기
+  var UP_ARM_MS = 180, UP_STILL = 12, UP_KEEP = 40, UP_BACK = 24, UP_BOTTOM = 60, UP_GROWN = 22, upG = null;   // UP_BOTTOM: 화면 맨 아래에서 시작한 것은 아이폰의 「앱 닫기」 쓸기. UP_GROWN: 블록 59에 작은 폰의 카드가 커진 만큼. 빼지 않으면 손에 익은 확정 거리가 길어진다
   function upNeed(h) { return Math.max(130, Math.min(240, Math.round(h * 0.5))); }
   /** 세로로 정해진 밀기를 올리기로 볼까(아니면 지금처럼 화면 스크롤). can() = 지금 올리면 정해질 것(이름 등). 못 정하거나 아래로 더 볼 것이 있으면 '' */
   function upStart(g, can) {
     if (g.dy >= 0 || -g.dy <= Math.abs(g.dx) * 2 || !g.prim || g.bad || g.y0 > innerHeight - UP_BOTTOM || !(g.who = can())) return false;
-    g.can = can; g.lock = 'u'; g.need = upNeed(g.card.offsetHeight); g.peak = 0; upG = g;
+    g.can = can; g.lock = 'u'; g.need = upNeed(g.card.offsetHeight - UP_GROWN); g.peak = 0; upG = g;
     return true;
   }
   /** 놓으면 정해질 자리인가: 높이를 넘고, 옆으로 안 꺾이고, 가장 높던 곳에서 UP_BACK 넘게 안 내려옴 */
@@ -7305,10 +7314,11 @@
     card.style.transition = 'transform .2s ease-out'; card.style.transform = '';
   }
   function upStamp(eat) { return '<span class="exp-stamp up" aria-hidden="true">' + esc(eat ? TXT.exp.goEat : TXT.exp.go) + '<small>' + esc(TXT.exp.upHint) + '</small></span>'; }
+  var HOME_LINES = '#pgHome > *, #recBox > *, #recList > *';
   /** 첫 화면에서 화면 끝 밑에 더 볼 것(考慮中·常備 목록·버튼 줄 등)이 없음. 늘 있는 營業時間 안내 한 줄은 뺀다 */
   function upHomeFits() {
     var lim = footTop() + 8, st = $('scroller').scrollTop;
-    return !Array.prototype.some.call(document.querySelectorAll('#pgHome > *, #recBox > *, #recList > *'), function (x) {
+    return !Array.prototype.some.call(document.querySelectorAll(HOME_LINES), function (x) {
       return !/^rec(Box|List)$/.test(x.id) && !x.classList.contains('hours-note') && x.offsetHeight > 0 && x.getBoundingClientRect().bottom + st > lim;
     });
   }
@@ -7336,7 +7346,7 @@
   var PIC_FX_N = { steam: 3, sizzle: 5, sweet: 3, cool: 4, glow: 1 };
   function picFx(id) { for (var k in PIC_FX) if (PIC_FX[k].indexOf(id) >= 0) return k; return 'glow'; }
   function picFxHtml(k) { return '<i class="ffx ' + k + '" aria-hidden="true">' + new Array(PIC_FX_N[k] + 1).join('<b></b>') + '</i>'; }
-  // 카드 아래 방향 버튼: 화살표 = 카드를 미는 방향(네 더미 모두 같음). ↑만 글자가 보이고 ←·→는 길게 누르면 말풍선(.ib-l)
+  // 카드 아래 방향 버튼: 화살표 = 카드를 미는 방향(네 더미 모두 같음). 글자가 안 보이는 것은 ↶뿐(길게 누르면 말풍선)
   var IB_KEYS = { pass: ['left', 'ib-pass'], go: ['rise', 'ib-go'], like: ['right', 'ib-like'] };
   /** ↶(上一張): 카드 위쪽 줄에. 아래 단추 줄에 두면 세 단추가 가운데에서 밀린다. 되돌릴 것이 없으면 '' */
   function undoBtn(attr, on) { return on ? '<button type="button" class="ib ib-undo" ' + attr + '="undo" aria-label="' + esc(TXT.exp.undo) + '">' + chipIc('back') + '<span class="ib-l">' + esc(TXT.exp.undo) + '</span></button>' : ''; }
@@ -7857,8 +7867,11 @@
     }
   }
   // 첫 화면(스크롤 0)에서 카드가 남은 높이를 차지: 버튼 줄과 아래 작은 줄(幫我抽一個·開始比·換一批)이 화면 끝 위 EXP_FIT_GAP 안에 들도록 카드 높이를 정하고,
-  // 사진 칸 = 카드 높이 × EXP_PH_RATIO(글자 칸은 EXP_TXT_MIN 이상 남김). 카드 높이 상한 = 폭 × EXP_CARD_MAX(키 큰 화면에서 길쭉해지지 않게).
-  var EXP_FIT_GAP = 10, EXP_PH_MIN = 56, EXP_PH_RATIO = 0.7, EXP_TXT_MIN = 76, REC_TXT_MIN = 92, NR_TXT_MIN = 112, EXP_CARD_MAX = 1.45, expFitRaf = 0;   // REC_TXT_MIN: 가게 카드는 이름 2줄 + 별점 줄, NR_TXT_MIN: 이름 2줄 + 거리·별점·영업 2줄
+  // 사진 칸 = 카드 높이 × EXP_PH_RATIO(글자 칸은 EXP_TXT_MIN 이상 남김). 카드 높이 상한 = 폭 × EXP_CARD_MAX(아주 길쭉한 화면에서만 걸림).
+  // EXP_CARD_KEEP·DUO_CARD_KEEP: 이 높이까지는 그 아래 줄(營業時間 안내·방의 참여자)을 화면 밖으로 밀어내도 카드가 먼저, 더 크는 것은 그 줄까지 다 보일 때만.
+  // 그래야 카드가 커지느라 전에 보이던 줄이 사라지거나, 스크롤이 생겨 위로 밀어 정하기(upHomeFits)가 꺼지지 않는다.
+  var EXP_FIT_GAP = 10, EXP_PH_MIN = 56, EXP_PH_RATIO = 0.7, EXP_TXT_MIN = 76, REC_TXT_MIN = 100, NR_TXT_MIN = 112, EXP_CARD_MAX = 1.85, expFitRaf = 0;   // REC_TXT_MIN: 가게 카드는 이름 2줄 + 별점 줄, NR_TXT_MIN: 이름 2줄 + 거리·별점·영업 2줄
+  var EXP_CARD_KEEP = 493, DUO_CARD_KEEP = 435;
   function expFitH(cardH, over, w, txt) {
     var H = Math.min(Math.floor(cardH - over), Math.round(w * EXP_CARD_MAX));
     var ph = Math.max(EXP_PH_MIN, Math.min(Math.round(H * EXP_PH_RATIO), H - txt));
@@ -7874,7 +7887,9 @@
     var sc = over || $('scroller'), lim = over ? over.getBoundingClientRect().bottom - parseFloat(getComputedStyle(over).paddingBottom) : footTop() - EXP_FIT_GAP;
     var last = btns;
     for (var s = btns.nextElementSibling; s && s.classList.contains('exp-sub'); s = s.nextElementSibling) if (s.offsetHeight) last = s;
-    var f = expFitH(card.offsetHeight, last.getBoundingClientRect().bottom + (sc ? sc.scrollTop : 0) - lim, card.offsetWidth, txt);   // offset*: 뒤집기·들어오는 효과 중의 줄어든 크기를 재지 않게
+    var ch = card.offsetHeight, st = sc ? sc.scrollTop : 0, o = last.getBoundingClientRect().bottom + st - lim;   // offset*: 뒤집기·들어오는 효과 중의 줄어든 크기를 재지 않게
+    var all = Math.max.apply(null, [o].concat([].map.call(over ? box.querySelectorAll('.duo-low') : document.querySelectorAll(HOME_LINES), function (x) { return x.offsetHeight && x.id !== 'resvBox' ? x.getBoundingClientRect().bottom + st - lim : o; })));   // 考慮中은 큰 답과 함께 늦게 온다. 넣으면 그때 카드와 버튼이 움직여 잘못 눌린다
+    var f = expFitH(ch, Math.max(o, Math.min(all, ch - (over ? DUO_CARD_KEEP : EXP_CARD_KEEP))), card.offsetWidth, txt);
     box.style.setProperty('--exp-card-h', f.card + 'px'); box.style.setProperty('--exp-ph-h', f.ph + 'px');
   }
   function expFitSoon() { if (expFitRaf) return; expFitRaf = requestAnimationFrame(function () { expFitRaf = 0; expFit(); }); }
@@ -10122,7 +10137,7 @@
   // 고르면(就這個·確認·冠軍) rdMode()에 따라 我的清單 카드처럼 바로 기록하거나 確定 바를 연다. 세 버튼과 위로 올리기 모두 rdTake 하나를 거친다.
   var REC_DECK = 16, BAR_LOCK_MS = 500;
   var rd = null, rdDrag = null, rdAnim = false, rdDirty = false;
-  var rdPop = '', rdShown = '', rdBack = null, barTill = 0;   // rdPop = 열린 작은 목록(area·menu·price), rdShown = 마지막으로 그린 rdMode, rdBack = 復原하면 돌려놓을 더미
+  var rdPop = '', rdShown = '', rdBack = null, barTill = 0;   // rdPop = 열린 작은 목록(area·price), rdShown = 마지막으로 그린 rdMode, rdBack = 復原하면 돌려놓을 더미
   function rdPage() { return state.recPage * REC_DECK < state.recommended.length ? state.recPage : 0; }
   function rdList() {
     var pg = rdPage();
@@ -10222,12 +10237,11 @@
     return '<span class="rd-popw rd-at"><button type="button" class="exp-bd rd-area" data-rd="area" aria-haspopup="true" aria-expanded="' + (rdPop === 'area') + '" aria-label="' + esc(fmt(TXT.rec.areaAria, { a: a })) + '">' + chipIc('pin') + '<span>' + esc(coachOn() && a === AREA_TXT.all ? AREA_TXT.first : a) + '</span>' +
       (state.recOld && !state.recLoadErr ? '<small>' + esc(TXT.home.stale) + '</small>' : '') + chipIc('down') + '</button>' + (at ? '<button type="button" class="exp-bd rd-area rd-mine" data-rd="areaMine">' + chipIc('back') + esc(TXT.rec.areaMine) + '</button>' : '') + (rdPop === 'area' ? areaPopHtml() : '') + '</span>';
   }
-  /** 카드 오른쪽 위: 몇 번째 + ⋯(地圖·考慮) */
-  function rdMoreBtn(it, d) {
-    var T = TXT.recDeck, on = resvOn() && rvHas(it.menu), N = d.liked.length;
-    return '<span class="exp-bd-r">' + undoBtn('data-rd', !!d.last) + '<span class="exp-bd exp-heartbd">' + (N ? '♡ ' + N + ' · ' : '') + (d.bi + 1) + '/' + d.batch.length + '</span><span class="rd-popw"><button type="button" class="exp-bd exp-more" data-rd="menu" aria-haspopup="true" aria-expanded="' + (rdPop === 'menu') + '" aria-label="' + esc(TXT.mode.more) + '">⋯</button>' +
-      (rdPop === 'menu' ? '<span class="exp-pop rd-pop">' + (mapUrl(it.r.link, it.menu, it.r.sid) ? '<a href="' + esc(mapUrl(it.r.link, it.menu, it.r.sid, it.r.address)) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(T.map) + '</a>' : '') +
-        (resvOn() ? '<button type="button" class="' + (on ? 'on' : '') + '" data-rd="rsv" data-rd-n="' + esc(it.menu) + '" aria-pressed="' + on + '">' + chipIc(on ? 'ok' : 'clock') + esc(on ? T.rsvOn : T.rsv) + '</button>' : '') + '<button type="button" data-rd="fb">' + chipIc('edit') + esc(T.fb) + '</button></span>' : '') + '</span></span>';
+  /** 카드 오른쪽 위: 몇 번째 + [地圖](주소가 없는 가게는 없음) */
+  function rdTopR(it, d) {
+    var N = d.liked.length, u = mapUrl(it.r.link, it.menu, it.r.sid, it.r.address);
+    return '<span class="exp-bd-r">' + undoBtn('data-rd', !!d.last) + '<span class="exp-bd exp-heartbd">' + (N ? '♡ ' + N + ' · ' : '') + (d.bi + 1) + '/' + d.batch.length + '</span>' +
+      (u ? '<a class="exp-bd rd-mapb" href="' + esc(u) + '" target="_blank" rel="noopener">' + chipIc('pin') + esc(TXT.recDeck.map) + '</a>' : '') + '</span>';
   }
   /** 방향 버튼 아래 한 줄: 換一批·價位(想吃이 2개 이상이면 開始比). d = null이면 카드가 없는 화면 */
   function rdTools(d) {
@@ -10250,7 +10264,7 @@
     if (d.phase === 'pause') h += '<div class="rd-areaL">' + rdAreaBtn() + '</div>';
     if (d.phase === 'deck') {
       var B = d.batch, cur = L[B[d.bi]];
-      h += '<div class="exp-deck"><div class="exp-badges">' + rdAreaBtn() + rdMoreBtn(cur, d) + '</div>';
+      h += '<div class="exp-deck"><div class="exp-badges">' + rdAreaBtn() + rdTopR(cur, d) + '</div>';
       for (var b = Math.min(B.length - 1, d.bi + 2); b > d.bi; b--) h += '<div class="exp-card back' + (b === d.bi + 2 ? ' back2' : '') + '" aria-hidden="true">' + rdCardBody(L[B[b]], true) + '</div>';
       h += '<div class="exp-card top" role="group" aria-label="' + esc(fmt(T.deckAria, { i: d.bi + 1, n: B.length })) + '">' + rdCardBody(cur, true, true) + heartBtn(cur.menu, ' rd-heart') +
         '<i class="exp-glow yes"></i><i class="exp-glow no"></i><span class="exp-stamp yes">' + esc(E.like) + '</span><span class="exp-stamp no">' + esc(E.pass) + '</span>' + upStamp() + '</div></div>' +
@@ -10307,10 +10321,9 @@
     var d = rd, L = rdList(), k = b.getAttribute('data-rd');
     if (rdAnim) return;
     if (k === 'areaMine') { rdPop = ''; recMine(); return; }
-    if (k === 'area' || k === 'price' || k === 'menu') { rdPop = rdPop === k ? '' : k; if (rdPop === 'area') areaPopLoad(); rdRedraw(); return; }
+    if (k === 'area' || k === 'price') { rdPop = rdPop === k ? '' : k; if (rdPop === 'area') areaPopLoad(); rdRedraw(); return; }
     if (k === 'areaSet') { areaPick(b.getAttribute('data-id')); return; }
-    if (k === 'fb') { rdPop = ''; rdRedraw(); openFeedback(); return; }
-    if (k !== 'rsv') rdPop = '';
+    rdPop = '';
     if (k === 'areaMany') { rdRedraw(); openAreaModal(); return; }
     if (k === 'mine') { kindSet('mine'); return; }
     if (k === 'reload') { state.recLoadErr = ''; state.recFetched = false; ensureRec(); renderRec(); return; }
@@ -10338,12 +10351,6 @@
     if (k === 'more') { recMore(); return; }
     if (k === 'one') { rdTake(d.liked[0], b.closest('.exp-end').querySelector('.exp-mini .exp-ph')); return; }
     if (k === 'champ') { rdTake(d.cup.champ, b.closest('.exp-end').querySelector('.champ-pic .exp-ph')); return; }
-    if (k === 'rsv') {
-      var n = b.getAttribute('data-rd-n'), it = L.filter(function (x) { return x.menu === n; })[0];
-      rdPop = '';
-      if (it) resvToggle({ menu: it.menu, source: '推薦', sid: it.r.sid });
-      rdRedraw();
-    }
   }
   $('recList').addEventListener('pointerdown', function (ev) {
     var card = ev.target.closest('.exp-deck .exp-card.top:not(.sk)');
@@ -11357,7 +11364,7 @@
   // iOS는 viewport의 user-scalable=no를 무시하므로 두 손가락 확대는 gesture 이벤트로 막는다(두 번 탭은 CSS touch-action: manipulation).
   // document에 non-passive touchmove를 걸면 iOS 스크롤이 매번 스크립트를 기다려서 쓰지 않는다
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (ev) { ev.preventDefault(); }, { passive: false }); });
-  var APP_VERSION = '2027.01.01-b';
+  var APP_VERSION = '2027.01.01-c';
   $('setVer').textContent = 'v' + APP_VERSION;
   var latestVersion = '', lastVerCheck = 0;
   function checkVersion_(force) {
