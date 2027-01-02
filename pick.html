@@ -34,6 +34,8 @@
     .shop span { min-width: 0; }
     .shop b { display: block; font-size: 18px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
     .shop small { display: block; margin-top: 2px; font-size: 15px; color: var(--muted); }
+    .shop small.star { color: var(--ink); font-weight: 700; }
+    .shop small span { display: inline-block; white-space: nowrap; }
     .shop.shut b, .shop.shut img { opacity: .5; }
     .map { flex: none; align-self: center; display: inline-flex; align-items: center; justify-content: center; min-width: 56px; min-height: 48px; margin-right: 6px; padding: 0 8px; color: var(--accent); font-size: 15px; font-weight: 800; }
     .tick { position: absolute; left: -6px; top: -6px; width: 26px; height: 26px; border-radius: 50%; background: var(--go); color: #fff; font-size: 16px; font-weight: 900; line-height: 26px; text-align: center; }
@@ -66,7 +68,7 @@
   var API = 'https://script.google.com/macros/s/AKfycbzGFBPWChDqnWjOxScd4nokTNvxaQvdHm3M8yzeR6EUvnx-NrTCrsCzKJ9V3bhyl76p/exec';
   var T = {
     t: '幫我選一家', sub: '點一家就好，不用登入', subN: '{n} 家裡點一家，不用登入', once: '送出後就不能改了', wait: '載入中…', go: '確定選這家', goOff: '先點一家', busy: '送出中…', map: '地圖', until: '營業到 {t}', opens: '{t} 開門', shut: '已打烊', midnight: '凌晨 {t}',
-    per: '每人 {p}', amt: '{a}–{b}元', amtTo: '{b}元以下', amtUp: '{a}元以上',
+    per: '每人 {p}', amt: '{a}–{b}元', amtTo: '{b}元以下', amtUp: '{a}元以上', rev: '（{n} 則評論）',
     doneT: '就選{n}！', doneP: '已經送出了，也可以用 LINE 告訴對方', reply: '用 LINE 回覆', replyText: '就吃 {n} 吧！\n{u}',
     takenT: '已經有人選好了：{n}', takenP: '每個連結只能選一次',
     goneT: '這個連結已經失效了', goneP: '可能過了用餐時間、對方取消了，或對方又傳了新的連結。請對方再傳一次就好。',
@@ -88,6 +90,17 @@
   function isShut(s) { return !!s.end && s.end <= Date.now(); }
   function money(s) { var x = /^(\d+)-(\d*)$/.exec(s.amt || ''); return !x ? s.price || '' : f(T.per, { p: !x[2] ? f(T.amtUp, { a: x[1] }) : Number(x[1]) <= 1 ? f(T.amtTo, { b: x[2] }) : f(T.amt, { a: x[1], b: x[2] }) }); }
   function hours(s) { return isShut(s) ? T.shut : s.opens > Date.now() ? f(T.opens, { t: hm(s.opens) }) : s.end ? f(T.until, { t: hm(s.end) }) : ''; }
+  function kindEl(s) {
+    var m = money(s), e = el('small', '', s.kind && m ? s.kind + '・' : s.kind);
+    if (m) e.appendChild(el('span', '', m));
+    return e;
+  }
+  function starEl(s) {
+    if (!(s.rating > 0)) return null;
+    var e = el('small', 'star', '★' + Number(s.rating).toFixed(1));
+    if (s.reviews > 0) e.appendChild(el('span', '', f(T.rev, { n: Number(s.reviews).toLocaleString('en-US') })));
+    return e;
+  }
   function img(s) {
     var i = el('img'), p = String(s.pic || 'store');
     i.alt = ''; i.src = p.indexOf('ic:') === 0 ? 'food/' + p.slice(3).replace(/\W/g, '') + '.svg' : 'food/s/' + p.replace(/\W/g, '') + '.webp';
@@ -119,7 +132,7 @@
     shops.forEach(function (s) {
       var off = isShut(s), on = s.id === sel, box = el('div', 'shop' + (on ? ' on' : '') + (off ? ' shut' : '')), b = el('button'), t = el('span');
       b.type = 'button'; b.disabled = off || busy; b.setAttribute('aria-pressed', on); b.setAttribute('data-id', s.id);
-      add(t, el('b', '', s.name), el('small', '', [s.kind, money(s)].filter(Boolean).join('・')), hours(s) ? el('small', '', hours(s)) : null);
+      add(t, el('b', '', s.name), starEl(s), kindEl(s), hours(s) ? el('small', '', hours(s)) : null);
       add(b, img(s), t);
       b.onclick = function () { if (busy) return; sel = s.id; note = ''; list(); };
       add(box, b, map(s), on ? el('i', 'tick', '✓') : null); add(m, box);
